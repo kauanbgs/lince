@@ -1,4 +1,4 @@
-//! OpenRetro's installer: a small window that downloads the signed Windows
+//! Lince's installer: a small window that downloads the signed Windows
 //! setup the app's own updater uses, checks its signature, and runs it silently.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -13,7 +13,7 @@ use std::{
 use tauri::{AppHandle, Emitter};
 
 const MANIFEST_URL: &str =
-    "https://github.com/kauanbgs/openretro/releases/latest/download/latest.json";
+    "https://github.com/kauanbgs/lince/releases/latest/download/latest.json";
 /// Must match `plugins.updater.pubkey` in src-tauri/tauri.conf.json (tested below).
 const UPDATER_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzQjQ2NThEODIxOTJERUIKUldUckxSbUNqV1cwZy9YWEIyQjFFY2R1dGVSZGVLYXVxYzdBZDdoVS9ZYmZkUmEvNGhoN0ZOTk8K";
 
@@ -67,7 +67,7 @@ fn verify(bytes: &[u8], signature_b64: &str) -> Result<(), &'static str> {
 async fn run(app: &AppHandle) -> Result<(), &'static str> {
     emit(app, "prepare", "", 0, 0);
     let client = reqwest::Client::builder()
-        .user_agent("OpenRetro-Installer")
+        .user_agent("Lince-Installer")
         .timeout(Duration::from_secs(60 * 30))
         .build()
         .map_err(|_| "network")?;
@@ -115,7 +115,7 @@ async fn run(app: &AppHandle) -> Result<(), &'static str> {
     emit(app, "verify", &version, 0, 0);
     verify(&bytes, &platform.signature)?;
 
-    let setup = std::env::temp_dir().join(format!("OpenRetro-Setup-{version}.exe"));
+    let setup = std::env::temp_dir().join(format!("Lince-Setup-{version}.exe"));
     std::fs::write(&setup, &bytes).map_err(|_| "setup_failed")?;
     drop(bytes);
 
@@ -139,7 +139,7 @@ async fn run(app: &AppHandle) -> Result<(), &'static str> {
 
 /// The per-user install folder the app's setup uses.
 fn installed_exe() -> Option<PathBuf> {
-    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("OpenRetro");
+    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("Lince");
     std::fs::read_dir(dir)
         .ok()?
         .flatten()
@@ -147,7 +147,7 @@ fn installed_exe() -> Option<PathBuf> {
         .find(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.eq_ignore_ascii_case("openretro.exe"))
+                .is_some_and(|name| name.eq_ignore_ascii_case("lince.exe"))
         })
 }
 

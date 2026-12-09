@@ -217,7 +217,7 @@ async fn install(app: &tauri::AppHandle) -> Result<()> {
 
 async fn download(app: &tauri::AppHandle, target: &Path) -> Result<()> {
     let client = reqwest::Client::builder()
-        .user_agent(concat!("OpenRetro/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Lince/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(30))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {

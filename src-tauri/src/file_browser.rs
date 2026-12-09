@@ -130,7 +130,7 @@ pub async fn read_source_json(path: String) -> Result<String> {
 mod tests {
     #[test]
     fn filters_directories_and_searches_without_accepting_relative_paths() {
-        let root = std::env::temp_dir().join(format!("openretro-browser-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-browser-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("Games")).unwrap();
         std::fs::write(root.join("example.json"), "{}").unwrap();
         let listing = super::list(root.to_str(), "", true).unwrap();

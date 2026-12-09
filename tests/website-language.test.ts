@@ -13,7 +13,7 @@ function browser(
   cached: string | null = null,
   query = "",
 ) {
-  const storage = new Map(cached ? [["openretro-web-language", cached]] : []);
+  const storage = new Map(cached ? [["lince-web-language", cached]] : []);
   const assign = vi.fn();
   const description = vi.fn();
   vi.stubGlobal("navigator", { languages: [preferred], language: preferred });
@@ -48,7 +48,7 @@ describe("website languages", () => {
       expect(i18n.language).toBe(expected);
       expect(document.documentElement.lang).toBe(expected);
       expect(i18n.t("Download for Windows")).toBe(download);
-      expect(document.title).toContain("OpenRetro");
+      expect(document.title).toContain("Lince");
       expect(description).toHaveBeenCalledOnce();
       expect(i18n.t(" Version {version}.", { version: "1.3.0" })).toContain(
         "1.3.0",
@@ -61,12 +61,12 @@ describe("website languages", () => {
     const i18n = await import("../web/src/i18n");
     expect(i18n.language).toBe("es");
     i18n.setLanguage("pt-BR");
-    expect(storage.get("openretro-web-language")).toBe("pt-BR");
+    expect(storage.get("lince-web-language")).toBe("pt-BR");
     expect(assign).toHaveBeenLastCalledWith(
       "https://example.org/?lang=pt-BR#faq",
     );
     i18n.setLanguage("system");
-    expect(storage.has("openretro-web-language")).toBe(false);
+    expect(storage.has("lince-web-language")).toBe(false);
   });
 
   it("supports shared language links even if storage is blocked", async () => {

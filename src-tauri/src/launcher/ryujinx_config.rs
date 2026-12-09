@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 /// SDL's guid for the virtual Xbox 360 pad (vendor 045e, product 028e), as
-/// Ryujinx writes it: ViGEmBus's through XInput on Windows, OpenRetro's
+/// Ryujinx writes it: ViGEmBus's through XInput on Windows, Lince's
 /// uinput pad (`remote_play::xinput`) on Linux.
 #[cfg(not(target_os = "linux"))]
 const VIRTUAL_PAD: &str = "00000003-045e-0000-8e02-000000007801";
@@ -172,7 +172,7 @@ pub fn connect_players(executable: &Path, stretch: bool) -> Result<usize, String
     let Some((fixed, changes)) = configure_players(&text, &connected_controllers(executable), stretch) else {
         return Ok(0);
     };
-    let backup = file.with_file_name("Config.json.openretro-backup");
+    let backup = file.with_file_name("Config.json.lince-backup");
     if !backup.exists() {
         std::fs::copy(&file, &backup).map_err(|e| e.to_string())?;
     }
@@ -245,14 +245,14 @@ mod tests {
 
     #[test]
     fn a_packaged_config_is_fixed_in_place_and_backed_up_once() {
-        let root = std::env::temp_dir().join(format!("openretro-ryu-cfg-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-ryu-cfg-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("emu")).unwrap();
         std::fs::create_dir_all(root.join("Data")).unwrap();
         std::fs::write(root.join("Data/Config.json"), format!("\u{feff}{CONFIG}")).unwrap();
         let exe = root.join("emu/Ryujinx.exe");
         // Windows has no controller here to read: only the update check and players 2 and 4 change.
         assert_eq!(connect_players(&exe, false), Ok(3));
-        assert!(root.join("Data/Config.json.openretro-backup").is_file());
+        assert!(root.join("Data/Config.json.lince-backup").is_file());
         assert_eq!(connect_players(&exe, false), Ok(0));
         std::fs::remove_dir_all(&root).unwrap();
     }

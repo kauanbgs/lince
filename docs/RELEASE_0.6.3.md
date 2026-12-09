@@ -1,4 +1,4 @@
-# OpenRetro v0.6.3
+# Lince v0.6.3
 
 - Party com captura de até 60 fps, antes limitada a 30 fps.
 - Teto de vídeo ampliado de 5 para 8 Mbps por convidado, com adaptação à conexão e equilíbrio entre nitidez e movimento.

@@ -1,9 +1,9 @@
 //! Captures what the PC shows with Windows Graphics Capture and turns each
-//! frame into a small JPEG. It covers OpenRetro's own screens and any game
+//! frame into a small JPEG. It covers Lince's own screens and any game
 //! whose runtime shares no frames; the runtime's shared frames take over as
 //! soon as they arrive. The runtime draws with OpenGL into a child of
-//! OpenRetro's window, which window capture leaves out, so this captures the
-//! monitor and crops the game's area (or OpenRetro's window) on the GPU. It
+//! Lince's window, which window capture leaves out, so this captures the
+//! monitor and crops the game's area (or Lince's window) on the GPU. It
 //! sends nothing while another app is in front, which the crop would show.
 use std::{
     ffi::c_void,
@@ -65,8 +65,8 @@ extern "system" {
 }
 const MONITOR_DEFAULTTONEAREST: u32 = 2;
 
-/// Whether OpenRetro or the game is the window in front. The monitor shows
-/// whatever covers OpenRetro's area, so with another app in front a frame
+/// Whether Lince or the game is the window in front. The monitor shows
+/// whatever covers Lince's area, so with another app in front a frame
 /// would send the PC's desktop and other apps to guests and phones.
 fn in_front(runtime: Option<u32>) -> bool {
     let mut pid = 0;
@@ -74,10 +74,10 @@ fn in_front(runtime: Option<u32>) -> bool {
     ours(pid, std::process::id(), runtime)
 }
 
-/// Whether the front window's process is OpenRetro or the game runtime.
+/// Whether the front window's process is Lince or the game runtime.
 /// No window in front (pid 0, as while focus moves) counts as another app.
-fn ours(front: u32, openretro: u32, runtime: Option<u32>) -> bool {
-    front != 0 && (front == openretro || Some(front) == runtime)
+fn ours(front: u32, lince: u32, runtime: Option<u32>) -> bool {
+    front != 0 && (front == lince || Some(front) == runtime)
 }
 
 /// A window's client area in screen pixels, or None while minimized.
@@ -247,7 +247,7 @@ impl VideoCapture {
             flags: 0,
         };
         if handle.is_null() || unsafe { GetMonitorInfoW(handle, &mut info) } == 0 {
-            return Err("Não foi possível encontrar a tela do OpenRetro.".into());
+            return Err("Não foi possível encontrar a tela do Lince.".into());
         }
         let settings = Settings::new(
             Monitor::from_raw_hmonitor(handle),
@@ -293,7 +293,7 @@ mod tests {
     }
 
     #[test]
-    fn sends_frames_only_with_openretro_or_the_game_in_front() {
+    fn sends_frames_only_with_lince_or_the_game_in_front() {
         assert!(ours(10, 10, None));
         assert!(ours(20, 10, Some(20)));
         // A browser, Discord or the desktop would be what the crop shows.

@@ -374,7 +374,7 @@ test("a guest link asks only for a name, joins without an account and rejoins af
     `receive({ type: "accepted", player: 2, iceServers: [], policy: "relay", resume: "${resume}" })`,
     page.context,
   );
-  const saved = JSON.parse(page.storage.get("openretro-party-guest"));
+  const saved = JSON.parse(page.storage.get("lince-party-guest"));
   assert.deepEqual(
     { ...saved },
     { token, room: "ABC234", name: "Streamer", resume },
@@ -402,7 +402,7 @@ test("a guest link asks only for a name, joins without an account and rejoins af
 test("a new guest link replaces what the tab remembered from an old one", async () => {
   const storage = new Map([
     [
-      "openretro-party-guest",
+      "lince-party-guest",
       JSON.stringify({
         token: "HJKLMN",
         room: "ABC234",

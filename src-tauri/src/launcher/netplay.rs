@@ -1,4 +1,4 @@
-//! Direct-IP netplay through the OpenRetro Runtime. One player hosts the game
+//! Direct-IP netplay through the Lince Runtime. One player hosts the game
 //! and the others connect to the host's address; the runtime keeps every
 //! emulator in sync, so all players need the same game file and core.
 use crate::database::Result;

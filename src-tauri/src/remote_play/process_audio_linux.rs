@@ -1,6 +1,6 @@
-//! RPCS3 shares no PCM with OpenRetro. On Windows its process sound is taken
+//! RPCS3 shares no PCM with Lince. On Windows its process sound is taken
 //! by process loopback (process_audio.rs). On Linux, while phones or Party
-//! guests may listen, OpenRetro starts RPCS3 on a sound output of its own
+//! guests may listen, Lince starts RPCS3 on a sound output of its own
 //! (`GameSink`, a PulseAudio null sink, also served by PipeWire's pulse
 //! server) that plays on to the PC's speakers through a loopback, and records
 //! only that output. Calls, notifications and other apps never reach it.
@@ -14,7 +14,7 @@ use std::{
 const RATE: u32 = 48_000;
 const FRAME_BYTES: usize = 4;
 /// The sink's name, also what RPCS3 gets as PULSE_SINK. One game runs at a time.
-pub const SINK: &str = "openretro_game";
+pub const SINK: &str = "lince_game";
 
 fn pactl(args: &[&str]) -> Option<String> {
     let output = Command::new("pactl").args(args).stderr(Stdio::null()).output().ok()?;
@@ -34,7 +34,7 @@ impl GameSink {
             "load-module",
             "module-null-sink",
             &format!("sink_name={SINK}"),
-            "sink_properties=device.description=OpenRetro",
+            "sink_properties=device.description=Lince",
             &format!("rate={RATE}"),
             "channels=2",
         ])?;
@@ -72,7 +72,7 @@ impl ProcessAudio {
     /// Records the game's output. `pid` is RPCS3's, which plays into it.
     pub fn start(_pid: u32) -> Result<Self, String> {
         if pactl(&["list", "short", "sinks"]).is_none_or(|sinks| !sinks.contains(SINK)) {
-            return Err("RPCS3 was started without OpenRetro's sound output".into());
+            return Err("RPCS3 was started without Lince's sound output".into());
         }
         let mut recorder = Command::new("parec")
             .args([

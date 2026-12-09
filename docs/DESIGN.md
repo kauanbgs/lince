@@ -1,4 +1,4 @@
-# OpenRetro interface direction
+# Lince interface direction
 
 ## Intent
 

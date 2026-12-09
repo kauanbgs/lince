@@ -595,7 +595,7 @@ export async function accountRoute(request, env, url) {
       if (key in patch && typeof patch[key] !== "boolean")
         throw new AccountError(400, "Dados do perfil inválidos.");
     if ("avatar" in patch && !validAvatar(patch.avatar))
-      throw new AccountError(400, "Escolha um dos ícones do OpenRetro.");
+      throw new AccountError(400, "Escolha um dos ícones do Lince.");
     const username =
       "username" in patch ? chosenUsername(patch.username) : null;
     // An empty bio is stored as NULL, so it needs its own flag.

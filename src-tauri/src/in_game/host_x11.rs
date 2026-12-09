@@ -1,5 +1,5 @@
-//! Hosts the game window inside OpenRetro's main window on Linux, as host.rs
-//! does on Windows. OpenRetro runs on X11 (XWayland on Wayland desktops, see
+//! Hosts the game window inside Lince's main window on Linux, as host.rs
+//! does on Windows. Lince runs on X11 (XWayland on Wayland desktops, see
 //! `linux::prefer_x11`), so the emulator's X11 window becomes a child of the
 //! launcher's window: one fullscreen application, the game still a separate
 //! process. Everything goes through a private X connection, so a window that
@@ -98,7 +98,7 @@ impl Display {
     }
     /// The process's largest shown window, among top-level windows and the
     /// ones a window manager wrapped in a frame. Windows already inside
-    /// OpenRetro are skipped: only one that is out on its own is found.
+    /// Lince are skipped: only one that is out on its own is found.
     fn process_window(&self, pid: u32, skip: Option<Window>) -> Option<Window> {
         let mut best: Option<(u32, Window)> = None;
         let mut pending: Vec<(Window, u8)> =
@@ -139,11 +139,11 @@ fn process_exited(pid: u32) -> bool {
             .is_ok_and(|stat| stat.rsplit(')').next().is_some_and(|rest| rest.trim_start().starts_with('Z')))
 }
 
-/// OpenRetro's main window, fullscreen and shown, as an X11 window id.
+/// Lince's main window, fullscreen and shown, as an X11 window id.
 fn game_parent(app: &tauri::AppHandle) -> Result<Window> {
     let main = app
         .get_webview_window("main")
-        .ok_or("A janela principal do OpenRetro não está disponível.")?;
+        .ok_or("A janela principal do Lince não está disponível.")?;
     main.set_fullscreen(true).map_err(error)?;
     main.show().map_err(error)?;
     main_window(&main)
@@ -154,7 +154,7 @@ fn main_window(main: &tauri::WebviewWindow) -> Result<Window> {
     match main.window_handle().map_err(error)?.as_raw() {
         RawWindowHandle::Xlib(handle) => Ok(handle.window as Window),
         RawWindowHandle::Xcb(handle) => Ok(handle.window.get()),
-        _ => Err("A janela do OpenRetro não usa X11; o jogo abre em tela cheia à parte.".into()),
+        _ => Err("A janela do Lince não usa X11; o jogo abre em tela cheia à parte.".into()),
     }
 }
 
@@ -170,13 +170,13 @@ pub fn embed(app: &tauri::AppHandle, pid: u32) -> Result<Embedded> {
             );
         }
         let found = display()
-            .ok_or("O OpenRetro não conseguiu falar com o servidor X.")?
+            .ok_or("O Lince não conseguiu falar com o servidor X.")?
             .process_window(pid, None);
         if let Some(window) = found {
             break window;
         }
         if Instant::now() >= deadline {
-            return Err("O OpenRetro não encontrou a janela de vídeo do runtime.".into());
+            return Err("O Lince não encontrou a janela de vídeo do runtime.".into());
         }
         thread::sleep(Duration::from_millis(40));
     };
@@ -184,12 +184,12 @@ pub fn embed(app: &tauri::AppHandle, pid: u32) -> Result<Embedded> {
     attach(parent, child)
 }
 
-/// Makes `child` a borderless child filling OpenRetro's window.
+/// Makes `child` a borderless child filling Lince's window.
 fn attach(parent: Window, child: Window) -> Result<Embedded> {
-    let x = display().ok_or("O OpenRetro não conseguiu falar com o servidor X.")?;
+    let x = display().ok_or("O Lince não conseguiu falar com o servidor X.")?;
     let (width, height) = x
         .size(parent)
-        .ok_or("O OpenRetro não conseguiu medir a área do jogo.")?;
+        .ok_or("O Lince não conseguiu medir a área do jogo.")?;
     let c = &x.connection;
     // A reparented window is no longer managed: the window manager drops its
     // frame, taskbar entry and decorations.
@@ -266,7 +266,7 @@ pub fn is_open(window: isize) -> bool {
     window != 0 && display().is_some_and(|d| d.exists(window as Window))
 }
 
-/// Whether the game window still sits inside OpenRetro's main window.
+/// Whether the game window still sits inside Lince's main window.
 pub fn inside(app: &tauri::AppHandle, window: isize) -> bool {
     let Some(parent) = app.get_webview_window("main").and_then(|m| main_window(&m).ok()) else {
         return false;
@@ -274,7 +274,7 @@ pub fn inside(app: &tauri::AppHandle, window: isize) -> bool {
     display().is_some_and(|d| d.parent(window as Window) == Some(parent))
 }
 
-/// Puts the game window back inside OpenRetro when it is out on its own;
+/// Puts the game window back inside Lince when it is out on its own;
 /// None means there is nothing to bring back.
 pub fn reembed(app: &tauri::AppHandle, pid: u32) -> Result<Option<Embedded>> {
     let parent = match app.get_webview_window("main") {
@@ -282,13 +282,13 @@ pub fn reembed(app: &tauri::AppHandle, pid: u32) -> Result<Option<Embedded>> {
         None => return Ok(None),
     };
     let found = display().and_then(|d| {
-        // Windows already inside OpenRetro are not candidates.
+        // Windows already inside Lince are not candidates.
         let inside: Vec<Window> = d.children(parent);
         let window = d.process_window(pid, None)?;
         (!inside.contains(&window)).then_some(window)
     });
     let Some(child) = found else { return Ok(None) };
-    log::warn!("Game window 0x{child:x} was outside OpenRetro; embedding it again");
+    log::warn!("Game window 0x{child:x} was outside Lince; embedding it again");
     attach(game_parent(app)?, child).map(Some)
 }
 
@@ -315,7 +315,7 @@ pub fn within(window: Window, ancestor: Window) -> bool {
     false
 }
 
-/// OpenRetro's main window id, for the in-game loop.
+/// Lince's main window id, for the in-game loop.
 pub fn main_window_id(app: &tauri::AppHandle) -> Option<Window> {
     main_window(&app.get_webview_window("main")?).ok()
 }
@@ -353,7 +353,7 @@ pub fn held(keys: &[u8; 32], code: Option<u8>) -> bool {
 
 /// Places and clips the game window for the chosen screen view.
 pub fn apply_view(window: isize, view: ScreenView) -> Result<()> {
-    let display = display().ok_or("O OpenRetro não conseguiu falar com o servidor X.")?;
+    let display = display().ok_or("O Lince não conseguiu falar com o servidor X.")?;
     let child = window as Window;
     if !display.exists(child) {
         return Err("A janela do jogo foi encerrada.".into());

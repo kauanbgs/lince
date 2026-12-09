@@ -286,7 +286,7 @@ export function UserProfile({
                   <Copy size={14} />
                 </button>
                 <p className="profile-member">
-                  {t("No OpenRetro desde {date}", {
+                  {t("No Lince desde {date}", {
                     date: date(profile.createdAt),
                   })}
                 </p>
@@ -299,7 +299,7 @@ export function UserProfile({
                     }
                   >
                     <ExternalLink size={13} />
-                    openretro.com.br/profile/{publicName}
+                    lincee.site/profile/{publicName}
                   </button>
                 )}
               </div>

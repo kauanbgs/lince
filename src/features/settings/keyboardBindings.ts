@@ -1,6 +1,6 @@
 import { t } from "../../i18n";
 
-/** Player 1's keys in the OpenRetro Runtime. Ids are RetroArch's
+/** Player 1's keys in the Lince Runtime. Ids are RetroArch's
  * input_player1_* suffixes and keys are RetroArch key names. The defaults
  * mirror KEYBOARD_BINDINGS in src-tauri/src/launcher/runtime_menu.rs, which
  * also checks every choice again before a game starts. */
@@ -105,10 +105,10 @@ export function keyFromCode(code: string): string | undefined {
   return CODES[code];
 }
 
-/** Keys the game never gets: OpenRetro's menu and RetroArch's hotkeys that
+/** Keys the game never gets: Lince's menu and RetroArch's hotkeys that
  * stay on (states, screenshots, volume, mute, fullscreen helpers). */
 export function reservedReason(key: string): string | undefined {
-  if (key === "f1") return t("F1 abre o menu do OpenRetro durante o jogo.");
+  if (key === "f1") return t("F1 abre o menu do Lince durante o jogo.");
   if (/^f\d+$/.test(key))
     return t("As teclas F ficam com os atalhos do jogo, como salvar estado.");
   if (["escape", "scroll_lock", "backquote", "add", "subtract"].includes(key))

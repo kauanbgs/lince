@@ -14,12 +14,12 @@ import {
   Users,
   X,
 } from "lucide-react";
-const REPO = "https://github.com/kauanbgs/openretro";
+const REPO = "https://github.com/kauanbgs/lince";
 // Stable asset name published with every release; used until the API answers.
-const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/OpenRetro-Setup.exe`;
+const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/Lince-Setup.exe`;
 const LATEST_RELEASE_API =
-  "https://api.github.com/repos/kauanbgs/openretro/releases/latest";
-const SITE = "https://openretro.com.br";
+  "https://api.github.com/repos/kauanbgs/lince/releases/latest";
+const SITE = "https://lincee.site";
 // The app's web build (docs/PLAY_WEB.md), published next to the site.
 const DEMO = "./play/";
 
@@ -51,10 +51,10 @@ function useInstaller() {
             }[];
           } | null,
         ) => {
-          // The OpenRetro installer window; older releases only have the NSIS setup.
+          // The Lince installer window; older releases only have the NSIS setup.
           const assets = release?.assets ?? [];
           const asset =
-            assets.find((item) => /^OpenRetro-Setup\.exe$/i.test(item.name)) ??
+            assets.find((item) => /^Lince-Setup\.exe$/i.test(item.name)) ??
             assets.find((item) => /_x64-setup\.exe$/i.test(item.name));
           const appImage = assets.find((item) =>
             /\.AppImage$/i.test(item.name),
@@ -113,7 +113,7 @@ const systemGroups = [
 ];
 const steps = [
   {
-    title: t("Install OpenRetro"),
+    title: t("Install Lince"),
     text: t("One small installer. Updates arrive on their own."),
   },
   {
@@ -256,13 +256,13 @@ const faqs: {
   {
     q: t("Does it come with games?"),
     a: t(
-      "No. OpenRetro is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.",
+      "No. Lince is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.",
     ),
   },
   {
     q: t("Do I have to set up emulators?"),
     a: t(
-      "No. The first time you play a system, OpenRetro downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.",
+      "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.",
     ),
   },
   {
@@ -315,9 +315,9 @@ function WindowsMark({ size = 18 }: { size?: number }) {
 }
 function Brand() {
   return (
-    <a className="brand" href="#top" aria-label={t("OpenRetro home")}>
-      <img src="./openretro.svg" alt="" width="26" height="26" />
-      {"OpenRetro"}
+    <a className="brand" href="#top" aria-label={t("Lince home")}>
+      <img src="./lince.svg" alt="" width="26" height="26" />
+      {"Lince"}
     </a>
   );
 }
@@ -341,8 +341,8 @@ function DownloadButton({
       try {
         if (navigator.share)
           await navigator.share({
-            title: "OpenRetro",
-            text: t("Download OpenRetro on my PC"),
+            title: "Lince",
+            text: t("Download Lince on my PC"),
             url: SITE,
           });
         else {
@@ -394,7 +394,7 @@ function DownloadButton({
         track("file_download", {
           where,
           version: installer.version,
-          file_name: "OpenRetro-Setup.exe",
+          file_name: "Lince-Setup.exe",
         });
         onDownload();
       }}
@@ -415,7 +415,7 @@ function DownloadNote({
     return (
       <p className="download-note">
         {t(
-          "OpenRetro is a Windows app. Send yourself the link and download it on your PC.",
+          "Lince is a Windows app. Send yourself the link and download it on your PC.",
         )}
       </p>
     );
@@ -423,7 +423,7 @@ function DownloadNote({
     return (
       <p className="download-note">
         {t(
-          "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.",
+          "Lince runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.",
         )}
       </p>
     );
@@ -478,7 +478,7 @@ function AfterDownload({ onClose, url }: { onClose: () => void; url: string }) {
         <h2 id="after-title">{t("Your download started")}</h2>
         <ol className="install-steps">
           <li>
-            <b>{t("Open OpenRetro-Setup.exe")}</b>
+            <b>{t("Open Lince-Setup.exe")}</b>
             <span>{t("You'll find it in your Downloads folder.")}</span>
           </li>
           <li>
@@ -655,7 +655,7 @@ export function Website() {
               href={REPO}
               target="_blank"
               rel="noreferrer"
-              aria-label={t("OpenRetro on GitHub")}
+              aria-label={t("Lince on GitHub")}
             >
               <Github size={19} />
             </a>
@@ -679,7 +679,7 @@ export function Website() {
             <h1>{t("All your retro games in one place, ready to play.")}</h1>
             <p className="lede">
               {t(
-                "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.",
+                "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.",
               )}
             </p>
             <div className="hero-action">
@@ -845,7 +845,7 @@ export function Website() {
         </nav>
         <p>
           {t(
-            "OpenRetro doesn't include or distribute games. Game artwork belongs to its respective owners.",
+            "Lince doesn't include or distribute games. Game artwork belongs to its respective owners.",
           )}
         </p>
       </footer>

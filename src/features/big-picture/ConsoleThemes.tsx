@@ -144,7 +144,7 @@ export function ConsoleThemes({ notify }: { notify: (text: string) => void }) {
         <h3>{t("Minhas imagens")}</h3>
         <p>
           {t(
-            "Fotos e artes suas viram fundo com o mesmo movimento. O OpenRetro guarda uma cópia de cada uma.",
+            "Fotos e artes suas viram fundo com o mesmo movimento. O Lince guarda uma cópia de cada uma.",
           )}
         </p>
         <div className="console-theme-grid">

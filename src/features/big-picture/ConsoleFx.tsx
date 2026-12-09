@@ -50,7 +50,7 @@ export function BootSplash() {
         <BrandMark />
       </div>
       <div className="fx-boot-word">
-        {"OPENRETRO".split("").map((letter, index) => (
+        {"LINCE".split("").map((letter, index) => (
           <span key={index} style={{ "--i": index } as CSSProperties}>
             {letter}
           </span>

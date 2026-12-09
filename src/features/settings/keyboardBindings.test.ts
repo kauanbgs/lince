@@ -27,7 +27,7 @@ describe("keyboard layout", () => {
     expect(keyFromCode("MetaLeft")).toBeUndefined();
   });
 
-  it("keeps OpenRetro's menu and the runtime's hotkeys away from the game", () => {
+  it("keeps Lince's menu and the runtime's hotkeys away from the game", () => {
     for (const key of ["f1", "f2", "f8", "escape", "scroll_lock", "add"])
       expect(reservedReason(key)).toBeDefined();
     expect(reservedReason("space")).toBeUndefined();

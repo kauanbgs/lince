@@ -1,5 +1,5 @@
 //! Party guests' and phones' controllers for PS3 games. RPCS3 takes no remote
-//! gamepad, so OpenRetro puts its own xinput1_3.dll (`xinput-shim`) next to
+//! gamepad, so Lince puts its own xinput1_3.dll (`xinput-shim`) next to
 //! it: while a Party or phone play hosts the game, RPCS3's XInput pads 2 to 4
 //! are players J2 to J4, read from the shared memory written here. Pad 1 stays
 //! the PC's own, unless a phone plays as J1: it holds the pad while connected.
@@ -39,7 +39,7 @@ pub fn install(directory: &std::path::Path, remote: bool) -> Result<(), String> 
     Ok(())
 }
 /// RPCS3 inherits the mapping's name; without it the shim only passes through.
-pub const ENV: &str = "OPENRETRO_PARTY_PADS";
+pub const ENV: &str = "LINCE_PARTY_PADS";
 const MAGIC: u32 = 0x3150_524f;
 const SIZE: usize = 128;
 const PAGE_READWRITE: u32 = 4;
@@ -106,7 +106,7 @@ pub struct PartyPads {
 
 impl PartyPads {
     pub fn create() -> Result<Self, String> {
-        let name = format!("Local\\OpenRetroPartyPads-{}", uuid::Uuid::new_v4());
+        let name = format!("Local\\LincePartyPads-{}", uuid::Uuid::new_v4());
         let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
         let mapping = unsafe {
             let handle = CreateFileMappingW(
@@ -290,7 +290,7 @@ mod tests {
         };
         set(3, Some(held));
         let directory =
-            std::env::temp_dir().join(format!("openretro-xinput-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-xinput-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).unwrap();
         let dll = directory.join("xinput1_3.dll");
         std::fs::write(&dll, DLL).unwrap();

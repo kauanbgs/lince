@@ -185,7 +185,7 @@ export function AppearanceEditor({
       notify(
         appearanceStore.importText(text)
           ? t("Tema aplicado. Fundos em arquivo e CSS próprio vêm desligados.")
-          : t("O texto copiado não é um tema do OpenRetro."),
+          : t("O texto copiado não é um tema do Lince."),
       );
     } catch {
       notify(t("Não foi possível ler a área de transferência."));
@@ -492,7 +492,7 @@ export function AppearanceEditor({
         <Row
           title={t("Usar meu CSS")}
           hint={t(
-            "Para quem quer ir além: suas regras entram depois das do OpenRetro. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.",
+            "Para quem quer ir além: suas regras entram depois das do Lince. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.",
           )}
         >
           <label className="appearance-toggle">

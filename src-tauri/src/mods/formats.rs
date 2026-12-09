@@ -464,7 +464,7 @@ fn xdelta(patch: &[u8], source: &[u8], cancel: &AtomicBool) -> Result<Vec<u8>> {
     let header = patch[4];
     let mut at = 5;
     if header & 0x01 != 0 {
-        return Err("Este patch xdelta usa compressão secundária, que o OpenRetro ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta e importe o jogo resultante.".into());
+        return Err("Este patch xdelta usa compressão secundária, que o Lince ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta e importe o jogo resultante.".into());
     }
     if header & 0x02 != 0 {
         return Err(
@@ -516,7 +516,7 @@ fn xdelta(patch: &[u8], source: &[u8], cancel: &AtomicBool) -> Result<Vec<u8>> {
         at += 1;
         if delta != 0 {
             return Err(
-                "Este patch xdelta usa compressão secundária, que o OpenRetro ainda não aplica."
+                "Este patch xdelta usa compressão secundária, que o Lince ainda não aplica."
                     .into(),
             );
         }

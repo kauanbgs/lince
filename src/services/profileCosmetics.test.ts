@@ -30,7 +30,7 @@ describe("profile looks", () => {
   });
   it("links to the website", () => {
     expect(profileUrl("kauanbgs")).toBe(
-      "https://www.openretro.com.br/profile/kauanbgs",
+      "https://www.lincee.site/profile/kauanbgs",
     );
   });
 });

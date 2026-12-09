@@ -1,6 +1,6 @@
 //! Why a runtime session failed, read from the runtime's own log and exit
 //! code, in words a player can act on. Each session writes `logs/runtime.log`
-//! in OpenRetro's data folder; the one before is kept as `runtime-previous.log`.
+//! in Lince's data folder; the one before is kept as `runtime-previous.log`.
 //!
 //! OpenGL is the runtime's video driver. A PC whose graphics driver offers no
 //! usable OpenGL, like Windows' basic display driver with its software
@@ -128,7 +128,7 @@ pub fn explain(conn: &Connection, log: &Path, code: Option<i32>, fallback: Strin
         Failure::Video if driver == OPENGL => match set_video_driver(conn, DIRECT3D11) {
             Ok(()) => {
                 log::warn!("OpenGL failed in the runtime; switching to Direct3D 11");
-                format!("{VIDEO_FALLBACK}: O vídeo deste PC não funcionou com OpenGL. O OpenRetro vai usar Direct3D 11 a partir de agora.")
+                format!("{VIDEO_FALLBACK}: O vídeo deste PC não funcionou com OpenGL. O Lince vai usar Direct3D 11 a partir de agora.")
             }
             Err(_) => fallback,
         },
@@ -212,7 +212,7 @@ mod tests {
         conn.execute_batch("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             .unwrap();
         let dir =
-            std::env::temp_dir().join(format!("openretro-diagnosis-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-diagnosis-{}", uuid::Uuid::new_v4()));
         let log = session_log(&dir).unwrap();
         std::fs::write(&log, "[Video] Cannot open video driver. Exiting...\n").unwrap();
         assert_eq!(video_driver(&conn), OPENGL);
@@ -235,7 +235,7 @@ mod tests {
         conn.execute_batch("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             .unwrap();
         let dir =
-            std::env::temp_dir().join(format!("openretro-diagnosis-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-diagnosis-{}", uuid::Uuid::new_v4()));
         let log = session_log(&dir).unwrap();
         std::fs::write(&log, "[Video] Cannot open video driver. Exiting...\n").unwrap();
         let message = explain(&conn, &log, Some(1), "falhou".into());

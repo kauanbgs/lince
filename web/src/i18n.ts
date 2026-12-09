@@ -6,7 +6,7 @@ import {
 import { pt, es } from "./translations";
 export { languages } from "../../shared/languages";
 
-const STORAGE_KEY = "openretro-web-language";
+const STORAGE_KEY = "lince-web-language";
 function saved(): Language | "system" {
   const query = new URLSearchParams(location.search).get("lang");
   if (isLanguage(query) || query === "system") return query;
@@ -51,12 +51,12 @@ export function setLanguage(next: Language | "system") {
 }
 
 document.documentElement.lang = language;
-document.title = t("OpenRetro: free retro game launcher for Windows and Linux");
+document.title = t("Lince: free retro game launcher for Windows and Linux");
 document
   .querySelector('meta[name="description"]')
   ?.setAttribute(
     "content",
     t(
-      "OpenRetro is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.",
+      "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.",
     ),
   );

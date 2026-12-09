@@ -1,6 +1,6 @@
-//! Linux counterpart of capture.rs: copies OpenRetro's window (or the game
+//! Linux counterpart of capture.rs: copies Lince's window (or the game
 //! embedded in it) through X11 and streams it while the runtime shares no
-//! frames: OpenRetro's own screens between games, and RPCS3.
+//! frames: Lince's own screens between games, and RPCS3.
 use std::{
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},

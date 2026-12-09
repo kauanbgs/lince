@@ -127,7 +127,7 @@ function rounded(
 
 function alpha(color: string, value: number) {
   const hex = color.replace("#", "");
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return `rgba(18, 172, 226, ${value})`;
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return `rgba(240, 180, 76, ${value})`;
   const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${value})`;
 }
@@ -177,7 +177,7 @@ export function paintWaiting(
   const bg = color("--bg", "#080808"),
     text = color("--text", "#f3f3f3"),
     muted = color("--muted", "#a1a1a1"),
-    accent = color("--accent", "#12ace2");
+    accent = color("--accent", "#f0b44c");
   const W = WAITING_WIDTH,
     H = WAITING_HEIGHT;
   // A slow breath, one cycle every three seconds.
@@ -198,7 +198,7 @@ export function paintWaiting(
   paint.fill();
   paint.fillStyle = muted;
   paint.font = `700 20px ${FONT}`;
-  paint.fillText("OpenRetro Party", 72, 59);
+  paint.fillText("Lince Party", 72, 59);
 
   // The host's icon in the middle, with rings that grow and fade.
   const cx = W / 2,

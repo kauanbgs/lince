@@ -1,6 +1,6 @@
 // The looks a player can give their profile, like a Steam profile: a theme
 // (the accent colours).
-// Drawn by shared/profileCosmetics.css, in the app and on openretro.com.br.
+// Drawn by shared/profileCosmetics.css, in the app and on lincee.site.
 //
 // The ids are stored by the server (party-server/cloudflare/social/profile.mjs);
 // src/services/profileCosmetics.test.ts keeps both lists identical. An id
@@ -19,7 +19,7 @@ export const PROFILE_THEMES: Cosmetic[] = [
   {
     id: "classic",
     label: { "pt-BR": "Clássico", en: "Classic", es: "Clásico" },
-    swatch: ["#151833", "#7c5cff"],
+    swatch: ["#000000", "#f0b44c"],
   },
   {
     id: "midnight",
@@ -83,6 +83,6 @@ export function safeLook(
 /** Same rules as the server's chosenUsername. */
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
 export const BIO_LIMIT = 200;
-export const PROFILE_ORIGIN = "https://www.openretro.com.br";
+export const PROFILE_ORIGIN = "https://www.lincee.site";
 export const profileUrl = (username: string) =>
   `${PROFILE_ORIGIN}/profile/${encodeURIComponent(username)}`;

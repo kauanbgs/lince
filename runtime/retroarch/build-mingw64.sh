@@ -5,15 +5,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$SCRIPT_DIR/upstream.env"
 
-CACHE_ROOT="${OPENRETRO_RUNTIME_CACHE:-$PROJECT_ROOT/.cache/openretro-runtime}"
+CACHE_ROOT="${LINCE_RUNTIME_CACHE:-$PROJECT_ROOT/.cache/lince-runtime}"
 SOURCE_DIR="$CACHE_ROOT/RetroArch"
 AUTOCONFIG_DIR="$CACHE_ROOT/retroarch-joypad-autoconfig"
-OUTPUT_ROOT="${OPENRETRO_RUNTIME_OUTPUT:-$PROJECT_ROOT/src-tauri/resources/runtime/retroarch}"
-DIST_ROOT="${OPENRETRO_RUNTIME_DIST:-$PROJECT_ROOT/dist-runtime}"
+OUTPUT_ROOT="${LINCE_RUNTIME_OUTPUT:-$PROJECT_ROOT/src-tauri/resources/runtime/retroarch}"
+DIST_ROOT="${LINCE_RUNTIME_DIST:-$PROJECT_ROOT/dist-runtime}"
 SOURCE_STAGE="$CACHE_ROOT/source-package"
 # Incremental builds reuse the previous objects and configure run. Releases
 # leave it unset so every package is built from a clean tree.
-INCREMENTAL="${OPENRETRO_RUNTIME_INCREMENTAL:-0}"
+INCREMENTAL="${LINCE_RUNTIME_INCREMENTAL:-0}"
 
 for command in git make gcc strip ntldd sha256sum tar; do
   command -v "$command" >/dev/null 2>&1 || {
@@ -54,7 +54,7 @@ PATCH_STAMP="$(cat "${PATCH_FILES[@]}" | sha256sum | cut -d' ' -f1)"
 NEEDS_PATCHES=1
 if [[ "$INCREMENTAL" == 1 && -d "$SOURCE_DIR/.git" \
    && "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$RETROARCH_COMMIT" \
-   && "$(cat "$SOURCE_DIR/.openretro-patches" 2>/dev/null)" == "$PATCH_STAMP" ]]; then
+   && "$(cat "$SOURCE_DIR/.lince-patches" 2>/dev/null)" == "$PATCH_STAMP" ]]; then
   NEEDS_PATCHES=0
 elif [[ -d "$SOURCE_DIR/.git" ]]; then
   for ((i=${#PATCH_FILES[@]}-1; i>=0; i--)); do
@@ -70,7 +70,7 @@ if [[ "$NEEDS_PATCHES" == 1 ]]; then
   for patch in "${PATCH_FILES[@]}"; do
     git -C "$SOURCE_DIR" apply --whitespace=nowarn "$patch"
   done
-  echo "$PATCH_STAMP" > "$SOURCE_DIR/.openretro-patches"
+  echo "$PATCH_STAMP" > "$SOURCE_DIR/.lince-patches"
 fi
 
 # Exercise the same input reducer compiled into the runtime.
@@ -98,8 +98,8 @@ if [[ "$INCREMENTAL" != 1 ]]; then
 fi
 # Rerunning configure regenerates config.h, which every file includes, so an
 # incremental build only reconfigures when the flags or compilers changed.
-if [[ "$INCREMENTAL" != 1 || ! -f config.mk || "$(cat .openretro-configure 2>/dev/null)" != "$CONFIGURE_STAMP" ]]; then
-  rm -f config.mk config.log .openretro-configure
+if [[ "$INCREMENTAL" != 1 || ! -f config.mk || "$(cat .lince-configure 2>/dev/null)" != "$CONFIGURE_STAMP" ]]; then
+  rm -f config.mk config.log .lince-configure
   env "${COMPILERS[@]}" \
   CFLAGS="-Os -DNDEBUG -ffunction-sections -fdata-sections" \
   CXXFLAGS="-Os -DNDEBUG -ffunction-sections -fdata-sections" \
@@ -107,12 +107,12 @@ if [[ "$INCREMENTAL" != 1 || ! -f config.mk || "$(cat .openretro-configure 2>/de
     ./configure "${CONFIGURE_FLAGS[@]}"
   # configure only enables the stdin command interface when it finds fcntl(),
   # which MinGW lacks, so it silently drops it. The Windows implementation reads
-  # the pipe with PeekNamedPipe and needs no fcntl. OpenRetro's in-game menu
+  # the pipe with PeekNamedPipe and needs no fcntl. Lince's in-game menu
   # (pause, states, screenshots, quit) depends on it, so force it on and fail
   # loudly if that ever stops working.
   sed -i 's/^HAVE_STDIN_CMD = 0$/HAVE_STDIN_CMD = 1/' config.mk
   sed -i 's|^/\* #undef HAVE_STDIN_CMD \*/$|#define HAVE_STDIN_CMD 1|' config.h
-  echo "$CONFIGURE_STAMP" > .openretro-configure
+  echo "$CONFIGURE_STAMP" > .lince-configure
 fi
 grep -q '^HAVE_STDIN_CMD = 1$' config.mk && grep -q '^#define HAVE_STDIN_CMD 1$' config.h || {
   echo "The runtime must be built with stdin commands enabled." >&2
@@ -133,7 +133,7 @@ if [[ -f "$AUTOCONFIG_DIR/COPYING" ]]; then
 fi
 
 cat > "$OUTPUT_ROOT/DEPENDENCIES.txt" <<'EOF'
-OpenRetro Runtime dynamic dependencies
+Lince Runtime dynamic dependencies
 
 Windows system DLLs are supplied by the operating system and are not copied.
 The entries below are the MSYS2 packages that supplied copied DLLs. Package
@@ -165,7 +165,7 @@ while IFS= read -r dependency; do
 # The C locale keeps sort from failing on non-ASCII project paths.
 done < <(ntldd -R "$SOURCE_DIR/retroarch.exe" | awk '/=>/ { print $3 }' | LC_ALL=C sort -u)
 
-# SDL2 is required both by RetroArch and by OpenRetro's Guide-button listener.
+# SDL2 is required both by RetroArch and by Lince's Guide-button listener.
 if [[ -f /mingw64/bin/SDL2.dll ]]; then
   cp -f /mingw64/bin/SDL2.dll "$OUTPUT_ROOT/SDL2.dll"
 fi
@@ -197,8 +197,8 @@ fi
 binary_sha="$(sha256sum "$OUTPUT_ROOT/retroarch.exe" | awk '{print $1}')"
 cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 {
-  "kind": "openretro-minimal",
-  "runtimeRevision": $OPENRETRO_RUNTIME_REVISION,
+  "kind": "lince-minimal",
+  "runtimeRevision": $LINCE_RUNTIME_REVISION,
   "retroarchVersion": "$RETROARCH_VERSION",
   "retroarchCommit": "$RETROARCH_COMMIT",
   "autoconfigCommit": "$AUTOCONFIG_COMMIT",
@@ -210,15 +210,15 @@ cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 EOF
 
 cat > "$OUTPUT_ROOT/SOURCE.md" <<EOF
-# OpenRetro Runtime source
+# Lince Runtime source
 
 This package contains a minimal build of RetroArch $RETROARCH_VERSION under
 GPL-3.0-or-later. The exact corresponding source is commit
 $RETROARCH_COMMIT from $RETROARCH_REPOSITORY.
 
 The build recipe, pinned dependencies and configuration are distributed in the
-runtime/retroarch directory of OpenRetro. The feature set is selected by
-configure-flags.txt; the build-only fixes in openretro-build/patches are
+runtime/retroarch directory of Lince. The feature set is selected by
+configure-flags.txt; the build-only fixes in lince-build/patches are
 applied to the upstream source before compiling.
 
 The controller profiles come from commit $AUTOCONFIG_COMMIT of
@@ -231,21 +231,21 @@ EOF
 # Append the recipe to the upstream archive instead of extracting it: MSYS2 tar
 # cannot recreate the macOS framework symlinks shipped in the RetroArch tree.
 rm -rf "$SOURCE_STAGE"
-mkdir -p "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build"
+mkdir -p "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build"
 git -C "$SOURCE_DIR" archive --format=tar --prefix="RetroArch-$RETROARCH_VERSION/" \
   -o "$SOURCE_STAGE/source.tar" "$RETROARCH_COMMIT"
 cp "$SCRIPT_DIR"/{build-mingw64.sh,configure-flags.txt,retroarch.cfg,upstream.env} \
-  "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build/"
-cp -R "$SCRIPT_DIR/tests" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build/"
-cp -R "$SCRIPT_DIR/patches" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build/"
-tar -rf "$SOURCE_STAGE/source.tar" -C "$SOURCE_STAGE" "RetroArch-$RETROARCH_VERSION/openretro-build"
+  "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build/"
+cp -R "$SCRIPT_DIR/tests" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build/"
+cp -R "$SCRIPT_DIR/patches" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build/"
+tar -rf "$SOURCE_STAGE/source.tar" -C "$SOURCE_STAGE" "RetroArch-$RETROARCH_VERSION/lince-build"
 gzip -9 -c "$SOURCE_STAGE/source.tar" \
-  > "$DIST_ROOT/openretro-runtime-source-$RETROARCH_VERSION-r$OPENRETRO_RUNTIME_REVISION.tar.gz"
+  > "$DIST_ROOT/lince-runtime-source-$RETROARCH_VERSION-r$LINCE_RUNTIME_REVISION.tar.gz"
 
 powershell.exe -NoLogo -NoProfile -Command \
-  "Compress-Archive -Path '$(cygpath -w "$OUTPUT_ROOT")\\*' -DestinationPath '$(cygpath -w "$DIST_ROOT/openretro-runtime-windows-x86_64.zip")' -Force"
+  "Compress-Archive -Path '$(cygpath -w "$OUTPUT_ROOT")\\*' -DestinationPath '$(cygpath -w "$DIST_ROOT/lince-runtime-windows-x86_64.zip")' -Force"
 
 size_bytes="$(du -sb "$OUTPUT_ROOT" | awk '{print $1}')"
-echo "OpenRetro Runtime ready: $OUTPUT_ROOT ($((size_bytes / 1024 / 1024)) MB)"
-echo "Binary package: $DIST_ROOT/openretro-runtime-windows-x86_64.zip"
-echo "Source package: $DIST_ROOT/openretro-runtime-source-$RETROARCH_VERSION-r$OPENRETRO_RUNTIME_REVISION.tar.gz"
+echo "Lince Runtime ready: $OUTPUT_ROOT ($((size_bytes / 1024 / 1024)) MB)"
+echo "Binary package: $DIST_ROOT/lince-runtime-windows-x86_64.zip"
+echo "Source package: $DIST_ROOT/lince-runtime-source-$RETROARCH_VERSION-r$LINCE_RUNTIME_REVISION.tar.gz"

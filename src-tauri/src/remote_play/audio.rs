@@ -58,7 +58,7 @@ struct Mapping {
 }
 impl Mapping {
     fn open(pid: u32) -> Option<Self> {
-        let shared = View::open("OpenRetroAudio", pid, HEADER + RING_BYTES, false)?;
+        let shared = View::open("LinceAudio", pid, HEADER + RING_BYTES, false)?;
         let view = shared.as_ptr() as *const u8;
         Some(Self {
             _shared: shared,
@@ -200,7 +200,7 @@ mod tests {
                         size: usize,
                     ) -> *mut c_void;
                 }
-                let name: Vec<u16> = format!("Local\\OpenRetroAudio-{pid}")
+                let name: Vec<u16> = format!("Local\\LinceAudio-{pid}")
                     .encode_utf16()
                     .chain(Some(0))
                     .collect();
@@ -219,7 +219,7 @@ mod tests {
             }
             #[cfg(not(windows))]
             unsafe {
-                let name = std::ffi::CString::new(format!("/OpenRetroAudio-{pid}")).unwrap();
+                let name = std::ffi::CString::new(format!("/LinceAudio-{pid}")).unwrap();
                 let fd = libc::shm_open(name.as_ptr(), libc::O_RDWR | libc::O_CREAT, 0o600);
                 assert!(fd >= 0);
                 assert_eq!(libc::ftruncate(fd, size as libc::off_t), 0);

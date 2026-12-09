@@ -1,9 +1,9 @@
-# OpenRetro Runtime
+# Lince Runtime
 
-OpenRetro Runtime is a downstream, minimal build of RetroArch used only as the
+Lince Runtime is a downstream, minimal build of RetroArch used only as the
 native Libretro host. It is launched as a private child process; every visible
-screen, download, update, profile and in-game action belongs to OpenRetro.
-On Windows, its native video window is reparented into the main OpenRetro HWND,
+screen, download, update, profile and in-game action belongs to Lince.
+On Windows, its native video window is reparented into the main Lince HWND,
 resized to the client area and removed from the taskbar. Keeping the runtime in
 a child process preserves crash isolation without exposing a second app window.
 
@@ -12,17 +12,17 @@ a child process preserves crash isolation without exposing a second app window.
 The runtime keeps dynamic Libretro core loading, configuration files, D3D11,
 OpenGL and Vulkan hardware contexts, SDL2 and Windows controller input, WASAPI
 and XAudio, threading, ZIP/7z/CHD support, save data, save states, screenshots
-and the command channel used by OpenRetro's in-game menu. Networking is built
-only for direct-IP netplay: OpenRetro starts it with `--host` or `--connect`,
+and the command channel used by Lince's in-game menu. Networking is built
+only for direct-IP netplay: Lince starts it with `--host` or `--connect`,
 turns off lobby announcements and relay servers, and lets the host open its
 port through UPnP. The remote gamepad is built so phone play can relay each
-phone's buttons; OpenRetro's patches bind it to loopback and make it read every
+phone's buttons; Lince's patches bind it to loopback and make it read every
 queued packet. On Windows another patch publishes frames in shared memory
-named after the runtime's process, which OpenRetro streams to phones: every
-software frame from the core, and, while OpenRetro marks a phone as watching,
+named after the runtime's process, which Lince streams to phones: every
+software frame from the core, and, while Lince marks a phone as watching,
 an asynchronous readback of GPU-drawn frames. Game-only stereo PCM is also
 published through a process-specific shared-memory ring, after DSP and
-resampling; OpenRetro never needs to record the Windows output device. The
+resampling; Lince never needs to record the Windows output device. The
 build has no SSL or LAN discovery.
 
 It excludes the RetroArch menu drivers, widgets, database, playlists, online
@@ -49,7 +49,7 @@ from the pin. The resulting package contains:
 - `retroarch.exe`, its required non-system DLLs and a minimal base config.
 
 The release workflow also uploads the binary runtime ZIP and the complete
-corresponding RetroArch source archive to the OpenRetro GitHub release.
+corresponding RetroArch source archive to the Lince GitHub release.
 
 ## Build on Windows
 
@@ -64,7 +64,7 @@ pacman -S --needed git make base-devel \
   mingw-w64-x86_64-ntldd
 ```
 
-From PowerShell in the OpenRetro repository:
+From PowerShell in the Lince repository:
 
 ```powershell
 npm run build:runtime
@@ -82,14 +82,14 @@ objects and only reruns `configure` when `configure-flags.txt` changes, so a
 rebuild without source changes takes seconds. Release packages always use the
 clean `npm run build:runtime`.
 
-The runtime must be built with the stdin command interface: OpenRetro pauses,
+The runtime must be built with the stdin command interface: Lince pauses,
 saves states, takes screenshots, resets and quits through it. MinGW's
 `configure` drops it because `fcntl()` is missing, so the build forces it on
 and fails if it is absent.
 
 For development only, `npm run prepare:runtime:official` prepares the trimmed
 official distribution. Release builds reject that fallback and require a
-manifest whose kind is `openretro-minimal`.
+manifest whose kind is `lince-minimal`.
 
 ## Build on Linux
 
@@ -108,8 +108,8 @@ npm run build:runtime:linux
 ```
 
 The package goes to `src-tauri/resources/runtime/retroarch`; the archives are
-`dist-runtime/openretro-runtime-linux-<arch>.tar.gz` and
-`dist-runtime/openretro-runtime-source-linux-<version>-r<revision>.tar.gz`.
+`dist-runtime/lince-runtime-linux-<arch>.tar.gz` and
+`dist-runtime/lince-runtime-source-linux-<version>-r<revision>.tar.gz`.
 `npm run build:runtime:linux:dev` reuses the previous checkout and objects.
 
 ## Updating upstream
@@ -139,7 +139,7 @@ without a recipe change, bump the `runtime-v1` cache-key prefix in the action.
 4. Build the runtime and test every supported platform, controllers, save/load,
    screenshots, pause/resume and clean exit on a fresh Windows account.
 5. Compare the runtime manifest, package size and dependency licenses.
-6. Increase `OPENRETRO_RUNTIME_REVISION` whenever the flags or packaging change.
+6. Increase `LINCE_RUNTIME_REVISION` whenever the flags or packaging change.
 
 Keep downstream source changes small. If a source patch becomes necessary, put
 it under `runtime/retroarch/patches`, apply it after commit verification and

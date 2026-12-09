@@ -15,6 +15,7 @@ mod metadata;
 mod models;
 mod mods;
 mod profiles;
+mod rebrand;
 mod recommendations;
 mod remote_play;
 mod tailscale;
@@ -22,14 +23,15 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Games play inside OpenRetro's window by making the emulator's X11 window
-    // a child of it, which Wayland does not allow. On Wayland desktops OpenRetro
+    // Games play inside Lince's window by making the emulator's X11 window
+    // a child of it, which Wayland does not allow. On Wayland desktops Lince
     // and its emulators run through XWayland instead. GDK_BACKEND set by the
     // player still wins.
     #[cfg(target_os = "linux")]
     if std::env::var_os("GDK_BACKEND").is_none() {
         std::env::set_var("GDK_BACKEND", "x11");
     }
+    rebrand::migrate_app_folders();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
@@ -50,7 +52,8 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let db = database::initialize(&dir.join("openretro.sqlite"))
+            rebrand::migrate_database(&dir);
+            let db = database::initialize(&dir.join("lince.sqlite"))
                 .map_err(std::io::Error::other)?;
             profiles::retire_players(&dir);
             commands::sync_runtime_platforms(&db).map_err(std::io::Error::other)?;
@@ -79,15 +82,18 @@ pub fn run() {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
                     if let Err(message) = commands::ensure_runtime(&handle) {
-                        log::error!("OpenRetro Runtime could not be prepared: {message}");
+                        log::error!("Lince Runtime could not be prepared: {message}");
                     }
                 });
             }
             downloads::finish_interrupted(app.handle());
+            std::thread::spawn(autostart::migrate_legacy);
+            #[cfg(windows)]
+            std::thread::spawn(rebrand::remove_legacy_install);
             #[cfg(target_os = "linux")]
             remote_play::shared_memory::forget_stale();
             log::info!(
-                "OpenRetro initialized; network downloads: {}",
+                "Lince initialized; network downloads: {}",
                 downloads::NETWORK_DOWNLOADS_ENABLED
             );
             Ok(())
@@ -231,5 +237,5 @@ pub fn run() {
             mods::mods_remove_source
         ])
         .run(tauri::generate_context!())
-        .expect("OpenRetro failed to start");
+        .expect("Lince failed to start");
 }

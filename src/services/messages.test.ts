@@ -204,7 +204,7 @@ describe("messages store", () => {
     unwatch();
     unread = 1;
     window.dispatchEvent(
-      new CustomEvent("openretro-message", { detail: "ana" }),
+      new CustomEvent("lince-message", { detail: "ana" }),
     );
     await flush();
     expect(notify).toHaveBeenCalledWith("Nova mensagem de Ana");

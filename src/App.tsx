@@ -446,10 +446,10 @@ export function App() {
         <Download size={28} />
         <strong>
           {updates.version
-            ? t("Atualizando o OpenRetro para {version}", {
+            ? t("Atualizando o Lince para {version}", {
                 version: updates.version,
               })
-            : t("Atualizando o OpenRetro")}
+            : t("Atualizando o Lince")}
         </strong>
         <span>{t("O app reabre sozinho em alguns segundos.")}</span>
       </div>
@@ -678,7 +678,7 @@ export function App() {
             !selected &&
             page === "Home" ? (
             <span className="header-brand">
-              <BrandMark /> {t("OpenRetro")}
+              <BrandMark /> {t("Lince")}
             </span>
           ) : (
             <h1>
@@ -940,8 +940,8 @@ export function App() {
             <button onClick={() => setOnboarding(true)}>
               {t("Ver como jogar")}
             </button>
-            <a href="https://openretro.com.br" target="_blank" rel="noreferrer">
-              {t("Baixe o OpenRetro para Windows")}
+            <a href="https://lincee.site" target="_blank" rel="noreferrer">
+              {t("Baixe o Lince para Windows")}
             </a>
           </span>
         </footer>
@@ -961,7 +961,7 @@ export function App() {
             onClick={() => setChangelog(true)}
             title={t("Ver as novidades desta versão")}
           >
-            OpenRetro v{appVersion}
+            Lince v{appVersion}
             {isDesktop ? "" : t(" · prévia no navegador")}
           </button>
         </footer>
@@ -1053,7 +1053,7 @@ export function App() {
         </Suspense>
       )}
       {help && (
-        <Modal title={t("Sobre o OpenRetro")} onClose={() => setHelp(false)}>
+        <Modal title={t("Sobre o Lince")} onClose={() => setHelp(false)}>
           <p>
             {t(
               "Organize sua biblioteca, descubra jogos e gerencie seus emuladores. O runtime integrado configura os consoles compatíveis ao jogar. Jogos e BIOS não estão incluídos.",

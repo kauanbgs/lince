@@ -14,7 +14,7 @@ function publicProfiles(): Plugin {
   let outDir = "dist",
     building = false;
   return {
-    name: "openretro-public-profiles",
+    name: "lince-public-profiles",
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
       building = config.command === "build";

@@ -1,6 +1,6 @@
 //! Translations and ROM hacks as variants of a game in the library.
 //!
-//! A variant is a patched copy that OpenRetro writes to its own data folder;
+//! A variant is a patched copy that Lince writes to its own data folder;
 //! the original file is only ever read. Variants belong to their library item,
 //! so the library shows one game with versions to choose from, and Play starts
 //! whichever version is selected. A copy is registered only after it was
@@ -32,7 +32,7 @@ use std::{
 use tauri::{Emitter, Manager};
 use tokio_util::sync::CancellationToken;
 
-pub const BUNDLED_SOURCE: &str = "openretro";
+pub const BUNDLED_SOURCE: &str = "lince";
 /// Larger downloads are not patches; the bundled catalog's largest is 4 MB.
 const MAX_DOWNLOAD_BYTES: u64 = 512 * 1024 * 1024;
 const PLAZA_KEY: &str = "romhackplaza_api_key";
@@ -179,7 +179,7 @@ fn unpatchable(path: &Path, platform: &str, size: u64) -> Option<String> {
         return Some("O jogo está num formato compactado; patches precisam do arquivo original sem compressão.".into());
     }
     if size > formats::MAX_OUTPUT_BYTES {
-        return Some("O jogo é grande demais para receber patches no OpenRetro.".into());
+        return Some("O jogo é grande demais para receber patches no Lince.".into());
     }
     None
 }
@@ -632,7 +632,7 @@ pub async fn mods_search_plaza(
         Ok(found
             .into_iter()
             // A console Romhack Plaza names differently stays listed; one it
-            // names as another OpenRetro console does not.
+            // names as another Lince console does not.
             .filter(|f| {
                 f.entry.game.platform_id == platform_id
                     || romhackplaza::platform_id(&f.entry.game.platform_id).is_none()

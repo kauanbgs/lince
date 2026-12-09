@@ -245,7 +245,7 @@ export function ProfileCustomization({
       <label className="pc-field">
         <span>{t("Endereço do perfil público")}</span>
         <span className="pc-address">
-          <span aria-hidden="true">openretro.com.br/profile/</span>
+          <span aria-hidden="true">lincee.site/profile/</span>
           <input
             value={draft.username}
             maxLength={20}

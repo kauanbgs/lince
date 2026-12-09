@@ -60,7 +60,7 @@ fn retroarch_core(
     platform: &str,
 ) -> Result<std::path::PathBuf> {
     let name = core_file(platform)
-        .ok_or("This console is not supported by OpenRetro's managed RetroArch runtime.")?;
+        .ok_or("This console is not supported by Lince's managed RetroArch runtime.")?;
     let name = name.as_str();
     let managed = app
         .path()
@@ -180,7 +180,7 @@ pub fn select_emulator(
             .or_else(|| compatible.first())
     }
     .cloned()
-    .ok_or_else(|| "O OpenRetro ainda não roda jogos deste console.".into())
+    .ok_or_else(|| "O Lince ainda não roda jogos deste console.".into())
 }
 /// Consoles whose core cannot load a save state while booting.
 pub fn boots_without_states(platform: &str) -> bool {
@@ -192,7 +192,7 @@ pub fn is_managed_runtime(
 ) -> bool {
     (emulator.id == "openretro-retroarch"
         || emulator.name.eq_ignore_ascii_case("RetroArch")
-        || emulator.name.eq_ignore_ascii_case("OpenRetro Runtime"))
+        || emulator.name.eq_ignore_ascii_case("Lince Runtime"))
         && entry.item.runtime_args.is_empty()
 }
 
@@ -245,7 +245,7 @@ pub async fn launch_game(
  // PS3 games install their emulator, system software and disc keys on first use.
  let ps3=emulator.id=="openretro-rpcs3";
  let managed_retroarch=is_managed_runtime(&emulator,&entry);
- // Switch emulators are the player's own, but play inside OpenRetro's window
+ // Switch emulators are the player's own, but play inside Lince's window
  // like RPCS3, so a Party or phone can see, hear and control them.
  let switch=entry.item.platform_id=="switch" && !managed_retroarch;
  let hosted=ps3 || switch;
@@ -298,9 +298,9 @@ pub async fn launch_game(
     }
  } else { None };
  let bios=entry.item.bios_path.as_ref().map(|p|filesystem::canonical_file(p)).transpose()?;
- if slot.is_some() && !managed_retroarch { return Err("Estados salvos só podem ser abertos pelo OpenRetro Runtime.".into()); }
+ if slot.is_some() && !managed_retroarch { return Err("Estados salvos só podem ser abertos pelo Lince Runtime.".into()); }
  if let Some(netplay)=&netplay {
-    if !managed_retroarch { return Err("O jogo online só funciona no OpenRetro Runtime.".into()); }
+    if !managed_retroarch { return Err("O jogo online só funciona no Lince Runtime.".into()); }
     netplay.validate(&entry.item.platform_id)?;
     netplay.check_host()?;
     // Players who join receive the host's state, so they never load or save their own.
@@ -352,7 +352,7 @@ pub async fn launch_game(
     }
     let log=diagnosis::session_log(&data)?;
     // The log file comes first: verbose logging without one opens a console
-    // window, which OpenRetro would take for the game window.
+    // window, which Lince would take for the game window.
     args.extend([format!("--log-file={}",log.display()),"-v".into()]);
     runtime_log=Some(log);
     if let Some(netplay)=&netplay {
@@ -403,7 +403,7 @@ pub async fn launch_game(
  command.args(&args).stdin(if managed_retroarch { std::process::Stdio::piped() } else { std::process::Stdio::inherit() }).current_dir(executable.parent().ok_or("Invalid emulator directory")?);
  // With output connected, the runtime never opens a console of its own.
  if managed_retroarch { command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()); }
- // RPCS3 keeps every core busy, so it gets the CPU before OpenRetro and other
+ // RPCS3 keeps every core busy, so it gets the CPU before Lince and other
  // apps. Above normal, not high: audio and input elsewhere keep their turn.
  #[cfg(windows)]
  if ps3 { use std::os::windows::process::CommandExt; command.creation_flags(0x00008000); } // ABOVE_NORMAL_PRIORITY_CLASS
@@ -411,15 +411,15 @@ pub async fn launch_game(
  if let Some(pads)=&party_pads { command.env(crate::remote_play::xinput::ENV,&pads.name); }
  // Some yuzu builds ask Windows for administrator rights in their manifest,
  // which a normal app cannot grant (error 740); an emulator needs none to
- // play, and an elevated window could not be embedded in OpenRetro anyway.
+ // play, and an elevated window could not be embedded in Lince anyway.
  #[cfg(windows)]
  if switch { command.env("__COMPAT_LAYER","RunAsInvoker"); }
- // OpenRetro holds the game inside its X11 window (XWayland on Wayland
+ // Lince holds the game inside its X11 window (XWayland on Wayland
  // desktops), so the emulators it embeds must open X11 windows too.
  #[cfg(target_os = "linux")]
  if ps3 { command.envs(rpcs3::environment(&rpcs3::directory(&app)?)).current_dir(rpcs3::directory(&app)?); }
  // RPCS3 and Switch emulators share no sound: with listeners possible, they play into an output of
- // their own that OpenRetro records for them (and passes on to the speakers).
+ // their own that Lince records for them (and passes on to the speakers).
  #[cfg(target_os = "linux")]
  let _game_sink=if hosted && remote_players { crate::remote_play::process_audio::GameSink::create() } else { None };
  #[cfg(target_os = "linux")]
@@ -427,9 +427,9 @@ pub async fn launch_game(
  #[cfg(target_os = "linux")]
  if managed_retroarch || hosted { command.env_remove("WAYLAND_DISPLAY").env("SDL_VIDEODRIVER","x11").env("QT_QPA_PLATFORM","xcb"); }
  let child=managed_process::ManagedChild::spawn(&mut command);
- let mut child=match child { Ok(c)=>c,Err(e)=>{ db.0.lock().map_err(error)?.execute("DELETE FROM play_sessions WHERE id=?1",[&session]).map_err(error)?; if e.raw_os_error()==Some(740) { return Err("O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque \"Executar este programa como administrador\". Um emulador elevado também não abre dentro do OpenRetro.".into()); } return Err(format!("The emulator could not be started: {e}. Check its permissions and configuration.")); } };
+ let mut child=match child { Ok(c)=>c,Err(e)=>{ db.0.lock().map_err(error)?.execute("DELETE FROM play_sessions WHERE id=?1",[&session]).map_err(error)?; if e.raw_os_error()==Some(740) { return Err("O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque \"Executar este programa como administrador\". Um emulador elevado também não abre dentro do Lince.".into()); } return Err(format!("The emulator could not be started: {e}. Check its permissions and configuration.")); } };
  if let Some(runtime_session)=&runtime_session {
-    // Both play inside OpenRetro's window; only the runtime takes commands.
+    // Both play inside Lince's window; only the runtime takes commands.
     let attached=if hosted { runtime_session.host(child.id()) } else if let Some(stdin)=child.stdin.take() { runtime_session.attach(stdin,child.id(),&executable) } else { Ok(()) };
     if let Err(message)=attached {
       let code=match child.try_wait() { Ok(Some(status))=>status.code(), _=>{ let _=child.kill(); child.wait().ok().and_then(|status|status.code()) } };
@@ -476,7 +476,7 @@ pub async fn launch_game(
           Err(message)=>{ autosaved=Instant::now(); log::warn!("Autosave skipped: {message}"); }
        }
     }
-    // The runtime can recreate its window or lose its place; keep the game inside OpenRetro.
+    // The runtime can recreate its window or lose its place; keep the game inside Lince.
     if managed_retroarch && checked.elapsed()>=Duration::from_millis(500) {
        if let Some(session)=&runtime_session { session.keep_embedded(child.id()); }
        checked=Instant::now();

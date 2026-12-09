@@ -1,4 +1,4 @@
-name: Prepare OpenRetro Runtime
+name: Prepare Lince Runtime
 description: Reuse an exactly matching runtime and its source archive, or build them cleanly.
 outputs:
   cache-hit:
@@ -33,7 +33,7 @@ runs:
           mingw-w64-x86_64-vulkan-headers
           mingw-w64-x86_64-vulkan-loader
           mingw-w64-x86_64-ntldd
-    - name: Build minimal OpenRetro Runtime on cache miss
+    - name: Build minimal Lince Runtime on cache miss
       if: steps.cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash ./runtime/retroarch/build-mingw64.sh
@@ -46,4 +46,4 @@ runs:
         RUNTIME_CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
         $result = if ($env:RUNTIME_CACHE_HIT -eq 'true') { 'Reused the exact runtime package; MSYS2 setup and compilation were skipped.' } else { 'Built a clean runtime package; later runs can reuse it once the main-branch cache is populated.' }
-        "### OpenRetro Runtime`n$result" >> $env:GITHUB_STEP_SUMMARY
+        "### Lince Runtime`n$result" >> $env:GITHUB_STEP_SUMMARY

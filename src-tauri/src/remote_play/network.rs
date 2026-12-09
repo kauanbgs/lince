@@ -1,5 +1,5 @@
 //! Windows blocks phones on networks it marks as public: the firewall rule it
-//! offers OpenRetro on first use covers private networks only, so phones on a
+//! offers Lince on first use covers private networks only, so phones on a
 //! public network never reach this server. Phone play reports the category of
 //! the network its address is on, so the dialog can say how to fix it instead
 //! of phones silently failing to connect.

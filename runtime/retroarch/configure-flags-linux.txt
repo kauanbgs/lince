@@ -1,4 +1,4 @@
-# Linux drivers for the OpenRetro Runtime. build-linux.sh starts from
+# Linux drivers for the Lince Runtime. build-linux.sh starts from
 # configure-flags.txt, drops its Windows-only drivers (Direct3D, Raw Input,
 # DirectInput, WASAPI, XAudio) and appends these. Keep one flag per line.
 #

@@ -91,7 +91,7 @@ fn screenshots_directory(data: &Path, hash: &str) -> Result<PathBuf> {
     Ok(directory)
 }
 
-/// Generated append-configs are private to OpenRetro; the user's RetroArch config
+/// Generated append-configs are private to Lince; the user's RetroArch config
 /// and existing cartridge saves remain untouched.
 pub fn prepare(data: &Path, executable: &Path, hash: &str, keys: &KeyLayout) -> Result<PathBuf> {
     let screenshots = screenshots_directory(data, hash)?;
@@ -112,7 +112,7 @@ pub fn prepare(data: &Path, executable: &Path, hash: &str, keys: &KeyLayout) -> 
     ] {
         let profile = format!("input_driver = \"sdl2\"\ninput_device = \"{name}\"\ninput_vendor_id = \"1356\"\ninput_product_id = \"{product}\"\n{}", controller_bindings());
         std::fs::write(
-            profiles.join(format!("openretro-{name}-{product}.cfg")),
+            profiles.join(format!("lince-{name}-{product}.cfg")),
             profile,
         )
         .map_err(error)?;
@@ -207,7 +207,7 @@ pub fn n64_options(direct3d: bool) -> [(&'static str, &'static str); 3] {
     }
 }
 
-/// The PS2 core's internal resolution values, keyed by OpenRetro's setting.
+/// The PS2 core's internal resolution values, keyed by Lince's setting.
 /// Unknown or missing settings use 2x, which stays sharp on any GPU.
 pub fn ps2_upscale(setting: Option<&str>) -> &'static str {
     match setting {
@@ -228,7 +228,7 @@ pub fn ps2_options(setting: Option<&str>, cores: usize) -> [(&'static str, &'sta
     ]
 }
 
-/// Sets OpenRetro-owned keys in a core's options file before launch and
+/// Sets Lince-owned keys in a core's options file before launch and
 /// leaves every other option the player may have changed untouched. The file
 /// is rewritten on each launch, so a runtime update that resets it is harmless.
 pub fn set_core_options(runtime: &Path, core: &str, options: &[(&str, &str)]) -> Result<()> {
@@ -295,7 +295,7 @@ const KEYBOARD_BINDINGS: &[(&str, &str)] = &[
 ];
 
 /// RetroArch hotkeys that share a key with the bindings above, or quit,
-/// reset or speed up the game on a stray key press. OpenRetro's in-game menu
+/// reset or speed up the game on a stray key press. Lince's in-game menu
 /// (F1) offers the useful ones instead.
 const DISABLED_HOTKEYS: &[&str] = &[
     "input_exit_emulator",
@@ -387,12 +387,12 @@ impl KeyLayout {
     }
 }
 
-/// On Windows and Linux the runtime plays inside OpenRetro's window, with
-/// OpenRetro's menu (F1). Elsewhere it fills the screen on its own, and Esc, or
+/// On Windows and Linux the runtime plays inside Lince's window, with
+/// Lince's menu (F1). Elsewhere it fills the screen on its own, and Esc, or
 /// L1+R1+Start+Select on a controller, ends the game. The automatic state is
 /// still saved on the way out.
 const STANDALONE: bool = !cfg!(any(windows, target_os = "linux"));
-/// Linux runtimes read the keyboard from their X11 window, the one OpenRetro
+/// Linux runtimes read the keyboard from their X11 window, the one Lince
 /// embeds; udev would need access to /dev/input that desktop users lack.
 const INPUT_DRIVER: Option<&str> = if cfg!(target_os = "linux") { Some("x") } else { None };
 /// RetroArch's `input_quit_gamepad_combo` value for L1+R1+Start+Select.
@@ -419,7 +419,7 @@ fn render(
     keys: &KeyLayout,
 ) -> String {
     let mut config = String::from(
-        r#"# OpenRetro in-game controls. Regenerated on launch.
+        r#"# Lince in-game controls. Regenerated on launch.
 config_save_on_exit = "false"
 video_windowed_fullscreen = "false"
 video_window_show_decorations = "false"
@@ -533,7 +533,7 @@ mod tests {
     use super::*;
     #[test]
     fn screen_mode_fills_viewport_and_can_return_to_core_proportions() {
-        let root = std::env::temp_dir().join(format!("openretro-screen-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-screen-{}", uuid::Uuid::new_v4()));
         let executable = root.join("runtime/retroarch.exe");
         let hash = "c".repeat(64);
         let path =
@@ -559,7 +559,7 @@ mod tests {
         let keys: Vec<&str> = KEYBOARD_BINDINGS.iter().map(|(_, key)| *key).collect();
         let unique: std::collections::HashSet<_> = keys.iter().collect();
         assert_eq!(unique.len(), keys.len(), "a key is bound twice");
-        // RetroArch's hotkeys that stay enabled, and OpenRetro's own F keys.
+        // RetroArch's hotkeys that stay enabled, and Lince's own F keys.
         for hotkey in [
             "f1",
             "f2",
@@ -582,7 +582,7 @@ mod tests {
 
     #[test]
     fn ps2_mtvu_follows_the_cpu_threshold_and_is_written_with_resolution() {
-        let root = std::env::temp_dir().join(format!("openretro-mtvu-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-mtvu-{}", uuid::Uuid::new_v4()));
         set_core_options(&root, "LRPS2", &ps2_options(Some("4x"), 3)).unwrap();
         let file = root.join("LRPS2/LRPS2.opt");
         let text = std::fs::read_to_string(&file).unwrap();
@@ -596,7 +596,7 @@ mod tests {
     }
     #[test]
     fn core_options_update_owned_keys_and_keep_the_rest() {
-        let root = std::env::temp_dir().join(format!("openretro-opt-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-opt-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("LRPS2")).unwrap();
         std::fs::write(
             root.join("LRPS2/LRPS2.opt"),
@@ -635,7 +635,7 @@ mod tests {
     }
     #[test]
     fn game_keeps_runtime_saves_and_resume_can_be_disabled() {
-        let root = std::env::temp_dir().join(format!("openretro-player-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-player-{}", uuid::Uuid::new_v4()));
         let hash = "a".repeat(64);
         let path =
             prepare_game(&root, &root.join("retroarch.exe"), &hash, true, true, false, None, &KeyLayout::default()).unwrap();
@@ -666,7 +666,7 @@ mod tests {
     }
     #[test]
     fn prepares_private_config_without_changing_existing_saves() {
-        let root = std::env::temp_dir().join(format!("openretro-menu-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-menu-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("runtime")).unwrap();
         let original = root.join("runtime/retroarch.cfg");
         std::fs::write(&original, "savefile_directory = \"custom\"\n").unwrap();
@@ -684,7 +684,7 @@ mod tests {
         assert!(text.contains("stdin_cmd_enable = \"true\""));
         assert!(text.contains("network_cmd_enable = \"false\""));
         assert!(text.contains("menu_pause_libretro = \"true\""));
-        // OpenRetro confirms quit and reset itself; one command must be enough.
+        // Lince confirms quit and reset itself; one command must be enough.
         assert!(text.contains("quit_press_twice = \"false\""));
         assert!(text.contains("input_player1_l2 = \"e\""));
         assert!(text.contains("input_player1_l_x_plus = \"l\""));

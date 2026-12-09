@@ -45,7 +45,7 @@ export interface SaveState {
   size: number;
   thumbnail: string | null;
 }
-/** Hosts or joins a direct-IP netplay session in the OpenRetro Runtime. */
+/** Hosts or joins a direct-IP netplay session in the Lince Runtime. */
 export interface NetplaySession {
   role: "host" | "join";
   /** The host's address, optionally with ":port". Joining only. */
@@ -91,11 +91,11 @@ export interface TailscaleStatus {
     message: string | null;
   };
 }
-/** This PC's library, served to other OpenRetro apps (LAN or Tailscale). */
+/** This PC's library, served to other Lince apps (LAN or Tailscale). */
 export interface LibraryServerStatus {
   running: boolean;
   port: number;
-  /** Address and token in one link, the way another OpenRetro pairs. */
+  /** Address and token in one link, the way another Lince pairs. */
   url: string | null;
   /** The link as an SVG QR code. */
   qr: string | null;

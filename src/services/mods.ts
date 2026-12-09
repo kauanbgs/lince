@@ -80,7 +80,7 @@ export function catalogListings(
         entry.game.platformId === platformId && titleMatches(entry, title),
     )
     .map((entry) => ({
-      sourceId: "openretro",
+      sourceId: "lince",
       sourceName: bundledCatalog.name,
       entry: {
         ...entry,
@@ -167,7 +167,7 @@ export const mods = {
   install(request: ModInstallRequest, retryOf?: string): Promise<string> {
     if (!isDesktop)
       throw new Error(
-        t("Abra o aplicativo OpenRetro para instalar modificações."),
+        t("Abra o aplicativo Lince para instalar modificações."),
       );
     return invoke("mods_install", { request, retryOf: retryOf ?? null });
   },

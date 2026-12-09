@@ -32,7 +32,7 @@ export function LibraryServerGuide() {
       <ol>
         <li>
           {t(
-            "Ligue Compartilhar minha biblioteca. Na primeira vez, o OpenRetro prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.",
+            "Ligue Compartilhar minha biblioteca. Na primeira vez, o Lince prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.",
           )}
         </li>
         <li>
@@ -41,14 +41,14 @@ export function LibraryServerGuide() {
           )}
         </li>
         <li>
-          {t("Deixe o OpenRetro aberto neste PC enquanto o outro baixa.")}
+          {t("Deixe o Lince aberto neste PC enquanto o outro baixa.")}
         </li>
       </ol>
       <h4>{t("No PC onde você quer jogar")}</h4>
       <ol>
         <li>
           {t(
-            "Instale o OpenRetro, abra Configurações, Servidor, e cole o link em Conectar a outro PC.",
+            "Instale o Lince, abra Configurações, Servidor, e cole o link em Conectar a outro PC.",
           )}
         </li>
         <li>
@@ -58,7 +58,7 @@ export function LibraryServerGuide() {
         </li>
         <li>
           {t(
-            "Abra o jogo no Catálogo, clique em baixar e escolha a fonte OpenRetro com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.",
+            "Abra o jogo no Catálogo, clique em baixar e escolha a fonte Lince com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.",
           )}
         </li>
       </ol>

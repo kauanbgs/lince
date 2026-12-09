@@ -6,7 +6,7 @@ afterEach(() => {
 });
 
 function browser(preferred: string[], cached: string | null = null) {
-  const storage = new Map(cached ? [["openretro-language", cached]] : []);
+  const storage = new Map(cached ? [["lince-language", cached]] : []);
   const reload = vi.fn();
   vi.stubGlobal("document", { documentElement: { lang: "" } });
   vi.stubGlobal("navigator", { languages: preferred, language: "en-US" });
@@ -62,12 +62,12 @@ describe("interface language", () => {
     const { storage, reload } = browser(["en-US"]);
     const i18n = await import("./index");
     expect(i18n.adoptLanguage("es")).toBe(true);
-    expect(storage.get("openretro-language")).toBe("es");
+    expect(storage.get("lince-language")).toBe("es");
     vi.resetModules();
     const spanish = await import("./index");
     expect(spanish.language).toBe("es");
     expect(spanish.adoptLanguage("system")).toBe(true);
-    expect(storage.has("openretro-language")).toBe(false);
+    expect(storage.has("lince-language")).toBe(false);
     expect(reload).toHaveBeenCalledTimes(2);
   });
 
@@ -82,7 +82,7 @@ describe("interface language", () => {
     const i18n = await import("./index");
     expect(i18n.language).toBe("pt-BR");
     expect(i18n.adoptLanguage("pt-BR")).toBe(false);
-    expect(storage.get("openretro-language")).toBe("pt-BR");
+    expect(storage.get("lince-language")).toBe("pt-BR");
     expect(reload).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe("interface language", () => {
       const { storage, reload } = browser(["de-DE"], "pt-BR");
       const i18n = await import("./index");
       expect(i18n.adoptLanguage(saved)).toBe(true);
-      expect(storage.has("openretro-language")).toBe(false);
+      expect(storage.has("lince-language")).toBe(false);
       expect(reload).toHaveBeenCalledOnce();
       vi.resetModules();
       expect((await import("./index")).language).toBe("en");

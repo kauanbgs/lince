@@ -792,7 +792,7 @@ export function GamePage({
                   <strong>{t("Downloads nas suas fontes")}</strong>
                   <p>
                     {t(
-                      "OpenRetro shows HTTPS links and magnet links from the JSON sources you add.",
+                      "Lince shows HTTPS links and magnet links from the JSON sources you add.",
                     )}
                   </p>
                 </div>

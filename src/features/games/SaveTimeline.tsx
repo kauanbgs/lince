@@ -107,7 +107,7 @@ export function SaveTimeline({
         <p>{t("Nenhum estado salvo ainda.")}</p>
         <small>
           {t(
-            "Durante o jogo, abra o menu do OpenRetro e escolha “Salvar estado” (ou pressione F2). Ao encerrar o jogo, a retomada automática também aparece aqui.",
+            "Durante o jogo, abra o menu do Lince e escolha “Salvar estado” (ou pressione F2). Ao encerrar o jogo, a retomada automática também aparece aqui.",
           )}
         </small>
       </div>

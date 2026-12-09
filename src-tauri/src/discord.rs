@@ -1,9 +1,9 @@
 //! Discord Rich Presence, for players who turn it on in Settings: their
-//! friends see the game being played, its console and cover. OpenRetro talks
+//! friends see the game being played, its console and cover. Lince talks
 //! to the Discord app on this PC through its local pipe; nothing goes through
 //! a server, and without Discord running nothing happens.
 //!
-//! Discord shows its application's name ("OpenRetro") as the activity name.
+//! Discord shows its application's name ("Lince") as the activity name.
 //! `status_display_type` makes the short status read "Playing <game>" instead.
 use crate::database::{error, Database, Result};
 use serde_json::{json, Value};
@@ -11,7 +11,7 @@ use std::sync::{mpsc, Mutex};
 use std::time::Duration;
 use tauri::Manager;
 
-/// The "OpenRetro" application in Discord's developer portal. Not a secret.
+/// The "Lince" application in Discord's developer portal. Not a secret.
 const CLIENT_ID: &str = "1563323471554023494";
 
 /// The activity of the running game, sent while the setting is on.
@@ -64,7 +64,7 @@ pub fn activity(title: &str, platform: &str, cover: Option<&str>, started: i64) 
     }
     json!({
         "type": 0,
-        // 2: the short status shows `details`, the game, not "OpenRetro".
+        // 2: the short status shows `details`, the game, not "Lince".
         "status_display_type": 2,
         "details": line(title),
         "state": line(console(platform)),

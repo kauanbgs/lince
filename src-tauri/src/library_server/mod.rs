@@ -1,4 +1,4 @@
-//! Library server: this PC's game library, served to other OpenRetro apps.
+//! Library server: this PC's game library, served to other Lince apps.
 //! A second PC adds this one as a source, lists the games and downloads the
 //! ROMs it wants. The server listens on every interface so it works on the
 //! Tailscale, and on the local network when the owner allows it; every
@@ -131,7 +131,7 @@ pub(crate) fn is_lan(ip: Ipv4Addr) -> bool {
 pub struct LibraryServerStatus {
     running: bool,
     port: u16,
-    /// Address and token in one link, the way another OpenRetro pairs.
+    /// Address and token in one link, the way another Lince pairs.
     url: Option<String>,
     qr: Option<String>,
     token: Option<String>,
@@ -352,8 +352,8 @@ async fn info(
         .and_then(|conn| shareable(&conn))
         .map_or(0, |games| games.len());
     Json(json!({
-        "name": std::env::var("COMPUTERNAME").unwrap_or_else(|_| "OpenRetro".into()),
-        "app": "openretro",
+        "name": std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Lince".into()),
+        "app": "lince",
         "version": env!("CARGO_PKG_VERSION"),
         "games": games,
     }))
@@ -399,7 +399,7 @@ async fn library(
     Json(entries).into_response()
 }
 
-/// The library as a download source, the format another OpenRetro already
+/// The library as a download source, the format another Lince already
 /// reads: adding this address as a source lists these games as downloads.
 /// Links point back at the address the request came to.
 async fn source(
@@ -444,8 +444,8 @@ async fn source(
             })
         })
         .collect();
-    let computer = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "OpenRetro".into());
-    Json(json!({ "name": format!("OpenRetro · {computer}"), "downloads": downloads }))
+    let computer = std::env::var("COMPUTERNAME").unwrap_or_else(|_| "Lince".into());
+    Json(json!({ "name": format!("Lince · {computer}"), "downloads": downloads }))
         .into_response()
 }
 
@@ -739,7 +739,7 @@ mod tests {
 
     #[test]
     fn serves_whole_files_and_resumed_ranges() {
-        let dir = std::env::temp_dir().join(format!("openretro-lib-{}", new_token()));
+        let dir = std::env::temp_dir().join(format!("lince-lib-{}", new_token()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("game.gba");
         let data: Vec<u8> = (0..=255u8).cycle().take(1000).collect();

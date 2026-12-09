@@ -69,7 +69,7 @@ export function RemoteAccess({
           {data.state === "needsLogin"
             ? t("O acesso remoto já está instalado, mas falta entrar na conta.")
             : t(
-                "Para jogar de outro lugar, o OpenRetro instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.",
+                "Para jogar de outro lugar, o Lince instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.",
               )}
         </p>
         <button className="button primary" onClick={() => void start()}>
@@ -90,7 +90,7 @@ export function RemoteAccess({
   );
 }
 
-/** Shares this PC's library with other OpenRetro apps, on the LAN or Tailscale. */
+/** Shares this PC's library with other Lince apps, on the LAN or Tailscale. */
 export function LibraryServerSettings({
   notify,
   Switch,
@@ -134,7 +134,7 @@ export function LibraryServerSettings({
           <strong>{t("Compartilhar minha biblioteca")}</strong>
           <p>
             {t(
-              "Deixa outro OpenRetro listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.",
+              "Deixa outro Lince listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.",
             )}
           </p>
         </div>
@@ -198,7 +198,7 @@ export function LibraryServerSettings({
               <strong>{t("Parear outro PC")}</strong>
               <p>
                 {t(
-                  "No outro OpenRetro, adicione este servidor com o link abaixo. Trate o link como uma senha.",
+                  "No outro Lince, adicione este servidor com o link abaixo. Trate o link como uma senha.",
                 )}
               </p>
               <div className="library-server-pairing">
@@ -343,7 +343,7 @@ export function ConnectToLibrary({
         await client.invalidateQueries({ queryKey: ["tailscale"] });
         notify(
           t(
-            "Antes de conectar, o OpenRetro configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.",
+            "Antes de conectar, o Lince configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.",
           ),
         );
         return;
@@ -365,7 +365,7 @@ export function ConnectToLibrary({
           <strong>{t("Conectar a outro PC")}</strong>
           <p>
             {t(
-              "Cole o link de pareamento mostrado no outro OpenRetro. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.",
+              "Cole o link de pareamento mostrado no outro Lince. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.",
             )}
           </p>
           <form

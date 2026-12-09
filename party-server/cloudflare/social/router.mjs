@@ -47,7 +47,7 @@ export async function socialResponse(request, env, { allowed, headers }) {
       ...(attachment
         ? {
             "Content-Disposition":
-              'attachment; filename="openretro-conta.json"',
+              'attachment; filename="lince-conta.json"',
           }
         : {}),
     });

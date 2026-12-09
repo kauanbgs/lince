@@ -357,11 +357,11 @@ export function startMessages(onNotify: (message: string) => void) {
     const peer = (event as CustomEvent<unknown>).detail;
     if (typeof peer === "string") messageArrived(peer);
   };
-  window.addEventListener("openretro-message", arrived);
+  window.addEventListener("lince-message", arrived);
   return () => {
     if (announce === onNotify) announce = undefined;
     unsubscribe();
-    window.removeEventListener("openretro-message", arrived);
+    window.removeEventListener("lince-message", arrived);
     resetMessages();
   };
 }

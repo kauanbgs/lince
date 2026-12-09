@@ -6,14 +6,14 @@ index b4bb26f..f692582 100644
  #include "../../retroarch.h"
  #include "../../verbosity.h"
  
-+/* OpenRetro embeds the runtime window inside its own, so it is a child of
++/* Lince embeds the runtime window inside its own, so it is a child of
 + * another process's window and never the foreground window. A foreground
 + * DirectInput keyboard is then never acquired and the keyboard is dead. Read
 + * it in the background and keep it only while the game's top-level window
-+ * (OpenRetro's, or the runtime's own when it runs alone) is in front, so
-+ * other apps, the Party chat and OpenRetro's menu windows still keep their
++ * (Lince's, or the runtime's own when it runs alone) is in front, so
++ * other apps, the Party chat and Lince's menu windows still keep their
 + * keys to themselves. */
-+static bool openretro_game_has_keyboard(void)
++static bool lince_game_has_keyboard(void)
 +{
 +   HWND game       = (HWND)video_driver_window_get();
 +   HWND foreground = GetForegroundWindow();
@@ -42,7 +42,7 @@ index b4bb26f..f692582 100644
           di->state[RETROK_UNKNOWN] = 0;
        }
  
-+      if (!openretro_game_has_keyboard())
++      if (!lince_game_has_keyboard())
 +         memset(di->state, 0, sizeof(di->state));
 +
        /* If both shift keys are pressed simultaneously, the OS will not issue

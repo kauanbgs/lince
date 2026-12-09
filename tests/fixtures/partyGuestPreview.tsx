@@ -69,7 +69,7 @@ class SyntheticSignal {
         }
         ctx.fillStyle = "#7ce6c3";
         ctx.font = "bold 48px sans-serif";
-        ctx.fillText("OPENRETRO / PARTY", 80, 210);
+        ctx.fillText("LINCE / PARTY", 80, 210);
         ctx.fillStyle = "#c4dce1";
         ctx.font = "24px sans-serif";
         ctx.fillText("Faixa de vídeo sintética · WebRTC local", 80, 260);

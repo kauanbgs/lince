@@ -1,4 +1,4 @@
-//! BIOS files for runtime cores that cannot boot without them. OpenRetro keeps
+//! BIOS files for runtime cores that cannot boot without them. Lince keeps
 //! one copy under `<data>/system`, which also holds the PS2 memory cards.
 use crate::database::{error, Result};
 use std::{
@@ -153,7 +153,7 @@ mod tests {
     use std::io::Write;
 
     fn temp() -> PathBuf {
-        let root = std::env::temp_dir().join(format!("openretro-bios-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-bios-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         root
     }

@@ -39,7 +39,7 @@ pub struct Account {
 #[serde(rename_all = "camelCase", tag = "state")]
 pub enum GameAchievements {
     SignedOut,
-    /// The game runs outside OpenRetro's runtime (PS3), which has no achievements.
+    /// The game runs outside Lince's runtime (PS3), which has no achievements.
     Unsupported,
     /// Not identified yet: the runtime names the set the first time it plays.
     Unknown,
@@ -98,7 +98,7 @@ fn request(params: &[(&str, &str)]) -> std::result::Result<serde_json::Value, Fa
     };
     let response = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(20))
-        .user_agent(concat!("OpenRetro/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Lince/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|_| unreachable())?
         .post(SERVER)
@@ -492,19 +492,19 @@ struct Report {
 fn report(log: &str) -> Report {
     let mut report = Report::default();
     for line in log.lines() {
-        if let Some(rest) = line.split("[OpenRetro] Achievements game: ").nth(1) {
+        if let Some(rest) = line.split("[Lince] Achievements game: ").nth(1) {
             report.game = rest
                 .split_whitespace()
                 .next()
                 .and_then(|id| id.parse().ok());
-        } else if let Some(rest) = line.split("[OpenRetro] Achievement unlocked: ").nth(1) {
+        } else if let Some(rest) = line.split("[Lince] Achievement unlocked: ").nth(1) {
             report.unlocked += 1;
             report.points += rest
                 .split_whitespace()
                 .nth(1)
                 .and_then(|points| points.parse::<u64>().ok())
                 .unwrap_or(0);
-        } else if let Some(rest) = line.split("[OpenRetro] Achievements login failed: ").nth(1) {
+        } else if let Some(rest) = line.split("[Lince] Achievements login failed: ").nth(1) {
             // rcheevos: RC_INVALID_CREDENTIALS and RC_EXPIRED_TOKEN.
             report.signed_out |= matches!(rest.trim(), "-34" | "-35");
         }
@@ -559,6 +559,7 @@ mod vault {
             CRED_TYPE_GENERIC,
         },
     };
+    // Keeps its OpenRetro name so the saved session survives the rename.
     const TARGET: &str = "OpenRetro/RetroAchievements/v1";
     fn wide(value: &str) -> Vec<u16> {
         value.encode_utf16().chain(Some(0)).collect()
@@ -610,6 +611,7 @@ mod vault {
 /// The desktop's Secret Service (GNOME Keyring, KWallet) keeps the session.
 #[cfg(target_os = "linux")]
 mod vault {
+    // Keeps its OpenRetro name so the saved session survives the rename.
     const SERVICE: &str = "OpenRetro/RetroAchievements/v1";
     fn entry() -> Option<keyring::Entry> {
         keyring::Entry::new(SERVICE, "OpenRetro").ok()
@@ -650,7 +652,7 @@ mod tests {
     use super::*;
 
     fn file(name: &str, bytes: &[u8]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("openretro-ra-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("lince-ra-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         std::fs::write(&path, bytes).unwrap();
@@ -704,10 +706,10 @@ mod tests {
 
     #[test]
     fn session_log_reports_the_set_unlocks_and_expired_sign_in() {
-        let log = "[INFO] [OpenRetro] Achievements game: 1446 0\n\
-                   [INFO] [OpenRetro] Achievement unlocked: 9 10 0\n\
+        let log = "[INFO] [Lince] Achievements game: 1446 0\n\
+                   [INFO] [Lince] Achievement unlocked: 9 10 0\n\
                    [INFO] noise\n\
-                   [INFO] [OpenRetro] Achievement unlocked: 12 25 0\n";
+                   [INFO] [Lince] Achievement unlocked: 12 25 0\n";
         assert_eq!(
             report(log),
             Report {
@@ -717,10 +719,10 @@ mod tests {
                 signed_out: false
             }
         );
-        let log = "[INFO] [OpenRetro] Achievements login failed: -35\n";
+        let log = "[INFO] [Lince] Achievements login failed: -35\n";
         assert!(report(log).signed_out);
-        let log = "[INFO] [OpenRetro] Achievements login failed: -1\n\
-                   [INFO] [OpenRetro] Achievements game: 0\n";
+        let log = "[INFO] [Lince] Achievements login failed: -1\n\
+                   [INFO] [Lince] Achievements game: 0\n";
         assert_eq!(
             report(log),
             Report {

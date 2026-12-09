@@ -7,15 +7,15 @@
 /* The same tokens as the app (docs/DESIGN.md): calm canvas, warm amber only for what is active. */
 :root {
   color-scheme: dark;
-  --canvas: #111521;
-  --raised: #1b2131;
-  --rule: #31384b;
+  --canvas: #151515;
+  --raised: #212121;
+  --rule: #383838;
   --text: #f4f1eb;
-  --muted: #a2abc0;
-  --amber: #e9b27a;
+  --muted: #ababab;
+  --amber: #f0b44c;
   --danger: #e59a9a;
-  --s1: #e9b27a;
-  --s2: #7fb5c8;
+  --s1: #f0b44c;
+  --s2: #a7a7a7;
   --s3: #d58f8f;
   --s4: #8fc9a0;
   font-family:
@@ -517,11 +517,11 @@ ul.plain a {
   stroke-width: 1;
 }
 .edge.friend {
-  stroke: #4b556f;
+  stroke: #555555;
   stroke-width: 1.4;
 }
 .node {
-  fill: #5a6483;
+  fill: #656565;
   stroke: var(--raised);
   stroke-width: 3;
 }

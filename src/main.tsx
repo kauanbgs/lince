@@ -1,3 +1,4 @@
+import "./services/legacyStorage";
 import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import { t } from "./i18n";
 // A paired phone gets the touch layout in shell.css.
 document.documentElement.classList.toggle("remote", isRemote);
 document.documentElement.classList.toggle("web-play", isWebPlay);
-if (isWebPlay) document.title = t("OpenRetro: jogue no navegador");
+if (isWebPlay) document.title = t("Lince: jogue no navegador");
 startAppearance();
 const InGameOverlay = lazy(() =>
   import("./features/in-game/InGameOverlay").then(({ InGameOverlay }) => ({
@@ -27,11 +28,11 @@ const PartyChatOverlay = lazy(() =>
   })),
 );
 const flags = window as Window & {
-  __OPENRETRO_GAME_MENU__?: boolean;
-  __OPENRETRO_PARTY_CHAT__?: boolean;
+  __LINCE_GAME_MENU__?: boolean;
+  __LINCE_PARTY_CHAT__?: boolean;
 };
-const partyChatWindow = Boolean(flags.__OPENRETRO_PARTY_CHAT__);
-const inGameWindow = Boolean(flags.__OPENRETRO_GAME_MENU__) || partyChatWindow;
+const partyChatWindow = Boolean(flags.__LINCE_PARTY_CHAT__);
+const inGameWindow = Boolean(flags.__LINCE_GAME_MENU__) || partyChatWindow;
 const client = new QueryClient({
   defaultOptions: {
     queries: {
@@ -49,7 +50,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         fallback={
           inGameWindow ? null : (
             <div className="app-boot" role="status">
-              {t("Iniciando OpenRetro…")}
+              {t("Iniciando Lince…")}
             </div>
           )
         }

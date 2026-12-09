@@ -526,7 +526,7 @@ html.remote .app .game-page .detail-aside {
   cursor: pointer;
 }
 .launch-file.selected {
-  border-color: var(--accent, #4f8cff);
+  border-color: var(--accent, #f0b44c);
 }
 .launch-file input:disabled + .launch-file-name {
   opacity: 0.5;

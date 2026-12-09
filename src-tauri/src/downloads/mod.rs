@@ -1124,7 +1124,7 @@ pub async fn remove_download(app: tauri::AppHandle, id: String) -> Result<()> {
         .map_err(error)?;
     Ok(())
 }
-/// Consoles OpenRetro cannot run, recognised by the layout of their dumps in
+/// Consoles Lince cannot run, recognised by the layout of their dumps in
 /// the download or in the folder a torrent wraps it in.
 fn unsupported_console(root: &Path) -> Option<&'static str> {
     let names = |dir: &Path| -> Vec<String> {
@@ -1158,7 +1158,7 @@ fn unsupported_console(root: &Path) -> Option<&'static str> {
 
 fn unsupported_message(console: &str) -> String {
     format!(
-        "Este download é de {console}, que o OpenRetro não roda. Remova-o e escolha outra versão nas opções de download, de preferência uma marcada com o console do jogo."
+        "Este download é de {console}, que o Lince não roda. Remova-o e escolha outra versão nas opções de download, de preferência uma marcada com o console do jogo."
     )
 }
 
@@ -1241,7 +1241,7 @@ mod tests {
     use super::*;
     #[test]
     fn ps3_games_are_found_by_what_they_boot() {
-        let root = std::env::temp_dir().join(format!("openretro-ps3-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-ps3-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("Game/PS3_GAME/USRDIR/DATA")).unwrap();
         std::fs::write(root.join("Game/PS3_DISC.SFB"), b"").unwrap();
         std::fs::write(root.join("Game/PS3_GAME/USRDIR/EBOOT.BIN"), b"").unwrap();
@@ -1290,7 +1290,7 @@ mod tests {
 
     #[test]
     fn downloads_are_folders_named_after_the_game() {
-        let root = std::env::temp_dir().join(format!("openretro-folder-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-folder-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         assert_eq!(game_folder(&root, "Tekken 5 (USA)"), root.join("Tekken 5 (USA)"));
         assert_eq!(game_folder(&root, "Zelda: A Link / Past?"), root.join("Zelda A Link Past"));
@@ -1317,7 +1317,7 @@ mod tests {
     }
     #[test]
     fn extraction_reports_progress_and_keeps_only_playable_files() {
-        let root = std::env::temp_dir().join(format!("openretro-extract-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-extract-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let archive = root.join("game.zip");
         let game: Vec<u8> = (0..3_000_000u32).map(|i| (i % 7) as u8).collect();
@@ -1348,7 +1348,7 @@ mod tests {
     }
     #[test]
     fn damaged_archives_leave_no_game_behind() {
-        let root = std::env::temp_dir().join(format!("openretro-damaged-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-damaged-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let archive = root.join("game.zip");
         let game: Vec<u8> = (0..500_000u32).map(|i| (i * 7 % 251) as u8).collect();
@@ -1375,7 +1375,7 @@ mod tests {
     async fn downloads_magnet_from_local_seed_and_verifies_contents() {
         use librqbit::{create_torrent, CreateTorrentOptions};
         let root =
-            std::env::temp_dir().join(format!("openretro-torrent-test-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-torrent-test-{}", uuid::Uuid::new_v4()));
         let seed_dir = root.join("seed");
         let output = root.join("download");
         std::fs::create_dir_all(&seed_dir).unwrap();

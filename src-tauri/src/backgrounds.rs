@@ -106,7 +106,7 @@ fn remove_from(directory: PathBuf, path: String) -> Result<()> {
     let directory = directory.canonicalize().map_err(error)?;
     let file = PathBuf::from(path).canonicalize().map_err(error)?;
     if file.parent() != Some(directory.as_path()) {
-        return Err("Esse arquivo não é um fundo do OpenRetro.".into());
+        return Err("Esse arquivo não é um fundo do Lince.".into());
     }
     std::fs::remove_file(file).map_err(error)
 }

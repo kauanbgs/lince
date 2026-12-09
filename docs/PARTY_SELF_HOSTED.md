@@ -1,6 +1,6 @@
-# OpenRetro Party
+# Lince Party
 
-Party uses infrastructure controlled by the OpenRetro operator. Users do not
+Party uses infrastructure controlled by the Lince operator. Users do not
 configure a server, TURN, a password or an API key. The published desktop app
 already knows the standard service address.
 
@@ -73,7 +73,7 @@ For a manual deployment, follow these steps:
 8. Adapt `deploy/Caddyfile.example` for HTTPS and WebSocket upgrades. The proxy
    must overwrite `X-Party-Client-IP`; enable `TRUST_PROXY=true` only with this
    proxy in front of the backend. Do not expose backend port 8787 publicly.
-9. Set `OPENRETRO_PARTY_URL` to that public web origin **when compiling the
+9. Set `LINCE_PARTY_URL` to that public web origin **when compiling the
    desktop release**. Rust embeds this non-secret default. No configuration is
    needed on users' PCs. The same environment variable can override it locally
    for development. There is no client host key.
@@ -102,7 +102,7 @@ node party-server/server.mjs
 In another terminal:
 
 ```powershell
-$env:OPENRETRO_PARTY_URL = 'http://localhost:8787'
+$env:LINCE_PARTY_URL = 'http://localhost:8787'
 npm run tauri dev
 ```
 

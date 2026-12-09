@@ -1,7 +1,9 @@
 import { NETPLAY_PLATFORMS } from "../types";
 import { t } from "../i18n";
 
-const PREFIX = "OPENRETRO1.";
+const PREFIX = "LINCE1.";
+/** Codes made before OpenRetro became Lince. */
+const LEGACY_PREFIX = "OPENRETRO1.";
 const MAX_LENGTH = 4096;
 export interface NetplayInvite {
   address: string;
@@ -71,10 +73,11 @@ export function createNetplayInvite(value: NetplayInvite): string {
 
 export function parseNetplayInvite(code: string): NetplayInvite {
   const text = code.trim();
-  if (text.length > MAX_LENGTH || !text.startsWith(PREFIX))
-    throw new Error(t("Cole um código de convite do OpenRetro válido."));
+  const prefix = [PREFIX, LEGACY_PREFIX].find((candidate) => text.startsWith(candidate));
+  if (text.length > MAX_LENGTH || !prefix)
+    throw new Error(t("Cole um código de convite do Lince válido."));
   try {
-    const payload = text.slice(PREFIX.length);
+    const payload = text.slice(prefix.length);
     if (!/^[A-Za-z0-9_-]+$/.test(payload)) throw new Error();
     const binary = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
     return validate(

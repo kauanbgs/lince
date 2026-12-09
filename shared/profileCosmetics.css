@@ -14,8 +14,8 @@
 }
 
 .pf-theme-classic {
-  --pf-accent: #7c5cff;
-  --pf-accent-2: #3d7bff;
+  --pf-accent: #f0b44c;
+  --pf-accent-2: #c9772b;
 }
 .pf-theme-midnight {
   --pf-accent: #4f8cff;
@@ -75,15 +75,15 @@
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
 .pf-option[aria-pressed="true"] {
-  border-color: var(--pf-accent, var(--accent, #7c5cff));
+  border-color: var(--pf-accent, var(--accent, #f0b44c));
   background: color-mix(
     in srgb,
-    var(--pf-accent, var(--accent, #7c5cff)) 14%,
+    var(--pf-accent, var(--accent, #f0b44c)) 14%,
     transparent
   );
 }
 .pf-option:focus-visible {
-  outline: 2px solid var(--pf-accent, var(--accent, #7c5cff));
+  outline: 2px solid var(--pf-accent, var(--accent, #f0b44c));
   outline-offset: 2px;
 }
 .pf-swatch {

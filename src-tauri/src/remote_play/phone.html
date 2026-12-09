@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c0c0c">
-<title>OpenRetro no celular</title>
+<title>Lince no celular</title>
 <style>
   :root {
-    --bg: #0c0c0c; --panel: #121212; --border: #ffffff26; --text: #e9eaee;
+    --bg: #0c0c0c; --panel: #121212; --border: #ffffff26; --text: #eaeaea;
     --muted: #c0c1c7; --body: #8e919b; --pad: #ffffff1f; --pad-on: #ffffff59;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -90,7 +90,7 @@
 <img id="screen" alt="">
 <video id="rtc-screen" autoplay muted playsinline disablepictureinpicture hidden></video>
 <div id="bar">
-  <span id="title">OpenRetro</span>
+  <span id="title">Lince</span>
   <small id="stats"></small>
   <button class="chip" id="player-chip">J1</button>
   <button class="chip" id="view-chip" aria-pressed="false">Ver tela inteira</button>
@@ -118,7 +118,7 @@
   <small id="view-hint">O layout fica salvo para este jogo. O áudio é compartilhado.</small>
   <button data-action="save">Salvar estado</button>
   <button data-action="load">Carregar estado</button>
-  <button id="home-button">Voltar ao OpenRetro</button>
+  <button id="home-button">Voltar ao Lince</button>
   <button id="library-button">Escolher outro jogo</button>
   <button id="fullscreen">Tela cheia</button>
   <button id="touch-toggle">Esconder controles</button>
@@ -158,12 +158,12 @@
   const token = new URLSearchParams(location.search).get("t") || "";
   const $ = (id) => document.getElementById(id);
   // Language: the one chosen on the PC, else the phone's own.
-  const chosenLanguage = "__OPENRETRO_LANGUAGE__";
+  const chosenLanguage = "__LINCE_LANGUAGE__";
   const english = chosenLanguage.startsWith("__") || !chosenLanguage
     ? !(navigator.language || "").toLowerCase().startsWith("pt")
     : chosenLanguage === "en";
   const EN = {
-    "OpenRetro no celular": "OpenRetro on your phone",
+    "Lince no celular": "Lince on your phone",
     "Ver tela inteira": "View full screen",
     "Ver minha tela": "View my screen",
     "Tela dividida deste jogo": "Split screen for this game",
@@ -197,7 +197,7 @@
     "Sua imagem: {position}. O áudio é compartilhado. O layout fica salvo para este jogo.": "Your picture: {position}. Audio is shared. The layout is saved for this game.",
     "Salvar estado": "Save state",
     "Carregar estado": "Load state",
-    "Voltar ao OpenRetro": "Back to OpenRetro",
+    "Voltar ao Lince": "Back to Lince",
     "Escolher outro jogo": "Choose another game",
     "Tela cheia": "Full screen",
     "Esconder controles": "Hide controls",
@@ -254,17 +254,17 @@
     }
   }
   const screen = $("screen"), title = $("title"), notice = $("notice");
-  const opacity = Number(localStorage.getItem("openretro-control-opacity") || 55);
+  const opacity = Number(localStorage.getItem("lince-control-opacity") || 55);
   $("control-opacity").value = Number.isFinite(opacity) ? Math.min(85, Math.max(20, opacity)) : 55;
   function applyOpacity() {
     const value = Number($("control-opacity").value);
     $("controls").style.setProperty("--control-opacity", value / 100);
     $("opacity-value").textContent = `${value}%`;
-    localStorage.setItem("openretro-control-opacity", value);
+    localStorage.setItem("lince-control-opacity", value);
   }
   $("control-opacity").oninput = applyOpacity;
   applyOpacity();
-  let ws, game = null, library = [], player = Number(localStorage.getItem("openretro-player") || 1);
+  let ws, game = null, library = [], player = Number(localStorage.getItem("lince-player") || 1);
   // Until the phone picks a player it sends no input and claims no player.
   let chosen = false, taken = [];
   player = Number.isInteger(player) && player >= 1 && player <= 4 ? player : 1;
@@ -499,7 +499,7 @@
   // Audio: schedule PCM chunks just ahead of the clock and drop backlog.
   let audio = null, playAt = 0;
   // Off when the phone sits next to the PC, which plays the same sound.
-  let soundOn = localStorage.getItem("openretro-sound") !== "off";
+  let soundOn = localStorage.getItem("lince-sound") !== "off";
   function playSound(view) {
     if (!soundOn || !audio || audio.state !== "running") return;
     const rate = view.getUint32(1, true), count = (view.byteLength - 5) / 4;
@@ -547,10 +547,10 @@
   function status(message) {
     if (message.type === "error") { toast(message.message); return; }
     if (message.type !== "status") return;
-    // When the game closes, return to OpenRetro's interface.
+    // When the game closes, return to Lince's interface.
     if (game && !message.game) return void location.assign("/");
     game = message.game; library = message.library || [];
-    // PS3 has no OpenRetro save states.
+    // PS3 has no Lince save states.
     document.querySelectorAll('[data-action="save"], [data-action="load"]').forEach((b) => { b.hidden = message.states === false; });
     gameId = message.gameId || null;
     taken = message.taken || [];
@@ -678,7 +678,7 @@
   for (let n = 1; n <= 4; n++) {
     const b = Object.assign(document.createElement("button"), { textContent: tr("J{n}", { n }) });
     b.onclick = () => {
-      player = n; localStorage.setItem("openretro-player", n); updatePlayer(); sendPad(true);
+      player = n; localStorage.setItem("lince-player", n); updatePlayer(); sendPad(true);
       if (taken.includes(n)) toast(tr("Outro celular também controla o J{n}", { n }));
     };
     players.append(b);
@@ -704,7 +704,7 @@
     // Next free player; with all taken, simply the next one.
     const order = [1, 2, 3, 4].map((step) => (player - 1 + step) % 4 + 1);
     player = order.find((n) => !taken.includes(n)) || order[0];
-    localStorage.setItem("openretro-player", player); updatePlayer(); sendPad(true); toast(tr("Você é o jogador {n}", { n: player }));
+    localStorage.setItem("lince-player", player); updatePlayer(); sendPad(true); toast(tr("Você é o jogador {n}", { n: player }));
   };
   $("menu-chip").onclick = () => { releaseInput(); $("menu").classList.toggle("open"); };
   document.querySelectorAll("[data-action]").forEach((b) => b.onclick = () => {
@@ -725,7 +725,7 @@
   };
   // Choosing a player is also the tap the browser needs for sound and full screen.
   function suggested() {
-    const stored = Number(localStorage.getItem("openretro-player"));
+    const stored = Number(localStorage.getItem("lince-player"));
     if (stored >= 1 && stored <= 4 && !taken.includes(stored)) return stored;
     return [2, 3, 4, 1].find((n) => !taken.includes(n)) || 2;
   }
@@ -749,7 +749,7 @@
   function start(n) {
     player = n;
     chosen = true;
-    localStorage.setItem("openretro-player", n);
+    localStorage.setItem("lince-player", n);
     updatePlayer();
     sendPad(true);
     $("start-overlay").remove();
@@ -759,7 +759,7 @@
   }
   $("sound-toggle").onclick = () => {
     soundOn = !soundOn;
-    localStorage.setItem("openretro-sound", soundOn ? "on" : "off");
+    localStorage.setItem("lince-sound", soundOn ? "on" : "off");
     $("sound-toggle").textContent = tr(soundOn ? "Som no celular: ligado" : "Som no celular: desligado");
     $("menu").classList.remove("open");
   };

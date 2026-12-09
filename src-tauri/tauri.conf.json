@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenRetro",
+  "productName": "Lince",
   "version": "1.5.1",
-  "identifier": "org.openretro.launcher",
+  "identifier": "site.lincee.launcher",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "OpenRetro",
+        "title": "Lince",
         "width": 1440,
         "height": 940,
         "minWidth": 900,
@@ -23,7 +23,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost https://images.launchbox-app.com https://images.igdb.com https://i.ytimg.com https://i.imgur.com https://romhackplaza.org https://media.retroachievements.org https://party.openretro.com.br http://127.0.0.1:8787 http://localhost:8787; media-src 'self' blob: asset: http://asset.localhost https://asset.localhost; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost http://localhost:8787 http://127.0.0.1:8787 ws://127.0.0.1:47820 ws://localhost:8787 ws://127.0.0.1:8787 wss:; font-src 'self' data:",
+      "csp": "default-src 'self'; img-src 'self' data: blob: asset: http://asset.localhost https://asset.localhost https://images.launchbox-app.com https://images.igdb.com https://i.ytimg.com https://i.imgur.com https://romhackplaza.org https://media.retroachievements.org https://party.lincee.site http://127.0.0.1:8787 http://localhost:8787; media-src 'self' blob: asset: http://asset.localhost https://asset.localhost; frame-src https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost http://localhost:8787 http://127.0.0.1:8787 ws://127.0.0.1:47820 ws://localhost:8787 ws://127.0.0.1:8787 wss:; font-src 'self' data:",
       "assetProtocol": {
         "enable": true,
         "scope": [
@@ -81,7 +81,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgzQjQ2NThEODIxOTJERUIKUldUckxSbUNqV1cwZy9YWEIyQjFFY2R1dGVSZGVLYXVxYzdBZDdoVS9ZYmZkUmEvNGhoN0ZOTk8K",
       "endpoints": [
-        "https://github.com/kauanbgs/openretro/releases/latest/download/latest.json"
+        "https://github.com/kauanbgs/lince/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

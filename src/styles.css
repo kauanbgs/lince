@@ -6,7 +6,7 @@
   z-index: 1000;
   display: grid;
   place-items: center;
-  background: #080808;
+  background: #000;
   color: #ccc;
 }
 
@@ -37,15 +37,15 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --console-bg: #080808;
-  --console-panel: #101010;
-  --console-panel-raised: #191919;
-  --console-border: #292929;
-  --console-text: #f3f3f3;
-  --console-muted: #a1a1a1;
-  --console-quiet: #929292;
-  --console-accent: #12ace2;
-  --console-accent-text: #04131a;
+  --console-bg: #000000;
+  --console-panel: #0e0e0e;
+  --console-panel-raised: #181818;
+  --console-border: #262626;
+  --console-text: #f2efe9;
+  --console-muted: #a3a3a3;
+  --console-quiet: #8c8c8c;
+  --console-accent: #f0b44c;
+  --console-accent-text: #000000;
   --bg: var(--console-bg);
   --sidebar: var(--console-bg);
   --panel: var(--console-panel);
@@ -106,7 +106,7 @@ h3 {
   font-weight: 500;
 }
 ::selection {
-  background: #12ace240;
+  background: rgba(240, 180, 76, 0.22);
 }
 button:focus-visible,
 a:focus-visible,
@@ -136,7 +136,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px #12ace212;
+  box-shadow: 0 0 0 2px rgba(240, 180, 76, 0.08);
 }
 select {
   color-scheme: dark;
@@ -279,7 +279,7 @@ main {
   color: var(--accentText);
 }
 .button.primary:hover:not(:disabled) {
-  background: #4cc4ef;
+  background: #f6c66e;
 }
 .button.secondary {
   background: var(--panel2);
@@ -1431,17 +1431,19 @@ progress {
 
 /* Settings remain functional in both themes. */
 html[data-theme="light"] {
-  --bg: #edf1f6;
-  --sidebar: #e3e9f1;
-  --panel: #f8faff;
-  --panel2: #dde5ef;
-  --border: #c8d2e0;
-  --text: #1b2435;
-  --muted: #536179;
-  --quiet: #63718a;
-  --accent: #0a759e;
-  --accentText: #f3fbff;
-  --brand-cutout: #e3e9f1;
+  /* The white lynx would vanish on the light backdrop. */
+  --brand-logo: var(--text);
+  --bg: #efeeeb;
+  --sidebar: #e5e4e0;
+  --panel: #faf9f7;
+  --panel2: #e0dfdb;
+  --border: #cccac5;
+  --text: #141414;
+  --muted: #575652;
+  --quiet: #696864;
+  --accent: #8a5a0b;
+  --accentText: #ffffff;
+  --brand-cutout: #e5e4e0;
   --danger: #ac3c43;
   --success: #377b57;
 }
@@ -1449,7 +1451,7 @@ html[data-theme="light"] select {
   color-scheme: light;
 }
 html[data-theme="light"] .button.primary:hover:not(:disabled) {
-  background: #075f80;
+  background: #a06a12;
 }
 html[data-animations="false"] *,
 html[data-animations="false"] *:before,
@@ -1789,7 +1791,7 @@ html[data-playing="true"] *:after {
 }
 .player-color-grid button {
   border-radius: 50%;
-  color: #04131a;
+  color: #000;
 }
 
 .player-color-grid button[aria-pressed="true"] {

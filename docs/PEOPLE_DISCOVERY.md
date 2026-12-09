@@ -36,8 +36,8 @@ npm start
 Na raiz do app, em outro PowerShell:
 
 ```powershell
-$env:OPENRETRO_SOCIAL_URL = 'http://127.0.0.1:8787'
-$env:OPENRETRO_PARTY_URL = 'http://127.0.0.1:8787'
+$env:LINCE_SOCIAL_URL = 'http://127.0.0.1:8787'
+$env:LINCE_PARTY_URL = 'http://127.0.0.1:8787'
 npm run tauri -- dev
 ```
 

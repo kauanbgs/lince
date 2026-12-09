@@ -1,4 +1,4 @@
-# OpenRetro owns discovery, updates, metadata and every visible menu. This build
+# Lince owns discovery, updates, metadata and every visible menu. This build
 # remains a libretro host with the video, audio, input and session features used
 # by the launcher. Keep one flag per line so SOURCE.md can reproduce the build.
 --disable-menu
@@ -10,7 +10,7 @@
 --disable-update_assets
 # Networking stays on only for direct-IP netplay, the loopback remote
 # gamepad that relays phone input, and RetroAchievements, all started by
-# OpenRetro. RetroAchievements only answers over HTTPS, hence SSL.
+# Lince. RetroAchievements only answers over HTTPS, hence SSL.
 --enable-networking
 --enable-ssl
 --enable-networkgamepad

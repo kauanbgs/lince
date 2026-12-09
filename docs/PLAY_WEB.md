@@ -1,4 +1,4 @@
-# OpenRetro no navegador (versão web)
+# Lince no navegador (versão web)
 
 A versão web é o próprio aplicativo, com a mesma interface (barra lateral,
 Início, Biblioteca, cards e página do jogo), compilado para o navegador. Os
@@ -12,7 +12,7 @@ npm run build:play   # gera dist-play/, que funciona em qualquer pasta de um sit
 
 O build do site (`npm run build:web`) já inclui a versão web em `/play/`
 (`web/scripts/build-play.mjs`). Assim, o Vercel, que publica
-openretro.com.br, e o GitHub Pages servem a demo que o botão "Play in your browser, no account"
+lincee.site, e o GitHub Pages servem a demo que o botão "Play in your browser, no account"
 abre.
 
 Na versão web ficam Início, Biblioteca e a conta com amigos e mensagens.
@@ -78,11 +78,11 @@ navegador, então as telas são as mesmas.
 O login fica num cookie seguro, nunca no JavaScript:
 
 - O servidor (`party-server/cloudflare/social/web-session.mjs`) entrega a
-  sessão como cookie `__Host-openretro_session`, com `HttpOnly`, `Secure`,
+  sessão como cookie `__Host-lince_session`, com `HttpOnly`, `Secure`,
   `SameSite=Strict` e sem `Domain`. Nenhum script da página consegue ler esse
   cookie, nem o do emulador, que vem de uma CDN de terceiros.
 - O cookie só é aceito quando a requisição vem do site (`Origin` igual a
-  `https://openretro.com.br`; o endereço de desenvolvimento só vale num
+  `https://lincee.site`; o endereço de desenvolvimento só vale num
   servidor local). Admin e Party nunca aceitam o cookie.
 - O app desktop continua igual: o token fica no Gerenciador de Credenciais do
   Windows e vai no cabeçalho `Authorization`.

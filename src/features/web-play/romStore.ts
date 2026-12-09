@@ -11,7 +11,7 @@ export type StoredRom = {
   rom: Blob;
 };
 
-const DB_NAME = "openretro-web-play";
+const DB_NAME = "lince-web-play";
 const STORE = "roms";
 
 function open(): Promise<IDBDatabase> {

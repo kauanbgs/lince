@@ -169,7 +169,7 @@ export function HomePage({
               <p>
                 {status.data?.state === "building"
                   ? t(
-                      "O OpenRetro está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.",
+                      "O Lince está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.",
                     )
                   : status.data?.state === "unavailable"
                     ? t("O catálogo de jogos funciona no aplicativo desktop.")

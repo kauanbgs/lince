@@ -9,7 +9,7 @@ fn main() {
     }
 }
 
-/// RPCS3's Party controllers come from OpenRetro's xinput1_3.dll, which the
+/// RPCS3's Party controllers come from Lince's xinput1_3.dll, which the
 /// app carries inside itself and writes next to RPCS3.
 fn xinput_shim() {
     let manifest = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());

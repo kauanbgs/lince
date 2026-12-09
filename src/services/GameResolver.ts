@@ -50,7 +50,7 @@ export class GameResolver {
       return {
         state: "MISSING_EMULATOR",
         message: !EXTERNAL_ONLY.has(platform.id)
-          ? t("O OpenRetro ainda não roda jogos de {console}.", {
+          ? t("O Lince ainda não roda jogos de {console}.", {
               console: platform.name,
             })
           : emulator
@@ -68,7 +68,7 @@ export class GameResolver {
         return {
           state: "MISSING_BIOS",
           message: t(
-            "O {console} precisa da BIOS do console. Selecione o arquivo .bin da BIOS (ou um .zip com ela); o OpenRetro guarda uma cópia para todos os jogadores.",
+            "O {console} precisa da BIOS do console. Selecione o arquivo .bin da BIOS (ou um .zip com ela); o Lince guarda uma cópia para todos os jogadores.",
             { console: platform.name },
           ),
           emulator,

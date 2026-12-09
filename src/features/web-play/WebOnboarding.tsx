@@ -84,13 +84,13 @@ export function WebOnboarding({
         <div className="ob-stage ob-night">
           <div className="ob-logo">
             <BrandMark />
-            <span>OpenRetro</span>
+            <span>Lince</span>
           </div>
         </div>
       ),
       heading: t("Seus clássicos, direto no navegador"),
       text: t(
-        "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.",
+        "Esta é a versão web do Lince, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.",
       ),
     },
     {

@@ -31,7 +31,7 @@ pub struct View {
 unsafe impl Send for View {}
 
 impl View {
-    /// Maps the runtime's `name` (such as "OpenRetroFrames") for process
+    /// Maps the runtime's `name` (such as "LinceFrames") for process
     /// `pid`. `size` is the least the mapping must hold; `write` also allows
     /// writing (the frames' `wanted` stamp).
     pub fn open(name: &str, pid: u32, size: usize, write: bool) -> Option<Self> {
@@ -113,13 +113,13 @@ pub fn tick_ms() -> u32 {
     }
 }
 
-/// Removes names left by runtimes that ended without OpenRetro seeing it
-/// (OpenRetro itself was closed or crashed mid-game).
+/// Removes names left by runtimes that ended without Lince seeing it
+/// (Lince itself was closed or crashed mid-game).
 pub fn forget_stale() {
     #[cfg(target_os = "linux")]
     for entry in std::fs::read_dir("/dev/shm").into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        let pid = ["OpenRetroFrames-", "OpenRetroAudio-"]
+        let pid = ["LinceFrames-", "LinceAudio-"]
             .iter()
             .find_map(|prefix| name.strip_prefix(prefix))
             .and_then(|pid| pid.parse::<u32>().ok());
@@ -133,7 +133,7 @@ pub fn forget_stale() {
 /// mappings with the process; Linux keeps them in /dev/shm until unlinked.
 pub fn forget(pid: u32) {
     #[cfg(not(windows))]
-    for name in ["OpenRetroFrames", "OpenRetroAudio"] {
+    for name in ["LinceFrames", "LinceAudio"] {
         if let Ok(path) = std::ffi::CString::new(format!("/{name}-{pid}")) {
             unsafe {
                 libc::shm_unlink(path.as_ptr());

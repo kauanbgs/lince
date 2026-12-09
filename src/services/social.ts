@@ -244,7 +244,7 @@ async function syncAccount() {
     if (!session.hasSession) return;
     await invoke("social_start");
     if (current === generation)
-      window.dispatchEvent(new Event("openretro-social-ready"));
+      window.dispatchEvent(new Event("lince-social-ready"));
     if (current === generation) await refreshFriends();
   } catch (cause) {
     if (current === generation)
@@ -282,7 +282,7 @@ export function startSocialClient(onNotify: (message: string) => void) {
       else if (event.type === "changed") void refreshFriends(true);
       else if (event.type === "message" && event.peer)
         window.dispatchEvent(
-          new CustomEvent("openretro-message", { detail: event.peer }),
+          new CustomEvent("lince-message", { detail: event.peer }),
         );
       else if (event.type === "presence" && event.id && event.presence) {
         const old = state.friends.find((friend) => friend.id === event.id);
@@ -306,7 +306,7 @@ export function startSocialClient(onNotify: (message: string) => void) {
   const changed = () => {
     void syncAccount();
   };
-  window.addEventListener("openretro-account-changed", changed);
+  window.addEventListener("lince-account-changed", changed);
   let lastActivity = Date.now(),
     idle = false;
   const activity = () => {
@@ -322,7 +322,7 @@ export function startSocialClient(onNotify: (message: string) => void) {
     "wheel",
     "keydown",
     "gamepadconnected",
-    "openretro-user-activity",
+    "lince-user-activity",
   ];
   for (const event of activityEvents) window.addEventListener(event, activity);
   const timer = setInterval(() => {
@@ -339,7 +339,7 @@ export function startSocialClient(onNotify: (message: string) => void) {
     ++generation;
     ++requestVersion;
     void unlisten.then((fn) => fn()).catch(() => {});
-    window.removeEventListener("openretro-account-changed", changed);
+    window.removeEventListener("lince-account-changed", changed);
     for (const event of activityEvents)
       window.removeEventListener(event, activity);
     clearInterval(timer);

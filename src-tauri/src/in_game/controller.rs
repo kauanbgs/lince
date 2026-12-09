@@ -125,7 +125,7 @@ pub fn start(app: tauri::AppHandle) {
             unsafe {
                 GetWindowThreadProcessId(GetForegroundWindow(), &mut foreground_pid);
             }
-            // T opens the Party chat while the game, alone or inside OpenRetro, has the keyboard.
+            // T opens the Party chat while the game, alone or inside Lince, has the keyboard.
             let game_foreground = foreground_pid == pid
                 || (embedded
                     && main_window
@@ -165,7 +165,7 @@ pub fn start(app: tauri::AppHandle) {
                 }
             }
             previous_quit = quit;
-            // Without commands there is no OpenRetro menu to drive.
+            // Without commands there is no Lince menu to drive.
             if !commands {
                 thread::sleep(Duration::from_millis(25));
                 continue;
@@ -174,7 +174,7 @@ pub fn start(app: tauri::AppHandle) {
                 sdl = sdl_library.as_deref().and_then(super::sdl::Sdl::load);
                 sdl_pid = pid;
                 log::info!(
-                    "OpenRetro background controller input: {}",
+                    "Lince background controller input: {}",
                     if sdl.is_some() {
                         "SDL2 + Windows fallback"
                     } else {

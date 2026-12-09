@@ -54,11 +54,11 @@ function pickPath(request: FilePickerRequest): Promise<string | null> {
 /** A backend answers: the desktop app, or a phone paired with it. */
 export const isDesktop = hasBackend;
 export { isRemote };
-const key = "openretro-preview-v1";
+const key = "lince-preview-v1";
 export interface GameRemoval {
   /** The download folder or game file, or null when it is already gone. */
   path: string | null;
-  /** From an OpenRetro download: its whole folder goes with the game. */
+  /** From an Lince download: its whole folder goes with the game. */
   downloaded: boolean;
   bytes: number;
 }
@@ -105,7 +105,7 @@ export const bridge = {
   }> {
     if (!isDesktop)
       throw new Error(
-        t("Abra o aplicativo OpenRetro para acessar seus arquivos."),
+        t("Abra o aplicativo Lince para acessar seus arquivos."),
       );
     return invoke("browse_files", { path, query, directoriesOnly });
   },
@@ -204,7 +204,7 @@ export const bridge = {
     if (!isDesktop)
       throw new Error(
         t(
-          "Use the OpenRetro desktop app to download files. Source management is available in this preview.",
+          "Use the Lince desktop app to download files. Source management is available in this preview.",
         ),
       );
     return invoke("start_source_download", {
@@ -270,7 +270,7 @@ export const bridge = {
     isDesktop ? invoke("emulator_install_options") : Promise.resolve([]),
   async installEmulator(id: string): Promise<string> {
     if (!isDesktop)
-      throw new Error(t("Install emulators in the OpenRetro desktop app."));
+      throw new Error(t("Install emulators in the Lince desktop app."));
     return invoke("install_emulator", { id });
   },
   settings: (): Promise<AppSettings> =>
@@ -308,7 +308,7 @@ export const bridge = {
   },
   async pickGameFolder(): Promise<string | null> {
     if (!isDesktop)
-      throw new Error(t("Folder import requires the OpenRetro desktop app."));
+      throw new Error(t("Folder import requires the Lince desktop app."));
     return pickPath({
       directory: true,
       title: t("Choose a folder with game files"),
@@ -316,7 +316,7 @@ export const bridge = {
   },
   async inspectGameFolder(path: string): Promise<ImportCandidate[]> {
     if (!isDesktop)
-      throw new Error(t("Folder import requires the OpenRetro desktop app."));
+      throw new Error(t("Folder import requires the Lince desktop app."));
     return invoke("inspect_game_folder", { path });
   },
   async pickExecutable(): Promise<string | null> {
@@ -333,7 +333,7 @@ export const bridge = {
   },
   async pickModPatch(): Promise<string | null> {
     if (!isDesktop)
-      throw new Error(t("Importe patches pelo aplicativo OpenRetro."));
+      throw new Error(t("Importe patches pelo aplicativo Lince."));
     return pickPath({
       directory: false,
       title: t("Selecione o patch (.ips, .bps, .ups, .xdelta) ou um .zip/.7z"),
@@ -525,7 +525,7 @@ export const bridge = {
   async remotePlayNetworkSettings(): Promise<void> {
     if (isDesktop) return invoke("remote_play_network_settings");
   },
-  /** The library server other OpenRetro apps download games from. */
+  /** The library server other Lince apps download games from. */
   async libraryServerStatus(): Promise<LibraryServerStatus> {
     return isDesktop
       ? invoke("library_server_status")
@@ -666,7 +666,7 @@ export const bridge = {
   async removeConsoleBackground(path: string): Promise<void> {
     if (isDesktop) return invoke("remove_console_background", { path });
   },
-  /** Whether Windows opens OpenRetro at sign-in. Off until the player asks. */
+  /** Whether Windows opens Lince at sign-in. Off until the player asks. */
   async autostart(): Promise<boolean> {
     return isDesktop && !isRemote ? invoke("autostart_enabled") : false;
   },

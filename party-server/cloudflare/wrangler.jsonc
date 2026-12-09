@@ -1,14 +1,18 @@
 {
 	"$schema": "../node_modules/wrangler/config-schema.json",
+	// Keeps its OpenRetro name: a renamed Worker is a new Worker, without the
+	// secrets (AUTH_PEPPER signs every account) or the Durable Objects' data.
 	"name": "openretro-party",
 	"main": "worker.mjs",
 	"compatibility_date": "2026-10-23",
 	"workers_dev": true,
 	// The Party lives on the project's own domain; workers.dev keeps working.
 	"routes": [
-		{ "pattern": "party.openretro.com.br", "custom_domain": true },
+		{ "pattern": "party.lincee.site", "custom_domain": true },
 		// The admin panel has a host of its own; see ADMIN_HOST below.
-		{ "pattern": "admin.openretro.com.br", "custom_domain": true },
+		{ "pattern": "admin.lincee.site", "custom_domain": true },
+		// Versions from before the rename still call the old address.
+		{ "pattern": "party.openretro.com.br", "custom_domain": true },
 	],
 	"preview_urls": false,
 	"assets": {
@@ -48,7 +52,8 @@
 			]
 		},
 	],
-	// The account database, created with `wrangler d1 create openretro-social`.
+	// The account database, created with `wrangler d1 create openretro-social`
+	// (D1 databases cannot be renamed, so it keeps its OpenRetro name).
 	"d1_databases": [
 		{
 			"binding": "SOCIAL_DB",
@@ -63,8 +68,8 @@
 		]
 	},
 	"vars": {
-		"EMAIL_FROM": "OpenRetro <login@mail.openretro.com.br>",
-		"ADMIN_HOST": "admin.openretro.com.br",
+		"EMAIL_FROM": "Lince <login@mail.lincee.site>",
+		"ADMIN_HOST": "admin.lincee.site",
 		"MAX_ROOMS": "32",
 		"MAX_ROOMS_PER_IP": "2",
 		"MAX_CREATES_PER_10_MIN": "12",

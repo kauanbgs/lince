@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "openretro-xinput-shim"
+name = "lince-xinput-shim"
 version = "0.1.0"

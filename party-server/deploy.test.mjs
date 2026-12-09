@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { prepareDeployment } from "./deploy/prepare.mjs";
 
 test("deployment contains all three services and one server-only secret; existing configuration is preserved", async () => {
-  const temp = await mkdtemp(join(tmpdir(), "openretro-party-deploy-"));
+  const temp = await mkdtemp(join(tmpdir(), "lince-party-deploy-"));
   const directory = join(temp, "generated");
   try {
     const result = await prepareDeployment({
@@ -45,7 +45,7 @@ test("deployment contains all three services and one server-only secret; existin
     );
     assert.equal(await readFile(join(directory, "party.env"), "utf8"), env);
   } finally {
-    assert.ok(temp.startsWith(join(tmpdir(), "openretro-party-deploy-")));
+    assert.ok(temp.startsWith(join(tmpdir(), "lince-party-deploy-")));
     await rm(temp, { recursive: true, force: true });
   }
 });

@@ -1,4 +1,4 @@
-//! OpenRetro has one local player; the account is the player's identity
+//! Lince has one local player; the account is the player's identity
 //! online. Earlier versions let several players share a PC: their progress
 //! is dropped by migration 009 and their files by `retire_players`.
 use std::path::Path;
@@ -38,7 +38,7 @@ fn read_dir(path: &Path) -> Vec<std::path::PathBuf> {
 mod tests {
     #[test]
     fn retiring_players_keeps_only_the_first_players_files() {
-        let root = std::env::temp_dir().join(format!("openretro-retire-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-retire-{}", uuid::Uuid::new_v4()));
         let other = uuid::Uuid::new_v4().to_string();
         let hash = "a".repeat(64);
         let variant = root.join("mods").join("saves").join("v1");

@@ -15,7 +15,7 @@ const game = {
 };
 function raw(value: unknown) {
   return (
-    "OPENRETRO1." +
+    "LINCE1." +
     btoa(JSON.stringify(value))
       .replace(/\+/g, "-")
       .replace(/\//g, "_")
@@ -52,9 +52,9 @@ describe("portable VPN invitations", () => {
   it("rejects corrupt, oversized and unsupported version codes", () => {
     for (const code of [
       "RETRO-123",
-      "OPENRETRO2.abc",
-      "OPENRETRO1.%%%",
-      "OPENRETRO1." + "a".repeat(4096),
+      "LINCE2.abc",
+      "LINCE1.%%%",
+      "LINCE1." + "a".repeat(4096),
       raw(null),
       raw({}),
     ]) {

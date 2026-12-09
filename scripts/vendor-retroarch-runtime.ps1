@@ -1,5 +1,5 @@
 param(
-  [string]$Archive = $env:OPENRETRO_RUNTIME_ARCHIVE,
+  [string]$Archive = $env:LINCE_RUNTIME_ARCHIVE,
   [switch]$AllowOfficialFallback
 )
 $ErrorActionPreference = "Stop"
@@ -30,18 +30,18 @@ function Get-Sha256([string]$Path) {
   }
 }
 
-function Test-OpenRetroRuntime([string]$Path, [switch]$RequireCustom) {
+function Test-LinceRuntime([string]$Path, [switch]$RequireCustom) {
   $executable = Join-Path $Path "retroarch.exe"
   $manifestPath = Join-Path $Path "runtime-manifest.json"
   if (-not (Test-Path -LiteralPath $executable -PathType Leaf) -or -not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
     return $false
   }
   $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
-  if ($RequireCustom -and $manifest.kind -ne "openretro-minimal") { return $false }
+  if ($RequireCustom -and $manifest.kind -ne "lince-minimal") { return $false }
   if ($manifest.retroarchSha256) {
     $actual = Get-Sha256 $executable
     if ($actual -ne [string]$manifest.retroarchSha256) {
-      throw "OpenRetro Runtime integrity check failed. Rebuild the runtime."
+      throw "Lince Runtime integrity check failed. Rebuild the runtime."
     }
   }
   return $true
@@ -49,12 +49,12 @@ function Test-OpenRetroRuntime([string]$Path, [switch]$RequireCustom) {
 
 if ($Archive) {
   $resolvedArchive = (Resolve-Path -LiteralPath $Archive).Path
-  $scratchDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("openretro-runtime-" + [guid]::NewGuid().ToString("N"))
+  $scratchDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("lince-runtime-" + [guid]::NewGuid().ToString("N"))
   try {
     New-Item -ItemType Directory -Path $scratchDirectory | Out-Null
     Expand-Archive -LiteralPath $resolvedArchive -DestinationPath $scratchDirectory
-    if (-not (Test-OpenRetroRuntime $scratchDirectory -RequireCustom)) {
-      throw "The selected archive is not an OpenRetro minimal runtime."
+    if (-not (Test-LinceRuntime $scratchDirectory -RequireCustom)) {
+      throw "The selected archive is not an Lince minimal runtime."
     }
     Remove-Item -LiteralPath $destination -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
@@ -64,23 +64,23 @@ if ($Archive) {
   }
 }
 
-if (Test-OpenRetroRuntime $destination -RequireCustom) {
+if (Test-LinceRuntime $destination -RequireCustom) {
   $totalBytes = (Get-ChildItem -LiteralPath $destination -File -Recurse | Measure-Object -Property Length -Sum).Sum
-  Write-Host ("OpenRetro minimal runtime verified: {0:N1} MB" -f ($totalBytes / 1MB))
+  Write-Host ("Lince minimal runtime verified: {0:N1} MB" -f ($totalBytes / 1MB))
   exit 0
 }
 
 if (-not $AllowOfficialFallback) {
   throw @"
-The OpenRetro minimal runtime has not been built.
-Run npm run build:runtime in MSYS2, or set OPENRETRO_RUNTIME_ARCHIVE to a runtime archive produced by CI.
+The Lince minimal runtime has not been built.
+Run npm run build:runtime in MSYS2, or set LINCE_RUNTIME_ARCHIVE to a runtime archive produced by CI.
 The release pipeline never silently substitutes the full official RetroArch package.
 "@
 }
 
 # Development-only escape hatch. Releases use the source-built minimal runtime.
 $url = "https://buildbot.libretro.com/stable/$version/windows/x86_64/RetroArch-Win64-setup.exe"
-$scratch = Join-Path ([System.IO.Path]::GetTempPath()) "openretro-retroarch-$version.exe"
+$scratch = Join-Path ([System.IO.Path]::GetTempPath()) "lince-retroarch-$version.exe"
 Remove-Item -LiteralPath $destination -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
 Write-Host "Downloading official RetroArch $version fallback..."

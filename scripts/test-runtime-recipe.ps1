@@ -6,7 +6,7 @@ $settings = @{}
 Get-Content -LiteralPath (Join-Path $recipe "upstream.env") | ForEach-Object {
   if ($_ -match '^([A-Z0-9_]+)=(.+)$') { $settings[$matches[1]] = $matches[2] }
 }
-foreach ($required in @("RETROARCH_VERSION", "RETROARCH_COMMIT", "RETROARCH_REPOSITORY", "AUTOCONFIG_COMMIT", "AUTOCONFIG_REPOSITORY", "OPENRETRO_RUNTIME_REVISION")) {
+foreach ($required in @("RETROARCH_VERSION", "RETROARCH_COMMIT", "RETROARCH_REPOSITORY", "AUTOCONFIG_COMMIT", "AUTOCONFIG_REPOSITORY", "LINCE_RUNTIME_REVISION")) {
   if (-not $settings[$required]) { throw "Missing $required in upstream.env." }
 }
 foreach ($commit in @($settings.RETROARCH_COMMIT, $settings.AUTOCONFIG_COMMIT)) {
@@ -42,4 +42,4 @@ $build = Get-Content -LiteralPath (Join-Path $recipe "build-mingw64.sh") -Raw
 foreach ($marker in @('retroarch.exe', 'patches/*.patch', 'runtime-manifest.json', 'SOURCE.md', 'DEPENDENCIES.txt', 'RetroArch-GPL-3.0.txt')) {
   if (-not $build.Contains($marker)) { throw "Build recipe does not package $marker." }
 }
-Write-Host "OpenRetro Runtime recipe is internally consistent ($($flags.Count) feature flags)."
+Write-Host "Lince Runtime recipe is internally consistent ($($flags.Count) feature flags)."

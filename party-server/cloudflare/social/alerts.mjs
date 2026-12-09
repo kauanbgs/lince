@@ -55,31 +55,31 @@ export async function emailAlert(
       kind === "request"
         ? en
           ? [
-              `${name} wants to be your friend on OpenRetro`,
-              `${name} (${sender.friend_code}) sent you a friend request on OpenRetro.\nOpen OpenRetro to accept or decline.`,
+              `${name} wants to be your friend on Lince`,
+              `${name} (${sender.friend_code}) sent you a friend request on Lince.\nOpen Lince to accept or decline.`,
             ]
           : [
-              `${name} quer ser seu amigo no OpenRetro`,
-              `${name} (${sender.friend_code}) te mandou um pedido de amizade no OpenRetro.\nAbra o OpenRetro para aceitar ou recusar.`,
+              `${name} quer ser seu amigo no Lince`,
+              `${name} (${sender.friend_code}) te mandou um pedido de amizade no Lince.\nAbra o Lince para aceitar ou recusar.`,
             ]
         : en
           ? [
-              `${name} sent you a message on OpenRetro`,
-              `${name} (${sender.friend_code}) sent you a message on OpenRetro.\nOpen OpenRetro to read and reply.`,
+              `${name} sent you a message on Lince`,
+              `${name} (${sender.friend_code}) sent you a message on Lince.\nOpen Lince to read and reply.`,
             ]
           : [
-              `${name} te mandou uma mensagem no OpenRetro`,
-              `${name} (${sender.friend_code}) te mandou uma mensagem no OpenRetro.\nAbra o OpenRetro para ler e responder.`,
+              `${name} te mandou uma mensagem no Lince`,
+              `${name} (${sender.friend_code}) te mandou uma mensagem no Lince.\nAbra o Lince para ler e responder.`,
             ];
     const footer = en
-      ? `You are getting this because you weren't in OpenRetro. To stop receiving these, go to:\n${off}`
-      : `Você recebe este aviso porque não estava no OpenRetro. Para não receber mais, acesse:\n${off}`;
+      ? `You are getting this because you weren't in Lince. To stop receiving these, go to:\n${off}`
+      : `Você recebe este aviso porque não estava no Lince. Para não receber mais, acesse:\n${off}`;
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": `openretro-alert/${reserved.id}`,
+        "Idempotency-Key": `lince-alert/${reserved.id}`,
       },
       body: JSON.stringify({
         from: env.EMAIL_FROM,
@@ -131,7 +131,7 @@ export async function alertsOffRoute(request, env, url, headers) {
       200,
       page(
         "Parar de receber avisos por e-mail",
-        `<p>Você não vai mais receber e-mails de pedidos de amizade e mensagens do OpenRetro. Dá para ligar de novo nas configurações da conta.</p><form method="post"><button type="submit">Parar de receber</button></form>`,
+        `<p>Você não vai mais receber e-mails de pedidos de amizade e mensagens do Lince. Dá para ligar de novo nas configurações da conta.</p><form method="post"><button type="submit">Parar de receber</button></form>`,
       ),
     );
   if (request.method !== "POST") return reply(405, page("Método inválido", ""));

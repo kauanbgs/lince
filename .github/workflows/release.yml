@@ -1,4 +1,4 @@
-name: Publish OpenRetro
+name: Publish Lince
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
           workspaces: src-tauri
           shared-key: desktop-release-v1-${{ runner.os }}
       - run: npm ci
-      - name: Prepare minimal OpenRetro Runtime
+      - name: Prepare minimal Lince Runtime
         uses: ./.github/actions/runtime
       - run: npm run prepare:runtime
       - name: Build and verify Windows startup before publishing
@@ -33,24 +33,24 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo build --release --features tauri/custom-protocol --manifest-path src-tauri/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./scripts/test-desktop-startup.ps1 -Executable ./src-tauri/target/release/openretro.exe
+          ./scripts/test-desktop-startup.ps1 -Executable ./src-tauri/target/release/lince.exe
       - name: Read release notes
         shell: pwsh
         run: |
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $notes = Get-Content "docs/RELEASE_$version.md" -Raw
           $delimiter = "RELEASE_NOTES_$([guid]::NewGuid().ToString('N'))"
-          "OPENRETRO_RELEASE_NOTES<<$delimiter" >> $env:GITHUB_ENV
+          "LINCE_RELEASE_NOTES<<$delimiter" >> $env:GITHUB_ENV
           $notes >> $env:GITHUB_ENV
           $delimiter >> $env:GITHUB_ENV
-      - name: Build the OpenRetro installer
+      - name: Build the Lince installer
         shell: pwsh
         run: |
           cargo test --manifest-path installer/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo build --release --features tauri/custom-protocol --manifest-path installer/Cargo.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item installer/target/release/openretro-installer.exe (Join-Path $env:RUNNER_TEMP "OpenRetro-Setup.exe")
+          Copy-Item installer/target/release/lince-installer.exe (Join-Path $env:RUNNER_TEMP "Lince-Setup.exe")
           # tauri-action looks for tauri.conf.json files and would pick this one
           # over the app's. Move the installer out of its way now that it is built.
           Move-Item installer (Join-Path $env:RUNNER_TEMP "installer-src")
@@ -61,8 +61,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: OpenRetro v__VERSION__
-          releaseBody: ${{ env.OPENRETRO_RELEASE_NOTES }}
+          releaseName: Lince v__VERSION__
+          releaseBody: ${{ env.LINCE_RELEASE_NOTES }}
           releaseDraft: false
           prerelease: false
           updaterJsonKeepRelease: true
@@ -84,7 +84,7 @@ jobs:
           # NSIS setup tauri-action just published (latest.json) and runs it, so
           # that setup is still what the in-app updater installs.
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          $stable = Join-Path $env:RUNNER_TEMP "OpenRetro-Setup.exe"
+          $stable = Join-Path $env:RUNNER_TEMP "Lince-Setup.exe"
           gh release upload "v$version" $stable --clobber
   # Runs after the Windows job so the release and its latest.json exist; the
   # Linux AppImage and .deb are then added to the same release.
@@ -108,14 +108,14 @@ jobs:
       - name: Install Tauri build dependencies
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev
       - run: npm ci
-      - name: Prepare minimal OpenRetro Runtime for Linux
+      - name: Prepare minimal Lince Runtime for Linux
         uses: ./.github/actions/runtime-linux
       - name: Read release notes
         run: |
           version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
           delimiter="RELEASE_NOTES_$(uuidgen | tr -d -)"
           {
-            echo "OPENRETRO_RELEASE_NOTES<<$delimiter"
+            echo "LINCE_RELEASE_NOTES<<$delimiter"
             cat "docs/RELEASE_$version.md"
             echo "$delimiter"
           } >> "$GITHUB_ENV"
@@ -128,8 +128,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: OpenRetro v__VERSION__
-          releaseBody: ${{ env.OPENRETRO_RELEASE_NOTES }}
+          releaseName: Lince v__VERSION__
+          releaseBody: ${{ env.LINCE_RELEASE_NOTES }}
           releaseDraft: false
           prerelease: false
           updaterJsonKeepRelease: true

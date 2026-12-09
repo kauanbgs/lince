@@ -40,7 +40,7 @@ describe("platform detection", () => {
 describe("GameResolver with the managed runtime", () => {
   const runtime: Emulator = {
     id: "openretro-retroarch",
-    name: "OpenRetro Runtime",
+    name: "Lince Runtime",
     executablePath: "C:\\runtime\\retroarch.exe",
     supportedPlatforms: ["psx", "ps2"],
     defaultPlatforms: ["psx", "ps2"],

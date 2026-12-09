@@ -25,7 +25,7 @@
   transform: scale(0.94);
 }
 .party-reaction-button:focus-visible {
-  outline: 2px solid #8ecbff;
+  outline: 2px solid #f0b44c;
   outline-offset: 1px;
 }
 

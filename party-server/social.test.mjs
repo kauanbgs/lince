@@ -603,7 +603,7 @@ async function fixture(bindings = {}, options = {}) {
   }
   const config = {
     AUTH_PEPPER: PEPPER,
-    EMAIL_FROM: "OpenRetro <conta@example.test>",
+    EMAIL_FROM: "Lince <conta@example.test>",
     RESEND_API_KEY: "test-only-resend-key",
     ...bindings,
   };
@@ -1440,7 +1440,7 @@ test("email login normalizes addresses, stores only credential hashes and consum
     assert.ok(
       f.logs.every(
         (line) =>
-          !line.includes("[OpenRetro local login]") && !line.includes(EMAIL),
+          !line.includes("[Lince local login]") && !line.includes(EMAIL),
       ),
     );
   }));
@@ -1744,7 +1744,7 @@ test("public deployments cannot fall back to logging codes when email configurat
       assert.ok(
         f.logs.every(
           (line) =>
-            !line.includes("[OpenRetro local login]") && !line.includes(EMAIL),
+            !line.includes("[Lince local login]") && !line.includes(EMAIL),
         ),
       );
       assert.equal(
@@ -1762,7 +1762,7 @@ test("local logging is explicitly opt-in and rejects public hosts", () =>
       const response = await f.start(EMAIL, { base: "http://localhost" });
       assert.equal(response.status, 202);
       const line = f.logs.find((message) =>
-        message.includes("[OpenRetro local login]"),
+        message.includes("[Lince local login]"),
       );
       assert.ok(line);
       assert.equal(line.includes(EMAIL), false);
@@ -1789,7 +1789,7 @@ test("a provider failure invalidates the unsent challenge and reveals no provide
       assert.ok(
         f.logs.every(
           (line) =>
-            !line.includes("[OpenRetro local login]") && !line.includes(EMAIL),
+            !line.includes("[Lince local login]") && !line.includes(EMAIL),
         ),
       );
     },
@@ -1847,7 +1847,7 @@ test("email transport isolates provider configuration and sends plain Portuguese
   await sendLoginEmail(
     {
       RESEND_API_KEY: "test-key",
-      EMAIL_FROM: "OpenRetro <conta@example.test>",
+      EMAIL_FROM: "Lince <conta@example.test>",
     },
     {
       email: EMAIL,
@@ -1860,7 +1860,7 @@ test("email transport isolates provider configuration and sends plain Portuguese
       assert.equal(url, "https://api.resend.com/emails");
       assert.equal(
         options.headers["Idempotency-Key"],
-        "openretro-login/test-challenge",
+        "lince-login/test-challenge",
       );
       sent.push(JSON.parse(options.body));
       return Response.json({ id: "fixture" });
@@ -2828,7 +2828,7 @@ test("login and alert emails follow the app language", async () => {
     sendLoginEmail(
       {
         RESEND_API_KEY: "test-key",
-        EMAIL_FROM: "OpenRetro <conta@example.test>",
+        EMAIL_FROM: "Lince <conta@example.test>",
       },
       {
         email: EMAIL,
@@ -2992,7 +2992,7 @@ test("with ADMIN_HOST the panel answers only on its own host, and that host serv
         off = BASE;
       const page = (base, path) => f.call(path, undefined, { base });
       assert.equal((await page(on, "/")).status, 200);
-      assert.match(await (await page(on, "/")).text(), /OpenRetro Admin/);
+      assert.match(await (await page(on, "/")).text(), /Lince Admin/);
       assert.equal((await page(on, "/admin.js")).status, 200);
       assert.equal((await page(on, "/api/admin/overview")).status, 401);
       assert.equal((await page(on, "/privacidade")).status, 404);
@@ -3327,11 +3327,11 @@ test("the admin adds and removes playtest invites without a deploy, and invite l
     { ADMIN_EMAILS: "boss@example.test" },
   ));
 
-// The web build (openretro.com.br) keeps its session in an HttpOnly cookie:
+// The web build (lincee.site) keeps its session in an HttpOnly cookie:
 // its scripts never see a token, and only its origin may use the cookie.
-const WEB = "https://openretro.com.br";
+const WEB = "https://lincee.site";
 const sessionFrom = (response) =>
-  /__Host-openretro_session=([a-f0-9]{64})/.exec(
+  /__Host-lince_session=([a-f0-9]{64})/.exec(
     response.headers.get("Set-Cookie") || "",
   )?.[1];
 test("web build signs in with an HttpOnly cookie that only its origin can use", () =>
@@ -3362,7 +3362,7 @@ test("web build signs in with an HttpOnly cookie that only its origin can use", 
       const token = sessionFrom(verified);
       assert.ok(token);
       assert.ok(!JSON.stringify(body).includes(token));
-      const cookie = `__Host-openretro_session=${token}`;
+      const cookie = `__Host-lince_session=${token}`;
       const session = await f.call("/api/auth/session", undefined, {
         origin: WEB,
         cookie,
@@ -3383,7 +3383,7 @@ test("web build signs in with an HttpOnly cookie that only its origin can use", 
       );
       for (const origin of [
         "https://evil.test",
-        "https://party.openretro.com.br.evil.test",
+        "https://party.lincee.site.evil.test",
         "http://127.0.0.1:1422",
       ]) {
         const response = await f.call("/api/auth/session", undefined, {
@@ -3401,7 +3401,7 @@ test("web build signs in with an HttpOnly cookie that only its origin can use", 
         (
           await f.call("/api/auth/session", undefined, {
             origin: WEB,
-            cookie: "__Host-openretro_session=nope",
+            cookie: "__Host-lince_session=nope",
           })
         ).status,
         401,
@@ -3465,7 +3465,7 @@ test("signing in again on the web ends the previous web session", () =>
       return f.verify(f.code(), email, { origin: WEB, cookie });
     };
     const first = sessionFrom(await signIn());
-    const cookie = `__Host-openretro_session=${first}`;
+    const cookie = `__Host-lince_session=${first}`;
     const second = sessionFrom(await signIn(cookie));
     assert.ok(second && second !== first);
     assert.equal(
@@ -3477,7 +3477,7 @@ test("signing in again on the web ends the previous web session", () =>
       (
         await f.call("/api/auth/session", undefined, {
           origin: WEB,
-          cookie: `__Host-openretro_session=${second}`,
+          cookie: `__Host-lince_session=${second}`,
         })
       ).status,
       200,

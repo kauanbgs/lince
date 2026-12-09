@@ -1,5 +1,5 @@
 // Puts the app's web build (docs/PLAY_WEB.md) at /play/ of the website, so
-// every host that builds the site (Vercel for openretro.com.br, GitHub Pages)
+// every host that builds the site (Vercel for lincee.site, GitHub Pages)
 // serves the demo the "Try the demo" button opens.
 import { execSync } from "node:child_process";
 import { cpSync, existsSync, rmSync } from "node:fs";

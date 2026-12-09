@@ -1,7 +1,7 @@
 //! Romhack Plaza through its public API (https://romhackplaza.org/api/v1).
 //! The API needs each player's own key and allows 30 requests a minute, and 5
 //! downloads a minute for occasional use; scraping the site is not allowed.
-//! OpenRetro therefore only calls the API with the player's key, paces its
+//! Lince therefore only calls the API with the player's key, paces its
 //! requests below those limits and never mirrors files.
 use super::catalog::{Entry, GameMatch, Hashes, PatchFile};
 use crate::database::{error, Result};
@@ -114,7 +114,7 @@ pub struct Found {
 }
 
 /// Romhack Plaza names consoles in words; only names that clearly mean one
-/// OpenRetro platform are mapped, the rest stay unknown.
+/// Lince platform are mapped, the rest stay unknown.
 pub fn platform_id(name: &str) -> Option<&'static str> {
     let name = super::catalog::normalize_title(name);
     Some(match name.as_str() {
@@ -335,7 +335,7 @@ impl Client {
         }
         pace(&self.requests, REQUESTS_PER_MINUTE)?;
         let client = reqwest::blocking::Client::builder()
-            .user_agent(concat!("OpenRetro/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("Lince/", env!("CARGO_PKG_VERSION")))
             .timeout(Duration::from_secs(30))
             .build()
             .map_err(error)?;
@@ -370,7 +370,7 @@ impl Client {
     }
     fn data<T: serde::de::DeserializeOwned>(value: serde_json::Value) -> Result<T> {
         let envelope: Envelope<T> = serde_json::from_value(value).map_err(|_| {
-            "O Romhack Plaza respondeu num formato que o OpenRetro não conhece.".to_string()
+            "O Romhack Plaza respondeu num formato que o Lince não conhece.".to_string()
         })?;
         if envelope.ok == Some(false) {
             return Err("O Romhack Plaza recusou a consulta.".into());

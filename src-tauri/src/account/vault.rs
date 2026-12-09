@@ -10,9 +10,10 @@ pub trait Vault {
 pub struct NativeVault(pub String);
 impl NativeVault {
     pub fn for_origin(origin: &str) -> Self {
-        // The Party moved to its own domain; the saved session stays under
-        // the old address's name so nobody has to sign in again.
-        let origin = if origin == "https://party.openretro.com.br/" {
+        // The Party moved domains (and OpenRetro became Lince); the saved
+        // session keeps its first vault name so nobody has to sign in again.
+        // The vault entries keep the OpenRetro names for the same reason.
+        let origin = if matches!(origin, "https://party.lincee.site/" | "https://party.openretro.com.br/") {
             "https://openretro-party.openretro-party-server.workers.dev/"
         } else {
             origin
@@ -146,7 +147,7 @@ mod linux_tests {
     #[test]
     #[ignore = "manual Secret Service integration; uses and deletes only a dedicated test entry"]
     fn secret_service_roundtrip() {
-        let vault = NativeVault(format!("OpenRetro/Tests/Social/{}", uuid::Uuid::new_v4()));
+        let vault = NativeVault(format!("Lince/Tests/Social/{}", uuid::Uuid::new_v4()));
         assert!(vault.read().unwrap().is_none());
         let token = "a".repeat(64);
         vault.write(&token).unwrap();
@@ -163,7 +164,7 @@ mod tests {
     #[test]
     #[ignore = "manual Windows Credential Manager integration; uses and deletes only a dedicated test entry"]
     fn windows_credential_roundtrip() {
-        let vault = NativeVault(format!("OpenRetro/Tests/Social/{}", uuid::Uuid::new_v4()));
+        let vault = NativeVault(format!("Lince/Tests/Social/{}", uuid::Uuid::new_v4()));
         struct Cleanup<'a>(&'a NativeVault);
         impl Drop for Cleanup<'_> {
             fn drop(&mut self) {

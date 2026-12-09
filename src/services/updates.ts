@@ -56,7 +56,7 @@ export function useUpdates({
         if (!alive) return;
         setPhase("ready");
         notify(
-          t("OpenRetro {version} foi baixado. Reinicie para atualizar.", {
+          t("Lince {version} foi baixado. Reinicie para atualizar.", {
             version: update.version,
           }),
         );
@@ -65,7 +65,7 @@ export function useUpdates({
         if (alive) {
           setPhase(found.current ? "available" : "idle");
           notify(
-            t("Não foi possível atualizar o OpenRetro: {reason}", {
+            t("Não foi possível atualizar o Lince: {reason}", {
               reason: String(error),
             }),
           );
@@ -94,7 +94,7 @@ export function useUpdates({
       const update = found.current ?? (await check());
       if (!update) {
         setPhase("idle");
-        notify(t("OpenRetro já está atualizado."));
+        notify(t("Lince já está atualizado."));
         return;
       }
       if (downloaded.current) await update.install();

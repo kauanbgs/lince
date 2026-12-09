@@ -66,10 +66,10 @@ export function AchievementsTab({ id }: { id: string }) {
                 "Entre na sua conta do RetroAchievements em Configurações › Conquistas para ver e ganhar as conquistas deste jogo.",
               ),
               unsupported: t(
-                "Este console não tem conquistas no RetroAchievements pelo OpenRetro.",
+                "Este console não tem conquistas no RetroAchievements pelo Lince.",
               ),
               unknown: t(
-                "O OpenRetro descobre as conquistas deste jogo na primeira vez que você jogar.",
+                "O Lince descobre as conquistas deste jogo na primeira vez que você jogar.",
               ),
               noSet: t(
                 "Este jogo não tem conquistas no RetroAchievements, ou esta versão do arquivo não é reconhecida.",

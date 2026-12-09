@@ -2,11 +2,11 @@
 
 Deixe os jogos num PC e baixe no outro, em casa ou de qualquer lugar. Um PC
 vira o **servidor** (onde estão os jogos) e o outro é o **cliente** (onde você
-quer jogar). Os dois precisam do OpenRetro, na versão com este recurso.
+quer jogar). Os dois precisam do Lince, na versão com este recurso.
 
 ```
 PC servidor (jogos)  <──────────────>  PC cliente (onde você joga)
-  OpenRetro ligado                       baixa o jogo e adiciona
+  Lince ligado                       baixa o jogo e adiciona
                                          à biblioteca
 ```
 
@@ -15,9 +15,9 @@ próprio PC, com o próprio emulador.
 
 ## O que você precisa
 
-- O OpenRetro aberto no PC servidor, com os jogos já na biblioteca dele.
-- O OpenRetro instalado no PC cliente.
-- Uma conta gratuita no Tailscale, só se for usar fora de casa. O OpenRetro
+- O Lince aberto no PC servidor, com os jogos já na biblioteca dele.
+- O Lince instalado no PC cliente.
+- Uma conta gratuita no Tailscale, só se for usar fora de casa. O Lince
   instala o programa sozinho. Em casa, na mesma rede, dá pra usar sem conta
   (veja [Só em casa](#só-em-casa-sem-instalar-nada)).
 
@@ -25,7 +25,7 @@ próprio PC, com o próprio emulador.
 
 1. Abra **Configurações → Servidor**.
 2. Ligue **Compartilhar minha biblioteca**.
-3. Na primeira vez, o OpenRetro prepara o acesso de fora de casa:
+3. Na primeira vez, o Lince prepara o acesso de fora de casa:
    - ele baixa o Tailscale, programa gratuito que cria uma conexão privada e
      segura entre os seus PCs;
    - o Windows mostra uma janela de permissão: aceite;
@@ -34,14 +34,14 @@ próprio PC, com o próprio emulador.
 4. Quando terminar, aparece o **link de pareamento** (e um QR code). Clique em
    **Copiar**.
 
-Deixe o OpenRetro aberto no servidor enquanto quiser baixar. Se você fechar o
+Deixe o Lince aberto no servidor enquanto quiser baixar. Se você fechar o
 app, o servidor sai do ar, e volta sozinho na próxima vez que abrir.
 
 ## Passo 2: no PC cliente
 
 1. Abra **Configurações → Servidor**, no grupo **Biblioteca de outro PC**.
 2. Cole o link de pareamento e clique em **Conectar**.
-3. Na primeira vez, o OpenRetro configura o acesso remoto neste PC também (as
+3. Na primeira vez, o Lince configura o acesso remoto neste PC também (as
    mesmas janelas do passo anterior). Entre com **a mesma conta** do servidor.
    Quando terminar, clique em **Conectar** de novo.
 4. Aparece o aviso de que a biblioteca foi conectada.
@@ -53,7 +53,7 @@ O servidor passa a ser uma **fonte** de downloads. Você pode vê-lo em
 
 1. Abra o **Catálogo** e entre na página do jogo que está no outro PC.
 2. Clique no botão de baixar. A lista mostra as fontes que têm o jogo, e a do
-   outro PC aparece com o nome `OpenRetro · NOME-DO-PC`.
+   outro PC aparece com o nome `Lince · NOME-DO-PC`.
 3. Escolha e confirme. O progresso aparece em **Downloads**.
 4. Quando terminar, o jogo entra na sua **Biblioteca**, pronto pra jogar.
 
@@ -81,7 +81,7 @@ atualizar, abra **Fontes** no cliente e clique em **Sincronizar**.
 
 **"Link inválido"**
 Cole o link inteiro, do `http://` até o final. Ele só funciona se vier do
-OpenRetro do servidor.
+Lince do servidor.
 
 **"Use o endereço do outro PC…"**
 O link tem um endereço que o app não aceita. Os aceitos são os do acesso remoto
@@ -89,7 +89,7 @@ O link tem um endereço que o app não aceita. Os aceitos são os do acesso remo
 `172.31`). Use o link que o servidor mostra.
 
 **Conecta, mas o download não começa**
-- Confira se o OpenRetro está aberto no servidor e com **Compartilhar minha
+- Confira se o Lince está aberto no servidor e com **Compartilhar minha
   biblioteca** ligado.
 - Confira se os dois PCs entraram com a **mesma conta** do Tailscale.
 - Se o Windows perguntar sobre o firewall no servidor, permita o acesso.

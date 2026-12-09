@@ -1,10 +1,10 @@
-# OpenRetro Party on Cloudflare
+# Lince Party on Cloudflare
 
 The default deployment uses Cloudflare Workers, SQLite Durable Objects and
 Cloudflare Realtime TURN. A VPS, Docker, a separately registered domain and a
 coturn installation are not required.
 
-Current service: https://openretro-party.openretro-party-server.workers.dev/party
+Current service: https://party.lincee.site/party
 
 The public page and Worker are deployed. The Worker refuses room creation if
 the two TURN secrets are missing, so the app cannot create invitations without
@@ -12,7 +12,7 @@ a configured internet relay.
 
 ## Player experience
 
-Party is not anonymous. Hosts and guests both use an OpenRetro account, and
+Party is not anonymous. Hosts and guests both use an Lince account, and
 only friends join.
 
 1. Signed in, open **Party → Criar sala** in the desktop app. The Worker
@@ -26,7 +26,7 @@ only friends join.
 4. A join without a valid ticket is refused; the page only explains how to join
    from the app. Typing a room code or a name no longer works.
 
-The game runs on the host's Windows PC. Guests need OpenRetro and an account
+The game runs on the host's Windows PC. Guests need Lince and an account
 to click Entrar, but not the game, emulator, a VPN or server settings. Closing
 the dialog keeps Party running. Ending the room disconnects guests.
 Party also needs `PARTY_TICKET_SECRET` and the account service
@@ -50,7 +50,7 @@ address works immediately; a custom domain is optional.
 
 Wrangler login grants the Worker deployment permissions, but it does not grant
 **Calls Write**, which is required to create a TURN key. In the Cloudflare
-Dashboard, open **Realtime → TURN**, create a key named **OpenRetro Party** and
+Dashboard, open **Realtime → TURN**, create a key named **Lince Party** and
 copy the Key ID and the key's token. Do not paste these into chat or commit them.
 
 Run the operator helper:
@@ -79,7 +79,7 @@ References:
 
 `src-tauri/src/remote_play/party-url.txt` contains the shipped public service
 origin. It is not a credential. The app uses it automatically, without a
-configuration screen. `OPENRETRO_PARTY_URL` can override it at build time or
+configuration screen. `LINCE_PARTY_URL` can override it at build time or
 runtime for development or a separately operated deployment.
 
 If a custom domain is added later, bind it to the Worker and update this file
@@ -127,7 +127,7 @@ npm start --prefix party-server
 
 Local mode uses host candidates without a paid TURN API. The public Worker
 rejects room creation if `ALLOW_LOCAL_TEST=true` is accidentally deployed.
-For native development set `OPENRETRO_PARTY_URL=http://localhost:8787` before
+For native development set `LINCE_PARTY_URL=http://localhost:8787` before
 `npm run tauri dev`. Do not publish that development setting.
 
 The previous standalone Node/coturn implementation remains available with

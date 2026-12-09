@@ -124,7 +124,7 @@ export function ProfilePage() {
   useEffect(() => {
     document.documentElement.lang = language;
     if (!username) {
-      setMeta(t("Page not found · OpenRetro"), t("This page does not exist."));
+      setMeta(t("Page not found · Lince"), t("This page does not exist."));
       return;
     }
     const controller = new AbortController();
@@ -149,15 +149,15 @@ export function ProfilePage() {
   useEffect(() => {
     if (profile)
       setMeta(
-        t("{name} on OpenRetro", { name: profile.displayName }),
+        t("{name} on Lince", { name: profile.displayName }),
         profile.bio ||
-          t("See {name}'s profile and add them as a friend on OpenRetro.", {
+          t("See {name}'s profile and add them as a friend on Lince.", {
             name: profile.displayName,
           }),
       );
     else if (state.kind === "missing")
       setMeta(
-        t("Profile not found · OpenRetro"),
+        t("Profile not found · Lince"),
         t("This profile does not exist or is private."),
       );
   }, [profile, state.kind]);
@@ -182,15 +182,15 @@ export function ProfilePage() {
         </span>
       )}
       <header className="pp-nav">
-        <a className="brand" href="/" aria-label={t("OpenRetro home")}>
-          <img src="/openretro.svg" alt="" width="26" height="26" />
-          {"OpenRetro"}
+        <a className="brand" href="/" aria-label={t("Lince home")}>
+          <img src="/lince.svg" alt="" width="26" height="26" />
+          {"Lince"}
         </a>
         <div className="pp-nav-end">
           <LanguagePicker />
           <a className="pp-button" href="/">
             <Download size={16} />
-            {t("Get OpenRetro")}
+            {t("Get Lince")}
           </a>
         </div>
       </header>
@@ -220,7 +220,7 @@ export function ProfilePage() {
                 : t("This page does not exist.")}
             </p>
             <a className="pp-button" href="/">
-              {t("Go to the OpenRetro home page")}
+              {t("Go to the Lince home page")}
             </a>
           </section>
         )}
@@ -238,7 +238,7 @@ export function ProfilePage() {
                   <p className="pp-handle">@{profile.username}</p>
                   {profile.bio && <p className="pp-bio">{profile.bio}</p>}
                   <p className="pp-member">
-                    {t("On OpenRetro since {date}", {
+                    {t("On Lince since {date}", {
                       date: date(profile.createdAt),
                     })}
                   </p>
@@ -360,7 +360,7 @@ export function ProfilePage() {
                 </h2>
                 <div className="pp-add-body">
                   <p>
-                    {t("In OpenRetro, open Friends and add this friend code:")}
+                    {t("In Lince, open Friends and add this friend code:")}
                   </p>
                   <button
                     className="pp-code"
@@ -382,7 +382,7 @@ export function ProfilePage() {
                   </span>
                   <a className="pp-button is-wide" href="/">
                     <Download size={16} />
-                    {t("Get OpenRetro for free")}
+                    {t("Get Lince for free")}
                   </a>
                 </div>
               </aside>

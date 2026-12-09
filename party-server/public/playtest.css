@@ -7,12 +7,12 @@
 /* The app's own tokens (docs/DESIGN.md): amber only marks what you can act on. */
 :root {
   color-scheme: dark;
-  --canvas: #111521;
-  --raised: #1b2131;
-  --rule: #31384b;
+  --canvas: #151515;
+  --raised: #212121;
+  --rule: #383838;
   --text: #f4f1eb;
-  --muted: #a2abc0;
-  --amber: #e9b27a;
+  --muted: #ababab;
+  --amber: #f0b44c;
   font-family:
     "Nunito Sans",
     system-ui,

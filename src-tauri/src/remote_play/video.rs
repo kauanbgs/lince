@@ -576,7 +576,7 @@ mod tests {
     #[test]
     fn layout_is_saved_per_game_and_survives_a_new_database_connection() {
         let path =
-            std::env::temp_dir().join(format!("openretro-layout-{}.sqlite", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-layout-{}.sqlite", uuid::Uuid::new_v4()));
         let db = rusqlite::Connection::open(&path).unwrap();
         db.execute(
             "CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)",

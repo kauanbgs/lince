@@ -35,7 +35,7 @@ describe("profile pictures", () => {
   });
   it("only links to the account service's own pictures", () => {
     expect(mediaUrl("/media/0123456789abcdef0123456789abcdef")).toBe(
-      "https://party.openretro.com.br/media/0123456789abcdef0123456789abcdef",
+      "https://party.lincee.site/media/0123456789abcdef0123456789abcdef",
     );
     expect(mediaUrl("https://evil.test/x.png")).toBeNull();
     expect(mediaUrl(null)).toBeNull();

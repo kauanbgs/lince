@@ -18,7 +18,7 @@ if (location.hash || linkCode)
   history.replaceState(null, "", linkCode ? "/" : location.pathname);
 // A host's guest link opens one seat without an account. This tab keeps the
 // link (and, once claimed, the proof that it claimed it) so a reload rejoins.
-const visitKey = "openretro-party-guest";
+const visitKey = "lince-party-guest";
 function remember(visit) {
   try {
     if (visit) sessionStorage.setItem(visitKey, JSON.stringify(visit));
@@ -44,10 +44,10 @@ if (!friendInvite) {
     if (linkCode) history.replaceState(null, "", "/party/" + room);
   }
 }
-// Otherwise Party is not anonymous: guests arrive from the OpenRetro friends
+// Otherwise Party is not anonymous: guests arrive from the Lince friends
 // panel with a single-use ticket from their account.
 const viaApp =
-  "Abra o OpenRetro, vá em Amigos e clique em Entrar no Party do seu amigo.";
+  "Abra o Lince, vá em Amigos e clique em Entrar no Party do seu amigo.";
 $("name").required = false;
 $("room-code").required = false;
 if (visit) {

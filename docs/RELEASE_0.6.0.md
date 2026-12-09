@@ -1,9 +1,9 @@
-# OpenRetro v0.6.0
+# Lince v0.6.0
 
 ## Perfis e novas amizades
 
 - Veja seu perfil e o de seus amigos, com nome, avatar, status e código de amigo.
-- Conheça novas pessoas lista os jogadores do OpenRetro. Abra um perfil para
+- Conheça novas pessoas lista os jogadores do Lince. Abra um perfil para
   enviar, aceitar, recusar ou cancelar um pedido de amizade.
 - A página do perfil mostra os últimos dez jogos distintos e a duração da última
   sessão, com capas grandes. O histórico começa nas próximas partidas locais.
@@ -12,7 +12,7 @@
 
 ## Jogar junto
 
-- Entre no Party de um amigo dentro do próprio OpenRetro, no desktop e no Big
+- Entre no Party de um amigo dentro do próprio Lince, no desktop e no Big
   Picture, com vídeo, áudio, teclado e controle.
 - O botão Entrar no Party fica na barra de ações do perfil quando há uma sala
   disponível. O próprio perfil também permite gerenciar seu Party.

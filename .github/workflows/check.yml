@@ -1,4 +1,4 @@
-name: Validate OpenRetro
+name: Validate Lince
 on: [push, pull_request]
 jobs:
   frontend:
@@ -52,11 +52,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Prepare and verify minimal OpenRetro Runtime
+      - name: Prepare and verify minimal Lince Runtime
         uses: ./.github/actions/runtime
   runtime-linux:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-      - name: Prepare and verify minimal OpenRetro Runtime for Linux
+      - name: Prepare and verify minimal Lince Runtime for Linux
         uses: ./.github/actions/runtime-linux

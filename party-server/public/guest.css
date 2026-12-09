@@ -3,7 +3,7 @@
   --bg: #121212;
   --panel: #0c0c0c;
   --panel2: #1c1c1c;
-  --text: #e9eaee;
+  --text: #eaeaea;
   --muted: #c0c1c7;
   --body: #8e919b;
   --border: #ffffff1f;
@@ -409,7 +409,7 @@ video {
   color: #ffd27a;
 }
 #chat-lines strong {
-  color: #9fd3ff;
+  color: #f0b44c;
 }
 #chat-input {
   width: 100%;
@@ -435,7 +435,7 @@ video {
   transform: translateX(-50%);
   border: 1px solid #ffffff2e;
   border-radius: 999px;
-  background: #0b1018e6;
+  background: #0f0f0fe6;
 }
 #reactions[hidden] {
   display: none;
@@ -455,7 +455,7 @@ video {
   background: #ffffff1c;
 }
 #reactions button:focus-visible {
-  outline: 2px solid #8ecbff;
+  outline: 2px solid #f0b44c;
 }
 #react-float {
   position: absolute;
@@ -482,7 +482,7 @@ video {
   padding: 1px 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #0b1018cc;
+  background: #0f0f0fcc;
   color: #fff;
   font-size: 11px;
   text-overflow: ellipsis;
@@ -529,7 +529,7 @@ video {
   padding: 4px 12px 4px 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: #0b1018d9;
+  background: #0f0f0fd9;
   color: #fff;
   font-size: 13px;
   font-weight: 650;

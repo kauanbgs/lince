@@ -3,8 +3,8 @@ export const en: Record<string, string> = {
   "Configurar controle": "Set up controller",
   "Este controle não foi reconhecido. Configure os botões uma vez.":
     "This controller was not recognized. Set up its buttons once.",
-  "Solte o controle e use só o que for pedido. O OpenRetro guarda o mapeamento deste controle.":
-    "Let go of the controller and use only what is asked. OpenRetro saves this controller's mapping.",
+  "Solte o controle e use só o que for pedido. O Lince guarda o mapeamento deste controle.":
+    "Let go of the controller and use only what is asked. Lince saves this controller's mapping.",
   "{step} de {total}": "{step} of {total}",
   "Pular (este controle não tem)": "Skip (this controller has none)",
   "Botão de baixo (✕ / A)": "Bottom button (✕ / A)",
@@ -22,17 +22,17 @@ export const en: Record<string, string> = {
   "Analógico direito para a direita": "Right stick to the right",
   "Analógico direito para baixo": "Right stick down",
   "Console ainda não suportado": "Console not supported yet",
-  "O OpenRetro ainda não roda jogos de {console}.":
-    "OpenRetro cannot run {console} games yet.",
-  "O OpenRetro ainda não roda jogos deste console.":
-    "OpenRetro cannot run games for this console yet.",
+  "O Lince ainda não roda jogos de {console}.":
+    "Lince cannot run {console} games yet.",
+  "O Lince ainda não roda jogos deste console.":
+    "Lince cannot run games for this console yet.",
   Jogos: "Games",
   "Como a imagem dos jogos aparece e as atualizações do PS3.":
     "How games look on screen and PS3 updates.",
-  "Como o OpenRetro abre, joga e se atualiza.":
-    "How OpenRetro starts, plays and updates.",
-  "O OpenRetro procura links de download em todas as fontes ativas. A URL da fonte deve ser um link direto para um arquivo .json com uma lista de links.":
-    "OpenRetro looks for download links in every active source. A source URL must link directly to a .json file with a list of links.",
+  "Como o Lince abre, joga e se atualiza.":
+    "How Lince starts, plays and updates.",
+  "O Lince procura links de download em todas as fontes ativas. A URL da fonte deve ser um link direto para um arquivo .json com uma lista de links.":
+    "Lince looks for download links in every active source. A source URL must link directly to a .json file with a list of links.",
   Sincronizar: "Sync",
   "Sincronizando…": "Syncing…",
   "Fontes sincronizadas.": "Sources synced.",
@@ -155,12 +155,12 @@ export const en: Record<string, string> = {
   "Desfazer amizade com {name}?": "Unfriend {name}?",
   "Entrar no Party": "Join Party",
   "Meu perfil": "My profile",
-  "Comunidade OpenRetro": "OpenRetro community",
+  "Comunidade Lince": "Lince community",
   "Atualizar perfil": "Refresh profile",
   "Carregando perfil…": "Loading profile…",
-  "Seu amigo no OpenRetro": "Your OpenRetro friend",
-  "Jogador do OpenRetro": "OpenRetro player",
-  "No OpenRetro desde {date}": "On OpenRetro since {date}",
+  "Seu amigo no Lince": "Your Lince friend",
+  "Jogador do Lince": "Lince player",
+  "No Lince desde {date}": "On Lince since {date}",
   "Meu Party": "My Party",
   "Editar perfil": "Edit profile",
   "Vocês são amigos": "You are friends",
@@ -189,12 +189,12 @@ export const en: Record<string, string> = {
 
   "Conheça novas pessoas": "Meet new people",
   Conhecer: "Discover",
-  "Encontre jogadores do OpenRetro": "Find OpenRetro players",
+  "Encontre jogadores do Lince": "Find Lince players",
   "Mostrar meu perfil aqui": "Show my profile here",
   "Nome, ícone e código de amigo. Você pode se ocultar quando quiser.":
     "Name, icon and friend code. You can hide your profile at any time.",
-  "Jogadores do OpenRetro, em um só lugar. Veja um perfil e faça uma nova amizade.":
-    "OpenRetro players in one place. View a profile and make a new friend.",
+  "Jogadores do Lince, em um só lugar. Veja um perfil e faça uma nova amizade.":
+    "Lince players in one place. View a profile and make a new friend.",
   "Todos os jogadores visíveis": "All visible players",
   "Atualizar pessoas": "Refresh people",
   "Abrindo perfil…": "Opening profile…",
@@ -213,8 +213,8 @@ export const en: Record<string, string> = {
   "Enviando pedido…": "Sending request…",
   "Aparecer em Conheça novas pessoas": "Appear in Meet new people",
   "Avisos por e-mail": "Email alerts",
-  "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no OpenRetro. No máximo 2 por dia.":
-    "Get an email when someone adds you or sends their first message in days, if you are not in OpenRetro. At most 2 a day.",
+  "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no Lince. No máximo 2 por dia.":
+    "Get an email when someone adds you or sends their first message in days, if you are not in Lince. At most 2 a day.",
   "Outros usuários conectados podem ver seu nome, ícone e código de amigo. Desative para se ocultar.":
     "Other signed-in users can see your name, icon and friend code. Turn this off to hide your profile.",
   "Este perfil não está disponível.": "This profile is unavailable.",
@@ -353,8 +353,8 @@ export const en: Record<string, string> = {
   Configurações: "Settings",
   "Adicione arquivos pelo computador, ou baixe pelo catálogo daqui.":
     "Add files from your computer, or download from the catalog here.",
-  "Atualizando o OpenRetro para {version}": "Updating OpenRetro to {version}",
-  "Atualizando o OpenRetro": "Updating OpenRetro",
+  "Atualizando o Lince para {version}": "Updating Lince to {version}",
+  "Atualizando o Lince": "Updating Lince",
   "O app reabre sozinho em alguns segundos.":
     "The app reopens on its own in a few seconds.",
   "Isso só acontece no primeiro jogo de PS3.":
@@ -386,7 +386,7 @@ export const en: Record<string, string> = {
   "Nenhum download em andamento": "No downloads in progress",
   " · prévia no navegador": " · browser preview",
   "Abrindo…": "Opening…",
-  "Sobre o OpenRetro": "About OpenRetro",
+  "Sobre o Lince": "About Lince",
   "Organize sua biblioteca, descubra jogos e gerencie seus emuladores. O runtime integrado configura os consoles compatíveis ao jogar. Jogos e BIOS não estão incluídos.":
     "Organize your library, discover games and manage your emulators. The built-in runtime sets up supported consoles when you play. Games and BIOS files are not included.",
   "Aplicativo desktop · dados salvos neste dispositivo":
@@ -402,8 +402,8 @@ export const en: Record<string, string> = {
   Favorito: "Favorite",
   "Menu durante o jogo": "In-game menu",
   Aperte: "Press",
-  "para pausar e abrir o menu do OpenRetro. Alternativas:":
-    "to pause and open the OpenRetro menu. Alternatives:",
+  "para pausar e abrir o menu do Lince. Alternativas:":
+    "to pause and open the Lince menu. Alternatives:",
   "(Select + Start) ou": "(Select + Start) or",
   "Salve e carregue estados, escolha o slot, tire prints, reinicie ou encerre o jogo. Estados dependem do suporte do core.":
     "Save and load states, pick a slot, take screenshots, restart or quit the game. States depend on the core's support.",
@@ -422,8 +422,8 @@ export const en: Record<string, string> = {
     "On PlayStation: Circle = {a}, Cross = {b}, Triangle = {x} and Square = {y}.",
   "Fechar janela": "Close window",
   "Jogar no celular": "Play on your phone",
-  "QR code para abrir o OpenRetro no celular":
-    "QR code to open OpenRetro on your phone",
+  "QR code para abrir o Lince no celular":
+    "QR code to open Lince on your phone",
   "Aponte a câmera do celular para o código. O celular precisa estar na mesma rede Wi-Fi deste computador.":
     "Point your phone's camera at the code. The phone must be on the same Wi-Fi network as this computer.",
   "Copiar endereço": "Copy address",
@@ -440,8 +440,8 @@ export const en: Record<string, string> = {
   Desativar: "Turn off",
   "Jogue no navegador do celular, com imagem, som e controle na tela, enquanto o jogo roda neste computador. Funciona na mesma rede Wi-Fi; prefira a rede de 5 GHz.":
     "Play in your phone's browser, with picture, sound and on-screen controls, while the game runs on this computer. Works on the same Wi-Fi network; prefer the 5 GHz one.",
-  "Na primeira vez, o Windows pergunta se o OpenRetro pode usar a rede. Permita em redes privadas.":
-    "The first time, Windows asks whether OpenRetro can use the network. Allow it on private networks.",
+  "Na primeira vez, o Windows pergunta se o Lince pode usar a rede. Permita em redes privadas.":
+    "The first time, Windows asks whether Lince can use the network. Allow it on private networks.",
   "Amigos podem entrar com seus próprios celulares e escolher J1 a J4. Todos assistem e controlam a mesma partida que roda neste PC.":
     "Friends can join with their own phones and pick P1 to P4. Everyone watches and controls the same game running on this PC.",
   Ativar: "Turn on",
@@ -468,8 +468,8 @@ export const en: Record<string, string> = {
     "Games are shared. Each player's saves, favorites and history stay separate in the built-in runtime. Player 1 keeps the existing saves. External emulators use their own save settings.",
   "Personalizar {name}": "Customize {name}",
   "Adicionar jogador": "Add player",
-  "Durante o jogo, abra o menu do OpenRetro e encerre a sessão antes de trocar de jogador.":
-    "During a game, open the OpenRetro menu and end the session before switching players.",
+  "Durante o jogo, abra o menu do Lince e encerre a sessão antes de trocar de jogador.":
+    "During a game, open the Lince menu and end the session before switching players.",
   Minimizar: "Minimize",
   Restaurar: "Restore",
   Maximizar: "Maximize",
@@ -483,7 +483,7 @@ export const en: Record<string, string> = {
   jogos: "games",
   "Jogar {title}": "Play {title}",
   Jogar: "Play",
-  "Modo console do OpenRetro": "OpenRetro console mode",
+  "Modo console do Lince": "Lince console mode",
   "Fechar menu": "Close menu",
   "Abrir menu": "Open menu",
   "Navegação principal": "Main navigation",
@@ -524,7 +524,7 @@ export const en: Record<string, string> = {
   "Adicione jogos à sua biblioteca para jogar aqui.":
     "Add games to your library to play here.",
   Sistema: "System",
-  "Ferramentas do OpenRetro.": "OpenRetro tools.",
+  "Ferramentas do Lince.": "Lince tools.",
   "Troque o perfil e mantenha seus saves separados":
     "Switch profiles and keep your saves separate",
   "Jogue pelo navegador do celular na mesma rede":
@@ -551,7 +551,7 @@ export const en: Record<string, string> = {
   "A confirma a opção selecionada · B cancela":
     "A confirms the selected option · B cancels",
   "Fechar energia": "Close power menu",
-  "Escolha o que fazer com o OpenRetro.": "Choose what to do with OpenRetro.",
+  "Escolha o que fazer com o Lince.": "Choose what to do with Lince.",
   "Sair do Big Picture": "Exit Big Picture",
   "Voltar ao modo desktop": "Back to desktop mode",
   "Em destaque": "Featured",
@@ -637,8 +637,8 @@ export const en: Record<string, string> = {
   "Catálogo disponível no app desktop": "Catalog available in the desktop app",
   "Preparando o catálogo": "Preparing the catalog",
   "Não foi possível preparar o catálogo": "Could not prepare the catalog",
-  "Abra o OpenRetro no desktop para explorar o LaunchBox Games Database.":
-    "Open OpenRetro on the desktop to explore the LaunchBox Games Database.",
+  "Abra o Lince no desktop para explorar o LaunchBox Games Database.":
+    "Open Lince on the desktop to explore the LaunchBox Games Database.",
   "Na primeira abertura, baixamos e organizamos a base de jogos. Isso pode levar alguns minutos.":
     "The first time, we download and organize the game database. This can take a few minutes.",
   "Verifique sua conexão e tente novamente.":
@@ -676,8 +676,8 @@ export const en: Record<string, string> = {
   Pausados: "Paused",
   "Com erro": "Failed",
   "Seus downloads": "Your downloads",
-  "As transferências de arquivos estão disponíveis no aplicativo OpenRetro.":
-    "File transfers are available in the OpenRetro app.",
+  "As transferências de arquivos estão disponíveis no aplicativo Lince.":
+    "File transfers are available in the Lince app.",
   "Progresso de {name}": "{name} progress",
   "% · o jogo já foi baixado, falta prepará-lo para a biblioteca":
     "% · the game is downloaded and still needs to be prepared for your library",
@@ -706,8 +706,8 @@ export const en: Record<string, string> = {
   "Escolher arquivo JSON": "Choose JSON file",
   "Conteúdo JSON": "JSON content",
   "Importar fonte": "Import source",
-  "Todos os consoles já rodam no OpenRetro, que instala e atualiza o que precisa sozinho. Emuladores externos são opcionais.":
-    "Every console already runs in OpenRetro, which installs and updates what it needs on its own. External emulators are optional.",
+  "Todos os consoles já rodam no Lince, que instala e atualiza o que precisa sozinho. Emuladores externos são opcionais.":
+    "Every console already runs in Lince, which installs and updates what it needs on its own. External emulators are optional.",
   "Instale, configure e escolha o emulador de cada console.":
     "Install, configure and choose the emulator for each console.",
   "Detectar instalados": "Detect installed",
@@ -721,8 +721,8 @@ export const en: Record<string, string> = {
   Configurar: "Configure",
   "Remover {name}": "Remove {name}",
   "BIOS do PlayStation 2": "PlayStation 2 BIOS",
-  "Instalada. Os jogos de PS2 rodam no OpenRetro Runtime.":
-    "Installed. PS2 games run in the OpenRetro Runtime.",
+  "Instalada. Os jogos de PS2 rodam no Lince Runtime.":
+    "Installed. PS2 games run in the Lince Runtime.",
   "Necessária para jogos de PS2. Use o .bin do seu console ou um .zip com ele.":
     "Required for PS2 games. Use the .bin from your console or a .zip with it.",
   Pronta: "Ready",
@@ -733,8 +733,8 @@ export const en: Record<string, string> = {
   "Adicione um emulador para jogar": "Add an emulator to play",
   "Instale um emulador abaixo ou selecione um que já está no seu computador.":
     "Install an emulator below or select one already on your computer.",
-  "O OpenRetro usa ele ao abrir um jogo compatível.":
-    "OpenRetro uses it when opening a compatible game.",
+  "O Lince usa ele ao abrir um jogo compatível.":
+    "Lince uses it when opening a compatible game.",
   "Instalar emuladores": "Install emulators",
   "Usa o pacote oficial para Windows e configura tudo automaticamente.":
     "Uses the official Windows package and sets everything up automatically.",
@@ -782,8 +782,8 @@ export const en: Record<string, string> = {
     "Pick a version from your sources or add a file.",
   "Jogo em execução": "Game running",
   "Adicionar arquivo": "Add file",
-  'O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque "Executar este programa como administrador". Um emulador elevado também não abre dentro do OpenRetro.':
-    'Windows requires administrator rights to open this emulator. Right-click the emulator\'s .exe, open Properties > Compatibility and untick "Run this program as an administrator". An elevated emulator cannot open inside OpenRetro either.',
+  'O Windows exige administrador para abrir este emulador. Clique com o botão direito no .exe do emulador, abra Propriedades > Compatibilidade e desmarque "Executar este programa como administrador". Um emulador elevado também não abre dentro do Lince.':
+    'Windows requires administrator rights to open this emulator. Right-click the emulator\'s .exe, open Properties > Compatibility and untick "Run this program as an administrator". An elevated emulator cannot open inside Lince either.',
   "Qualidade da imagem da Party": "Party picture quality",
   "Tamanho máximo da imagem enviada aos convidados. 1080p fica mais nítido, mas exige um PC mais forte e uma conexão rápida; a Party reduz sozinha se a conexão não aguentar.":
     "Largest picture sent to guests. 1080p is sharper but needs a stronger PC and a fast connection; Party lowers it by itself if the connection cannot keep up.",
@@ -879,11 +879,11 @@ export const en: Record<string, string> = {
     "Open the mod in the list again to try once more.",
   "Importar patch local": "Import local patch",
   Fontes: "Sources",
-  "OpenRetro aplica patches": "OpenRetro applies patches",
+  "Lince aplica patches": "Lince applies patches",
   "em jogos de um único arquivo; outros tipos de mod precisam de suporte específico.":
     "to single-file games; other kinds of mods need specific support.",
-  "Instalar modificações exige o aplicativo OpenRetro no computador.":
-    "Installing mods requires the OpenRetro app on the computer.",
+  "Instalar modificações exige o aplicativo Lince no computador.":
+    "Installing mods requires the Lince app on the computer.",
   "Conferindo seu arquivo e o catálogo…": "Checking your file and the catalog…",
   "Do catálogo": "From the catalog",
   "Nenhuma tradução ou mod deste jogo nas suas fontes. Você pode importar um patch que já tenha.":
@@ -938,8 +938,8 @@ export const en: Record<string, string> = {
   "Instalar sobre": "Install on top of",
   "Sobre:": "On top of:",
   "Escolha um patch": "Choose a patch",
-  ", ou um .zip/.7z que o contenha. Só o patch é lido do pacote; nada dele é executado. O OpenRetro aplica em uma cópia e mantém seu arquivo original.":
-    ", or a .zip/.7z that contains it. Only the patch is read from the package; nothing in it runs. OpenRetro applies it to a copy and keeps your original file.",
+  ", ou um .zip/.7z que o contenha. Só o patch é lido do pacote; nada dele é executado. O Lince aplica em uma cópia e mantém seu arquivo original.":
+    ", or a .zip/.7z that contains it. Only the patch is read from the package; nothing in it runs. Lince applies it to a copy and keeps your original file.",
   "Escolher outro arquivo": "Choose another file",
   "Escolher arquivo": "Choose file",
   "Lendo o patch e conferindo seu jogo…":
@@ -957,18 +957,18 @@ export const en: Record<string, string> = {
   "Fontes de traduções e mods": "Translation and mod sources",
   Catálogos: "Catalogs",
   itens: "items",
-  " · incluído no OpenRetro": " · included with OpenRetro",
+  " · incluído no Lince": " · included with Lince",
   "Fonte ativada.": "Source turned on.",
   "Fonte desativada.": "Source turned off.",
   Ativa: "On",
   "Fonte removida.": "Source removed.",
-  "Adicionar catálogo (URL HTTPS de um JSON openretro-mods/1)":
-    "Add catalog (HTTPS URL of an openretro-mods/1 JSON)",
+  "Adicionar catálogo (URL HTTPS de um JSON lince-mods/1)":
+    "Add catalog (HTTPS URL of an lince-mods/1 JSON)",
   "https://exemplo.org/mods.json": "https://example.org/mods.json",
   "Catálogo adicionado.": "Catalog added.",
   Adicionar: "Add",
-  "A API do Romhack Plaza exige a chave da sua própria conta (crie em Settings → API Keys no site, com os escopos entries:read e entries:download). O OpenRetro respeita os limites de consultas e downloads por minuto e não copia o acervo do site. A chave fica só neste computador.":
-    "The Romhack Plaza API requires a key from your own account (create it in Settings → API Keys on the site, with the entries:read and entries:download scopes). OpenRetro respects the per-minute search and download limits and doesn't copy the site's collection. The key stays on this computer only.",
+  "A API do Romhack Plaza exige a chave da sua própria conta (crie em Settings → API Keys no site, com os escopos entries:read e entries:download). O Lince respeita os limites de consultas e downloads por minuto e não copia o acervo do site. A chave fica só neste computador.":
+    "The Romhack Plaza API requires a key from your own account (create it in Settings → API Keys on the site, with the entries:read and entries:download scopes). Lince respects the per-minute search and download limits and doesn't copy the site's collection. The key stays on this computer only.",
   "Chave configurada": "Key set",
   "Chave removida.": "Key removed.",
   "Remover chave": "Remove key",
@@ -1005,10 +1005,10 @@ export const en: Record<string, string> = {
     "The invite holds the address and the game's data, without the password. It doesn't create a VPN or open ports. Over the internet without a VPN, use your public IP and allow port",
   "no roteador.": "on your router.",
   "Entrar usando": "Join using",
-  "Convite do OpenRetro": "OpenRetro invite",
+  "Convite do Lince": "Lince invite",
   "Endereço e porta": "Address and port",
   "Código de convite": "Invite code",
-  "Cole o código OPENRETRO1.…": "Paste the OPENRETRO1.… code",
+  "Cole o código LINCE1.…": "Paste the LINCE1.… code",
   "Arquivo e console conferidos:": "File and console checked:",
   ". Conexão com": ". Connecting to",
   ", porta": ", port",
@@ -1032,8 +1032,8 @@ export const en: Record<string, string> = {
     "The save timeline is available in the desktop app.",
   "Procurando seus saves…": "Looking for your saves…",
   "Nenhum estado salvo ainda.": "No save states yet.",
-  "Durante o jogo, abra o menu do OpenRetro e escolha “Salvar estado” (ou pressione F2). Ao encerrar o jogo, a retomada automática também aparece aqui.":
-    "During a game, open the OpenRetro menu and choose “Save state” (or press F2). When you quit the game, the auto resume shows up here too.",
+  "Durante o jogo, abra o menu do Lince e escolha “Salvar estado” (ou pressione F2). Ao encerrar o jogo, a retomada automática também aparece aqui.":
+    "During a game, open the Lince menu and choose “Save state” (or press F2). When you quit the game, the auto resume shows up here too.",
   "No PS2, os estados não abrem junto com o jogo. Abra o jogo, escolha o slot no menu (botão PS) e use “Carregar estado”.":
     "On PS2, states don't open together with the game. Open the game, pick the slot in the menu (PS button) and use “Load state”.",
   "Mais recente": "Latest",
@@ -1043,8 +1043,8 @@ export const en: Record<string, string> = {
   "Em alta": "Trending",
   "Destaque do catálogo": "Catalog highlight",
   "Seus clássicos começam aqui": "Your classics start here",
-  "O OpenRetro está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.":
-    "OpenRetro is downloading the LaunchBox game database. This takes a few minutes the first time.",
+  "O Lince está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.":
+    "Lince is downloading the LaunchBox game database. This takes a few minutes the first time.",
   "O catálogo de jogos funciona no aplicativo desktop.":
     "The game catalog works in the desktop app.",
   "Adicione um jogo do seu computador ou explore o catálogo.":
@@ -1148,8 +1148,8 @@ export const en: Record<string, string> = {
   "Usar meu próprio título": "Use my own title",
   "Identificação do arquivo": "File identification",
   Geral: "General",
-  "Seu perfil de jogador, como o OpenRetro abre e se atualiza.":
-    "Your player profile, and how OpenRetro opens and updates.",
+  "Seu perfil de jogador, como o Lince abre e se atualiza.":
+    "Your player profile, and how Lince opens and updates.",
   "Onde ficam os jogos que você adicionou.": "Where the games you added live.",
   "Consoles instalados e como a imagem dos jogos aparece.":
     "Installed consoles and how games look on screen.",
@@ -1188,8 +1188,8 @@ export const en: Record<string, string> = {
   "Idioma da interface": "Interface language",
   "Atualizar automaticamente": "Update automatically",
   "O Windows está bloqueando os celulares": "Windows is blocking phones",
-  "A rede {name} deste computador está marcada como Pública, e o Windows não deixa celulares se conectarem ao OpenRetro nela. Na sua casa, mude o perfil de rede para Privada. Este aviso some sozinho quando a rede mudar.":
-    "This computer's {name} network is marked as Public, and Windows doesn't let phones connect to OpenRetro on it. At home, change the network profile to Private. This warning goes away on its own once the network changes.",
+  "A rede {name} deste computador está marcada como Pública, e o Windows não deixa celulares se conectarem ao Lince nela. Na sua casa, mude o perfil de rede para Privada. Este aviso some sozinho quando a rede mudar.":
+    "This computer's {name} network is marked as Public, and Windows doesn't let phones connect to Lince on it. At home, change the network profile to Private. This warning goes away on its own once the network changes.",
   "Abrir configurações de rede": "Open network settings",
   "Antes do # vai o seu nome, sem acentos nem espaços. Escolha 4 letras ou números para depois dele; se a combinação já estiver em uso, escolha outra.":
     "Before the # comes your name, without accents or spaces. Choose 4 letters or digits for after it; if the combination is taken, choose another.",
@@ -1198,14 +1198,14 @@ export const en: Record<string, string> = {
     "Save your profile to use this code.",
   "Jogue com seus amigos": "Play with your friends",
   "Jogue com seus amigos.": "Play with your friends.",
-  "O jogo roda no seu PC. Seus amigos do OpenRetro entram com um clique, pelo painel de amigos.":
-    "The game runs on your PC. Your OpenRetro friends join in one click from the friends panel.",
+  "O jogo roda no seu PC. Seus amigos do Lince entram com um clique, pelo painel de amigos.":
+    "The game runs on your PC. Your Lince friends join in one click from the friends panel.",
   "Seus amigos veem o Party no painel e entram com um clique. Desligue para fechar a sala para novas entradas.":
     "Your friends see the Party in their panel and join in one click. Turn this off to close the room to new players.",
   "Sala aberta": "Room open",
   "Convidar por link": "Invite with a link",
-  "Para quem não tem o OpenRetro: a pessoa joga pelo navegador, sem conta e sem instalar nada. O link vale para um lugar.":
-    "For people without OpenRetro: they play in their browser, with no account and nothing to install. The link is good for one seat.",
+  "Para quem não tem o Lince: a pessoa joga pelo navegador, sem conta e sem instalar nada. O link vale para um lugar.":
+    "For people without Lince: they play in their browser, with no account and nothing to install. The link is good for one seat.",
   "Link do convite": "Invite link",
   "Copiar link": "Copy link",
   "Link copiado. ": "Link copied. ",
@@ -1231,8 +1231,8 @@ export const en: Record<string, string> = {
   "Criar sala": "Create room",
   "Entre na sua conta para criar um Party.":
     "Sign in to your account to create a Party.",
-  "O Party é só para amigos: quem entra usa a própria conta do OpenRetro.":
-    "Party is for friends only: everyone joins with their own OpenRetro account.",
+  "O Party é só para amigos: quem entra usa a própria conta do Lince.":
+    "Party is for friends only: everyone joins with their own Lince account.",
   "Entrar na conta": "Sign in",
   "Crie seu perfil": "Create your profile",
   "Sua conta": "Your account",
@@ -1260,7 +1260,7 @@ export const en: Record<string, string> = {
   Joystick: "Joystick",
   Escudo: "Shield",
   Diamante: "Gem",
-  "Escolha um dos ícones do OpenRetro.": "Choose one of OpenRetro's icons.",
+  "Escolha um dos ícones do Lince.": "Choose one of Lince's icons.",
   "Mostrar o jogo no Discord": "Show the game on Discord",
   "Seus amigos no Discord veem o jogo, o console e a capa enquanto você joga. Precisa do Discord aberto neste computador.":
     "Your Discord friends see the game, its console and cover while you play. Needs Discord open on this computer.",
@@ -1269,8 +1269,8 @@ export const en: Record<string, string> = {
     "Frames per second of the video sent to phones. 60 makes motion smoother but costs more on the PC and the Wi-Fi.",
   "30 quadros/s · recomendado": "30 frames/s · recommended",
   "60 quadros/s · mais suave": "60 frames/s · smoother",
-  "Baixa novas versões em segundo plano e instala ao abrir o OpenRetro.":
-    "Downloads new versions in the background and installs them when OpenRetro opens.",
+  "Baixa novas versões em segundo plano e instala ao abrir o Lince.":
+    "Downloads new versions in the background and installs them when Lince opens.",
   "Iniciar com o sistema": "Start with Windows",
   "A inicialização junto com o sistema ainda não está disponível.":
     "Starting with Windows isn't available yet.",
@@ -1306,7 +1306,7 @@ export const en: Record<string, string> = {
   "Pasta de downloads": "Downloads folder",
   "Os jogos baixados são salvos e extraídos aqui.":
     "Downloaded games are saved and extracted here.",
-  "Pasta de dados do OpenRetro": "OpenRetro data folder",
+  "Pasta de dados do Lince": "Lince data folder",
   "Escolher pasta": "Choose folder",
   "Depois do download": "After downloading",
   "Apagar o arquivo compactado após instalar":
@@ -1342,25 +1342,25 @@ export const en: Record<string, string> = {
   "Modo de desenvolvedor": "Developer mode",
   "Mostre informações técnicas na barra lateral.":
     "Show technical information in the sidebar.",
-  "Iniciando OpenRetro…": "Starting OpenRetro…",
+  "Iniciando Lince…": "Starting Lince…",
   "Identificador inválido do LaunchBox.": "Invalid LaunchBox identifier.",
   "Multijogador (2+)": "Multiplayer (2+)",
   Cooperativo: "Co-op",
   "3 jogadores ou mais": "3 or more players",
-  "O {console} precisa da BIOS do console. Selecione o arquivo .bin da BIOS (ou um .zip com ela); o OpenRetro guarda uma cópia para todos os jogadores.":
-    "The {console} needs the console's BIOS. Select the BIOS .bin file (or a .zip with it); OpenRetro keeps a copy for every player.",
+  "O {console} precisa da BIOS do console. Selecione o arquivo .bin da BIOS (ou um .zip com ela); o Lince guarda uma cópia para todos os jogadores.":
+    "The {console} needs the console's BIOS. Select the BIOS .bin file (or a .zip with it); Lince keeps a copy for every player.",
   "Escolher arquivos só é possível no computador.":
     "Choosing files only works on the computer.",
-  "Abra o aplicativo OpenRetro para acessar seus arquivos.":
-    "Open the OpenRetro app to access your files.",
+  "Abra o aplicativo Lince para acessar seus arquivos.":
+    "Open the Lince app to access your files.",
   "Selecionar fonte JSON": "Select JSON source",
   "Use um nome entre 1 e 32 caracteres.":
     "Use a name between 1 and 32 characters.",
   "Jogador não encontrado.": "Player not found.",
   "Use o aplicativo desktop para adicionar downloads.":
     "Use the desktop app to add downloads.",
-  "Importe patches pelo aplicativo OpenRetro.":
-    "Import patches in the OpenRetro app.",
+  "Importe patches pelo aplicativo Lince.":
+    "Import patches in the Lince app.",
   "Selecione o patch (.ips, .bps, .ups, .xdelta) ou um .zip/.7z":
     "Select the patch (.ips, .bps, .ups, .xdelta) or a .zip/.7z",
   "Abra o aplicativo desktop para jogar no celular.":
@@ -1377,13 +1377,13 @@ export const en: Record<string, string> = {
   Incompatível: "Incompatible",
   Tradução: "Translation",
   "Idioma não informado": "Language unknown",
-  "Abra o aplicativo OpenRetro para instalar modificações.":
-    "Open the OpenRetro app to install mods.",
+  "Abra o aplicativo Lince para instalar modificações.":
+    "Open the Lince app to install mods.",
   "Convite inválido.": "Invalid invite.",
   "Convite inválido. Peça um novo código ao anfitrião.":
     "Invalid invite. Ask the host for a new code.",
-  "Cole um código de convite do OpenRetro válido.":
-    "Paste a valid OpenRetro invite code.",
+  "Cole um código de convite do Lince válido.":
+    "Paste a valid Lince invite code.",
   "Este convite é para {title} com “{variant}”. Instale e escolha essa mesma versão em Traduções e mods para entrar.":
     "This invite is for {title} with “{variant}”. Install and choose that same version in Translations and mods to join.",
   "Este convite é para {title}. Abra a mesma versão e o mesmo arquivo do jogo para entrar; se você escolheu uma tradução ou mod, volte para o jogo original.":
@@ -1391,11 +1391,11 @@ export const en: Record<string, string> = {
   "A conexão com o computador expirou. Abra pelo QR code de novo.":
     "The connection to the computer expired. Open it from the QR code again.",
   "O computador não respondeu.": "The computer didn't respond.",
-  "OpenRetro {version} foi baixado. Reinicie para atualizar.":
-    "OpenRetro {version} was downloaded. Restart to update.",
-  "Não foi possível atualizar o OpenRetro: {reason}":
-    "Couldn't update OpenRetro: {reason}",
-  "OpenRetro já está atualizado.": "OpenRetro is already up to date.",
+  "Lince {version} foi baixado. Reinicie para atualizar.":
+    "Lince {version} was downloaded. Restart to update.",
+  "Não foi possível atualizar o Lince: {reason}":
+    "Couldn't update Lince: {reason}",
+  "Lince já está atualizado.": "Lince is already up to date.",
   "Não foi possível instalar a atualização: {reason}":
     "Couldn't install the update: {reason}",
   Finalizando: "Finishing",
@@ -1403,8 +1403,8 @@ export const en: Record<string, string> = {
   "{count} min restantes": "{count} min left",
   "{hours} h {minutes} min restantes": "{hours} h {minutes} min left",
   "agora mesmo": "just now",
-  "Muda os textos do OpenRetro. O aplicativo reabre a tela ao trocar. Menus dos emuladores externos seguem o idioma deles.":
-    "Changes OpenRetro's text. The app reloads the screen when you switch. External emulators' menus keep their own language.",
+  "Muda os textos do Lince. O aplicativo reabre a tela ao trocar. Menus dos emuladores externos seguem o idioma deles.":
+    "Changes Lince's text. The app reloads the screen when you switch. External emulators' menus keep their own language.",
   "Pasta pessoal": "Home folder",
   "Disco {v1}:": "Drive {v1}:",
   "Sistema de arquivos": "File system",
@@ -1418,12 +1418,12 @@ export const en: Record<string, string> = {
     "Quit the game before switching players.",
   "Runtime mínimo integrado para consoles clássicos. Instala somente o core necessário ao jogar.":
     "Minimal built-in runtime for classic consoles. Installs only the core it needs when you play.",
-  "Integrado ao OpenRetro": "Built into OpenRetro",
+  "Integrado ao Lince": "Built into Lince",
   "Download oficial do projeto": "Official download from the project",
-  "O OpenRetro Runtime está pronto. O core compatível será instalado automaticamente ao jogar.":
-    "The OpenRetro Runtime is ready. The compatible core is installed automatically when you play.",
-  "O OpenRetro Runtime não está presente nesta build. Execute npm run build:runtime antes de empacotar o aplicativo.":
-    "The OpenRetro Runtime isn't in this build. Run npm run build:runtime before packaging the app.",
+  "O Lince Runtime está pronto. O core compatível será instalado automaticamente ao jogar.":
+    "The Lince Runtime is ready. The compatible core is installed automatically when you play.",
+  "O Lince Runtime não está presente nesta build. Execute npm run build:runtime antes de empacotar o aplicativo.":
+    "The Lince Runtime isn't in this build. Run npm run build:runtime before packaging the app.",
   "Não foi possível iniciar o download. Verifique o link e sua conexão.":
     "Couldn't start the download. Check the link and your connection.",
   "O servidor retornou uma codificação incompatível com o download.":
@@ -1464,21 +1464,21 @@ export const en: Record<string, string> = {
   "Escolha um arquivo deste download.": "Choose a file from this download.",
   "Procurando o arquivo do jogo": "Looking for the game file",
   "Wii ou GameCube": "Wii or GameCube",
-  "Este download é de {console}, que o OpenRetro não roda. Remova-o e escolha outra versão nas opções de download, de preferência uma marcada com o console do jogo.":
-    "This download is for {console}, which OpenRetro doesn't run. Remove it and choose another version in the download options, preferably one marked with the game's console.",
+  "Este download é de {console}, que o Lince não roda. Remova-o e escolha outra versão nas opções de download, de preferência uma marcada com o console do jogo.":
+    "This download is for {console}, which Lince doesn't run. Remove it and choose another version in the download options, preferably one marked with the game's console.",
   "O arquivo mudou durante a importação. Selecione-o novamente.":
     "The file changed during import. Select it again.",
   "O arquivo mudou durante a leitura. Selecione-o novamente.":
     "The file changed while being read. Select it again.",
   "Não foi possível ler a pasta.": "Couldn't read the folder.",
-  "A janela principal do OpenRetro não está disponível.":
-    "The OpenRetro main window isn't available.",
+  "A janela principal do Lince não está disponível.":
+    "The Lince main window isn't available.",
   "O emulador encerrou antes de abrir a janela do jogo. Tente iniciar novamente.":
     "The emulator closed before opening the game window. Try starting it again.",
-  "O OpenRetro não encontrou a janela de vídeo do runtime.":
-    "OpenRetro couldn't find the runtime's video window.",
-  "O OpenRetro não conseguiu medir a área do jogo.":
-    "OpenRetro couldn't measure the game area.",
+  "O Lince não encontrou a janela de vídeo do runtime.":
+    "Lince couldn't find the runtime's video window.",
+  "O Lince não conseguiu medir a área do jogo.":
+    "Lince couldn't measure the game area.",
   "A janela do jogo foi encerrada.": "The game window was closed.",
   "Não foi possível medir a tela do jogo.": "Couldn't measure the game screen.",
   "Não foi possível criar o recorte da tela.":
@@ -1491,8 +1491,8 @@ export const en: Record<string, string> = {
   "Um jogo já está em execução. Encerre-o antes de iniciar outro.":
     "A game is already running. Quit it before starting another.",
   "O emulador ainda está sendo iniciado.": "The emulator is still starting.",
-  "O emulador não está mais conectado ao OpenRetro.":
-    "The emulator is no longer connected to OpenRetro.",
+  "O emulador não está mais conectado ao Lince.":
+    "The emulator is no longer connected to Lince.",
   "Ação de jogo inválida.": "Invalid game action.",
   "Nenhum jogo em execução.": "No game running.",
   "A janela do menu não está disponível.": "The menu window isn't available.",
@@ -1505,7 +1505,7 @@ export const en: Record<string, string> = {
   "A janela do jogo não está disponível.": "The game window isn't available.",
   "Abra Steam → Configurações → Controle e desligue ‘Botão Guia coloca a Steam em foco’.":
     "Open Steam → Settings → Controller and turn off ‘Guide Button Focuses Steam’.",
-  "OpenRetro · Menu do jogo": "OpenRetro · Game menu",
+  "Lince · Menu do jogo": "Lince · Game menu",
   "O arquivo ZIP não pôde ser lido.": "The ZIP file couldn't be read.",
   "Arquivo de BIOS inválido.": "Invalid BIOS file.",
   "Selecione o arquivo .bin da BIOS ou um .zip com ela.":
@@ -1517,10 +1517,10 @@ export const en: Record<string, string> = {
     'The modified version\'s file is gone. Switch back to the original game or reinstall the mod in "Translations and mods".',
   "Jogos de PS3 só rodam no Windows por enquanto.":
     "PS3 games only run on Windows for now.",
-  "Estados salvos só podem ser abertos pelo OpenRetro Runtime.":
-    "Save states can only be opened by the OpenRetro Runtime.",
-  "O jogo online só funciona no OpenRetro Runtime.":
-    "Online play only works in the OpenRetro Runtime.",
+  "Estados salvos só podem ser abertos pelo Lince Runtime.":
+    "Save states can only be opened by the Lince Runtime.",
+  "O jogo online só funciona no Lince Runtime.":
+    "Online play only works in the Lince Runtime.",
   "Quem entra na partida joga a partir do estado de quem hospeda.":
     "Whoever joins plays from the host's state.",
   "No PS2, carregue o estado pelo menu do jogo depois que ele abrir.":
@@ -1670,8 +1670,8 @@ export const en: Record<string, string> = {
   "Política de saves inválida": "Invalid save policy",
   "O catálogo de mods excede 4 MB.": "The mod catalog exceeds 4 MB.",
   "Catálogo de mods inválido: {e}": "Invalid mod catalog: {e}",
-  'Este catálogo usa o formato "{v1}"; o OpenRetro lê "{SCHEMA}".':
-    'This catalog uses the "{v1}" format; OpenRetro reads "{SCHEMA}".',
+  'Este catálogo usa o formato "{v1}"; o Lince lê "{SCHEMA}".':
+    'This catalog uses the "{v1}" format; Lince reads "{SCHEMA}".',
   "O catálogo precisa de um nome e de no máximo 5000 itens.":
     "The catalog needs a name and at most 5000 items.",
   "Item repetido no catálogo: {v1}": "Repeated item in the catalog: {v1}",
@@ -1709,20 +1709,20 @@ export const en: Record<string, string> = {
   "O resultado do patch não confere com o checksum esperado. Nada foi instalado.":
     "The patched result doesn't match the expected checksum. Nothing was installed.",
   "Versão de VCDIFF não suportada.": "Unsupported VCDIFF version.",
-  "Este patch xdelta usa compressão secundária, que o OpenRetro ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta.":
-    "This xdelta patch uses secondary compression, which OpenRetro can't apply yet. Recreate the patch without secondary compression (xdelta3 -S none) or apply it with another tool.",
+  "Este patch xdelta usa compressão secundária, que o Lince ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta.":
+    "This xdelta patch uses secondary compression, which Lince can't apply yet. Recreate the patch without secondary compression (xdelta3 -S none) or apply it with another tool.",
   "Este patch xdelta usa uma tabela de códigos própria, que não é suportada.":
     "This xdelta patch uses its own code table, which isn't supported.",
-  "Este patch xdelta usa compressão secundária, que o OpenRetro ainda não aplica.":
-    "This xdelta patch uses secondary compression, which OpenRetro can't apply yet.",
+  "Este patch xdelta usa compressão secundária, que o Lince ainda não aplica.":
+    "This xdelta patch uses secondary compression, which Lince can't apply yet.",
   "Patches de arquivo não se aplicam a jogos deste console.":
     "File patches don't apply to games for this console.",
   "O jogo está dividido em vários arquivos; só jogos em um único arquivo podem receber patches.":
     "The game is split into several files; only single-file games can be patched.",
   "O jogo está num formato compactado; patches precisam do arquivo original sem compressão.":
     "The game is in a compressed format; patches need the original uncompressed file.",
-  "O jogo é grande demais para receber patches no OpenRetro.":
-    "The game is too large to be patched in OpenRetro.",
+  "O jogo é grande demais para receber patches no Lince.":
+    "The game is too large to be patched in Lince.",
   "O arquivo do jogo não foi encontrado.": "The game file wasn't found.",
   "O arquivo do jogo não foi encontrado. Localize-o na página do jogo.":
     "The game file wasn't found. Locate it on the game page.",
@@ -1828,8 +1828,8 @@ export const en: Record<string, string> = {
     "Romhack Plaza responded with error {status}.",
   "O Romhack Plaza respondeu algo inesperado.":
     "Romhack Plaza responded with something unexpected.",
-  "O Romhack Plaza respondeu num formato que o OpenRetro não conhece.":
-    "Romhack Plaza responded in a format OpenRetro doesn't know.",
+  "O Romhack Plaza respondeu num formato que o Lince não conhece.":
+    "Romhack Plaza responded in a format Lince doesn't know.",
   "O Romhack Plaza recusou a consulta.": "Romhack Plaza refused the search.",
   "Este item do Romhack Plaza não é uma tradução nem um romhack.":
     "This Romhack Plaza item is neither a translation nor a romhack.",
@@ -1839,8 +1839,8 @@ export const en: Record<string, string> = {
   "Esta ação só está disponível no computador.":
     "This action is only available on the computer.",
   "Nenhuma saída de áudio encontrada.": "No audio output found.",
-  "Não foi possível encontrar a tela do OpenRetro.":
-    "Couldn't find the OpenRetro screen.",
+  "Não foi possível encontrar a tela do Lince.":
+    "Couldn't find the Lince screen.",
   "Não foi possível capturar a tela do jogo: {e}":
     "Couldn't capture the game screen: {e}",
   "Conecte o computador a uma rede para jogar no celular.":
@@ -2083,8 +2083,8 @@ export const en: Record<string, string> = {
   "{hardcore} pontos hardcore · {softcore} softcore":
     "{hardcore} hardcore points · {softcore} softcore",
   "Ver perfil": "View profile",
-  "Entre com sua conta do RetroAchievements para ganhar conquistas nos clássicos. A senha só é usada para entrar: o OpenRetro guarda apenas a sessão, no Gerenciador de Credenciais do Windows.":
-    "Sign in with your RetroAchievements account to earn achievements in the classics. Your password is only used to sign in: OpenRetro keeps just the session, in Windows Credential Manager.",
+  "Entre com sua conta do RetroAchievements para ganhar conquistas nos clássicos. A senha só é usada para entrar: o Lince guarda apenas a sessão, no Gerenciador de Credenciais do Windows.":
+    "Sign in with your RetroAchievements account to earn achievements in the classics. Your password is only used to sign in: Lince keeps just the session, in Windows Credential Manager.",
   Usuário: "Username",
   Senha: "Password",
   "Entrando…": "Signing in…",
@@ -2098,10 +2098,10 @@ export const en: Record<string, string> = {
   "Carregando conquistas…": "Loading achievements…",
   "Entre na sua conta do RetroAchievements em Configurações › Conquistas para ver e ganhar as conquistas deste jogo.":
     "Sign in to RetroAchievements in Settings › Achievements to see and earn this game's achievements.",
-  "Este console não tem conquistas no RetroAchievements pelo OpenRetro.":
-    "This console has no RetroAchievements in OpenRetro.",
-  "O OpenRetro descobre as conquistas deste jogo na primeira vez que você jogar.":
-    "OpenRetro finds this game's achievements the first time you play it.",
+  "Este console não tem conquistas no RetroAchievements pelo Lince.":
+    "This console has no RetroAchievements in Lince.",
+  "O Lince descobre as conquistas deste jogo na primeira vez que você jogar.":
+    "Lince finds this game's achievements the first time you play it.",
   "Este jogo não tem conquistas no RetroAchievements, ou esta versão do arquivo não é reconhecida.":
     "This game has no RetroAchievements, or this version of the file is not recognized.",
   "{unlocked} de {total} conquistas": "{unlocked} of {total} achievements",
@@ -2177,8 +2177,8 @@ export const en: Record<string, string> = {
   "Imagem adicionada como fundo.": "Picture added as the background.",
   "Imagem removida.": "Picture removed.",
   "Minhas imagens": "My pictures",
-  "Fotos e artes suas viram fundo com o mesmo movimento. O OpenRetro guarda uma cópia de cada uma.":
-    "Your photos and art become backgrounds with the same motion. OpenRetro keeps a copy of each one.",
+  "Fotos e artes suas viram fundo com o mesmo movimento. O Lince guarda uma cópia de cada uma.":
+    "Your photos and art become backgrounds with the same motion. Lince keeps a copy of each one.",
   "Usar esta imagem como fundo": "Use this picture as the background",
   "Usar como fundo": "Use as background",
   "Remover imagem": "Remove picture",
@@ -2188,8 +2188,8 @@ export const en: Record<string, string> = {
   "Abra o aplicativo desktop para usar suas imagens.":
     "Open the desktop app to use your pictures.",
   "Escolher imagem de fundo": "Choose a background picture",
-  "Vale OpenRetro": "OpenRetro Valley",
-  "A paisagem em pixel art do OpenRetro.": "OpenRetro's pixel-art landscape.",
+  "Vale Lince": "Lince Valley",
+  "A paisagem em pixel art do Lince.": "Lince's pixel-art landscape.",
   "Aurora boreal": "Northern lights",
   "Aurora sobre o lago Bear, no Alasca.": "The aurora over Bear Lake, Alaska.",
   "Grand Teton": "Grand Teton",
@@ -2237,8 +2237,8 @@ export const en: Record<string, string> = {
   "Precisa de ajuda?": "Need help?",
   "O J1 fica com o controle ou teclado deste computador, então dá para jogar um aqui e outro no celular. Até quatro pessoas jogam usando um único PC.":
     "P1 stays with this computer's controller or keyboard, so one person can play here and another on the phone. Up to four people play on a single PC.",
-  "Na primeira vez, o Windows pergunta se o OpenRetro pode usar a rede. Permita em redes privadas, e prefira o Wi-Fi de 5 GHz.":
-    "The first time, Windows asks whether OpenRetro may use the network. Allow it on private networks, and prefer 5 GHz Wi-Fi.",
+  "Na primeira vez, o Windows pergunta se o Lince pode usar a rede. Permita em redes privadas, e prefira o Wi-Fi de 5 GHz.":
+    "The first time, Windows asks whether Lince may use the network. Allow it on private networks, and prefer 5 GHz Wi-Fi.",
   "Para amigos fora do Wi-Fi, use a Party, que funciona pela internet sem configurar nada.":
     "For friends outside your Wi-Fi, use Party, which works over the internet with nothing to set up.",
   "Preparando o código para o celular…": "Preparing the code for your phone…",
@@ -2253,15 +2253,15 @@ export const en: Record<string, string> = {
   "Link copiado": "Link copied",
   "Criando link…": "Creating link…",
   "Um clique e a sala está pronta.": "One click and the room is ready.",
-  "A sala já sai com um link de convite. Seus amigos do OpenRetro também a veem no painel de amigos.":
-    "The room comes with an invite link. Your OpenRetro friends also see it in the friends panel.",
+  "A sala já sai com um link de convite. Seus amigos do Lince também a veem no painel de amigos.":
+    "The room comes with an invite link. Your Lince friends also see it in the friends panel.",
   "Criar sala e convidar": "Create room and invite",
   "Party aberta · {count}/4 jogadores": "Party open · {count}/4 players",
   "Chat da Party": "Party chat",
   "Bem-vindo de volta, {name}!": "Welcome back, {name}!",
   "Que bom ter você aqui!": "Glad to have you here!",
-  "Veja o que chegou na versão {version} do OpenRetro.":
-    "See what's new in OpenRetro {version}.",
+  "Veja o que chegou na versão {version} do Lince.":
+    "See what's new in Lince {version}.",
   "Começar a jogar": "Start playing",
   "Mensagem para a Party": "Message to the Party",
   "Mensagem para a Party · Enter envia, Esc fecha":
@@ -2330,17 +2330,17 @@ export const en: Record<string, string> = {
     "Pick a PNG, JPG, WEBP or GIF image.",
   "Você já tem imagens demais. Remova alguma antes.":
     "You already have too many images. Remove some first.",
-  "Essa imagem não é um fundo do OpenRetro.":
-    "That image isn't an OpenRetro background.",
-  "Este console não tem estados salvos pelo OpenRetro.":
-    "This console has no save states managed by OpenRetro.",
+  "Essa imagem não é um fundo do Lince.":
+    "That image isn't an Lince background.",
+  "Este console não tem estados salvos pelo Lince.":
+    "This console has no save states managed by Lince.",
   "A janela do chat não está disponível.": "The chat window isn't available.",
   "Este console não precisa de BIOS no runtime.":
     "This console doesn't need a BIOS in the runtime.",
   "Não foi possível preparar os controles do Party: {e}":
     "Couldn't set up the Party controls: {e}",
-  "Este patch xdelta usa compressão secundária, que o OpenRetro ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta e importe o jogo resultante.":
-    "This xdelta patch uses secondary compression, which OpenRetro doesn't apply yet. Recreate the patch without secondary compression (xdelta3 -S none) or apply it with another tool and import the resulting game.",
+  "Este patch xdelta usa compressão secundária, que o Lince ainda não aplica. Recrie o patch sem compressão secundária (xdelta3 -S none) ou aplique-o com outra ferramenta e importe o jogo resultante.":
+    "This xdelta patch uses secondary compression, which Lince doesn't apply yet. Recreate the patch without secondary compression (xdelta3 -S none) or apply it with another tool and import the resulting game.",
   "Recomendações demais de uma vez.": "Too many recommendations at once.",
   Reações: "Reactions",
   Reagir: "React",
@@ -2373,8 +2373,8 @@ export const en: Record<string, string> = {
   "Não foi possível copiar.": "Could not copy.",
   "Tema aplicado. Fundos em arquivo e CSS próprio vêm desligados.":
     "Theme applied. Background files and custom CSS come switched off.",
-  "O texto copiado não é um tema do OpenRetro.":
-    "The copied text is not an OpenRetro theme.",
+  "O texto copiado não é um tema do Lince.":
+    "The copied text is not an Lince theme.",
   "Não foi possível ler a área de transferência.":
     "Could not read the clipboard.",
   "Excluir tema {name}": "Delete theme {name}",
@@ -2399,9 +2399,9 @@ export const en: Record<string, string> = {
   "Tipo de letra": "Typeface",
   Vidro: "Glass",
   Versões: "Versions",
-  "Novidades do OpenRetro": "What is new in OpenRetro",
-  "Abre o OpenRetro sozinho quando você entra no Windows. Vem desligado.":
-    "Opens OpenRetro by itself when you sign in to Windows. Off by default.",
+  "Novidades do Lince": "What is new in Lince",
+  "Abre o Lince sozinho quando você entra no Windows. Vem desligado.":
+    "Opens Lince by itself when you sign in to Windows. Off by default.",
   "Ver as novidades desta versão": "See what is new in this version",
   "Plano de fundo": "Background",
   "Tipo de fundo": "Background type",
@@ -2428,8 +2428,8 @@ export const en: Record<string, string> = {
     "The video plays without sound and stops by itself while you play, when the window is hidden, or if the system asks for less motion.",
   "CSS avançado": "Advanced CSS",
   "Usar meu CSS": "Use my CSS",
-  "Para quem quer ir além: suas regras entram depois das do OpenRetro. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.":
-    "For going further: your rules load after OpenRetro's. Variables like --bg, --panel, --text and --accent change everything at once.",
+  "Para quem quer ir além: suas regras entram depois das do Lince. Variáveis como --bg, --panel, --text e --accent mudam tudo de uma vez.":
+    "For going further: your rules load after Lince's. Variables like --bg, --panel, --text and --accent change everything at once.",
   Ligado: "On",
   Desligado: "Off",
   "Seu CSS": "Your CSS",
@@ -2444,7 +2444,7 @@ export const en: Record<string, string> = {
   Tijolão: "Brick",
   "Cinza clássico": "Classic gray",
   "Meia-noite": "Midnight",
-  "Padrão do OpenRetro": "OpenRetro default",
+  "Padrão do Lince": "Lince default",
   "Fonte do sistema": "System font",
   "Com serifa": "Serif",
   Monoespaçada: "Monospaced",
@@ -2473,8 +2473,8 @@ export const en: Record<string, string> = {
     "Choose the keys that play instead of a controller.",
   "Essa tecla é um atalho do runtime e não pode ir para o jogo.":
     "This key is a runtime shortcut and can't go to the game.",
-  "F1 abre o menu do OpenRetro durante o jogo.":
-    "F1 opens the OpenRetro menu during a game.",
+  "F1 abre o menu do Lince durante o jogo.":
+    "F1 opens the Lince menu during a game.",
   "F1 abre o menu do jogo, F2 e F4 salvam e carregam o estado, F6 e F7 trocam o slot e F8 tira uma captura. Essas teclas não podem ir para o jogo.":
     "F1 opens the game menu, F2 and F4 save and load the state, F6 and F7 change the slot and F8 takes a screenshot. These keys can't go to the game.",
   Gatilhos: "Shoulder buttons",
@@ -2494,15 +2494,15 @@ export const en: Record<string, string> = {
     "Share your library with other PCs, on your local network or over Tailscale.",
   "Biblioteca compartilhada": "Shared library",
   "Compartilhar minha biblioteca": "Share my library",
-  "Deixa outro OpenRetro listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.":
-    "Lets another OpenRetro list and download this PC's games. Only someone with the pairing link can get in.",
+  "Deixa outro Lince listar e baixar os jogos deste PC. Só quem tem o link de pareamento consegue acessar.":
+    "Lets another Lince list and download this PC's games. Only someone with the pairing link can get in.",
   Endereço: "Address",
   "rede local": "local network",
   "Tailscale não encontrado. Para acessar de fora de casa, instale o Tailscale neste PC e no outro e entre com a mesma conta.":
     "Tailscale not found. To connect from outside your home, install Tailscale on this PC and the other one, and sign in with the same account.",
   "Parear outro PC": "Pair another PC",
-  "No outro OpenRetro, adicione este servidor com o link abaixo. Trate o link como uma senha.":
-    "In the other OpenRetro, add this server with the link below. Treat the link like a password.",
+  "No outro Lince, adicione este servidor com o link abaixo. Trate o link como uma senha.":
+    "In the other Lince, add this server with the link below. Treat the link like a password.",
   "QR code do link de pareamento": "Pairing link QR code",
   "Link de pareamento": "Pairing link",
   "Jogos compartilhados": "Shared games",
@@ -2522,8 +2522,8 @@ export const en: Record<string, string> = {
   "Biblioteca conectada. Os jogos aparecem como downloads.":
     "Library connected. Its games show up as downloads.",
   "Conectar a outro PC": "Connect to another PC",
-  "Cole o link de pareamento mostrado no outro OpenRetro. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.":
-    "Paste the pairing link shown in the other OpenRetro. Its games appear as downloads, and the app downloads, extracts and adds them to your library.",
+  "Cole o link de pareamento mostrado no outro Lince. Os jogos dele passam a aparecer como downloads, e o app baixa, extrai e adiciona à sua biblioteca.":
+    "Paste the pairing link shown in the other Lince. Its games appear as downloads, and the app downloads, extracts and adds them to your library.",
   Conectar: "Connect",
   "Biblioteca de outro PC": "Another PC's library",
   "Acesso de fora de casa": "Access from away from home",
@@ -2537,11 +2537,11 @@ export const en: Record<string, string> = {
     "Just sign in to your account. We opened a page in your browser: sign in or create a free account. Use the same account on the other PC.",
   "O acesso remoto já está instalado, mas falta entrar na conta.":
     "Remote access is already installed, but you still need to sign in.",
-  "Para jogar de outro lugar, o OpenRetro instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.":
-    "To play from elsewhere, OpenRetro installs Tailscale, a free program that creates a private, secure connection between your PCs.",
+  "Para jogar de outro lugar, o Lince instala o Tailscale, um programa gratuito que cria uma conexão privada e segura entre os seus PCs.":
+    "To play from elsewhere, Lince installs Tailscale, a free program that creates a private, secure connection between your PCs.",
   "Ativar acesso remoto": "Turn on remote access",
-  "Antes de conectar, o OpenRetro configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.":
-    "Before connecting, OpenRetro sets up remote access on this PC. When it finishes, press Connect again.",
+  "Antes de conectar, o Lince configura o acesso remoto neste PC. Quando terminar, toque em Conectar de novo.":
+    "Before connecting, Lince sets up remote access on this PC. When it finishes, press Connect again.",
   "Também pela rede local": "Also on the local network",
   "Deixa PCs da sua casa conectarem sem instalar nada. A rede local não é criptografada: ligue só em uma rede em que você confia.":
     "Lets PCs in your home connect without installing anything. The local network is not encrypted: turn it on only on a network you trust.",
@@ -2554,19 +2554,19 @@ export const en: Record<string, string> = {
   "Um PC guarda os jogos e o outro baixa e joga. O jogo não é transmitido: ele é baixado e roda no PC de quem joga.":
     "One PC keeps the games and the other downloads and plays. The game is not streamed: it is downloaded and runs on the PC of whoever plays.",
   "No PC que tem os jogos": "On the PC that has the games",
-  "Ligue Compartilhar minha biblioteca. Na primeira vez, o OpenRetro prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.":
-    "Turn on Share my library. The first time, OpenRetro sets up access from outside your home by itself: accept the Windows window and sign in, or create a free account, on the page that opens in your browser.",
+  "Ligue Compartilhar minha biblioteca. Na primeira vez, o Lince prepara o acesso de fora de casa sozinho: aceite a janela do Windows e entre, ou crie uma conta grátis, na página que abrir no navegador.":
+    "Turn on Share my library. The first time, Lince sets up access from outside your home by itself: accept the Windows window and sign in, or create a free account, on the page that opens in your browser.",
   "Copie o link de pareamento. Ele funciona como uma senha: não o poste em lugares públicos.":
     "Copy the pairing link. It works like a password: do not post it in public places.",
-  "Deixe o OpenRetro aberto neste PC enquanto o outro baixa.":
-    "Keep OpenRetro open on this PC while the other one downloads.",
+  "Deixe o Lince aberto neste PC enquanto o outro baixa.":
+    "Keep Lince open on this PC while the other one downloads.",
   "No PC onde você quer jogar": "On the PC where you want to play",
-  "Instale o OpenRetro, abra Configurações, Servidor, e cole o link em Conectar a outro PC.":
-    "Install OpenRetro, open Settings, Server, and paste the link under Connect to another PC.",
+  "Instale o Lince, abra Configurações, Servidor, e cole o link em Conectar a outro PC.":
+    "Install Lince, open Settings, Server, and paste the link under Connect to another PC.",
   "Na primeira vez, entre com a mesma conta do outro PC e toque em Conectar de novo.":
     "The first time, sign in with the same account as the other PC and press Connect again.",
-  "Abra o jogo no Catálogo, clique em baixar e escolha a fonte OpenRetro com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.":
-    "Open the game in the Catalog, click download and pick the OpenRetro source with the PC's name. Progress shows in Downloads and the game joins your library.",
+  "Abra o jogo no Catálogo, clique em baixar e escolha a fonte Lince com o nome do PC. O progresso aparece em Downloads e o jogo entra na sua biblioteca.":
+    "Open the game in the Catalog, click download and pick the Lince source with the PC's name. Progress shows in Downloads and the game joins your library.",
   "Só em casa, sem instalar nada": "Only at home, with nothing to install",
   "Ligue Também pela rede local no PC dos jogos e use o link da rede local. Jogos novos aparecem em Fontes, no botão Sincronizar.":
     "Turn on Also on the local network on the PC with the games and use the local network link. New games show up under Sources, with the Sync button.",
@@ -2589,8 +2589,8 @@ export const en: Record<string, string> = {
     "Games that run right in your browser, nothing to install.",
   "Ver todos os {count} jogos": "See all {count} games",
   "Seus clássicos, direto no navegador": "Your classics, right in your browser",
-  "Esta é a versão web do OpenRetro, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
-    "This is the web version of OpenRetro, with the same look as the app. Nothing to install and no account needed: pick a game and press Play.",
+  "Esta é a versão web do Lince, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
+    "This is the web version of Lince, with the same look as the app. Nothing to install and no account needed: pick a game and press Play.",
   "{count} jogos para começar": "{count} games to start with",
   "Jogos de {consoles} feitos por fãs, que os próprios autores liberaram para todo mundo jogar. Na Biblioteca você filtra por console e guarda os favoritos.":
     "{consoles} games made by fans, which their authors released for everyone to play. In the Library you can filter by console and keep your favorites.",
@@ -2630,8 +2630,8 @@ export const en: Record<string, string> = {
   "Abrir uma ROM do seu computador": "Open a ROM from your computer",
   "{count} jogos que rodam no navegador":
     "{count} games that run in your browser",
-  "Baixe o OpenRetro para Windows": "Get OpenRetro for Windows",
-  "OpenRetro: jogue no navegador": "OpenRetro: play in your browser",
+  "Baixe o Lince para Windows": "Get Lince for Windows",
+  "Lince: jogue no navegador": "Lince: play in your browser",
   "Perfil público na web": "Public profile on the web",
   "Mostrar últimos jogos no perfil público":
     "Show recent games on public profile",
@@ -2657,7 +2657,7 @@ export const en: Record<string, string> = {
   "Esse nome de usuário é reservado.": "That username is reserved.",
   "Esse nome de usuário já está em uso. Escolha outro.":
     "That username is taken. Choose another.",
-  "Escolha uma das opções do OpenRetro.": "Choose one of OpenRetro's options.",
+  "Escolha uma das opções do Lince.": "Choose one of Lince's options.",
   "Use até 200 caracteres na descrição, sem caracteres de controle.":
     "Use up to 200 characters in the description, without control characters.",
   "Trocar imagem": "Change picture",

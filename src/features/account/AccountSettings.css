@@ -186,13 +186,13 @@
   color: var(--text);
 }
 .account-steps li.current span {
-  border-color: #12ace2;
-  background: #12ace2;
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 .account-steps li.done span {
-  border-color: #12ace2;
-  color: #12ace2;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .account-code-input {
   font-size: 22px;

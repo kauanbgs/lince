@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $executablePath = (Resolve-Path -LiteralPath $Executable).Path
-$captureDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("openretro-startup-" + [guid]::NewGuid().ToString("N"))
+$captureDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("lince-startup-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $captureDirectory | Out-Null
 $stdoutPath = Join-Path $captureDirectory "stdout.log"
 $stderrPath = Join-Path $captureDirectory "stderr.log"
@@ -22,7 +22,7 @@ try {
         Start-Sleep -Milliseconds 250
     }
     $stdout = Get-Content -LiteralPath $stdoutPath -Raw -ErrorAction SilentlyContinue
-    if ($stdout -notmatch 'OpenRetro initialized;') {
+    if ($stdout -notmatch 'Lince initialized;') {
         throw "Desktop did not complete setup within $Seconds seconds."
     }
     Write-Host "Desktop completed setup and stayed running for $Seconds seconds."

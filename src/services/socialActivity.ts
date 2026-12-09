@@ -13,7 +13,7 @@ export interface SocialActivity {
   read: boolean;
 }
 const defaults = { game: true, party: true, friendship: true, online: false };
-const storageKey = "openretro-social-notifications";
+const storageKey = "lince-social-notifications";
 function preferences() {
   try {
     const value = JSON.parse(localStorage.getItem(storageKey) ?? "{}");

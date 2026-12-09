@@ -33,7 +33,7 @@ fn platform_extensions() -> &'static PlatformExtensions {
         extensions
     })
 }
-/// Whether `id` names one of OpenRetro's consoles.
+/// Whether `id` names one of Lince's consoles.
 pub fn is_platform_id(id: &str) -> bool {
     platform_extensions().values().flatten().any(|platform| platform == id) || id == "ps3"
 }
@@ -435,7 +435,7 @@ mod tests {
     use super::*;
     #[test]
     fn switch_dumps_are_known_by_their_content_not_their_extension() {
-        let root = std::env::temp_dir().join(format!("openretro-switch-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-switch-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let nsp = root.join("0100152000022000.bin");
         std::fs::write(&nsp, b"PFS0\0\0\0\0").unwrap();
@@ -476,7 +476,7 @@ mod tests {
     }
     #[test]
     fn folder_fingerprints_are_reused_and_modified_or_forged_files_are_rechecked() {
-        let root = std::env::temp_dir().join(format!("openretro-folder-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-folder-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("nested")).unwrap();
         let path = root.join("A.nes");
         std::fs::write(&path, b"abc").unwrap();
@@ -497,7 +497,7 @@ mod tests {
     }
     #[test]
     fn progress_hash_matches_and_reaches_the_file_size() {
-        let path = std::env::temp_dir().join(format!("openretro-hash-{}", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("lince-hash-{}", uuid::Uuid::new_v4()));
         std::fs::write(&path, vec![42u8; 2_500_000]).unwrap();
         let mut last = (0, 0);
         let hashed = hash_with_progress(&path, |done, total| last = (done, total)).unwrap();
@@ -512,7 +512,7 @@ mod tests {
     }
     #[test]
     fn sha256_known_vector() {
-        let p = std::env::temp_dir().join(format!("openretro-{}.nes", uuid::Uuid::new_v4()));
+        let p = std::env::temp_dir().join(format!("lince-{}.nes", uuid::Uuid::new_v4()));
         std::fs::write(&p, b"abc").unwrap();
         assert_eq!(
             hash(&p).unwrap(),

@@ -460,7 +460,7 @@ export function BigPicture({
     },
     {
       id: "party",
-      label: "OpenRetro Party",
+      label: "Lince Party",
       detail: t("Jogue online com amigos"),
       icon: Gamepad2,
       run: () => {
@@ -602,7 +602,7 @@ export function BigPicture({
   }, []);
   useEffect(() => {
     const handle = (key: string) => {
-      window.dispatchEvent(new Event("openretro-user-activity"));
+      window.dispatchEvent(new Event("lince-user-activity"));
       pulseGlyph(root.current, key);
       // The foreground emulator owns the controller for the entire game session.
       if (launching) return;
@@ -880,7 +880,7 @@ export function BigPicture({
       className={`console-mode ps-console ${zone === "top" ? "top-focused" : ""}`}
       data-section={workspace ? workspace.page : section}
       data-console-theme={theme}
-      aria-label={t("Modo console do OpenRetro")}
+      aria-label={t("Modo console do Lince")}
       onClickCapture={(event) => {
         if ((event.target as Element).closest("button:not(:disabled)"))
           playUiSound("select");
@@ -1414,7 +1414,7 @@ export function BigPicture({
               <X size={21} />
             </button>
             <h2>{t("Energia")}</h2>
-            <p>{t("Escolha o que fazer com o OpenRetro.")}</p>
+            <p>{t("Escolha o que fazer com o Lince.")}</p>
             <button className="tv-power-action" autoFocus onClick={close}>
               <Power size={24} />
               <span>

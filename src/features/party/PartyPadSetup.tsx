@@ -92,7 +92,7 @@ export function PartyPadSetup({
         <h2>{t("Configurar controle")}</h2>
         <p className="muted">
           {t(
-            "Solte o controle e use só o que for pedido. O OpenRetro guarda o mapeamento deste controle.",
+            "Solte o controle e use só o que for pedido. O Lince guarda o mapeamento deste controle.",
           )}
         </p>
         <p className="party-pad-step" role="status">

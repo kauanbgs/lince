@@ -114,7 +114,7 @@ export function AchievementsAccount({
     >
       <p className="ra-note">
         {t(
-          "Entre com sua conta do RetroAchievements para ganhar conquistas nos clássicos. A senha só é usada para entrar: o OpenRetro guarda apenas a sessão, no Gerenciador de Credenciais do Windows.",
+          "Entre com sua conta do RetroAchievements para ganhar conquistas nos clássicos. A senha só é usada para entrar: o Lince guarda apenas a sessão, no Gerenciador de Credenciais do Windows.",
         )}
       </p>
       <div className="ra-sign-in-fields">

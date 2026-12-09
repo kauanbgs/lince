@@ -1,7 +1,7 @@
 //! Reads the frames the runtime publishes in shared memory (see the runtime's
 //! 0005 patch) and streams them. Software cores publish every frame at their
 //! own resolution; GPU cores (N64, PSP, PS2) publish a readback of the
-//! finished picture while OpenRetro marks a phone as watching. Both work with
+//! finished picture while Lince marks a phone as watching. Both work with
 //! the PC's screen off or covered.
 use super::shared_memory::{tick_ms, View};
 use std::{
@@ -154,7 +154,7 @@ struct Mapping {
 
 impl Mapping {
     fn open(pid: u32) -> Option<Self> {
-        let shared = View::open("OpenRetroFrames", pid, HEADER + MAX_BYTES, true)?;
+        let shared = View::open("LinceFrames", pid, HEADER + MAX_BYTES, true)?;
         let view = shared.as_ptr();
         Some(Self { _shared: shared, view })
     }

@@ -1,8 +1,8 @@
-//! OpenRetro's xinput1_3.dll for RPCS3, which loads it from its own folder
+//! Lince's xinput1_3.dll for RPCS3, which loads it from its own folder
 //! before Windows' copy. Every call goes to the system's XInput, except while
-//! OpenRetro hosts a Party or phone play: then pads 2 to 4 are the remote
-//! players' controllers, which OpenRetro writes into the shared memory named
-//! by `OPENRETRO_PARTY_PADS`. Pad 1 is the PC's own controller, unless a
+//! Lince hosts a Party or phone play: then pads 2 to 4 are the remote
+//! players' controllers, which Lince writes into the shared memory named
+//! by `LINCE_PARTY_PADS`. Pad 1 is the PC's own controller, unless a
 //! phone is playing as player 1; it gets the pad while it is connected.
 #![allow(non_snake_case)]
 use std::{
@@ -68,7 +68,7 @@ extern "system" {
 static MODULE: AtomicU64 = AtomicU64::new(0);
 static NOTED: AtomicU64 = AtomicU64::new(0);
 
-/// Appends a line to openretro-xinput.log next to this DLL.
+/// Appends a line to lince-xinput.log next to this DLL.
 fn note(line: &str) {
     let mut name = [0u16; 520];
     let module = MODULE.load(Ordering::Relaxed) as *mut c_void;
@@ -78,7 +78,7 @@ fn note(line: &str) {
         return;
     }
     let path = String::from_utf16_lossy(&name[..length]);
-    let log = std::path::Path::new(&path).with_file_name("openretro-xinput.log");
+    let log = std::path::Path::new(&path).with_file_name("lince-xinput.log");
     let _ = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -117,7 +117,7 @@ pub unsafe extern "system" fn DllMain(module: *mut c_void, reason: u32, _: *mut 
         note(&format!(
             "loaded by {}, pads {}",
             std::env::current_exe().map_or_else(|_| "?".into(), |e| e.display().to_string()),
-            if std::env::var_os("OPENRETRO_PARTY_PADS").is_some() {
+            if std::env::var_os("LINCE_PARTY_PADS").is_some() {
                 "remote"
             } else {
                 "none"
@@ -198,12 +198,12 @@ struct Guests(*const AtomicU64);
 unsafe impl Send for Guests {}
 unsafe impl Sync for Guests {}
 
-/// The guests' pads, when OpenRetro started RPCS3 for a Party.
+/// The guests' pads, when Lince started RPCS3 for a Party.
 fn guests() -> Option<&'static Guests> {
     static GUESTS_VIEW: OnceLock<Option<Guests>> = OnceLock::new();
     GUESTS_VIEW
         .get_or_init(|| unsafe {
-            let name = std::env::var_os("OPENRETRO_PARTY_PADS")?;
+            let name = std::env::var_os("LINCE_PARTY_PADS")?;
             let name: Vec<u16> = std::os::windows::ffi::OsStrExt::encode_wide(name.as_os_str())
                 .chain(Some(0))
                 .collect();
@@ -222,7 +222,7 @@ fn guests() -> Option<&'static Guests> {
 }
 
 /// A remote pad: buttons, triggers and left stick, then the right stick,
-/// a write sequence (odd while OpenRetro writes) and whether it is connected.
+/// a write sequence (odd while Lince writes) and whether it is connected.
 /// Pads 2 to 4 are words 1 to 6; pad 1 follows them.
 fn guest(view: &Guests, index: u32) -> Option<State> {
     let first = if index == 0 {

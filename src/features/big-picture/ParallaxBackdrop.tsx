@@ -78,8 +78,8 @@ export const consoleThemes: {
   {
     id: "pixel",
     group: "scene",
-    name: t("Vale OpenRetro"),
-    description: t("A paisagem em pixel art do OpenRetro."),
+    name: t("Vale Lince"),
+    description: t("A paisagem em pixel art do Lince."),
   },
   {
     id: "aurora",
@@ -160,7 +160,7 @@ export const consoleThemes: {
     credit: "ansimuz · CC0",
     scene: {
       kind: "layers",
-      base: "#2c1e4a",
+      base: "#272727",
       layers: [
         { src: asset("cyberpunk-city/back.png"), depth: 0.04 },
         { src: asset("cyberpunk-city/middle.png"), depth: 0.3 },
@@ -193,7 +193,7 @@ export const consoleThemes: {
     credit: "ansimuz · CC0",
     scene: {
       kind: "layers",
-      base: "#2d2a4b",
+      base: "#2f2f2f",
       layers: [
         { src: asset("mountain-dusk/bg.png"), depth: 0.02 },
         { src: asset("mountain-dusk/far.png"), depth: 0.12 },
@@ -211,7 +211,7 @@ export const consoleThemes: {
     credit: "ansimuz · CC0",
     scene: {
       kind: "layers",
-      base: "#0b0a1c",
+      base: "#0c0c0c",
       layers: [
         { src: asset("space/background.png"), depth: 0.02 },
         { src: asset("space/stars.png"), depth: 0.1 },
@@ -241,7 +241,7 @@ export const consoleThemes: {
     credit: "ansimuz · CC0",
     scene: {
       kind: "layers",
-      base: "#1b0f2b",
+      base: "#161616",
       layers: [
         { src: asset("cemetery/background.png"), depth: 0.03 },
         {
@@ -509,7 +509,7 @@ function WaveScene() {
   );
 }
 
-/** The pixel valley of OpenRetro's promo art, split into depth layers. */
+/** The pixel valley of Lince's promo art, split into depth layers. */
 function PixelScene() {
   const svg = (children: ReactNode) => (
     <svg
@@ -525,9 +525,9 @@ function PixelScene() {
       <Layer depth={0.04} className="ps-pixel">
         {svg(
           <>
-            <path fill="#17263f" d="M0 0h640v400H0z" />
-            <path fill="#203252" d="M0 112h640v288H0z" />
-            <path fill="#2b4160" d="M0 194h640v206H0z" />
+            <path fill="#242424" d="M0 0h640v400H0z" />
+            <path fill="#303030" d="M0 112h640v288H0z" />
+            <path fill="#3e3e3e" d="M0 194h640v206H0z" />
             {[
               [36, 38],
               [104, 74],
@@ -544,12 +544,12 @@ function PixelScene() {
               <path
                 key={`${x}-${y}`}
                 className="ps-twinkle"
-                fill="#9cb7c5"
+                fill="#b1b1b1"
                 d={`M${x} ${y}h4v4h-4z`}
               />
             ))}
             <path fill="#f2dfb0" d="M472 46h32v8h8v32h-8v8h-32v-8h-8V54h8z" />
-            <path fill="#17263f" d="M490 42h18v8h8v26h-8v8h-18v-8h-8V50h8z" />
+            <path fill="#242424" d="M490 42h18v8h8v26h-8v8h-18v-8h-8V50h8z" />
           </>,
         )}
       </Layer>
@@ -557,11 +557,11 @@ function PixelScene() {
         {svg(
           <>
             <path
-              fill="#3e5671"
+              fill="#525252"
               d="M0 228v-40h28v-20h24v-20h32v-24h32v24h24v28h32v20h36v32h44v-20h32v-32h24v-24h24v-22h32v22h24v24h28v32h32v-16h28v-24h24v-22h32v-18h24v18h28v24h24v24h40v18h32v-24h24v-20h28v-20h28v104H0z"
             />
             <path
-              fill="#78909b"
+              fill="#8a8a8a"
               d="M52 148h32v-24h32v24h24v12h-32v-12H84v12H52zM308 176v-24h24v-22h32v22h24v12h-32v-12h-12v24zM496 172v-22h32v-18h24v18h28v12h-28v-12h-12v22z"
             />
           </>,
@@ -571,7 +571,7 @@ function PixelScene() {
         {svg(
           <>
             <path
-              fill="#243b47"
+              fill="#353535"
               d="M0 256v-24h32v-16h36v16h40v20h40v-12h32v-20h36v20h36v28h40v-16h36v-20h40v20h40v-12h40v-20h48v20h48v-16h36v-20h40v20h32v20h40v-12h36v168H0z"
             />
             <path
@@ -583,11 +583,11 @@ function PixelScene() {
               d="M370 174h78v8h-78zM378 196h12v6h-12zM408 184h12v6h-12zM430 210h12v6h-12zM386 226h12v6h-12z"
             />
             <path
-              fill="#33434e"
+              fill="#3f3f3f"
               d="M394 210h22v46h-22zM386 184h8v14h-8zM426 184h8v14h-8z"
             />
             <path fill="#f2bc79" d="M400 220h10v36h-10z" />
-            <path fill="#87c8bc" d="M410 134h4v-30h-4z" />
+            <path fill="#b3b3b3" d="M410 134h4v-30h-4z" />
             <path fill="#e5a68c" d="M414 104h28v8h-8v8h-20z" />
           </>,
         )}
@@ -595,7 +595,7 @@ function PixelScene() {
       <Layer depth={0.55} className="ps-pixel">
         {svg(
           <path
-            fill="#0e2633"
+            fill="#202020"
             d="M0 300v-16h40v-24h32v20h36v16h52v-28h32v-16h40v16h32v40h36v-12h36v-24h36v-16h40v16h36v28h40v-16h44v-16h40v24h36v12h40v-24h40v-16h32v156H0z"
           />,
         )}
@@ -620,11 +620,11 @@ function PixelScene() {
               d="M0 364h64v-12h64v-14h80v-12h88v-14h64v88H0zM504 312h64v16h72v72H472v-72h32z"
             />
             <path
-              fill="#4f96a4"
+              fill="#828282"
               d="M380 292h36v20h-12v24h24v24h-28v20h-24v20h-90v-16h48v-24h24v-24h-12v-24h34z"
             />
             <path
-              fill="#94d7cf"
+              fill="#c2c2c2"
               d="M380 292h12v24h-12v20h-22v-12h22zM370 344h22v8h-22zM334 374h30v6h-30zM292 394h38v6h-38z"
             />
             {[
@@ -635,18 +635,18 @@ function PixelScene() {
             ].map(([x, y, scale]) => (
               <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
                 <path
-                  fill="#163732"
+                  fill="#2d2d2d"
                   d="M16 0h8v12h8v12h8v12h8v12H0V36h8V24h8z"
                 />
                 <path
-                  fill="#497c68"
+                  fill="#6a6a6a"
                   d="M16 0h8v12h-8zM8 24h24v6H8zM0 42h40v6H0z"
                 />
                 <path fill="#584333" d="M20 48h8v20h-8z" />
               </g>
             ))}
             <path
-              fill="#2b5547"
+              fill="#474747"
               d="M0 384h48v-12h32v12h24v16H0zM552 388h24v-16h40v12h24v16h-88z"
             />
           </>,

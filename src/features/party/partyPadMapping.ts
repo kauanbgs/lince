@@ -98,7 +98,7 @@ export function toStandard(pad: RawPad, mapping: PadMapping): StandardPad {
   return { buttons, axes, mapping: "standard" };
 }
 
-const storageKey = (id: string) => `openretro-pad-mapping:${id}`;
+const storageKey = (id: string) => `lince-pad-mapping:${id}`;
 
 export function loadMapping(id: string): PadMapping | null {
   try {

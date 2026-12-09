@@ -82,8 +82,8 @@
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: calc(999px * var(--rs));
-  background: #2f8cff;
-  color: #fff;
+  background: #f0b44c;
+  color: #000;
   font-size: 11px;
 }
 .tv-topbar .tv-exit {
@@ -127,7 +127,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #5aca97;
+  background: #a3a3a3;
 }
 .tv-nav {
   display: grid;
@@ -337,7 +337,7 @@
 }
 .tv-hero-actions .tv-play {
   min-width: 152px;
-  color: #04131a;
+  color: #000;
   background: var(--tv-accent);
   border-color: var(--tv-accent);
 }
@@ -729,7 +729,7 @@
 .tv-catalog-detail-actions .tv-catalog-primary {
   border-color: var(--tv-accent);
   background: var(--tv-accent);
-  color: #04131a;
+  color: #000;
 }
 .tv-catalog-releases {
   display: grid;
@@ -1238,7 +1238,7 @@
   background: #777;
 }
 .tv-controller-status i.connected {
-  background: #5aca97;
+  background: #a3a3a3;
 }
 .tv-topbar > div {
   gap: 18px;
@@ -1543,7 +1543,7 @@
 }
 .tv-keyboard-keys button.focused,
 .tv-keyboard-actions button.focused {
-  color: #04131a;
+  color: #000;
   background: var(--tv-accent);
   border-color: var(--tv-accent);
   transform: translateY(-2px);
@@ -1553,7 +1553,7 @@
   border-color: color-mix(in srgb, var(--tv-accent) 38%, transparent);
 }
 .tv-keyboard-actions button.primary.focused {
-  color: #04131a;
+  color: #000;
 }
 .tv-keyboard .tv-keyboard-help {
   margin-top: 20px;

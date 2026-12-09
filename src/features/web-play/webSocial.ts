@@ -384,7 +384,7 @@ const commands: Record<string, (args: Args) => Promise<unknown> | unknown> = {
     link.href = URL.createObjectURL(
       new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }),
     );
-    link.download = "openretro-conta.json";
+    link.download = "lince-conta.json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     return true;

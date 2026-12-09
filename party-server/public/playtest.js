@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const slug = location.pathname.split("/")[2] ?? "";
-const KEY = `openretro-playtest-${slug}`;
+const KEY = `lince-playtest-${slug}`;
 const remembered = {
   get() {
     try {
@@ -27,9 +27,9 @@ const note = (kind) =>
   }).catch(() => {});
 
 function open(name) {
-  document.title = `${name}, o playtest te espera · OpenRetro`;
+  document.title = `${name}, o playtest te espera · Lince`;
   $("title").textContent =
-    `${name}, quer testar o OpenRetro com os seus viewers?`;
+    `${name}, quer testar o Lince com os seus viewers?`;
   for (const id of ["intro", "shot", "steps"]) $(id).hidden = false;
   const STEPS = ["s-download", "s-sources", "s-party", "s-feedback"];
   // The marks count only the steps on show, so no source means no gap.

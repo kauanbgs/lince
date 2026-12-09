@@ -238,7 +238,7 @@ export function SourceManager() {
       <footer className="source-foot">
         <p>
           {t(
-            "O OpenRetro procura links de download em todas as fontes ativas. A URL da fonte deve ser um link direto para um arquivo .json com uma lista de links.",
+            "O Lince procura links de download em todas as fontes ativas. A URL da fonte deve ser um link direto para um arquivo .json com uma lista de links.",
           )}
         </p>
         {list.length > 0 && (

@@ -2,7 +2,7 @@ type Text = { pt: string; en: string; es: string };
 
 /** One half of the picture at the top of the news. */
 export interface BannerPanel {
-  /** The OpenRetro logo, the pixel scenery, or a picture's address. */
+  /** The Lince logo, the pixel scenery, or a picture's address. */
   art: "logo" | "landscape" | string;
   /** The caption: `lead` in regular weight, then `strong` in bold. */
   lead: Text;
@@ -32,9 +32,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.0.0": {
     date: "2026-10-27",
     title: {
-      pt: "OpenRetro 1.0 - Lançamento oficial, e obrigado por tudo!",
-      en: "OpenRetro 1.0 - The official launch, and thank you for everything!",
-      es: "OpenRetro 1.0 - ¡El lanzamiento oficial y gracias por todo!",
+      pt: "Lince 1.0 - Lançamento oficial, e obrigado por tudo!",
+      en: "Lince 1.0 - The official launch, and thank you for everything!",
+      es: "Lince 1.0 - ¡El lanzamiento oficial y gracias por todo!",
     },
     banner: [
       {
@@ -42,9 +42,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         lead: { pt: "Lançamento", en: "The official", es: "El lanzamiento" },
         strong: { pt: "oficial", en: "launch", es: "oficial" },
         text: {
-          pt: "O OpenRetro chega à 1.0, sua primeira versão oficial.",
-          en: "OpenRetro reaches 1.0, its first official release.",
-          es: "OpenRetro llega a 1.0, su primera versión oficial.",
+          pt: "O Lince chega à 1.0, sua primeira versão oficial.",
+          en: "Lince reaches 1.0, its first official release.",
+          es: "Lince llega a 1.0, su primera versión oficial.",
         },
       },
       {
@@ -65,9 +65,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         es: "¡Hola a todos! 😄",
       },
       {
-        pt: "Hoje o OpenRetro sai oficialmente da fase de testes. Obrigado a cada um que baixou, testou, abriu uma Party com os amigos e contou o que não estava funcionando. Essa versão também é de vocês.",
-        en: "Today OpenRetro officially leaves the test phase. Thank you to everyone who downloaded it, tested it, opened a Party with friends and told us what wasn't working. This version is yours too.",
-        es: "Hoy OpenRetro sale oficialmente de la fase de pruebas. Gracias a quienes lo descargaron, probaron, abrieron una Party con amigos y nos contaron qué no funcionaba. Esta versión también es vuestra.",
+        pt: "Hoje o Lince sai oficialmente da fase de testes. Obrigado a cada um que baixou, testou, abriu uma Party com os amigos e contou o que não estava funcionando. Essa versão também é de vocês.",
+        en: "Today Lince officially leaves the test phase. Thank you to everyone who downloaded it, tested it, opened a Party with friends and told us what wasn't working. This version is yours too.",
+        es: "Hoy Lince sale oficialmente de la fase de pruebas. Gracias a quienes lo descargaron, probaron, abrieron una Party con amigos y nos contaron qué no funcionaba. Esta versión también es vuestra.",
       },
       {
         pt: "O que você encontra na 1.0:",
@@ -126,9 +126,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.1.0": {
     date: "2026-10-29",
     title: {
-      pt: "OpenRetro 1.1 - Voz e reações no Party",
-      en: "OpenRetro 1.1 - Voice and reactions in Party",
-      es: "OpenRetro 1.1 - Voz y reacciones en Party",
+      pt: "Lince 1.1 - Voz e reações no Party",
+      en: "Lince 1.1 - Voice and reactions in Party",
+      es: "Lince 1.1 - Voz y reacciones en Party",
     },
     banner: [
       {
@@ -136,9 +136,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         lead: { pt: "Converse no", en: "Talk in", es: "Habla en" },
         strong: { pt: "Party", en: "Party", es: "Party" },
         text: {
-          pt: "Fale com os amigos durante o jogo, sem sair do OpenRetro.",
-          en: "Talk to your friends during the game, without leaving OpenRetro.",
-          es: "Habla con tus amigos durante el juego sin salir de OpenRetro.",
+          pt: "Fale com os amigos durante o jogo, sem sair do Lince.",
+          en: "Talk to your friends during the game, without leaving Lince.",
+          es: "Habla con tus amigos durante el juego sin salir de Lince.",
         },
       },
       {
@@ -224,9 +224,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.2.0": {
     date: "2026-10-31",
     title: {
-      pt: "OpenRetro 1.2 - Nintendo Switch",
-      en: "OpenRetro 1.2 - Nintendo Switch",
-      es: "OpenRetro 1.2 - Nintendo Switch",
+      pt: "Lince 1.2 - Nintendo Switch",
+      en: "Lince 1.2 - Nintendo Switch",
+      es: "Lince 1.2 - Nintendo Switch",
     },
     banner: [
       {
@@ -238,9 +238,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Nintendo Switch",
         },
         text: {
-          pt: "Adicione seus jogos de Switch e jogue com o seu yuzu, dentro do OpenRetro.",
-          en: "Add your Switch games and play them with your yuzu, inside OpenRetro.",
-          es: "Añade tus juegos de Switch y juega con tu yuzu dentro de OpenRetro.",
+          pt: "Adicione seus jogos de Switch e jogue com o seu yuzu, dentro do Lince.",
+          en: "Add your Switch games and play them with your yuzu, inside Lince.",
+          es: "Añade tus juegos de Switch y juega con tu yuzu dentro de Lince.",
         },
       },
       {
@@ -279,9 +279,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Juegos de Switch",
         },
         text: {
-          pt: "importe uma pasta e o OpenRetro acha o jogo, o nome e o emulador sozinho, inclusive em um yuzu portátil com o jogo instalado. O jogo abre dentro do OpenRetro.",
-          en: "import a folder and OpenRetro finds the game, its name and the emulator by itself, even in a portable yuzu with the game installed. The game opens inside OpenRetro.",
-          es: "importa una carpeta y OpenRetro encuentra el juego, su nombre y el emulador automáticamente, incluso en un yuzu portátil con el juego instalado. El juego se abre dentro de OpenRetro.",
+          pt: "importe uma pasta e o Lince acha o jogo, o nome e o emulador sozinho, inclusive em um yuzu portátil com o jogo instalado. O jogo abre dentro do Lince.",
+          en: "import a folder and Lince finds the game, its name and the emulator by itself, even in a portable yuzu with the game installed. The game opens inside Lince.",
+          es: "importa una carpeta y Lince encuentra el juego, su nombre y el emulador automáticamente, incluso en un yuzu portátil con el juego instalado. El juego se abre dentro de Lince.",
         },
       },
       {
@@ -315,9 +315,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Mandos del móvil y de Party",
         },
         text: {
-          pt: "no Switch, o celular e os convidados viram controles Xbox 360 virtuais. O OpenRetro instala o driver ViGEmBus quando precisar (o Windows pede permissão uma vez); depois é só escolher o controle no seu emulador.",
-          en: "in Switch games, your phone and your guests become virtual Xbox 360 controllers. OpenRetro installs the ViGEmBus driver when it needs it (Windows asks permission once); then pick the controller in your emulator.",
-          es: "en los juegos de Switch, tu móvil y los invitados se convierten en mandos virtuales de Xbox 360. OpenRetro instala el controlador ViGEmBus cuando lo necesita (Windows pide permiso una vez); después elige el mando en tu emulador.",
+          pt: "no Switch, o celular e os convidados viram controles Xbox 360 virtuais. O Lince instala o driver ViGEmBus quando precisar (o Windows pede permissão uma vez); depois é só escolher o controle no seu emulador.",
+          en: "in Switch games, your phone and your guests become virtual Xbox 360 controllers. Lince installs the ViGEmBus driver when it needs it (Windows asks permission once); then pick the controller in your emulator.",
+          es: "en los juegos de Switch, tu móvil y los invitados se convierten en mandos virtuales de Xbox 360. Lince instala el controlador ViGEmBus cuando lo necesita (Windows pide permiso una vez); después elige el mando en tu emulador.",
         },
       },
       {
@@ -335,9 +335,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       {
         title: { pt: "Correções", en: "Fixes", es: "Correcciones" },
         text: {
-          pt: "os emuladores que você adiciona não somem mais ao reabrir o OpenRetro; o celular passa a ver a versão atual do app; e o catálogo mostra os jogos de Switch.",
-          en: "emulators you add no longer disappear when you reopen OpenRetro; your phone now sees the current version of the app; and the catalog shows Switch games.",
-          es: "los emuladores que añades ya no desaparecen al volver a abrir OpenRetro; tu móvil ve la versión actual de la aplicación y el catálogo muestra juegos de Switch.",
+          pt: "os emuladores que você adiciona não somem mais ao reabrir o Lince; o celular passa a ver a versão atual do app; e o catálogo mostra os jogos de Switch.",
+          en: "emulators you add no longer disappear when you reopen Lince; your phone now sees the current version of the app; and the catalog shows Switch games.",
+          es: "los emuladores que añades ya no desaparecen al volver a abrir Lince; tu móvil ve la versión actual de la aplicación y el catálogo muestra juegos de Switch.",
         },
       },
     ],
@@ -346,9 +346,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.3.0": {
     date: "2026-11-01",
     title: {
-      pt: "OpenRetro 1.3 - Deixe do seu jeito",
-      en: "OpenRetro 1.3 - Make it yours",
-      es: "OpenRetro 1.3 - A tu gusto",
+      pt: "Lince 1.3 - Deixe do seu jeito",
+      en: "Lince 1.3 - Make it yours",
+      es: "Lince 1.3 - A tu gusto",
     },
     banner: [
       {
@@ -379,9 +379,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         es: "¡Hola a todos! 🎨",
       },
       {
-        pt: "A 1.3 deixa o OpenRetro com a sua cara. Em Configurações, Aparência, você muda quase tudo no visual e vê o resultado na hora.",
-        en: "1.3 lets you make OpenRetro look like you. In Settings, Appearance, you change almost everything about the look and see it at once.",
-        es: "La versión 1.3 te permite poner OpenRetro a tu gusto. En Configuración, Apariencia, cambia casi todo el aspecto y ve el resultado al instante.",
+        pt: "A 1.3 deixa o Lince com a sua cara. Em Configurações, Aparência, você muda quase tudo no visual e vê o resultado na hora.",
+        en: "1.3 lets you make Lince look like you. In Settings, Appearance, you change almost everything about the look and see it at once.",
+        es: "La versión 1.3 te permite poner Lince a tu gusto. En Configuración, Apariencia, cambia casi todo el aspecto y ve el resultado al instante.",
       },
       {
         pt: "O que chegou na 1.3:",
@@ -429,9 +429,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Iniciar con Windows",
         },
         text: {
-          pt: "em Configurações, faça o OpenRetro abrir sozinho quando você entra no Windows. Vem desligado.",
-          en: "in Settings, have OpenRetro open by itself when you sign in to Windows. It is off by default.",
-          es: "en Configuración, haz que OpenRetro se abra al iniciar sesión en Windows. Viene desactivado.",
+          pt: "em Configurações, faça o Lince abrir sozinho quando você entra no Windows. Vem desligado.",
+          en: "in Settings, have Lince open by itself when you sign in to Windows. It is off by default.",
+          es: "en Configuración, haz que Lince se abra al iniciar sesión en Windows. Viene desactivado.",
         },
       },
       {
@@ -453,9 +453,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Juegos de Switch y PS3",
         },
         text: {
-          pt: "aperte Ctrl+Alt+Q para fechar um jogo que não tem o nosso menu, e o OpenRetro conecta sozinho os jogadores do controle virtual nos controles do yuzu.",
-          en: "press Ctrl+Alt+Q to close a game that has no menu of ours, and OpenRetro connects the virtual-pad players in yuzu's controls by itself.",
-          es: "pulsa Ctrl+Alt+Q para cerrar un juego que no tenga nuestro menú y OpenRetro conecta automáticamente los jugadores del mando virtual en los controles de yuzu.",
+          pt: "aperte Ctrl+Alt+Q para fechar um jogo que não tem o nosso menu, e o Lince conecta sozinho os jogadores do controle virtual nos controles do yuzu.",
+          en: "press Ctrl+Alt+Q to close a game that has no menu of ours, and Lince connects the virtual-pad players in yuzu's controls by itself.",
+          es: "pulsa Ctrl+Alt+Q para cerrar un juego que no tenga nuestro menú y Lince conecta automáticamente los jugadores del mando virtual en los controles de yuzu.",
         },
       },
     ],
@@ -464,9 +464,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.4.0": {
     date: "2026-11-21",
     title: {
-      pt: "OpenRetro 1.4 - Sua biblioteca em qualquer PC",
-      en: "OpenRetro 1.4 - Your library on any PC",
-      es: "OpenRetro 1.4 - Tu biblioteca en cualquier PC",
+      pt: "Lince 1.4 - Sua biblioteca em qualquer PC",
+      en: "Lince 1.4 - Your library on any PC",
+      es: "Lince 1.4 - Tu biblioteca en cualquier PC",
     },
     banner: [
       {
@@ -527,9 +527,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Desde cualquier lugar",
         },
         text: {
-          pt: "para usar fora de casa, o OpenRetro instala sozinho o acesso remoto necessário, com a sua permissão. Você só entra, ou cria, uma conta grátis, e usa a mesma nos dois PCs.",
-          en: "to use it away from home, OpenRetro installs the remote access it needs by itself, with your permission. You just sign in, or create, a free account, and use the same one on both PCs.",
-          es: "para usarlo fuera de casa, OpenRetro instala solo el acceso remoto necesario, con tu permiso. Solo tienes que iniciar sesión, o crear, una cuenta gratis y usar la misma en los dos PC.",
+          pt: "para usar fora de casa, o Lince instala sozinho o acesso remoto necessário, com a sua permissão. Você só entra, ou cria, uma conta grátis, e usa a mesma nos dois PCs.",
+          en: "to use it away from home, Lince installs the remote access it needs by itself, with your permission. You just sign in, or create, a free account, and use the same one on both PCs.",
+          es: "para usarlo fuera de casa, Lince instala solo el acceso remoto necesario, con tu permiso. Solo tienes que iniciar sesión, o crear, una cuenta gratis y usar la misma en los dos PC.",
         },
       },
       {
@@ -574,9 +574,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
   "1.5.0": {
     date: "2026-12-03",
     title: {
-      pt: "OpenRetro 1.5 - Linux e perfis públicos",
-      en: "OpenRetro 1.5 - Linux and public profiles",
-      es: "OpenRetro 1.5 - Linux y perfiles públicos",
+      pt: "Lince 1.5 - Linux e perfis públicos",
+      en: "Lince 1.5 - Linux and public profiles",
+      es: "Lince 1.5 - Linux y perfiles públicos",
     },
     banner: [
       {
@@ -607,9 +607,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         es: "¡Hola a todos! 🐧",
       },
       {
-        pt: "A 1.5 leva o OpenRetro para o Linux e dá a cada jogador um perfil público, que você monta com as suas próprias imagens.",
-        en: "1.5 brings OpenRetro to Linux and gives every player a public profile you dress up with your own pictures.",
-        es: "La versión 1.5 lleva OpenRetro a Linux y da a cada jugador un perfil público que decoras con tus propias imágenes.",
+        pt: "A 1.5 leva o Lince para o Linux e dá a cada jogador um perfil público, que você monta com as suas próprias imagens.",
+        en: "1.5 brings Lince to Linux and gives every player a public profile you dress up with your own pictures.",
+        es: "La versión 1.5 lleva Lince a Linux y da a cada jugador un perfil público que decoras con tus propias imágenes.",
       },
       {
         pt: "O que chegou na 1.5:",
@@ -625,9 +625,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Perfil público",
         },
         text: {
-          pt: "seu perfil ganha um endereço, como openretro.com.br/profile/seu-nome, com descrição e os últimos jogos se você quiser mostrar. Abra pelo seu ícone e clique em Editar perfil.",
-          en: "your profile gets an address, like openretro.com.br/profile/your-name, with a description and your recent games if you choose to show them. Open it from your icon and click Edit profile.",
-          es: "tu perfil tiene una dirección, como openretro.com.br/profile/tu-nombre, con descripción y tus últimos juegos si quieres mostrarlos. Ábrelo desde tu icono y pulsa Editar perfil.",
+          pt: "seu perfil ganha um endereço, como lincee.site/profile/seu-nome, com descrição e os últimos jogos se você quiser mostrar. Abra pelo seu ícone e clique em Editar perfil.",
+          en: "your profile gets an address, like lincee.site/profile/your-name, with a description and your recent games if you choose to show them. Open it from your icon and click Edit profile.",
+          es: "tu perfil tiene una dirección, como lincee.site/profile/tu-nombre, con descripción y tus últimos juegos si quieres mostrarlos. Ábrelo desde tu icono y pulsa Editar perfil.",
         },
       },
       {
@@ -661,9 +661,9 @@ export const releaseNotes: Record<string, ReleaseNote> = {
           es: "Menú del juego",
         },
         text: {
-          pt: "o jogo roda dentro da janela do OpenRetro, e F1 ou o botão PS abrem o menu para salvar, carregar, tirar foto ou sair.",
-          en: "the game runs inside OpenRetro's window, and F1 or the PS button opens the menu to save, load, take a screenshot or quit.",
-          es: "el juego se ejecuta dentro de la ventana de OpenRetro, y F1 o el botón PS abren el menú para guardar, cargar, hacer una captura o salir.",
+          pt: "o jogo roda dentro da janela do Lince, e F1 ou o botão PS abrem o menu para salvar, carregar, tirar foto ou sair.",
+          en: "the game runs inside Lince's window, and F1 or the PS button opens the menu to save, load, take a screenshot or quit.",
+          es: "el juego se ejecuta dentro de la ventana de Lince, y F1 o el botón PS abren el menú para guardar, cargar, hacer una captura o salir.",
         },
       },
       {

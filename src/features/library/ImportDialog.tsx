@@ -169,7 +169,7 @@ export function ImportDialog({
             ),
             genre: t("Local game"),
             artwork: "neutral",
-            color: "#c0a3f5",
+            color: "#c9c6bf",
           };
       if (!game.title) throw new Error(t("Enter a title for your game."));
       await new LibraryManager().import(game, candidate);
@@ -256,7 +256,7 @@ export function ImportDialog({
           <h3>{t("Choose your game file")}</h3>
           <p>
             {t(
-              "OpenRetro detects the console and helps match the game’s details. Your original file stays where it is.",
+              "Lince detects the console and helps match the game’s details. Your original file stays where it is.",
             )}
           </p>
           <div className="import-drop-actions">

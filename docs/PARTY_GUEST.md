@@ -1,4 +1,4 @@
-# Convidado do Party dentro do OpenRetro
+# Convidado do Party dentro do Lince
 
 O botão **Entrar** em Amigos abre uma tela React local, no desktop ou na rota
 `party-guest` do workspace Big Picture. O Rust obtém o ingresso autenticado e
@@ -55,15 +55,15 @@ O comando antigo `social_join` continua disponível para a reserva no navegador.
 2. Em outro PowerShell, na raiz, inicie o app:
 
    ```powershell
-   $env:OPENRETRO_SOCIAL_URL = 'http://127.0.0.1:8787'
-   $env:OPENRETRO_PARTY_URL = 'http://127.0.0.1:8787'
+   $env:LINCE_SOCIAL_URL = 'http://127.0.0.1:8787'
+   $env:LINCE_PARTY_URL = 'http://127.0.0.1:8787'
    npm run tauri -- dev
    ```
 
 3. São necessárias duas instâncias com cofres de credenciais separados.
    No mesmo PC, use **dois usuários Windows distintos**, executando a segunda
    instância em um PowerShell desse segundo usuário. Defina nele as mesmas duas
-   variáveis e execute `src-tauri/target/debug/openretro.exe`, com o Vite da
+   variáveis e execute `src-tauri/target/debug/lince.exe`, com o Vite da
    primeira instância ainda rodando. Não inicie outro Vite na mesma porta.
    Duas instâncias no mesmo usuário/origem compartilham a credencial da conta.
    O segundo usuário precisa de acesso de leitura/execução ao checkout/binário.
@@ -75,7 +75,7 @@ O comando antigo `social_join` continua disponível para a reserva no navegador.
 
 5. Na conta anfitriã, abra um jogo compatível com multiplayer local, abra o
    Party e habilite **Amigos podem entrar**. Na conta convidada, sem jogo aberto,
-   vá a **Amigos → Entrar**. A partida deve aparecer dentro do OpenRetro, com
+   vá a **Amigos → Entrar**. A partida deve aparecer dentro do Lince, com
    J2/J3/J4 conforme a primeira vaga disponível.
 
 6. Confira teclado: setas; Z/X/A/S; Q/W; Enter; Shift direito. Confira também

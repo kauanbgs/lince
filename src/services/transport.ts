@@ -1,4 +1,4 @@
-// How the interface reaches OpenRetro's backend: Tauri on the PC, or, on a
+// How the interface reaches Lince's backend: Tauri on the PC, or, on a
 // paired phone, the PC's phone-play server over the local network. Every
 // page imports invoke, listen and convertFileSrc from here.
 import {
@@ -11,14 +11,14 @@ import { isWebPlay } from "./webPlay";
 
 type Window = typeof globalThis & {
   __TAURI_INTERNALS__?: unknown;
-  __OPENRETRO_REMOTE__?: boolean;
+  __LINCE_REMOTE__?: boolean;
 };
 const scope = (typeof window === "undefined" ? {} : window) as Window;
 
-/** Running in OpenRetro on the PC. */
+/** Running in Lince on the PC. */
 export const isTauri = "__TAURI_INTERNALS__" in scope;
 /** Running on a phone paired with the PC. */
-export const isRemote = scope.__OPENRETRO_REMOTE__ === true;
+export const isRemote = scope.__LINCE_REMOTE__ === true;
 /** A backend answers either way; false only in a plain browser preview. */
 export const hasBackend = isTauri || isRemote;
 /** The same check, made at call time for code that runs before setup. */
@@ -26,7 +26,7 @@ export function backendAvailable() {
   if (typeof window === "undefined") return false;
   const current = window as Window;
   return (
-    "__TAURI_INTERNALS__" in current || current.__OPENRETRO_REMOTE__ === true
+    "__TAURI_INTERNALS__" in current || current.__LINCE_REMOTE__ === true
   );
 }
 

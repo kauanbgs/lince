@@ -147,7 +147,7 @@ export function DownloadsPage({
         {!isDesktop && (
           <p className="notice">
             {t(
-              "As transferências de arquivos estão disponíveis no aplicativo OpenRetro.",
+              "As transferências de arquivos estão disponíveis no aplicativo Lince.",
             )}
           </p>
         )}

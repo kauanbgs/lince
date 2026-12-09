@@ -157,7 +157,7 @@ impl Sdl {
             }
         }
         log::debug!(
-            "OpenRetro SDL background controllers: {}",
+            "Lince SDL background controllers: {}",
             self.controllers.len()
         );
     }

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 export const AVATAR_ART: { icon: LucideIcon; from: string; to: string }[] = [
-  { icon: Gamepad2, from: "#7c5cff", to: "#3d7bff" },
+  { icon: Gamepad2, from: "#4a4a4a", to: "#141414" },
   { icon: Joystick, from: "#ff5c8a", to: "#c2338f" },
   { icon: Ghost, from: "#5ee7df", to: "#3a8dde" },
   { icon: Rocket, from: "#ff9a3d", to: "#ff4f4f" },

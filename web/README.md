@@ -1,6 +1,6 @@
-# OpenRetro web
+# Lince web
 
-Landing page do OpenRetro, feita para levar o visitante ao download, no mesmo repositório do desktop. Este projeto tem seu próprio build e não carrega o backend Tauri, downloads do aplicativo ou arquivos do usuário.
+Landing page do Lince, feita para levar o visitante ao download, no mesmo repositório do desktop. Este projeto tem seu próprio build e não carrega o backend Tauri, downloads do aplicativo ou arquivos do usuário.
 
 ## Desenvolvimento
 
@@ -25,8 +25,8 @@ O build estático fica em `web/dist/` e pode ser publicado independentemente do 
 O workflow `.github/workflows/web.yml` gera o site separadamente do desktop e publica no GitHub Pages.
 
 1. No GitHub, abra **Settings → Pages** do repositório e, em **Build and deployment → Source**, escolha **GitHub Actions**. Isso é feito uma vez só.
-2. Faça push para `main` com mudanças em `web/` ou no próprio workflow. O workflow também pode ser disparado à mão em **Actions → Publish OpenRetro web → Run workflow**.
-3. Ao terminar, o endereço aparece no job `deploy` e em **Settings → Pages**. Para este repositório, fica em `https://kauanbgs.github.io/openretro/`.
+2. Faça push para `main` com mudanças em `web/` ou no próprio workflow. O workflow também pode ser disparado à mão em **Actions → Publish Lince web → Run workflow**.
+3. Ao terminar, o endereço aparece no job `deploy` e em **Settings → Pages**. Para este repositório, fica em `https://kauanbgs.github.io/lince/`.
 
 Para usar domínio próprio, informe-o em **Settings → Pages → Custom domain** e crie o registro DNS indicado pelo GitHub. Os caminhos são relativos, então o mesmo build funciona na raiz do domínio ou em subpasta.
 

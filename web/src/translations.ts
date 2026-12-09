@@ -3,7 +3,7 @@ export const pt: Record<string, string> = {
   Demo: "Demo",
   "Play in your browser, no account": "Jogue no navegador, sem conta",
   Other: "Outros",
-  "Install OpenRetro": "Instale o OpenRetro",
+  "Install Lince": "Instale o Lince",
   "One small installer. Updates arrive on their own.":
     "Um instalador pequeno. As atualizações chegam automaticamente.",
   "Choose your games folder": "Escolha a pasta dos seus jogos",
@@ -47,11 +47,11 @@ export const pt: Record<string, string> = {
   "Yes. There's no price, no subscription and no ads. The code is open source under the MIT license.":
     "Sim. Sem preço, assinatura ou anúncios. O código é aberto sob a licença MIT.",
   "Does it come with games?": "Vem com jogos?",
-  "No. OpenRetro is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
-    "Não. O OpenRetro é um launcher. Você adiciona seus jogos de uma pasta no PC ou de fontes de download que você mesmo adicionar.",
+  "No. Lince is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
+    "Não. O Lince é um launcher. Você adiciona seus jogos de uma pasta no PC ou de fontes de download que você mesmo adicionar.",
   "Do I have to set up emulators?": "Preciso configurar emuladores?",
-  "No. The first time you play a system, OpenRetro downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
-    "Não. Na primeira vez que você joga em um sistema, o OpenRetro baixa e configura o emulador. O Nintendo Switch é a exceção: você usa seu próprio emulador.",
+  "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
+    "Não. Na primeira vez que você joga em um sistema, o Lince baixa e configura o emulador. O Nintendo Switch é a exceção: você usa seu próprio emulador.",
   "Do my friends need to install anything?":
     "Meus amigos precisam instalar algo?",
   "No. Friends join your Party from a link in their browser. Your phone connects the same way.":
@@ -70,17 +70,17 @@ export const pt: Record<string, string> = {
   "Does it run on Mac or Linux?": "Funciona no Mac ou Linux?",
   "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
     "No Linux, sim: tem um AppImage para qualquer distribuição e um .deb para Ubuntu e Debian. O Mac ainda não é compatível.",
-  "OpenRetro home": "Início do OpenRetro",
-  "Download OpenRetro on my PC": "Baixar o OpenRetro no meu PC",
+  "Lince home": "Início do Lince",
+  "Download Lince on my PC": "Baixar o Lince no meu PC",
   "Link copied": "Link copiado",
   "Send to PC": "Enviar ao PC",
   "Send the link to my PC": "Enviar o link ao meu PC",
   Download: "Baixar",
   "Download for Windows": "Baixar para Windows",
-  "OpenRetro is a Windows app. Send yourself the link and download it on your PC.":
-    "O OpenRetro é um aplicativo para Windows. Envie o link para você e baixe no seu PC.",
-  "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
-    "O OpenRetro funciona no Windows 10 e 11 e no Linux. O Mac ainda não é compatível.",
+  "Lince is a Windows app. Send yourself the link and download it on your PC.":
+    "O Lince é um aplicativo para Windows. Envie o link para você e baixe no seu PC.",
+  "Lince runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
+    "O Lince funciona no Windows 10 e 11 e no Linux. O Mac ainda não é compatível.",
   "Download for Linux": "Baixar para Linux",
   "Free for Linux. The AppImage runs on any distribution;":
     "Gratuito para Linux. O AppImage roda em qualquer distribuição;",
@@ -89,7 +89,7 @@ export const pt: Record<string, string> = {
   " Version {version}.": " Versão {version}.",
   Close: "Fechar",
   "Your download started": "Seu download começou",
-  "Open OpenRetro-Setup.exe": "Abra o OpenRetro-Setup.exe",
+  "Open Lince-Setup.exe": "Abra o Lince-Setup.exe",
   "You'll find it in your Downloads folder.":
     "Você o encontra na pasta Downloads.",
   "If Windows shows a blue warning": "Se o Windows mostrar um aviso azul",
@@ -119,11 +119,11 @@ export const pt: Record<string, string> = {
   "How it works": "Como funciona",
   "Your look": "Seu visual",
   FAQ: "Dúvidas",
-  "OpenRetro on GitHub": "OpenRetro no GitHub",
+  "Lince on GitHub": "Lince no GitHub",
   "All your retro games in one place, ready to play.":
     "Todos os seus jogos retrô em um só lugar, prontos para jogar.",
-  "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "O OpenRetro é um launcher gratuito para Windows e Linux. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
+  "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
+    "O Lince é um launcher gratuito para Windows e Linux. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
   "Supported systems": "Sistemas compatíveis",
   "Plays games from every system you grew up with":
     "Jogue nos sistemas que fizeram parte da sua infância",
@@ -148,23 +148,23 @@ export const pt: Record<string, string> = {
   "Source code": "Código-fonte",
   "Report a problem": "Relatar um problema",
   "Credits and licenses": "Créditos e licenças",
-  "OpenRetro doesn't include or distribute games. Game artwork belongs to its respective owners.":
-    "O OpenRetro não inclui nem distribui jogos. As imagens dos jogos pertencem aos seus respectivos donos.",
-  "OpenRetro: free retro game launcher for Windows and Linux":
-    "OpenRetro: launcher gratuito de jogos retrô para Windows e Linux",
-  "OpenRetro is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "O OpenRetro é um launcher gratuito e de código aberto para jogos retrô no Windows e no Linux. Uma biblioteca do NES ao PlayStation 3, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
+  "Lince doesn't include or distribute games. Game artwork belongs to its respective owners.":
+    "O Lince não inclui nem distribui jogos. As imagens dos jogos pertencem aos seus respectivos donos.",
+  "Lince: free retro game launcher for Windows and Linux":
+    "Lince: launcher gratuito de jogos retrô para Windows e Linux",
+  "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
+    "O Lince é um launcher gratuito e de código aberto para jogos retrô no Windows e no Linux. Uma biblioteca do NES ao PlayStation 3, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
   "Automatic (system language)": "Automático (idioma do sistema)",
   Language: "Idioma",
-  "Page not found · OpenRetro": "Página não encontrada · OpenRetro",
+  "Page not found · Lince": "Página não encontrada · Lince",
   "This page does not exist.": "Esta página não existe.",
-  "{name} on OpenRetro": "{name} no OpenRetro",
-  "See {name}'s profile and add them as a friend on OpenRetro.":
-    "Veja o perfil de {name} e adicione como amigo no OpenRetro.",
-  "Profile not found · OpenRetro": "Perfil não encontrado · OpenRetro",
+  "{name} on Lince": "{name} no Lince",
+  "See {name}'s profile and add them as a friend on Lince.":
+    "Veja o perfil de {name} e adicione como amigo no Lince.",
+  "Profile not found · Lince": "Perfil não encontrado · Lince",
   "This profile does not exist or is private.":
     "Este perfil não existe ou é privado.",
-  "Get OpenRetro": "Baixar o OpenRetro",
+  "Get Lince": "Baixar o Lince",
   "Loading profile…": "Carregando perfil…",
   "We couldn't load this profile": "Não foi possível carregar este perfil",
   "Check your connection and try again.":
@@ -172,8 +172,8 @@ export const pt: Record<string, string> = {
   "Try again": "Tentar de novo",
   "Profile not found": "Perfil não encontrado",
   "Page not found": "Página não encontrada",
-  "Go to the OpenRetro home page": "Ir para a página inicial do OpenRetro",
-  "On OpenRetro since {date}": "No OpenRetro desde {date}",
+  "Go to the Lince home page": "Ir para a página inicial do Lince",
+  "On Lince since {date}": "No Lince desde {date}",
   "Recently played": "Jogados recentemente",
   Private: "Privado",
   "This player keeps their recent games private.":
@@ -181,11 +181,11 @@ export const pt: Record<string, string> = {
   "{time} played recently": "{time} jogados recentemente",
   "No recent games yet.": "Nenhum jogo recente ainda.",
   "Play with {name}": "Jogue com {name}",
-  "In OpenRetro, open Friends and add this friend code:":
-    "No OpenRetro, abra Amigos e adicione este código de amigo:",
+  "In Lince, open Friends and add this friend code:":
+    "No Lince, abra Amigos e adicione este código de amigo:",
   "Copy friend code": "Copiar código de amigo",
   Copied: "Copiado",
-  "Get OpenRetro for free": "Baixe o OpenRetro grátis",
+  "Get Lince for free": "Baixe o Lince grátis",
   "Most played lately": "Mais jogado ultimamente",
   "Time played": "Tempo de jogo",
   "Last played": "Jogado pela última vez",
@@ -196,7 +196,7 @@ export const es: Record<string, string> = {
   Demo: "Demo",
   "Play in your browser, no account": "Juega en el navegador, sin cuenta",
   Other: "Otras",
-  "Install OpenRetro": "Instala OpenRetro",
+  "Install Lince": "Instala Lince",
   "One small installer. Updates arrive on their own.":
     "Un instalador pequeño. Las actualizaciones llegan automáticamente.",
   "Choose your games folder": "Elige la carpeta de tus juegos",
@@ -240,11 +240,11 @@ export const es: Record<string, string> = {
   "Yes. There's no price, no subscription and no ads. The code is open source under the MIT license.":
     "Sí. Sin precio, suscripciones ni anuncios. El código es abierto bajo la licencia MIT.",
   "Does it come with games?": "¿Incluye juegos?",
-  "No. OpenRetro is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
-    "No. OpenRetro es un lanzador. Añade tus juegos desde una carpeta de tu PC o desde fuentes de descarga que tú mismo añadas.",
+  "No. Lince is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
+    "No. Lince es un lanzador. Añade tus juegos desde una carpeta de tu PC o desde fuentes de descarga que tú mismo añadas.",
   "Do I have to set up emulators?": "¿Tengo que configurar emuladores?",
-  "No. The first time you play a system, OpenRetro downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
-    "No. La primera vez que juegas en un sistema, OpenRetro descarga y configura su emulador. Nintendo Switch es la excepción: usa tu propio emulador.",
+  "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
+    "No. La primera vez que juegas en un sistema, Lince descarga y configura su emulador. Nintendo Switch es la excepción: usa tu propio emulador.",
   "Do my friends need to install anything?":
     "¿Mis amigos necesitan instalar algo?",
   "No. Friends join your Party from a link in their browser. Your phone connects the same way.":
@@ -263,17 +263,17 @@ export const es: Record<string, string> = {
   "Does it run on Mac or Linux?": "¿Funciona en Mac o Linux?",
   "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
     "En Linux, sí: hay un AppImage para cualquier distribución y un .deb para Ubuntu y Debian. Mac todavía no es compatible.",
-  "OpenRetro home": "Inicio de OpenRetro",
-  "Download OpenRetro on my PC": "Descargar OpenRetro en mi PC",
+  "Lince home": "Inicio de Lince",
+  "Download Lince on my PC": "Descargar Lince en mi PC",
   "Link copied": "Enlace copiado",
   "Send to PC": "Enviar al PC",
   "Send the link to my PC": "Enviar el enlace a mi PC",
   Download: "Descargar",
   "Download for Windows": "Descargar para Windows",
-  "OpenRetro is a Windows app. Send yourself the link and download it on your PC.":
-    "OpenRetro es una aplicación para Windows. Envíate el enlace y descárgala en tu PC.",
-  "OpenRetro runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
-    "OpenRetro funciona en Windows 10 y 11 y en Linux. Mac todavía no es compatible.",
+  "Lince is a Windows app. Send yourself the link and download it on your PC.":
+    "Lince es una aplicación para Windows. Envíate el enlace y descárgala en tu PC.",
+  "Lince runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
+    "Lince funciona en Windows 10 y 11 y en Linux. Mac todavía no es compatible.",
   "Download for Linux": "Descargar para Linux",
   "Free for Linux. The AppImage runs on any distribution;":
     "Gratis para Linux. El AppImage funciona en cualquier distribución;",
@@ -282,7 +282,7 @@ export const es: Record<string, string> = {
   " Version {version}.": " Versión {version}.",
   Close: "Cerrar",
   "Your download started": "Tu descarga ha comenzado",
-  "Open OpenRetro-Setup.exe": "Abre OpenRetro-Setup.exe",
+  "Open Lince-Setup.exe": "Abre Lince-Setup.exe",
   "You'll find it in your Downloads folder.":
     "Lo encontrarás en tu carpeta Descargas.",
   "If Windows shows a blue warning": "Si Windows muestra un aviso azul",
@@ -312,11 +312,11 @@ export const es: Record<string, string> = {
   "How it works": "Cómo funciona",
   "Your look": "Tu aspecto",
   FAQ: "Preguntas frecuentes",
-  "OpenRetro on GitHub": "OpenRetro en GitHub",
+  "Lince on GitHub": "Lince en GitHub",
   "All your retro games in one place, ready to play.":
     "Todos tus juegos retro en un solo lugar, listos para jugar.",
-  "OpenRetro is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "OpenRetro es un lanzador gratuito para Windows y Linux. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
+  "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
+    "Lince es un lanzador gratuito para Windows y Linux. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
   "Supported systems": "Sistemas compatibles",
   "Plays games from every system you grew up with":
     "Juega a los sistemas con los que creciste",
@@ -341,23 +341,23 @@ export const es: Record<string, string> = {
   "Source code": "Código fuente",
   "Report a problem": "Informar de un problema",
   "Credits and licenses": "Créditos y licencias",
-  "OpenRetro doesn't include or distribute games. Game artwork belongs to its respective owners.":
-    "OpenRetro no incluye ni distribuye juegos. Las imágenes de los juegos pertenecen a sus respectivos propietarios.",
-  "OpenRetro: free retro game launcher for Windows and Linux":
-    "OpenRetro: lanzador gratuito de juegos retro para Windows y Linux",
-  "OpenRetro is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "OpenRetro es un lanzador gratuito y de código abierto para juegos retro en Windows y Linux. Una biblioteca desde NES hasta PlayStation 3, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
+  "Lince doesn't include or distribute games. Game artwork belongs to its respective owners.":
+    "Lince no incluye ni distribuye juegos. Las imágenes de los juegos pertenecen a sus respectivos propietarios.",
+  "Lince: free retro game launcher for Windows and Linux":
+    "Lince: lanzador gratuito de juegos retro para Windows y Linux",
+  "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
+    "Lince es un lanzador gratuito y de código abierto para juegos retro en Windows y Linux. Una biblioteca desde NES hasta PlayStation 3, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
   "Automatic (system language)": "Automático (idioma del sistema)",
   Language: "Idioma",
-  "Page not found · OpenRetro": "Página no encontrada · OpenRetro",
+  "Page not found · Lince": "Página no encontrada · Lince",
   "This page does not exist.": "Esta página no existe.",
-  "{name} on OpenRetro": "{name} en OpenRetro",
-  "See {name}'s profile and add them as a friend on OpenRetro.":
-    "Mira el perfil de {name} y agrégalo como amigo en OpenRetro.",
-  "Profile not found · OpenRetro": "Perfil no encontrado · OpenRetro",
+  "{name} on Lince": "{name} en Lince",
+  "See {name}'s profile and add them as a friend on Lince.":
+    "Mira el perfil de {name} y agrégalo como amigo en Lince.",
+  "Profile not found · Lince": "Perfil no encontrado · Lince",
   "This profile does not exist or is private.":
     "Este perfil no existe o es privado.",
-  "Get OpenRetro": "Descargar OpenRetro",
+  "Get Lince": "Descargar Lince",
   "Loading profile…": "Cargando perfil…",
   "We couldn't load this profile": "No se pudo cargar este perfil",
   "Check your connection and try again.":
@@ -365,8 +365,8 @@ export const es: Record<string, string> = {
   "Try again": "Reintentar",
   "Profile not found": "Perfil no encontrado",
   "Page not found": "Página no encontrada",
-  "Go to the OpenRetro home page": "Ir a la página de inicio de OpenRetro",
-  "On OpenRetro since {date}": "En OpenRetro desde {date}",
+  "Go to the Lince home page": "Ir a la página de inicio de Lince",
+  "On Lince since {date}": "En Lince desde {date}",
   "Recently played": "Jugados recientemente",
   Private: "Privado",
   "This player keeps their recent games private.":
@@ -374,11 +374,11 @@ export const es: Record<string, string> = {
   "{time} played recently": "{time} jugados recientemente",
   "No recent games yet.": "Aún no hay juegos recientes.",
   "Play with {name}": "Juega con {name}",
-  "In OpenRetro, open Friends and add this friend code:":
-    "En OpenRetro, abre Amigos y agrega este código de amigo:",
+  "In Lince, open Friends and add this friend code:":
+    "En Lince, abre Amigos y agrega este código de amigo:",
   "Copy friend code": "Copiar código de amigo",
   Copied: "Copiado",
-  "Get OpenRetro for free": "Descarga OpenRetro gratis",
+  "Get Lince for free": "Descarga Lince gratis",
   "Most played lately": "Más jugado últimamente",
   "Time played": "Tiempo de juego",
   "Last played": "Jugado por última vez",

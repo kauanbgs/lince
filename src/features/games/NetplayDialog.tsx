@@ -188,7 +188,7 @@ export function NetplayDialog({
                 value={joinMode}
                 onChange={(e) => setJoinMode(e.target.value)}
               >
-                <option value="invite">{t("Convite do OpenRetro")}</option>
+                <option value="invite">{t("Convite do Lince")}</option>
                 <option value="address">{t("Endereço e porta")}</option>
               </select>
             </label>
@@ -201,7 +201,7 @@ export function NetplayDialog({
                     value={code}
                     maxLength={4096}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder={t("Cole o código OPENRETRO1.…")}
+                    placeholder={t("Cole o código LINCE1.…")}
                     spellCheck={false}
                   />
                 </label>

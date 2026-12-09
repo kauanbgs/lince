@@ -9,7 +9,7 @@ import {
   type KeyboardBindings,
 } from "../features/settings/keyboardBindings";
 
-/** Player 1's keyboard in the OpenRetro Runtime, with the keys chosen in
+/** Player 1's keyboard in the Lince Runtime, with the keys chosen in
  * Configurações › Teclado. */
 const ROWS: [string, KeyActionId[]][] = [
   [t("Direcional"), ["up", "left", "down", "right"]],

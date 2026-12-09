@@ -49,7 +49,7 @@ const sections: {
     id: "General",
     label: t("Geral"),
     icon: Settings,
-    description: t("Como o OpenRetro abre, joga e se atualiza."),
+    description: t("Como o Lince abre, joga e se atualiza."),
   },
   {
     id: "Games",
@@ -237,7 +237,7 @@ export function SettingsPage({
           <div className="settings-nav-about">
             <BrandMark />
             <div>
-              <strong>{t("OpenRetro")}</strong>
+              <strong>{t("Lince")}</strong>
               <span>
                 {t("Versão")} {appVersion}
               </span>
@@ -366,7 +366,7 @@ export function SettingsPage({
                     <strong>{t("Idioma da interface")}</strong>
                     <p>
                       {t(
-                        "Muda os textos do OpenRetro. O aplicativo reabre a tela ao trocar. Menus dos emuladores externos seguem o idioma deles.",
+                        "Muda os textos do Lince. O aplicativo reabre a tela ao trocar. Menus dos emuladores externos seguem o idioma deles.",
                       )}
                     </p>
                   </div>
@@ -387,7 +387,7 @@ export function SettingsPage({
                     <strong>{t("Atualizar automaticamente")}</strong>
                     <p>
                       {t(
-                        "Baixa novas versões em segundo plano e instala ao abrir o OpenRetro.",
+                        "Baixa novas versões em segundo plano e instala ao abrir o Lince.",
                       )}
                     </p>
                   </div>
@@ -404,7 +404,7 @@ export function SettingsPage({
                     <strong>{t("Iniciar com o sistema")}</strong>
                     <p>
                       {t(
-                        "Abre o OpenRetro sozinho quando você entra no Windows. Vem desligado.",
+                        "Abre o Lince sozinho quando você entra no Windows. Vem desligado.",
                       )}
                     </p>
                   </div>
@@ -580,7 +580,7 @@ export function SettingsPage({
                     <input
                       aria-label={t("Pasta de downloads")}
                       value={settings.downloadDirectory}
-                      placeholder={t("Pasta de dados do OpenRetro")}
+                      placeholder={t("Pasta de dados do Lince")}
                       readOnly
                     />
                     <button

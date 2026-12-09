@@ -11,7 +11,8 @@ interface IndexedSource {
   titles: string[];
 }
 
-const legacyKey = "openretro-download-sources-v1";
+const legacyKey = "lince-download-sources-v1";
+// Keeps its OpenRetro name: renaming the database would drop saved sources.
 const dbName = "openretro-sources";
 const storeName = "sources";
 let cache: Promise<IndexedSource[]> | undefined;

@@ -40,7 +40,7 @@ fn install_driver() -> Result<(), String> {
         .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
         .status()
         .map_err(|_| {
-            "O OpenRetro usa o Windows App Installer (winget) para instalar o driver dos controles, e ele não foi encontrado. Instale-o pela Microsoft Store e tente de novo."
+            "O Lince usa o Windows App Installer (winget) para instalar o driver dos controles, e ele não foi encontrado. Instale-o pela Microsoft Store e tente de novo."
                 .to_string()
         })?;
     // winget also reports "already installed" with a non-zero code.

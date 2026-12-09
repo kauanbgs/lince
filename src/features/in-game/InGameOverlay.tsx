@@ -238,7 +238,7 @@ export function InGameOverlay() {
       >
         <header>
           <span>
-            <Gamepad2 size={22} /> {t("OpenRetro")}
+            <Gamepad2 size={22} /> {t("Lince")}
           </span>
           <button
             aria-label={t("Continuar jogando")}

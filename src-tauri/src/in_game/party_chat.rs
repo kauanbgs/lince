@@ -131,8 +131,8 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
     let window = super::overlay_builder(
         app,
         LABEL,
-        "OpenRetro · Chat da Party",
-        "window.__OPENRETRO_PARTY_CHAT__ = true;",
+        "Lince · Chat da Party",
+        "window.__LINCE_PARTY_CHAT__ = true;",
     )
     .focusable(false)
     .build()?;

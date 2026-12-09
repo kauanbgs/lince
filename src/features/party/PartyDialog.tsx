@@ -380,7 +380,7 @@ export function PartyDialog({
               <strong>{t("Um clique e a sala está pronta.")}</strong>
               <p>
                 {t(
-                  "A sala já sai com um link de convite. Seus amigos do OpenRetro também a veem no painel de amigos.",
+                  "A sala já sai com um link de convite. Seus amigos do Lince também a veem no painel de amigos.",
                 )}
               </p>
               <button
@@ -398,7 +398,7 @@ export function PartyDialog({
               <strong>{t("Entre na sua conta para criar um Party.")}</strong>
               <p>
                 {t(
-                  "O Party é só para amigos: quem entra usa a própria conta do OpenRetro.",
+                  "O Party é só para amigos: quem entra usa a própria conta do Lince.",
                 )}
               </p>
               {onSignIn && (

@@ -84,7 +84,7 @@ export function PhonePlayDialog({
                 </strong>
                 <p>
                   {t(
-                    "A rede {name} deste computador está marcada como Pública, e o Windows não deixa celulares se conectarem ao OpenRetro nela. Na sua casa, mude o perfil de rede para Privada. Este aviso some sozinho quando a rede mudar.",
+                    "A rede {name} deste computador está marcada como Pública, e o Windows não deixa celulares se conectarem ao Lince nela. Na sua casa, mude o perfil de rede para Privada. Este aviso some sozinho quando a rede mudar.",
                     { name: status.data.network.name },
                   )}
                 </p>
@@ -108,7 +108,7 @@ export function PhonePlayDialog({
             <div
               className="phone-play-qr"
               role="img"
-              aria-label={t("QR code para abrir o OpenRetro no celular")}
+              aria-label={t("QR code para abrir o Lince no celular")}
               dangerouslySetInnerHTML={{ __html: status.data.qr }}
             />
             <p
@@ -149,7 +149,7 @@ export function PhonePlayDialog({
               </p>
               <p>
                 {t(
-                  "Na primeira vez, o Windows pergunta se o OpenRetro pode usar a rede. Permita em redes privadas, e prefira o Wi-Fi de 5 GHz.",
+                  "Na primeira vez, o Windows pergunta se o Lince pode usar a rede. Permita em redes privadas, e prefira o Wi-Fi de 5 GHz.",
                 )}
               </p>
               <p>

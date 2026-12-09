@@ -1,4 +1,4 @@
-//! Phone play: a phone on the same network opens a page served by OpenRetro,
+//! Phone play: a phone on the same network opens a page served by Lince,
 //! watches the game, hears it and plays it. The page reaches the server only
 //! with the pairing token from the QR code. Video is H.264 over WebRTC, encoded
 //! by the PC's webview, or JPEG frames where WebRTC cannot connect; audio is
@@ -47,8 +47,8 @@ pub const SERVER_PORT: u16 = 47820;
 /// Deployment configuration belongs to the app, never to the Party screen.
 #[tauri::command]
 pub fn party_configuration() -> serde_json::Value {
-    let url = std::env::var("OPENRETRO_PARTY_URL")
-        .unwrap_or_else(|_| option_env!("OPENRETRO_PARTY_URL")
+    let url = std::env::var("LINCE_PARTY_URL")
+        .unwrap_or_else(|_| option_env!("LINCE_PARTY_URL")
             .unwrap_or(include_str!("party-url.txt").trim()).to_string());
     serde_json::json!({ "url": url })
 }

@@ -256,7 +256,7 @@ impl ProfilePatch {
         if self.avatar.is_some_and(|avatar| avatar >= AVATARS) {
             return Err(AccountError::new(
                 "invalid",
-                "Escolha um dos ícones do OpenRetro.",
+                "Escolha um dos ícones do Lince.",
             ));
         }
         if let Some(name) = self.username.as_mut() {
@@ -284,7 +284,7 @@ impl ProfilePatch {
         {
             return Err(AccountError::new(
                 "invalid",
-                "Escolha uma das opções do OpenRetro.",
+                "Escolha uma das opções do Lince.",
             ));
         }
         if self.display_name.is_none()
@@ -348,10 +348,10 @@ fn parse_origin(value: &str) -> AccountResult<Url> {
     Ok(url)
 }
 fn configured_origin() -> AccountResult<Url> {
-    let value = std::env::var("OPENRETRO_SOCIAL_URL")
-        .or_else(|_| std::env::var("OPENRETRO_PARTY_URL"))
+    let value = std::env::var("LINCE_SOCIAL_URL")
+        .or_else(|_| std::env::var("LINCE_PARTY_URL"))
         .unwrap_or_else(|_| {
-            option_env!("OPENRETRO_PARTY_URL")
+            option_env!("LINCE_PARTY_URL")
                 .unwrap_or(include_str!("../remote_play/party-url.txt").trim())
                 .into()
         });
@@ -681,7 +681,7 @@ pub async fn account_export(
     app.dialog()
         .file()
         .add_filter("JSON", &["json"])
-        .set_file_name("openretro-conta.json")
+        .set_file_name("lince-conta.json")
         .save_file(move |path| {
             let _ = send.send(path);
         });
@@ -742,13 +742,13 @@ pub async fn account_image(
             .await?,
     )
 }
-/// Opens a public profile (openretro.com.br/profile/<username>) in the browser.
+/// Opens a public profile (lincee.site/profile/<username>) in the browser.
 #[tauri::command]
 pub fn account_open_profile(username: String) -> AccountResult<()> {
     if !valid_username(&username) {
         return Err(AccountError::invalid());
     }
-    open_external(&format!("https://www.openretro.com.br/profile/{username}"))
+    open_external(&format!("https://www.lincee.site/profile/{username}"))
 }
 fn open_external(url: &str) -> AccountResult<()> {
     #[cfg(windows)]

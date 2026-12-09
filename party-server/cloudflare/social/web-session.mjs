@@ -1,20 +1,20 @@
-// Sessions for OpenRetro in the browser (the web build at openretro.com.br).
+// Sessions for Lince in the browser (the web build at lincee.site).
 //
 // The desktop app keeps its token in the OS vault and sends it as a Bearer
 // header. A web page cannot hide a token from its own scripts, so the web build
 // never sees one: the session lives in an HttpOnly cookie on this host.
 // - __Host-: Secure, Path=/, no Domain, so only this exact host gets it.
 // - SameSite=Strict: browsers send it only from the same site
-//   (openretro.com.br and its subdomains), never from other sites.
+//   (lincee.site and its subdomains), never from other sites.
 // - It is accepted only when the request's Origin is the web build, so
 //   another subdomain or a page without CORS cannot use it (CSRF).
 
-export const SESSION_COOKIE = "__Host-openretro_session";
+export const SESSION_COOKIE = "__Host-lince_session";
 
 /** Where the web build is published. */
 const WEB_ORIGINS = [
-  "https://openretro.com.br",
-  "https://www.openretro.com.br",
+  "https://lincee.site",
+  "https://www.lincee.site",
 ];
 /** The web build's dev server (npm run dev:play) and the site's (npm run
  * dev:web, for public profiles), for a local server only. */

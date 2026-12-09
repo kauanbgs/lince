@@ -27,7 +27,7 @@ export function CatalogConnection({
       <p>
         {unavailable
           ? t(
-              "Abra o OpenRetro no desktop para explorar o LaunchBox Games Database.",
+              "Abra o Lince no desktop para explorar o LaunchBox Games Database.",
             )
           : preparing
             ? t(

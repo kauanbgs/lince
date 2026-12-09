@@ -28,8 +28,8 @@ export function microphoneFailure(cause: unknown): string {
   return "Não foi possível abrir o microfone.";
 }
 
-const MIC_KEY = "openretro-party-microphone";
-const SPEAKER_KEY = "openretro-party-speaker";
+const MIC_KEY = "lince-party-microphone";
+const SPEAKER_KEY = "lince-party-speaker";
 /** The device the host chose for voice, or "" for the system's default. */
 export function chosenDevice(kind: "microphone" | "speaker"): string {
   try {

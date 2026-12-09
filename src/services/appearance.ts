@@ -5,9 +5,9 @@
 import { t } from "../i18n";
 import glassCss from "../themes/glass.css?raw";
 
-const KEY = "openretro-appearance-v1";
-const THEMES_KEY = "openretro-appearance-themes-v1";
-const CSS_ID = "openretro-custom-css";
+const KEY = "lince-appearance-v1";
+const THEMES_KEY = "lince-appearance-themes-v1";
+const CSS_ID = "lince-custom-css";
 const MAX_CSS = 20000;
 
 export const colorKeys = ["bg", "panel", "text", "accent"] as const;
@@ -129,7 +129,7 @@ export const presetThemes: SavedTheme[] = [
 ];
 
 export const fonts: Record<FontChoice, { label: string; stack: string }> = {
-  default: { label: t("Padrão do OpenRetro"), stack: "" },
+  default: { label: t("Padrão do Lince"), stack: "" },
   system: {
     label: t("Fonte do sistema"),
     stack: 'system-ui, "Segoe UI", sans-serif',
@@ -322,7 +322,7 @@ export const appearanceStore = {
   },
   /** The look as a file the player can keep or share. */
   exportText(): string {
-    return JSON.stringify({ openretroTheme: 1, ...state }, null, 2);
+    return JSON.stringify({ linceTheme: 1, ...state }, null, 2);
   },
   /**
    * Reads a shared look. The media file and the custom CSS never come along
@@ -331,7 +331,8 @@ export const appearanceStore = {
   importText(text: string): boolean {
     try {
       const parsed = JSON.parse(text);
-      if (!parsed || parsed.openretroTheme !== 1) return false;
+      // Looks saved before OpenRetro became Lince are marked openretroTheme.
+      if (!parsed || (parsed.linceTheme !== 1 && parsed.openretroTheme !== 1)) return false;
       const next = sanitizeAppearance(parsed);
       next.cssEnabled = false;
       if (next.background.kind === "media") {

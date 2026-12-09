@@ -12,7 +12,7 @@ import {
 } from "./releaseNotes";
 import "./WhatsNew.css";
 
-const STORAGE_KEY = "openretro-whats-new-seen";
+const STORAGE_KEY = "lince-whats-new-seen";
 
 function seen() {
   try {
@@ -101,12 +101,12 @@ export function WhatsNewDialog({
     <Modal
       title={
         history
-          ? t("Novidades do OpenRetro")
+          ? t("Novidades do Lince")
           : name
             ? t("Bem-vindo de volta, {name}!", { name })
             : t("Que bom ter você aqui!")
       }
-      subtitle={t("Veja o que chegou na versão {version} do OpenRetro.", {
+      subtitle={t("Veja o que chegou na versão {version} do Lince.", {
         version: version.replace(/\.0$/, ""),
       })}
       onClose={onClose}
@@ -175,7 +175,7 @@ function Panel({ panel }: { panel: BannerPanel }) {
         {panel.art === "logo" ? (
           <>
             <BrandMark />
-            <span>OpenRetro</span>
+            <span>Lince</span>
           </>
         ) : panel.art === "landscape" ? (
           <PixelLandscape />

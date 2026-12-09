@@ -17,8 +17,8 @@
 .social-activity-badge {
   margin-left: 6px;
   border-radius: calc(12px * var(--rs));
-  background: #9dbbff;
-  color: #101725;
+  background: var(--accent);
+  color: var(--accentText);
   padding: 1px 6px;
   font-size: 11px;
 }
@@ -58,7 +58,7 @@
 .social-notification-settings input {
   width: 18px;
   height: 18px;
-  accent-color: #9dbbff;
+  accent-color: var(--accent);
 }
 .social-activity-list {
   list-style: none;
@@ -106,7 +106,7 @@
   gap: 12px;
   padding: 18px;
   border: 1px solid var(--border-strong);
-  border-left: 3px solid #9dbbff;
+  border-left: 3px solid var(--accent);
   border-radius: calc(14px * var(--rs));
   background: var(--panel2, #1c1c1c);
   color: var(--text, #eee);
@@ -126,7 +126,7 @@
   overflow-wrap: anywhere;
 }
 .social-notice > div > button {
-  color: #9dbbff;
+  color: var(--accent);
   font-size: 12px;
   font-weight: 700;
 }
@@ -140,5 +140,5 @@
   padding: 22px;
 }
 html[data-theme="light"] .social-notice > div > button {
-  color: #355da3;
+  color: var(--text);
 }

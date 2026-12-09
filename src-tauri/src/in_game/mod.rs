@@ -49,7 +49,7 @@ pub struct SessionInfo {
     view_available: bool,
     /// RetroAchievements hardcore: states can be saved but never loaded.
     hardcore: bool,
-    /// Shown inside OpenRetro, where Party and phones can capture it.
+    /// Shown inside Lince, where Party and phones can capture it.
     #[serde(skip)]
     hosted: bool,
 }
@@ -107,12 +107,12 @@ impl SessionGuard {
         session.pid = pid;
         session.sdl_library = executable.parent().map(|path| path.join(sdl::RUNTIME_LIBRARY));
         if service.1.load(std::sync::atomic::Ordering::Acquire) {
-            write_command(session, "OPENRETRO_PARTY 1")?;
+            write_command(session, "LINCE_PARTY 1")?;
         }
         drop(guard);
         self.host(pid)
     }
-    /// Brings the runtime's game window back inside OpenRetro if it left, for
+    /// Brings the runtime's game window back inside Lince if it left, for
     /// example when the runtime recreated it. Cheap while it stays inside.
     #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
     pub fn keep_embedded(&self, pid: u32) {
@@ -157,7 +157,7 @@ impl SessionGuard {
             host::show_chrome(window, insets, bar);
         }
     }
-    /// The pointer's height in OpenRetro's window, and that window's height.
+    /// The pointer's height in Lince's window, and that window's height.
     #[cfg(target_os = "windows")]
     pub fn pointer_height(&self) -> Option<(i32, i32)> {
         host::pointer_height(self.embedded()?)
@@ -171,9 +171,9 @@ impl SessionGuard {
             .filter(|session| session.info.id == self.id)
             .and_then(|session| session.embedded_window)
     }
-    /// Shows the process's game window inside OpenRetro's main window. RPCS3
+    /// Shows the process's game window inside Lince's main window. RPCS3
     /// takes no commands, so its session only gets this: no command channel
-    /// and no OpenRetro menu; its own PS button menu exits the game.
+    /// and no Lince menu; its own PS button menu exits the game.
     #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_variables))]
     pub fn host(&self, pid: u32) -> Result<()> {
         #[cfg(any(windows, target_os = "linux"))]
@@ -282,9 +282,9 @@ pub(crate) fn set_party_input(app: &tauri::AppHandle, enabled: bool) -> Result<(
         write_command(
             session,
             if enabled {
-                "OPENRETRO_PARTY 1"
+                "LINCE_PARTY 1"
             } else {
-                "OPENRETRO_PARTY 0"
+                "LINCE_PARTY 0"
             },
         )?;
     }
@@ -297,7 +297,7 @@ fn write_command(session: &mut Session, command: &str) -> Result<()> {
         .as_mut()
         .ok_or("O emulador ainda está sendo iniciado.")?;
     writeln!(stdin, "{command}")
-        .map_err(|_| "O emulador não está mais conectado ao OpenRetro.".to_string())?;
+        .map_err(|_| "O emulador não está mais conectado ao Lince.".to_string())?;
     stdin.flush().map_err(error)
 }
 fn command_for(action: &str, slot: i32) -> Result<&'static str> {
@@ -384,7 +384,7 @@ pub fn in_game_action(app: tauri::AppHandle, action: String) -> Result<SessionIn
                 return Err("Ação de tela inválida.".into());
             }
             if !session.info.view_available {
-                return Err("O recorte está disponível quando o jogo roda dentro da janela do OpenRetro.".into());
+                return Err("O recorte está disponível quando o jogo roda dentro da janela do Lince.".into());
             }
             #[cfg(any(windows, target_os = "linux"))]
             host::apply_view(
@@ -430,9 +430,9 @@ pub fn resize_view(app: &tauri::AppHandle) {
     let _ = app;
 }
 
-/// What OpenRetro's window, or the game inside it, shows right now, for phone
+/// What Lince's window, or the game inside it, shows right now, for phone
 /// play's screen capture. None while another window has the keyboard: the
-/// copy would show whatever covers OpenRetro.
+/// copy would show whatever covers Lince.
 #[cfg(target_os = "linux")]
 pub(crate) fn capture_screen(app: &tauri::AppHandle, buffer: &mut Vec<u8>) -> Option<(u32, u32)> {
     let main = host::main_window_id(app)?;
@@ -449,7 +449,7 @@ pub fn runtime_pid(app: &tauri::AppHandle) -> Option<u32> {
     (pid != 0).then_some(pid)
 }
 
-/// The runtime's game window inside OpenRetro's main window, while one is shown.
+/// The runtime's game window inside Lince's main window, while one is shown.
 pub fn embedded_window(app: &tauri::AppHandle) -> Option<isize> {
     app.state::<InGameService>()
         .0
@@ -468,14 +468,14 @@ pub fn remote_action(app: &tauri::AppHandle, action: &str) -> Result<()> {
     let service = app.state::<InGameService>();
     let mut guard = service.0.lock().map_err(error)?;
     let session = guard.as_mut().ok_or("Nenhum jogo em execução.")?;
-    // RPCS3 takes no commands: quitting closes its window, and OpenRetro
+    // RPCS3 takes no commands: quitting closes its window, and Lince
     // stops the process once it has had time to save.
     if session.stdin.is_none() && session.info.hosted {
         #[cfg(any(windows, target_os = "linux"))]
         if action == "quit" && session.embedded_window.is_some_and(host::close) {
             return Ok(());
         }
-        return Err("Este console não tem estados salvos pelo OpenRetro.".into());
+        return Err("Este console não tem estados salvos pelo Lince.".into());
     }
     let command = command_for(action, session.info.slot)?;
     write_command(session, command)
@@ -583,8 +583,8 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
     let window = overlay_builder(
         app,
         "game-menu",
-        "OpenRetro · Menu do jogo",
-        "window.__OPENRETRO_GAME_MENU__ = true;",
+        "Lince · Menu do jogo",
+        "window.__LINCE_GAME_MENU__ = true;",
     )
     .build()?;
     let target = app.clone();

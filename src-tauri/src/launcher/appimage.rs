@@ -1,4 +1,4 @@
-//! Emulators OpenRetro installs on Linux come as AppImages. Each is extracted
+//! Emulators Lince installs on Linux come as AppImages. Each is extracted
 //! once into its own folder, so playing needs no FUSE and starts at once.
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

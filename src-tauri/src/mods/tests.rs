@@ -10,7 +10,7 @@ struct Fixture {
 }
 impl Fixture {
     fn new(platform: &str, file: &str, rom_bytes: Vec<u8>) -> Self {
-        let root = std::env::temp_dir().join(format!("openretro-mods-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-mods-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("roms")).unwrap();
         let rom = root.join("roms").join(file);
         std::fs::write(&rom, &rom_bytes).unwrap();
@@ -532,7 +532,7 @@ fn the_library_plays_the_selected_variant_with_its_own_saves() {
 
 #[test]
 fn startup_recovery_deletes_unregistered_copies() {
-    let root = std::env::temp_dir().join(format!("openretro-recover-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("lince-recover-{}", uuid::Uuid::new_v4()));
     let kept = uuid::Uuid::new_v4().to_string();
     let orphan = uuid::Uuid::new_v4().to_string();
     for id in [&kept, &orphan] {
@@ -554,7 +554,7 @@ fn startup_recovery_deletes_unregistered_copies() {
 
 #[test]
 fn split_and_compressed_games_are_not_patched() {
-    let root = std::env::temp_dir().join(format!("openretro-print-{}", uuid::Uuid::new_v4()));
+    let root = std::env::temp_dir().join(format!("lince-print-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&root).unwrap();
     for (name, platform) in [
         ("Jogo.cue", "psx"),

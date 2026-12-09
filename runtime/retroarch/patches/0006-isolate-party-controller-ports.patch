@@ -5,7 +5,7 @@ diff --git a/command.h b/command.h
     const char *arg_desc;
  };
  
-+bool command_openretro_party(command_t *cmd, const char* arg);
++bool command_lince_party(command_t *cmd, const char* arg);
  bool command_version(command_t *cmd, const char* arg);
  bool command_get_status(command_t *cmd, const char* arg);
  bool command_get_config_param(command_t *cmd, const char* arg);
@@ -13,7 +13,7 @@ diff --git a/command.h b/command.h
  bool command_load_core(command_t *cmd, const char* arg);
  
  static const struct cmd_action_map action_map[] = {
-+   { "OPENRETRO_PARTY", command_openretro_party, "<0|1>" },
++   { "LINCE_PARTY", command_lince_party, "<0|1>" },
  #if defined(HAVE_CG) || defined(HAVE_GLSL) || defined(HAVE_SLANG) || defined(HAVE_HLSL)
     { "SET_SHADER",       command_set_shader,       "<shader path>" },
  #endif
@@ -27,13 +27,13 @@ diff --git a/command.c b/command.c
 +}
 +
 +/* Runs on the emulation thread alongside ordinary stdin commands. */
-+void input_driver_set_openretro_party(bool enabled);
-+bool command_openretro_party(command_t *cmd, const char* arg)
++void input_driver_set_lince_party(bool enabled);
++bool command_lince_party(command_t *cmd, const char* arg)
 +{
 +   (void)cmd;
 +   if (strcmp(arg, "0") && strcmp(arg, "1"))
 +      return false;
-+   input_driver_set_openretro_party(!strcmp(arg, "1"));
++   input_driver_set_lince_party(!strcmp(arg, "1"));
 +   return true;
  }
  
@@ -45,11 +45,11 @@ diff --git a/input/input_driver.c b/input/input_driver.c
  }
  
  
-+#include "openretro_party_input.h"
-+static bool openretro_party_active = false;
-+void input_driver_set_openretro_party(bool enabled)
++#include "lince_party_input.h"
++static bool lince_party_active = false;
++void input_driver_set_lince_party(bool enabled)
 +{
-+   openretro_party_active = enabled;
++   lince_party_active = enabled;
 +}
 +
  static int16_t input_state_internal(
@@ -62,7 +62,7 @@ diff --git a/input/input_driver.c b/input/input_driver.c
 +#ifdef HAVE_NETWORKGAMEPAD
 +   /* J2-J4 belong to remote players even at neutral. Ignore local keyboard,
 +    * joypads and remaps instead of falling back when a remote button is up. */
-+   if (openretro_party_active && port > 0 && port < 4)
++   if (lince_party_active && port > 0 && port < 4)
 +   {
 +      int16_t analog[4];
 +      unsigned axis;
@@ -70,7 +70,7 @@ diff --git a/input/input_driver.c b/input/input_driver.c
 +         return 0;
 +      for (axis = 0; axis < 4; axis++)
 +         analog[axis] = input_st->remote_st_ptr.analog[axis][port];
-+      return openretro_party_input(device, idx, id,
++      return lince_party_input(device, idx, id,
 +            input_st->remote_st_ptr.buttons[port], analog);
 +   }
 +#endif
@@ -78,17 +78,17 @@ diff --git a/input/input_driver.c b/input/input_driver.c
     bitmask_enabled                         =    (device == RETRO_DEVICE_JOYPAD)
                                               && (id == RETRO_DEVICE_ID_JOYPAD_MASK);
     joypad_info.axis_threshold              = settings->floats.input_axis_threshold;
-diff --git a/input/openretro_party_input.h b/input/openretro_party_input.h
+diff --git a/input/lince_party_input.h b/input/lince_party_input.h
 new file mode 100644
 --- /dev/null
-+++ b/input/openretro_party_input.h
++++ b/input/lince_party_input.h
 @@ -0,0 +1,24 @@
 +/* Party seats never inherit local input, including when remote is neutral. */
-+#ifndef OPENRETRO_PARTY_INPUT_H
-+#define OPENRETRO_PARTY_INPUT_H
++#ifndef LINCE_PARTY_INPUT_H
++#define LINCE_PARTY_INPUT_H
 +#include <stdint.h>
 +#include <libretro.h>
-+static int16_t openretro_party_input(unsigned device, unsigned idx, unsigned id,
++static int16_t lince_party_input(unsigned device, unsigned idx, unsigned id,
 +      uint64_t buttons, const int16_t analog[4])
 +{
 +   if (device == RETRO_DEVICE_JOYPAD)

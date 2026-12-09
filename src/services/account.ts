@@ -18,7 +18,7 @@ export interface AccountUser {
   discoverable?: boolean;
   shareHistory?: boolean;
   emailAlerts?: boolean;
-  /** The address of the public profile (openretro.com.br/profile/<username>). */
+  /** The address of the public profile (lincee.site/profile/<username>). */
   username?: string | null;
   bio?: string | null;
   theme?: string;
@@ -126,7 +126,7 @@ export interface AccountApi {
   export(): Promise<boolean>;
   privacy(): Promise<string>;
   openPrivacy(): Promise<void>;
-  /** Opens openretro.com.br/profile/<username> in the browser. */
+  /** Opens lincee.site/profile/<username> in the browser. */
   openProfile(username: string): Promise<void>;
   /** Sets the player's own picture (base64 from profileImages.ts), or removes it. */
   image(
@@ -149,7 +149,7 @@ export function createAccountApi(
   };
   const changed = <T>(result: T) => {
     if (typeof window !== "undefined")
-      window.dispatchEvent(new Event("openretro-account-changed"));
+      window.dispatchEvent(new Event("lince-account-changed"));
     return result;
   };
   return {

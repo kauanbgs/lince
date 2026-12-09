@@ -1,24 +1,24 @@
-# OpenRetro validation record
+# Lince validation record
 
 ## 2026-10-21 — Embedded game surface
 
 - The managed runtime now starts windowed and its native render window is
-  attached to OpenRetro's main Windows window, with top-level chrome and taskbar
+  attached to Lince's main Windows window, with top-level chrome and taskbar
   presence removed.
-- The existing OpenRetro pause overlay stays above the embedded game and focus
+- The existing Lince pause overlay stays above the embedded game and focus
   returns to the game surface when the overlay closes.
 - Startup failures terminate the child runtime and remove the unfinished play
   session instead of leaving an orphan process.
 - Rust unit tests and compilation pass. Physical gameplay and controller
   validation remain pending because no runtime/game session was available.
 
-## 2026-10-21 — OpenRetro Runtime recipe
+## 2026-10-21 — Lince Runtime recipe
 
 - Replaced the release-time full RetroArch download with a commit-pinned,
   source-built minimal Windows runtime.
 - Disabled the upstream menu, updater, networking, achievements, media tools
   and unused services while preserving graphics backends, SDL2 controls,
-  saves, screenshots and OpenRetro's stdin command channel.
+  saves, screenshots and Lince's stdin command channel.
 - Added runtime/source archives, SHA-256 manifest, dependency notices and a
   release upload step for corresponding GPL source.
 - The recipe validator checks pins, duplicate/incompatible flags and mandatory
@@ -34,8 +34,8 @@
 - Browser UI smoke check: Home and Catálogo loaded; the catalog displayed “Catálogo disponível no app desktop” and LaunchBox attribution, with no credential setup.
 - `npx vitest run`: 43 tests passed, including seven LaunchBox provider tests covering native arguments, browser unavailability, indexing state, taxonomy retry and legacy library enrichment.
 - Focused Rust checks: four metadata tests, four filesystem tests and four runtime-menu tests passed. Coverage includes XML entities/CDATA, malformed records, No-Intro/Redump names, image decoding limits, folder hashing/reuse, changed files and PS2 MTVU options.
-- Full public dump check: downloaded 108,676,691 bytes with an OpenRetro User-Agent; the real Rust streaming parser indexed **46,787 games** in a debug test in 56 seconds. Super Metroid and Need for Speed: Underground matched the example filenames and Super Metroid had cover artwork.
-- Reproduce the full-dump check by setting `OPENRETRO_TEST_DUMP` to the downloaded Metadata.zip and running `cargo test --manifest-path src-tauri/Cargo.toml metadata::tests::indexes_public_dump -- --ignored --nocapture`. It is ignored in normal test runs to avoid a network dependency.
+- Full public dump check: downloaded 108,676,691 bytes with an Lince User-Agent; the real Rust streaming parser indexed **46,787 games** in a debug test in 56 seconds. Super Metroid and Need for Speed: Underground matched the example filenames and Super Metroid had cover artwork.
+- Reproduce the full-dump check by setting `LINCE_TEST_DUMP` to the downloaded Metadata.zip and running `cargo test --manifest-path src-tauri/Cargo.toml metadata::tests::indexes_public_dump -- --ignored --nocapture`. It is ignored in normal test runs to avoid a network dependency.
 - Prettier passed for every changed TS/TSX/JSON/Markdown file. The repository-wide `npm run format:check` still reports pre-existing formatting in `BigPictureFx.css`, `ConsoleFx.tsx`, `main.tsx`, `sourceStore.ts`, `theme.css` and `package-lock.json`; those files were left untouched. Rustfmt passed for the changed parser, filesystem and runtime-menu modules.
 
 The catalog now runs in the desktop app from a local LaunchBox index, without credentials. Earlier browser/source checks below are historical. The desktop UI smoke test is still required: run `npm run tauri dev` to verify download progress, filters, details/trailers, import matching, legacy covers and asset-protocol screenshots in WebView2. A playable PS2 session has not been tested as part of this change.
@@ -44,7 +44,7 @@ Rust is installed under `%USERPROFILE%\.cargo\bin`; terminals may need that dire
 
 ## Original local import flow
 
-The previous milestone's browser check imported `tests/fixtures/OpenRetro test fixture.gba`, detected GBA, calculated SHA-256, opened the detail page, marked it favorite and confirmed persistence after reload. The QA entry was removed through its confirmation dialog; its source file remains intact.
+The previous milestone's browser check imported `tests/fixtures/Lince test fixture.gba`, detected GBA, calculated SHA-256, opened the detail page, marked it favorite and confirmed persistence after reload. The QA entry was removed through its confirmation dialog; its source file remains intact.
 
 The file fingerprint was independently checked as `e2c6c891837226d98f911eb1d735f06e7f44633094e93526f20f5e88e76b522c`. The fixture is plain test text, not a playable ROM. Catalog import preserves external IDs, covers, genres and compatible consoles; custom-title import remains available offline.
 
@@ -81,15 +81,15 @@ The file fingerprint was independently checked as `e2c6c891837226d98f911eb1d735f
 - Native Guide/PS handling now attempts the existing runtime SDL2 background controller driver, retaining Windows fallbacks. The installed runtime has SDL2.dll; a physical PS-button session remains unverified after recompilation.
 - App and pause overlay have separate lazy chunks; desktop pages unmount in console mode; offscreen catalog images use lazy loading; console backdrop blur is removed. Release preparation trims optional runtime content by default. The preparation script was syntax-checked, not executed, and TV performance/installer-size reductions have not been measured.
 
-### Big Picture and OpenRetro in-game menu — 2026-10-20
+### Big Picture and Lince in-game menu — 2026-10-20
 
 - Production frontend build passed; frontend suite: 38 tests passed; Rust library suite: 15 tests passed.
 - Browser check with live catalog: catalog pagination loaded 48 games; opening details after scrolling focused the primary action immediately. Arrow navigation and Escape returned focus to the same card; Enter reopened details. Filters scroll away instead of covering the catalog. Landscape artwork was visible in cards and details.
-- Added an independent native OpenRetro pause window, private stdin commands, Windows controller polling and disabled RetroArch's menu shortcut. Tests cover command allowlisting, slot bounds and unattached sessions.
+- Added an independent native Lince pause window, private stdin commands, Windows controller polling and disabled RetroArch's menu shortcut. Tests cover command allowlisting, slot bounds and unattached sessions.
 - Actual controller input, emulator save/load/capture commands, overlay focus over a running game, and Steam behavior still require a physical gameplay check. Steam preferences were not changed automatically. PCSX2/custom emulators do not use this overlay yet.
 
 - A real game/emulator session has not been exercised on this machine.
-- Production installer packaging, macOS support and remote CI execution have not been verified. On Linux, the AppImage starts, installs the bundled runtime and registers it for every classic console (Xvfb, Ubuntu 24.04); a real NES session (Ubuntu's Nestopia core standing in for the buildbot download, a homebrew ROM) played inside the OpenRetro window with F1 menu, save state with thumbnail, keyboard input and quit.
+- Production installer packaging, macOS support and remote CI execution have not been verified. On Linux, the AppImage starts, installs the bundled runtime and registers it for every classic console (Xvfb, Ubuntu 24.04); a real NES session (Ubuntu's Nestopia core standing in for the buildbot download, a homebrew ROM) played inside the Lince window with F1 menu, save state with thumbnail, keyboard input and quit.
 - Automatic token renewal and one-time 401 recovery are implemented; natural token expiry was not awaited during live validation.
 
 Browser imports remain isolated in localStorage; desktop library data and catalog caching use SQLite.

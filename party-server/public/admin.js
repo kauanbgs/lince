@@ -2,7 +2,7 @@ const app = document.getElementById("app");
 const nav = document.getElementById("nav");
 const sideFoot = document.getElementById("side-foot");
 const liveCount = document.getElementById("live-count");
-const TOKEN_KEY = "openretro-admin-token";
+const TOKEN_KEY = "lince-admin-token";
 const store = {
   get: () => {
     try {
@@ -462,7 +462,7 @@ async function overview() {
   app.replaceChildren(
     ...page(
       "Visão geral",
-      "O que está acontecendo no OpenRetro agora e como a base vem crescendo.",
+      "O que está acontecendo no Lince agora e como a base vem crescendo.",
     ),
     h(
       "div",

@@ -1,4 +1,4 @@
-//! Hosts the managed RetroArch window inside OpenRetro's main HWND.
+//! Hosts the managed RetroArch window inside Lince's main HWND.
 //! The emulator stays a separate process for crash isolation, but Windows treats
 //! its render surface as a child of the launcher instead of another application.
 use super::screen_view::ScreenView;
@@ -207,7 +207,7 @@ fn child_style(style: isize) -> isize {
 fn game_parent(app: &tauri::AppHandle) -> Result<*mut c_void> {
     let main = app
         .get_webview_window("main")
-        .ok_or("A janela principal do OpenRetro não está disponível.")?;
+        .ok_or("A janela principal do Lince não está disponível.")?;
     main.set_fullscreen(true).map_err(error)?;
     main.show().map_err(error)?;
     Ok(main.hwnd().map_err(error)?.0)
@@ -244,7 +244,7 @@ pub fn embed(app: &tauri::AppHandle, pid: u32) -> Result<Embedded> {
             break window;
         }
         if Instant::now() >= deadline {
-            return Err("O OpenRetro não encontrou a janela de vídeo do runtime.".into());
+            return Err("O Lince não encontrou a janela de vídeo do runtime.".into());
         }
         thread::sleep(Duration::from_millis(40));
     };
@@ -252,7 +252,7 @@ pub fn embed(app: &tauri::AppHandle, pid: u32) -> Result<Embedded> {
     attach(parent, child)
 }
 
-/// Makes `child` a borderless child filling OpenRetro's window, with the
+/// Makes `child` a borderless child filling Lince's window, with the
 /// launcher views hidden behind it.
 fn attach(parent: *mut c_void, child: *mut c_void) -> Result<Embedded> {
     unsafe {
@@ -271,7 +271,7 @@ fn attach(parent: *mut c_void, child: *mut c_void) -> Result<Embedded> {
         let mut bounds = Rect::default();
         if GetClientRect(parent, &mut bounds) == 0 {
             reveal(&covered);
-            return Err("O OpenRetro não conseguiu medir a área do jogo.".into());
+            return Err("O Lince não conseguiu medir a área do jogo.".into());
         }
         SetWindowPos(
             child,
@@ -320,7 +320,7 @@ pub fn is_open(window: isize) -> bool {
     window != 0 && unsafe { IsWindow(window as *mut c_void) } != 0
 }
 
-/// Whether the game window still sits inside OpenRetro's main window.
+/// Whether the game window still sits inside Lince's main window.
 pub fn inside(app: &tauri::AppHandle, window: isize) -> bool {
     let Some(parent) = app
         .get_webview_window("main")
@@ -331,7 +331,7 @@ pub fn inside(app: &tauri::AppHandle, window: isize) -> bool {
     is_open(window) && unsafe { GetParent(window as *mut c_void) } == parent.0
 }
 
-/// Puts the runtime's game window back inside OpenRetro when it is out on
+/// Puts the runtime's game window back inside Lince when it is out on
 /// its own. Embedded windows are children, so the search only finds one that
 /// escaped or was created anew; None means there is nothing to bring back.
 pub fn reembed(app: &tauri::AppHandle, pid: u32) -> Result<Option<Embedded>> {
@@ -339,7 +339,7 @@ pub fn reembed(app: &tauri::AppHandle, pid: u32) -> Result<Option<Embedded>> {
         return Ok(None);
     };
     log::warn!(
-        "Runtime window {} was outside OpenRetro; embedding it again",
+        "Runtime window {} was outside Lince; embedding it again",
         describe(child)
     );
     attach(game_parent(app)?, child).map(Some)
@@ -400,7 +400,7 @@ pub enum Chrome {
 }
 
 /// Puts the emulator's window so only the wanted bar shows. The window is
-/// taller and wider than OpenRetro's by the bars, and slides: whatever falls
+/// taller and wider than Lince's by the bars, and slides: whatever falls
 /// outside the parent is clipped, so the game fills the screen the rest of
 /// the time and nothing resizes when a bar appears.
 pub fn show_chrome(window: isize, insets: [i32; 4], bar: Chrome) -> bool {
@@ -429,7 +429,7 @@ pub fn show_chrome(window: isize, insets: [i32; 4], bar: Chrome) -> bool {
     }
 }
 
-/// The pointer's height inside OpenRetro's window and that window's height.
+/// The pointer's height inside Lince's window and that window's height.
 pub fn pointer_height(window: isize) -> Option<(i32, i32)> {
     let child = window as *mut c_void;
     unsafe {

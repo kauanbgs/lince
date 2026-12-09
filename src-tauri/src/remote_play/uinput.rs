@@ -140,7 +140,7 @@ impl Pad {
             }
         }
         let mut name = [0u8; 80];
-        let label = format!("OpenRetro Party Pad {player}");
+        let label = format!("Lince Party Pad {player}");
         name[..label.len()].copy_from_slice(label.as_bytes());
         let setup = Setup {
             id: InputId { bustype: BUS_USB, vendor: 0x045e, product: 0x028e, version: 0x0110 },
@@ -292,7 +292,7 @@ impl PartyPads {
                     return Err(if error.kind() == std::io::ErrorKind::PermissionDenied
                         || error.kind() == std::io::ErrorKind::NotFound
                     {
-                        "O Linux não deixou o OpenRetro criar os controles do Party (/dev/uinput). Instale as regras de controle da Steam (pacote steam-devices) ou adicione uma regra udev que dê acesso ao uinput e entre de novo na sessão.".to_string()
+                        "O Linux não deixou o Lince criar os controles do Party (/dev/uinput). Instale as regras de controle da Steam (pacote steam-devices) ou adicione uma regra udev que dê acesso ao uinput e entre de novo na sessão.".to_string()
                     } else {
                         format!("Não foi possível preparar os controles do Party: {error}")
                     })

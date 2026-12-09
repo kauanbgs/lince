@@ -357,7 +357,7 @@ export function ModsTab({
       </div>
       {data?.unpatchable && (
         <p className="hint">
-          {data.unpatchable} {t("OpenRetro aplica patches")}{" "}
+          {data.unpatchable} {t("Lince aplica patches")}{" "}
           {PATCH_FORMATS.join(", ")}{" "}
           {t(
             "em jogos de um único arquivo; outros tipos de mod precisam de suporte específico.",
@@ -367,7 +367,7 @@ export function ModsTab({
       {!isDesktop && (
         <p className="hint">
           {t(
-            "Instalar modificações exige o aplicativo OpenRetro no computador.",
+            "Instalar modificações exige o aplicativo Lince no computador.",
           )}
         </p>
       )}
@@ -913,7 +913,7 @@ function LocalImport({
         <p className="muted">
           {t("Escolha um patch")} {PATCH_FORMATS.join(", ")}
           {t(
-            ", ou um .zip/.7z que o contenha. Só o patch é lido do pacote; nada dele é executado. O OpenRetro aplica em uma cópia e mantém seu arquivo original.",
+            ", ou um .zip/.7z que o contenha. Só o patch é lido do pacote; nada dele é executado. O Lince aplica em uma cópia e mantém seu arquivo original.",
           )}
         </p>
         <button
@@ -1098,7 +1098,7 @@ function SourcesDialog({
                     {source.entries} {t("itens")}
                     {source.url
                       ? ` · ${source.url}`
-                      : t(" · incluído no OpenRetro")}
+                      : t(" · incluído no Lince")}
                   </small>
                 </div>
                 {source.url && (
@@ -1138,7 +1138,7 @@ function SourcesDialog({
             ))}
           </div>
           <label>
-            {t("Adicionar catálogo (URL HTTPS de um JSON openretro-mods/1)")}
+            {t("Adicionar catálogo (URL HTTPS de um JSON lince-mods/1)")}
             <div className="input-action">
               <input
                 value={url}
@@ -1164,7 +1164,7 @@ function SourcesDialog({
           <h3>{t("Romhack Plaza")}</h3>
           <p className="muted">
             {t(
-              "A API do Romhack Plaza exige a chave da sua própria conta (crie em Settings → API Keys no site, com os escopos entries:read e entries:download). O OpenRetro respeita os limites de consultas e downloads por minuto e não copia o acervo do site. A chave fica só neste computador.",
+              "A API do Romhack Plaza exige a chave da sua própria conta (crie em Settings → API Keys no site, com os escopos entries:read e entries:download). O Lince respeita os limites de consultas e downloads por minuto e não copia o acervo do site. A chave fica só neste computador.",
             )}
           </p>
           {hasKey ? (

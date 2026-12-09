@@ -1,4 +1,4 @@
-# OpenRetro v1.1.0
+# Lince v1.1.0
 
 O Party agora tem voz e reações: dá para conversar com os amigos e reagir às jogadas sem sair do jogo.
 

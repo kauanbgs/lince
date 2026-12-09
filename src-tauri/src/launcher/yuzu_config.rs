@@ -1,4 +1,4 @@
-//! yuzu's own controls. A player mapped to OpenRetro's virtual Xbox 360 pad but
+//! yuzu's own controls. A player mapped to Lince's virtual Xbox 360 pad but
 //! left unconnected sees nothing, and that checkbox sits where it is easy to
 //! miss. Before yuzu starts, every player already mapped to the virtual pad is
 //! marked connected. Mappings that point at other devices are never touched.
@@ -79,7 +79,7 @@ pub fn connect_virtual_players(directory: &Path) -> Result<usize, String> {
     let Some(fixed) = connect_players(&text, &players) else {
         return Ok(0);
     };
-    let backup = file.with_file_name("qt-config.ini.openretro-backup");
+    let backup = file.with_file_name("qt-config.ini.lince-backup");
     if !backup.exists() {
         std::fs::copy(&file, &backup).map_err(|e| e.to_string())?;
     }
@@ -117,14 +117,14 @@ player_2_button_a=\"engine:keyboard,code:65\"
 
     #[test]
     fn a_portable_config_is_fixed_in_place_and_backed_up_once() {
-        let root = std::env::temp_dir().join(format!("openretro-yuzu-cfg-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-yuzu-cfg-{}", uuid::Uuid::new_v4()));
         let config = root.join("user/config");
         std::fs::create_dir_all(&config).unwrap();
         std::fs::write(config.join("qt-config.ini"), CONFIG.replace('\n', "\r\n")).unwrap();
         assert_eq!(connect_virtual_players(&root), Ok(1));
         let fixed = std::fs::read_to_string(config.join("qt-config.ini")).unwrap();
         assert!(fixed.contains("player_1_connected=true\r\n"));
-        let backup = std::fs::read_to_string(config.join("qt-config.ini.openretro-backup")).unwrap();
+        let backup = std::fs::read_to_string(config.join("qt-config.ini.lince-backup")).unwrap();
         assert!(backup.contains("player_1_connected=false"));
         assert_eq!(connect_virtual_players(&root), Ok(0));
         std::fs::remove_dir_all(&root).unwrap();

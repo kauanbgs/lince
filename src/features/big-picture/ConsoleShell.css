@@ -7,14 +7,14 @@
   --ps-top: 92px;
   --ps-footer: 50px;
   --ps-gutter: 4.4vw;
-  --ps-glass: rgba(18, 22, 34, 0.55);
-  --ps-glass-strong: rgba(14, 17, 27, 0.86);
+  --ps-glass: rgba(16, 16, 16, 0.55);
+  --ps-glass-strong: rgba(10, 10, 10, 0.88);
   --ps-line: rgba(255, 255, 255, 0.14);
-  --ps-ring: 0 0 0 3px #fff, 0 0 28px 4px rgba(120, 190, 255, 0.45);
+  --ps-ring: 0 0 0 3px #fff, 0 0 28px 4px rgba(240, 180, 76, 0.3);
   --ps-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
   /* Focusing a control must never scroll the screen itself. */
   overflow: clip;
-  background: #04060c;
+  background: #000;
   font-family: "Nunito Sans Variable", "Segoe UI", sans-serif;
 }
 
@@ -26,7 +26,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #04060c;
+  background: #000;
   pointer-events: none;
 }
 .ps-layer {
@@ -51,24 +51,24 @@
   background:
     linear-gradient(
       180deg,
-      rgba(3, 5, 10, 0.85) 0%,
-      rgba(3, 5, 10, 0.4) 18%,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.4) 18%,
       transparent 32%
     ),
     linear-gradient(
       90deg,
-      rgba(3, 5, 10, 0.78) 0%,
-      rgba(3, 5, 10, 0.25) 55%,
+      rgba(0, 0, 0, 0.78) 0%,
+      rgba(0, 0, 0, 0.25) 55%,
       transparent 80%
     ),
-    linear-gradient(0deg, rgba(3, 5, 10, 0.85) 0%, transparent 45%);
+    linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, transparent 45%);
 }
 .ps-motes {
   inset: -20%;
   opacity: 0.55;
   background-image:
     radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(170, 215, 255, 0.7) 0 1.5px, transparent 2px),
+    radial-gradient(circle, rgba(242, 239, 233, 0.6) 0 1.5px, transparent 2px),
     radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.5px);
   background-size:
     230px 230px,
@@ -84,8 +84,8 @@
 /* Game art */
 .ps-art-base {
   background:
-    radial-gradient(90% 80% at 70% 20%, #16306a 0%, transparent 60%),
-    radial-gradient(70% 70% at 10% 90%, #0d1d45 0%, transparent 70%), #050914;
+    radial-gradient(90% 80% at 70% 20%, #262626 0%, transparent 60%),
+    radial-gradient(70% 70% at 10% 90%, #141414 0%, transparent 70%), #000;
 }
 .ps-art img,
 .ps-picture img {
@@ -109,8 +109,8 @@
 /* Waves */
 .ps-waves-sky {
   background:
-    radial-gradient(80% 60% at 75% 10%, #3f8cff 0%, transparent 60%),
-    linear-gradient(180deg, #021446 0%, #0b3b9c 55%, #1764cf 100%);
+    radial-gradient(80% 60% at 75% 10%, #5a5a5a 0%, transparent 60%),
+    linear-gradient(180deg, #000 0%, #141414 55%, #2b2b2b 100%);
 }
 .ps-wave svg {
   width: 200%;
@@ -125,14 +125,14 @@
   vector-effect: non-scaling-stroke;
 }
 .ps-wave:nth-child(3) path {
-  fill: rgba(110, 180, 255, 0.08);
+  fill: rgba(255, 255, 255, 0.06);
 }
 .ps-wave:nth-child(4) path {
   fill: rgba(255, 255, 255, 0.05);
-  stroke: rgba(160, 210, 255, 0.35);
+  stroke: rgba(242, 239, 233, 0.3);
 }
 .ps-wave:nth-child(5) path {
-  fill: rgba(6, 24, 80, 0.35);
+  fill: rgba(0, 0, 0, 0.35);
 }
 
 /* Pixel valley */
@@ -206,7 +206,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: calc(10px * var(--rs));
-  background: #0b1020;
+  background: #0e0e0e;
 }
 .ps-theme-preview > i {
   position: absolute;
@@ -218,10 +218,10 @@
   object-fit: cover;
 }
 .ps-theme-preview.ps-theme-art {
-  background: linear-gradient(135deg, #1b2c5c, #5a3a2a 60%, #c7863f);
+  background: linear-gradient(135deg, #2c2c2c, #5a3a2a 60%, #c7863f);
 }
 .ps-theme-preview.ps-theme-art > i {
-  background: linear-gradient(90deg, rgba(3, 5, 10, 0.8), transparent 70%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.8), transparent 70%);
 }
 .ps-theme-preview .ps-layer {
   transform: none;
@@ -279,7 +279,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  color: #e8ecf5;
+  color: #f2efe9;
   transition:
     background-color 0.2s,
     box-shadow 0.2s,
@@ -307,7 +307,7 @@
   font-weight: 700;
 }
 .ps-console .ps-top-tools button.ps-top-together.live {
-  background: rgba(28, 201, 120, 0.22);
+  background: rgba(140, 140, 140, 0.22);
   color: #8ff0bf;
 }
 .ps-console .ps-top-tools button.ps-top-together.live::before {
@@ -315,8 +315,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #33d68a;
-  box-shadow: 0 0 10px #33d68a;
+  background: #9d9d9d;
+  box-shadow: 0 0 10px #9d9d9d;
 }
 .ps-console .ps-tile.live::after {
   content: "";
@@ -325,10 +325,10 @@
   right: 10px;
   width: 12px;
   height: 12px;
-  border: 2px solid #0b0f19;
+  border: 2px solid #0f0f0f;
   border-radius: 50%;
-  background: #33d68a;
-  box-shadow: 0 0 12px #33d68a;
+  background: #9d9d9d;
+  box-shadow: 0 0 12px #9d9d9d;
 }
 .ps-top-tools .tv-topbar-badge {
   position: absolute;
@@ -365,12 +365,12 @@
 .ps-console .tv-workspace-themes {
   background: linear-gradient(
     90deg,
-    rgba(4, 6, 12, 0.85),
-    rgba(4, 6, 12, 0.35)
+    rgba(6, 6, 6, 0.85),
+    rgba(6, 6, 6, 0.35)
   );
 }
 .ps-console .tv-workspace-themes .tv-workspace-header {
-  background: rgba(4, 6, 12, 0.4);
+  background: rgba(6, 6, 6, 0.4);
 }
 
 /* ---------- Home ---------- */
@@ -493,7 +493,7 @@
 .ps-console .ps-primary {
   min-width: 190px;
   background: #fff;
-  color: #0b0f19;
+  color: #000;
 }
 .ps-console .ps-secondary {
   background: rgba(255, 255, 255, 0.14);
@@ -615,7 +615,7 @@
 .ps-console .ps-controls {
   inset: auto 0 0 0;
   height: var(--ps-footer);
-  background: linear-gradient(0deg, rgba(3, 5, 10, 0.85), transparent);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85), transparent);
   border-top: 0;
   backdrop-filter: none;
   color: rgba(255, 255, 255, 0.75);
@@ -631,7 +631,7 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgba(2, 4, 9, 0.45);
+  background: rgba(4, 4, 4, 0.45);
   animation: fx-fade 220ms ease both;
 }
 .ps-center {
@@ -641,8 +641,8 @@
   border-top: 1px solid var(--ps-line);
   background: linear-gradient(
     180deg,
-    rgba(20, 25, 40, 0.88),
-    rgba(8, 10, 18, 0.96)
+    rgba(22, 22, 22, 0.88),
+    rgba(6, 6, 6, 0.96)
   );
   backdrop-filter: blur(28px);
   animation: ps-sheet-in 360ms var(--ps-ease) both;
@@ -717,8 +717,8 @@
   height: 22px;
   padding: 0 6px;
   border-radius: calc(999px * var(--rs));
-  background: #12ace2;
-  color: #fff;
+  background: #f0b44c;
+  color: #000;
   font-size: 12px;
   line-height: 22px;
   text-align: center;
@@ -727,8 +727,8 @@
 .ps-console .ps-options button.focused {
   outline: none;
   background: #fff;
-  color: #0b0f19;
-  box-shadow: 0 0 30px 2px rgba(120, 190, 255, 0.4);
+  color: #000;
+  box-shadow: 0 0 30px 2px rgba(240, 180, 76, 0.28);
   transform: translateY(-6px);
 }
 .ps-console .ps-center-cards button.danger.focused {
@@ -749,7 +749,7 @@
   width: min(380px, 90vw);
   padding: 40px 22px;
   border-left: 1px solid var(--ps-line);
-  background: rgba(10, 13, 22, 0.94);
+  background: rgba(13, 13, 13, 0.94);
   backdrop-filter: blur(28px);
   animation: ps-panel-in 320ms var(--ps-ease) both;
 }
@@ -846,8 +846,8 @@
   line-height: 1.4;
 }
 .console-mode .console-theme-card[aria-pressed="true"] {
-  border-color: #12ace2;
-  background: rgba(18, 172, 226, 0.14);
+  border-color: #f0b44c;
+  background: rgba(240, 180, 76, 0.084);
 }
 .console-mode .console-theme-card:hover,
 .console-mode .console-theme-card[data-console-focus],

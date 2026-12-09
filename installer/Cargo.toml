@@ -1,8 +1,8 @@
 [package]
-name = "openretro-installer"
+name = "lince-installer"
 version = "1.0.0"
-description = "The OpenRetro installer"
-authors = ["OpenRetro contributors"]
+description = "The Lince installer"
+authors = ["Lince contributors"]
 edition = "2021"
 
 # Not part of the app's build: this crate has its own lockfile and target.

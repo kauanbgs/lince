@@ -41,7 +41,7 @@
 }
 .party-guest-bar span,
 .party-guest-bar small {
-  color: #b6c2d4;
+  color: #b5b5b5;
   font-size: 12px;
 }
 .party-guest-bar small {
@@ -76,13 +76,13 @@
   min-width: 320px;
   border: 1px solid #ffffff25;
   border-radius: calc(18px * var(--rs));
-  background: #151c28;
+  background: #141414;
 }
 .party-guest-menu button {
   width: 100%;
 }
 .party-guest button:focus-visible {
-  outline: 3px solid #8ecbff;
+  outline: 3px solid #f0b44c;
   outline-offset: 4px;
 }
 .party-guest-play {

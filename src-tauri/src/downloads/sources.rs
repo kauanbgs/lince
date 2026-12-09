@@ -204,7 +204,7 @@ pub fn magnet_hash(uri: &str) -> Result<String> {
     }
     Err("Magnet must include a valid BitTorrent v1 infohash (btih).".into())
 }
-/// An OpenRetro library server on Tailscale or the local network. Tailscale
+/// An Lince library server on Tailscale or the local network. Tailscale
 /// encrypts its own traffic; a local network does not, which the player chose
 /// when allowing it. Plain HTTP is accepted only for those addresses and only
 /// for the server's own paths, so a source cannot point it at anything else.
@@ -305,9 +305,9 @@ fn fetch_document(url: &str) -> Result<SourceDocument> {
     // Hosts commonly answer 403 to a request that names no client.
     let client = reqwest::blocking::Client::builder()
         .user_agent(concat!(
-            "OpenRetro/",
+            "Lince/",
             env!("CARGO_PKG_VERSION"),
-            " (+https://github.com/kauanbgs/openretro)"
+            " (+https://github.com/kauanbgs/lince)"
         ))
         .timeout(Duration::from_secs(45))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {

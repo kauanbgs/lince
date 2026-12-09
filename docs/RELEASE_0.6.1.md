@@ -1,4 +1,4 @@
-# OpenRetro v0.6.1
+# Lince v0.6.1
 
 ## Nova página do jogo
 

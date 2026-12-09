@@ -88,7 +88,7 @@ export function PeopleDirectory({
         </div>
         <p>
           {t(
-            "Jogadores do OpenRetro, em um só lugar. Veja um perfil e faça uma nova amizade.",
+            "Jogadores do Lince, em um só lugar. Veja um perfil e faça uma nova amizade.",
           )}
         </p>
       </div>

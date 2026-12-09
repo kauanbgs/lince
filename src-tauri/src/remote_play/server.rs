@@ -1,4 +1,4 @@
-//! The phone's server. `/` is OpenRetro's own interface, `/play` the game
+//! The phone's server. `/` is Lince's own interface, `/play` the game
 //! screen; `/api/invoke` runs the allowed commands, `/events` forwards app
 //! events and `/ws` streams the game. Opening the QR code's URL stores the
 //! pairing token in a cookie that every later request must carry. Capture
@@ -38,7 +38,7 @@ use tauri::{Listener, Manager};
 use tokio::sync::{broadcast, mpsc, oneshot};
 
 const PLAY_PAGE: &str = include_str!("phone.html");
-const COOKIE: &str = "openretro";
+const COOKIE: &str = "lince";
 /// App events a phone's interface reacts to.
 const EVENTS: &[&str] = &["download-imported", "game-started", "game-finished"];
 
@@ -265,7 +265,7 @@ fn paired(shared: &Shared, pairing: &Pairing, headers: &HeaderMap) -> bool {
 fn forbidden() -> Response {
     (
         StatusCode::FORBIDDEN,
-        Html("<meta name=viewport content='width=device-width'><body style='font-family:system-ui;background:#151515;color:#c0c1c7;padding:24px'>Abra pelo QR code mostrado no OpenRetro.</body>"),
+        Html("<meta name=viewport content='width=device-width'><body style='font-family:system-ui;background:#151515;color:#c0c1c7;padding:24px'>Abra pelo QR code mostrado no Lince.</body>"),
     )
         .into_response()
 }
@@ -283,7 +283,7 @@ fn pair_then(shared: &Shared, pairing: &Pairing, to: &str) -> Option<Response> {
     Some(([(header::SET_COOKIE, cookie)], Redirect::to(to)).into_response())
 }
 
-/// OpenRetro's interface, marked so it talks to this server instead of Tauri.
+/// Lince's interface, marked so it talks to this server instead of Tauri.
 async fn interface(
     State(shared): State<Arc<Shared>>,
     Query(pairing): Query<Pairing>,
@@ -301,7 +301,7 @@ async fn interface(
     let html = String::from_utf8_lossy(&page.bytes)
         .replacen(
             "<head>",
-            "<head><script>window.__OPENRETRO_REMOTE__=true</script>",
+            "<head><script>window.__LINCE_REMOTE__=true</script>",
             1,
         )
         .replacen(
@@ -334,7 +334,7 @@ fn play_page(app: &tauri::AppHandle) -> String {
         .and_then(|settings| settings["interfaceLanguage"].as_str().map(String::from))
         .filter(|language| language == "en" || language == "pt-BR")
         .unwrap_or_default();
-    PLAY_PAGE.replace("__OPENRETRO_LANGUAGE__", &language)
+    PLAY_PAGE.replace("__LINCE_LANGUAGE__", &language)
 }
 
 /// The interface's scripts, styles and fonts.

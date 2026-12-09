@@ -9,7 +9,7 @@ import { t } from "../i18n";
 
 /**
  * Removes a game in one decision: with its files (the whole download folder
- * when OpenRetro downloaded it) or only from the library. Saves stay.
+ * when Lince downloaded it) or only from the library. Saves stay.
  */
 export function RemoveGameDialog({
   entry,
@@ -28,7 +28,7 @@ export function RemoveGameDialog({
   });
   const info = removal.data;
   const [withFiles, setWithFiles] = useState<boolean>();
-  // Downloads made by OpenRetro go with their files unless the player says otherwise.
+  // Downloads made by Lince go with their files unless the player says otherwise.
   useEffect(() => {
     if (withFiles !== undefined) return;
     if (info) setWithFiles(info.downloaded);

@@ -172,8 +172,8 @@ function syncFriendsAccess() {
       }
     });
 }
-window.addEventListener("openretro-social-ready", () => syncFriendsAccess());
-window.addEventListener("openretro-account-changed", () =>
+window.addEventListener("lince-social-ready", () => syncFriendsAccess());
+window.addEventListener("lince-account-changed", () =>
   update({ friendsReady: false, friendsError: "" }),
 );
 let video: FrameTrack | undefined;

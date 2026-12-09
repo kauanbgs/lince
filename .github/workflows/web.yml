@@ -1,4 +1,4 @@
-name: Publish OpenRetro web
+name: Publish Lince web
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: openretro-web
+  group: lince-web
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
             package-lock.json
       - run: npm ci --prefix web
       - run: npm ci
-      # Also builds OpenRetro in the browser into /play/ (web/scripts/build-play.mjs).
+      # Also builds Lince in the browser into /play/ (web/scripts/build-play.mjs).
       - run: npm run build:web
       - uses: actions/upload-pages-artifact@v5
         with:

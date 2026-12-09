@@ -21,7 +21,7 @@ struct InstallerSpec {
 const INSTALLERS: &[InstallerSpec] = &[
     InstallerSpec {
         id: "retroarch",
-        name: "OpenRetro Runtime",
+        name: "Lince Runtime",
         description:
             "Runtime mínimo integrado para consoles clássicos. Instala somente o core necessário ao jogar.",
         platforms: &[
@@ -30,7 +30,7 @@ const INSTALLERS: &[InstallerSpec] = &[
         ],
         is_base: true,
         winget_id: "Libretro.RetroArch",
-        source_url: "https://github.com/kauanbgs/openretro/tree/main/runtime/retroarch",
+        source_url: "https://github.com/kauanbgs/lince/tree/main/runtime/retroarch",
     },
     InstallerSpec {
         id: "pcsx2",
@@ -97,7 +97,7 @@ pub fn emulator_install_options() -> Vec<EmulatorInstall> {
                 .map(|platform| (*platform).into())
                 .collect(),
             source_name: if installer.id == "retroarch" {
-                "Integrado ao OpenRetro"
+                "Integrado ao Lince"
             } else {
                 "Download oficial do projeto"
             }
@@ -118,11 +118,11 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
         .iter()
         .find(|installer| installer.id == id)
         .ok_or("This emulator installer is not supported.")?;
-    // OpenRetro Runtime is part of the installer on Windows and Linux. It is
+    // Lince Runtime is part of the installer on Windows and Linux. It is
     // copied into the application data directory once so its configuration
     // and cores never touch a user-installed RetroArch instance.
     if installer.id == "retroarch" {
-        emit_install_progress(app, id, installer.name, 12, "Preparing OpenRetro runtime");
+        emit_install_progress(app, id, installer.name, 12, "Preparing Lince runtime");
         let executable = install_bundled_retroarch(app)?;
         emit_install_progress(
             app,
@@ -133,7 +133,7 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
         );
         register_retroarch(app, executable)?;
         emit_install_progress(app, id, installer.name, 100, "Ready to play");
-        return Ok("O OpenRetro Runtime está pronto. O core compatível será instalado automaticamente ao jogar.".into());
+        return Ok("O Lince Runtime está pronto. O core compatível será instalado automaticamente ao jogar.".into());
     }
     #[cfg(target_os = "linux")]
     {
@@ -141,7 +141,7 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
             let executable = install_pcsx2_appimage(app, id, installer.name)?;
             register_pcsx2(app, executable)?;
             emit_install_progress(app, id, installer.name, 100, "Ready to configure");
-            return Ok("PCSX2 was installed and added to OpenRetro. Add your legally obtained PlayStation 2 BIOS in the game configuration before playing.".into());
+            return Ok("PCSX2 was installed and added to Lince. Add your legally obtained PlayStation 2 BIOS in the game configuration before playing.".into());
         }
         return Err(format!(
             "On Linux, install {} from your distribution's app store (Flatpak), then choose Detect installed or add it by hand.",
@@ -199,13 +199,13 @@ fn install_emulator_blocking(id: &str, app: &tauri::AppHandle) -> Result<String>
             if let Some(executable) = managed_pcsx2_path() {
                 register_pcsx2(app, executable)?;
                 emit_install_progress(app, id, installer.name, 100, "Ready to configure");
-                return Ok("PCSX2 was installed and added to OpenRetro. Add your legally obtained PlayStation 2 BIOS in the game configuration before playing.".into());
+                return Ok("PCSX2 was installed and added to Lince. Add your legally obtained PlayStation 2 BIOS in the game configuration before playing.".into());
             }
-            return Err("PCSX2 was installed, but pcsx2-qt.exe was not found yet. Restart OpenRetro, then use Detect installed.".into());
+            return Err("PCSX2 was installed, but pcsx2-qt.exe was not found yet. Restart Lince, then use Detect installed.".into());
         }
         emit_install_progress(app, id, installer.name, 100, "Installation complete");
         Ok(format!(
-            "{} was installed. Choose Detect installed to add it to OpenRetro.",
+            "{} was installed. Choose Detect installed to add it to Lince.",
             installer.name
         ))
     }
@@ -271,7 +271,7 @@ pub(crate) fn install_bundled_retroarch(app: &tauri::AppHandle) -> Result<std::p
     if !bundled.join(RUNTIME_BINARY).is_file()
         || !bundled.join("runtime-manifest.json").is_file()
     {
-        return Err("O OpenRetro Runtime não está presente nesta build. Execute npm run build:runtime (Windows) ou npm run build:runtime:linux antes de empacotar o aplicativo.".into());
+        return Err("O Lince Runtime não está presente nesta build. Execute npm run build:runtime (Windows) ou npm run build:runtime:linux antes de empacotar o aplicativo.".into());
     }
     let bundled_manifest = std::fs::read(bundled.join("runtime-manifest.json")).map_err(error)?;
     if executable.is_file()
@@ -284,7 +284,7 @@ pub(crate) fn install_bundled_retroarch(app: &tauri::AppHandle) -> Result<std::p
     if executable.is_file() {
         Ok(executable)
     } else {
-        Err("OpenRetro could not prepare its bundled RetroArch runtime.".into())
+        Err("Lince could not prepare its bundled RetroArch runtime.".into())
     }
 }
 fn emit_install_progress(app: &tauri::AppHandle, id: &str, name: &str, progress: u8, stage: &str) {
@@ -398,7 +398,7 @@ fn managed_pcsx2_path() -> Option<std::path::PathBuf> {
 fn register_retroarch(app: &tauri::AppHandle, executable: std::path::PathBuf) -> Result<()> {
     let emulator = Emulator {
         id: "openretro-retroarch".into(),
-        name: "OpenRetro Runtime".into(),
+        name: "Lince Runtime".into(),
         executable_path: filesystem::executable(&executable.to_string_lossy())?
             .to_string_lossy()
             .into_owned(),
@@ -463,7 +463,7 @@ pub fn sync_runtime_platforms(db: &Database) -> Result<()> {
     }
     transaction.commit().map_err(error)
 }
-/// Installs, updates and registers the bundled runtime when OpenRetro starts,
+/// Installs, updates and registers the bundled runtime when Lince starts,
 /// so every console works without visiting Emulators. A registered runtime
 /// keeps the defaults its player chose.
 pub fn ensure_runtime(app: &tauri::AppHandle) -> Result<()> {
@@ -505,7 +505,7 @@ const PCSX2_APPIMAGE: &str = "https://github.com/PCSX2/pcsx2/releases/download/v
 const PCSX2_SHA256: &str = "188cd6a7db7dab8dd509b744f5f02f7dc5746f9d637303b08063f46a779967ab";
 
 /// Downloads the pinned PCSX2 AppImage, checks it and extracts it into
-/// OpenRetro's data folder, as winget installs it on Windows.
+/// Lince's data folder, as winget installs it on Windows.
 #[cfg(target_os = "linux")]
 fn install_pcsx2_appimage(app: &tauri::AppHandle, id: &str, name: &str) -> Result<std::path::PathBuf> {
     use sha2::{Digest, Sha256};
@@ -745,7 +745,7 @@ pub fn add_launch_files(app: &tauri::AppHandle, sha256: &str, paths: &[String]) 
     }
     Ok(())
 }
-/// What deleting a game's files removes: the whole folder of the OpenRetro
+/// What deleting a game's files removes: the whole folder of the Lince
 /// download it came from (archive, extracted files and all), unless another
 /// library game came from the same download; otherwise just the game file.
 struct Removal {
@@ -808,7 +808,7 @@ fn disk_size(path: &std::path::Path) -> u64 {
 pub struct GameRemoval {
     /// What deleting the files removes, or None when the file is already gone.
     path: Option<String>,
-    /// The game came from an OpenRetro download, so its whole folder goes.
+    /// The game came from an Lince download, so its whole folder goes.
     downloaded: bool,
     bytes: u64,
 }
@@ -855,7 +855,7 @@ pub fn remove_game(
         }
         .map_err(|_| "Os arquivos do jogo não puderam ser apagados. Feche programas que possam estar usando-os e tente de novo.".to_string())?;
     }
-    // Modified copies are OpenRetro's own files; they go with the game.
+    // Modified copies are Lince's own files; they go with the game.
     crate::mods::forget_library_item(&app, &id)?;
     let conn = db.0.lock().map_err(error)?;
     // Recommendations learn from it; failing to note it never blocks the removal.
@@ -1221,7 +1221,7 @@ pub fn save_settings(settings: serde_json::Value, db: State<Database>) -> Result
 #[tauri::command]
 pub fn app_paths(app: tauri::AppHandle) -> Result<serde_json::Value> {
     Ok(
-        serde_json::json!({"database":app.path().app_data_dir().map_err(error)?.join("openretro.sqlite"),"cache":app.path().app_cache_dir().map_err(error)?,"logs":app.path().app_log_dir().map_err(error)?}),
+        serde_json::json!({"database":app.path().app_data_dir().map_err(error)?.join("lince.sqlite"),"cache":app.path().app_cache_dir().map_err(error)?,"logs":app.path().app_log_dir().map_err(error)?}),
     )
 }
 
@@ -1231,7 +1231,7 @@ mod tests {
 
     #[test]
     fn a_game_inside_a_portable_yuzu_plays_with_that_yuzu() {
-        let root = std::env::temp_dir().join(format!("openretro-yuzu-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-yuzu-{}", uuid::Uuid::new_v4()));
         let registered = root.join("user/nand/user/Contents/registered");
         std::fs::create_dir_all(&registered).unwrap();
         for name in ["yuzu_ea.exe", "yuzu.exe", "yuzu-cmd.exe", "unins000.exe"] {
@@ -1240,14 +1240,14 @@ mod tests {
         let game = registered.join("450a70da.nca");
         std::fs::write(&game, b"").unwrap();
         assert_eq!(bundled_switch_emulator(&game), Some(root.join("yuzu.exe")));
-        let elsewhere = std::env::temp_dir().join(format!("openretro-alone-{}.nsp", uuid::Uuid::new_v4()));
+        let elsewhere = std::env::temp_dir().join(format!("lince-alone-{}.nsp", uuid::Uuid::new_v4()));
         assert_eq!(bundled_switch_emulator(&elsewhere), None);
         std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
     fn a_game_next_to_an_emu_folder_plays_with_its_ryujinx() {
-        let root = std::env::temp_dir().join(format!("openretro-ryu-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-ryu-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("emu")).unwrap();
         std::fs::create_dir_all(root.join("data/games")).unwrap();
         std::fs::write(root.join("emu/Ryujinx.exe"), b"").unwrap();
@@ -1259,7 +1259,7 @@ mod tests {
 
     #[test]
     fn removing_files_takes_the_whole_download_unless_shared() {
-        let root = std::env::temp_dir().join(format!("openretro-remove-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-remove-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&root).unwrap();
         let db = crate::database::initialize(&root.join("db.sqlite")).unwrap();
         let conn = db.0.lock().unwrap();
@@ -1305,7 +1305,7 @@ mod tests {
 
     #[test]
     fn runtime_updates_keep_player_saves() {
-        let root = std::env::temp_dir().join(format!("openretro-runtime-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-runtime-{}", uuid::Uuid::new_v4()));
         let (bundled, runtime) = (root.join("bundled"), root.join("installed"));
         std::fs::create_dir_all(bundled.join("autoconfig")).unwrap();
         std::fs::write(bundled.join("retroarch.exe"), "new").unwrap();
@@ -1332,7 +1332,7 @@ mod tests {
 
     #[test]
     fn existing_runtime_gains_new_consoles_without_stealing_defaults() {
-        let path = std::env::temp_dir().join(format!("openretro-sync-{}.sqlite", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("lince-sync-{}.sqlite", uuid::Uuid::new_v4()));
         let db = database::initialize(&path).unwrap();
         let emulator = |id: &str, supported: &[&str], defaults: &[&str]| Emulator {
             id: id.into(),

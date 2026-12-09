@@ -7,15 +7,15 @@ index 977110c..e3383df 100644
  }
  
 +#if defined(_WIN32) && !defined(HAVE_OPENGLES)
-+bool openretro_frame_wanted(void);
-+void openretro_publish_frame(const void *data, unsigned width,
++bool lince_frame_wanted(void);
++void lince_publish_frame(const void *data, unsigned width,
 +      unsigned height, size_t pitch, unsigned format);
 +
-+/* OpenRetro: cores that draw on the GPU hand the CPU no frame, so while a
++/* Lince: cores that draw on the GPU hand the CPU no frame, so while a
 + * phone watches, read the finished picture back through two pixel buffers.
 + * Each frame starts one copy and publishes the previous one, so the GPU
 + * never stalls. Buffers follow the viewport when the window is resized. */
-+static void openretro_gpu_readback(gl2_t *gl)
++static void lince_gpu_readback(gl2_t *gl)
 +{
 +   static GLuint pbo[2];
 +   static unsigned width[2], height[2];
@@ -25,7 +25,7 @@ index 977110c..e3383df 100644
 +   unsigned w        = gl->vp.width;
 +   unsigned h        = gl->vp.height;
 +
-+   if (!(gl->flags & GL2_FLAG_HW_RENDER_USE) || !openretro_frame_wanted()
++   if (!(gl->flags & GL2_FLAG_HW_RENDER_USE) || !lince_frame_wanted()
 +         || !w || !h)
 +   {
 +      ready[0] = ready[1] = false;
@@ -51,7 +51,7 @@ index 977110c..e3383df 100644
 +      glBindBuffer(GL_PIXEL_PACK_BUFFER, pbo[previous]);
 +      if ((pixels = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY)))
 +      {
-+         openretro_publish_frame(pixels, width[previous], height[previous],
++         lince_publish_frame(pixels, width[previous], height[previous],
 +               width[previous] * 4, 100);
 +         glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
 +      }
@@ -69,7 +69,7 @@ index 977110c..e3383df 100644
              gl2_pbo_async_readback(gl);
  
 +#if defined(_WIN32) && !defined(HAVE_OPENGLES)
-+   openretro_gpu_readback(gl);
++   lince_gpu_readback(gl);
 +#endif
 +
      if (gl->ctx_driver->swap_buffers)
@@ -94,13 +94,13 @@ index 7310eda..4235f0c 100644
  }
  
 +#ifdef _WIN32
-+/* OpenRetro: publish frames in shared memory named after this process, so
-+ * OpenRetro can stream them to a phone. The sequence number is odd while a
-+ * frame is written. OpenRetro stamps `wanted` with GetTickCount() while a
++/* Lince: publish frames in shared memory named after this process, so
++ * Lince can stream them to a phone. The sequence number is odd while a
++ * frame is written. Lince stamps `wanted` with GetTickCount() while a
 + * phone watches; GPU frames are read back only then. */
-+#define OPENRETRO_FRAME_MAGIC 0x3246524fu /* "ORF2" */
-+#define OPENRETRO_FRAME_BYTES (16u * 1024u * 1024u)
-+struct openretro_frame_header
++#define LINCE_FRAME_MAGIC 0x3246524fu /* "ORF2" */
++#define LINCE_FRAME_BYTES (16u * 1024u * 1024u)
++struct lince_frame_header
 +{
 +   uint32_t magic;
 +   volatile LONG sequence;
@@ -112,43 +112,43 @@ index 7310eda..4235f0c 100644
 +   uint32_t reserved;
 +};
 +
-+static struct openretro_frame_header *openretro_frames(void)
++static struct lince_frame_header *lince_frames(void)
 +{
-+   static struct openretro_frame_header *shared = NULL;
++   static struct lince_frame_header *shared = NULL;
 +   static bool unavailable                      = false;
 +   if (!shared && !unavailable)
 +   {
 +      char name[64];
 +      HANDLE mapping;
-+      snprintf(name, sizeof(name), "Local\\OpenRetroFrames-%lu",
++      snprintf(name, sizeof(name), "Local\\LinceFrames-%lu",
 +            (unsigned long)GetCurrentProcessId());
 +      mapping = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE,
-+            0, sizeof(*shared) + OPENRETRO_FRAME_BYTES, name);
++            0, sizeof(*shared) + LINCE_FRAME_BYTES, name);
 +      if (mapping)
-+         shared = (struct openretro_frame_header*)MapViewOfFile(mapping,
++         shared = (struct lince_frame_header*)MapViewOfFile(mapping,
 +               FILE_MAP_ALL_ACCESS, 0, 0, 0);
 +      if (shared)
-+         shared->magic = OPENRETRO_FRAME_MAGIC;
++         shared->magic = LINCE_FRAME_MAGIC;
 +      else
 +         unavailable = true;
 +   }
 +   return shared;
 +}
 +
-+bool openretro_frame_wanted(void)
++bool lince_frame_wanted(void)
 +{
-+   struct openretro_frame_header *shared = openretro_frames();
++   struct lince_frame_header *shared = lince_frames();
 +   return shared && (DWORD)(GetTickCount() - (DWORD)shared->wanted) < 2000;
 +}
 +
-+/* `format` is a retro_pixel_format, or OPENRETRO_FORMAT_BGRA_FLIPPED (100)
++/* `format` is a retro_pixel_format, or LINCE_FORMAT_BGRA_FLIPPED (100)
 + * for a GPU readback stored bottom row first. */
-+void openretro_publish_frame(const void *data, unsigned width,
++void lince_publish_frame(const void *data, unsigned width,
 +      unsigned height, size_t pitch, unsigned format)
 +{
-+   struct openretro_frame_header *shared = openretro_frames();
++   struct lince_frame_header *shared = lince_frames();
 +   size_t size                           = pitch * height;
-+   if (!shared || !data || size > OPENRETRO_FRAME_BYTES)
++   if (!shared || !data || size > LINCE_FRAME_BYTES)
 +      return;
 +   InterlockedIncrement(&shared->sequence);
 +   shared->width  = width;
@@ -159,11 +159,11 @@ index 7310eda..4235f0c 100644
 +   InterlockedIncrement(&shared->sequence);
 +}
 +
-+static void openretro_share_frame(const void *data, unsigned width,
++static void lince_share_frame(const void *data, unsigned width,
 +      unsigned height, size_t pitch, enum retro_pixel_format format)
 +{
 +   if (data && data != RETRO_HW_FRAME_BUFFER_VALID)
-+      openretro_publish_frame(data, width, height, pitch, (unsigned)format);
++      lince_publish_frame(data, width, height, pitch, (unsigned)format);
 +}
 +#endif
 +
@@ -175,7 +175,7 @@ index 7310eda..4235f0c 100644
        return;
  
 +#ifdef _WIN32
-+   openretro_share_frame(data, width, height, pitch, video_driver_pix_fmt);
++   lince_share_frame(data, width, height, pitch, video_driver_pix_fmt);
 +#endif
 +
     new_time                      = cpu_features_get_time_usec();

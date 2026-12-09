@@ -104,7 +104,7 @@ fn service_origins_reject_credentials_paths_and_public_http() {
             != NativeVault::for_origin("https://b.example/").0
     );
     assert_eq!(
-        NativeVault::for_origin("https://party.openretro.com.br/").0,
+        NativeVault::for_origin("https://party.lincee.site/").0,
         NativeVault::for_origin("https://openretro-party.openretro-party-server.workers.dev/").0
     );
 }

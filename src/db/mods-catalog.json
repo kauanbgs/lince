@@ -1,6 +1,6 @@
 {
-  "schema": "openretro-mods/1",
-  "name": "Catálogo OpenRetro",
+  "schema": "lince-mods/1",
+  "name": "Catálogo Lince",
   "entries": [
     {
       "id": "shadowone333.zelda1-redux.3.3.3",
@@ -104,7 +104,7 @@
       ],
       "requirements": [
         "ROM Legend of Zelda, The - A Link to the Past (USA).sfc sem cabeçalho (No-Intro)",
-        "Se o arquivo tiver cabeçalho de 512 bytes, o OpenRetro o remove na cópia",
+        "Se o arquivo tiver cabeçalho de 512 bytes, o Lince o remove na cópia",
         "Áudio MSU-1 é opcional e não está incluído"
       ],
       "game": {

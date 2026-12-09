@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="docs/readme-logo.svg" width="144" alt="OpenRetro logo" />
+<img src="docs/readme-logo.svg" width="144" alt="Lince logo" />
 
-<h1>OpenRetro</h1>
+<h1>Lince</h1>
 
 <hr />
 
-<p><b>OpenRetro is an open-source launcher for classic games. It keeps your whole retro library in one place, from NES to PlayStation 3, and lets you play it on the PC, on your phone or online with friends. It's written in React, TypeScript and Rust (Tauri).</b></p>
+<p><b>Lince is an open-source launcher for classic games. It keeps your whole retro library in one place, from NES to PlayStation 3, and lets you play it on the PC, on your phone or online with friends. It's written in React, TypeScript and Rust (Tauri).</b></p>
 
-<a href="https://github.com/kauanbgs/openretro/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/kauanbgs/openretro/check.yml?branch=main&label=build" alt="build" /></a>
-<a href="https://github.com/kauanbgs/openretro/releases/latest"><img src="https://img.shields.io/github/v/release/kauanbgs/openretro?label=version" alt="version" /></a>
-<a href="https://openretro.com.br"><img src="https://img.shields.io/badge/site-openretro.com.br-12ace2" alt="site" /></a>
+<a href="https://github.com/kauanbgs/lince/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/kauanbgs/lince/check.yml?branch=main&label=build" alt="build" /></a>
+<a href="https://github.com/kauanbgs/lince/releases/latest"><img src="https://img.shields.io/github/v/release/kauanbgs/lince?label=version" alt="version" /></a>
+<a href="https://lincee.site"><img src="https://img.shields.io/badge/site-lincee.site-12ace2" alt="site" /></a>
 
 <br /><br />
 
-<img src="docs/openretro-home.webp" width="900" alt="OpenRetro home screen" />
+<img src="docs/lince-home.webp" width="900" alt="Lince home screen" />
 
 </div>
 
@@ -34,7 +34,7 @@
 
 ## Download
 
-Get the latest version from the [Releases](https://github.com/kauanbgs/openretro/releases/latest) page.
+Get the latest version from the [Releases](https://github.com/kauanbgs/lince/releases/latest) page.
 
 ## Build from source and contributing
 

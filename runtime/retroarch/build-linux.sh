@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Linux OpenRetro Runtime: the same pinned RetroArch commit, patches
+# Builds the Linux Lince Runtime: the same pinned RetroArch commit, patches
 # and feature set as build-mingw64.sh, with Linux video, audio and input
 # drivers. The result lands in src-tauri/resources/runtime/retroarch, where the
 # Tauri bundle (AppImage, .deb) picks it up.
@@ -9,13 +9,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$SCRIPT_DIR/upstream.env"
 
-CACHE_ROOT="${OPENRETRO_RUNTIME_CACHE:-$PROJECT_ROOT/.cache/openretro-runtime-linux}"
+CACHE_ROOT="${LINCE_RUNTIME_CACHE:-$PROJECT_ROOT/.cache/lince-runtime-linux}"
 SOURCE_DIR="$CACHE_ROOT/RetroArch"
 AUTOCONFIG_DIR="$CACHE_ROOT/retroarch-joypad-autoconfig"
-OUTPUT_ROOT="${OPENRETRO_RUNTIME_OUTPUT:-$PROJECT_ROOT/src-tauri/resources/runtime/retroarch}"
-DIST_ROOT="${OPENRETRO_RUNTIME_DIST:-$PROJECT_ROOT/dist-runtime}"
+OUTPUT_ROOT="${LINCE_RUNTIME_OUTPUT:-$PROJECT_ROOT/src-tauri/resources/runtime/retroarch}"
+DIST_ROOT="${LINCE_RUNTIME_DIST:-$PROJECT_ROOT/dist-runtime}"
 SOURCE_STAGE="$CACHE_ROOT/source-package"
-INCREMENTAL="${OPENRETRO_RUNTIME_INCREMENTAL:-0}"
+INCREMENTAL="${LINCE_RUNTIME_INCREMENTAL:-0}"
 ARCH="$(uname -m)"
 
 for command in git make gcc g++ pkg-config strip patchelf ldd sha256sum tar gzip; do
@@ -53,7 +53,7 @@ PATCH_STAMP="$(cat "${PATCH_FILES[@]}" | sha256sum | cut -d' ' -f1)"
 NEEDS_PATCHES=1
 if [[ "$INCREMENTAL" == 1 && -d "$SOURCE_DIR/.git" \
    && "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$RETROARCH_COMMIT" \
-   && "$(cat "$SOURCE_DIR/.openretro-patches" 2>/dev/null)" == "$PATCH_STAMP" ]]; then
+   && "$(cat "$SOURCE_DIR/.lince-patches" 2>/dev/null)" == "$PATCH_STAMP" ]]; then
   NEEDS_PATCHES=0
 elif [[ -d "$SOURCE_DIR/.git" ]]; then
   for ((i=${#PATCH_FILES[@]}-1; i>=0; i--)); do
@@ -70,7 +70,7 @@ if [[ "$NEEDS_PATCHES" == 1 ]]; then
   for patch in "${PATCH_FILES[@]}"; do
     git -C "$SOURCE_DIR" apply --whitespace=nowarn "$patch"
   done
-  echo "$PATCH_STAMP" > "$SOURCE_DIR/.openretro-patches"
+  echo "$PATCH_STAMP" > "$SOURCE_DIR/.lince-patches"
 fi
 
 gcc -std=c99 -I"$SOURCE_DIR/input" -I"$SOURCE_DIR/libretro-common/include" \
@@ -100,16 +100,16 @@ pushd "$SOURCE_DIR" >/dev/null
 if [[ "$INCREMENTAL" != 1 ]]; then
   make clean >/dev/null 2>&1 || true
 fi
-if [[ "$INCREMENTAL" != 1 || ! -f config.mk || "$(cat .openretro-configure 2>/dev/null)" != "$CONFIGURE_STAMP" ]]; then
-  rm -f config.mk config.log .openretro-configure
+if [[ "$INCREMENTAL" != 1 || ! -f config.mk || "$(cat .lince-configure 2>/dev/null)" != "$CONFIGURE_STAMP" ]]; then
+  rm -f config.mk config.log .lince-configure
   env "${COMPILERS[@]}" \
   CFLAGS="-O2 -DNDEBUG -ffunction-sections -fdata-sections" \
   CXXFLAGS="-O2 -DNDEBUG -ffunction-sections -fdata-sections" \
   LDFLAGS="-Wl,--gc-sections -Wl,-rpath,\$ORIGIN/lib" \
     ./configure "${CONFIGURE_FLAGS[@]}"
-  echo "$CONFIGURE_STAMP" > .openretro-configure
+  echo "$CONFIGURE_STAMP" > .lince-configure
 fi
-# OpenRetro's in-game menu talks to the runtime over stdin.
+# Lince's in-game menu talks to the runtime over stdin.
 grep -q '^HAVE_STDIN_CMD = 1$' config.mk || {
   echo "The runtime must be built with stdin commands enabled." >&2
   exit 1
@@ -133,7 +133,7 @@ cp "$SCRIPT_DIR/retroarch.cfg" "$OUTPUT_ROOT/retroarch.cfg"
 # Windows builds are portable: saves and states default to folders beside the
 # executable. Linux RetroArch would use ~/.config/retroarch, shared with a
 # RetroArch the player installed, so point them at the runtime's folder (":"
-# is RetroArch's application directory). OpenRetro passes this file with
+# is RetroArch's application directory). Lince passes this file with
 # --config.
 cat >> "$OUTPUT_ROOT/retroarch.cfg" <<'EOF_CFG'
 savefile_directory = ":/saves"
@@ -146,7 +146,7 @@ if [[ -f "$AUTOCONFIG_DIR/COPYING" ]]; then
 fi
 
 cat > "$OUTPUT_ROOT/DEPENDENCIES.txt" <<'EOF'
-OpenRetro Runtime dynamic dependencies (Linux)
+Lince Runtime dynamic dependencies (Linux)
 
 The C library, graphics drivers (libGL, libEGL, libdrm, libgbm), display
 servers (X11, Wayland), sound servers (PipeWire, PulseAudio, ALSA) and udev
@@ -176,7 +176,7 @@ fi
 patchelf --set-rpath '$ORIGIN/lib' "$OUTPUT_ROOT/retroarch"
 
 # The packaged binary must start from its own folder, with the copied SDL2,
-# and keep the command interface OpenRetro drives.
+# and keep the command interface Lince drives.
 features="$("$OUTPUT_ROOT/retroarch" --features 2>&1)"
 for feature in "Command interface support: yes" "SDL2 input/audio/video drivers: yes" \
   "Video driver: yes" "PulseAudio" "zip extraction support: yes"; do
@@ -187,13 +187,13 @@ for feature in "Command interface support: yes" "SDL2 input/audio/video drivers:
 done
 
 binary_sha="$(sha256sum "$OUTPUT_ROOT/retroarch" | awk '{print $1}')"
-# A changed base config must reach installed runtimes too: OpenRetro copies
+# A changed base config must reach installed runtimes too: Lince copies
 # the runtime again whenever this manifest differs.
 config_sha="$(sha256sum "$OUTPUT_ROOT/retroarch.cfg" | awk '{print $1}')"
 cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 {
-  "kind": "openretro-minimal",
-  "runtimeRevision": $OPENRETRO_RUNTIME_REVISION,
+  "kind": "lince-minimal",
+  "runtimeRevision": $LINCE_RUNTIME_REVISION,
   "retroarchVersion": "$RETROARCH_VERSION",
   "retroarchCommit": "$RETROARCH_COMMIT",
   "autoconfigCommit": "$AUTOCONFIG_COMMIT",
@@ -206,16 +206,16 @@ cat > "$OUTPUT_ROOT/runtime-manifest.json" <<EOF
 EOF
 
 cat > "$OUTPUT_ROOT/SOURCE.md" <<EOF
-# OpenRetro Runtime source
+# Lince Runtime source
 
 This package contains a minimal build of RetroArch $RETROARCH_VERSION under
 GPL-3.0-or-later. The exact corresponding source is commit
 $RETROARCH_COMMIT from $RETROARCH_REPOSITORY.
 
 The build recipe, pinned dependencies and configuration are distributed in the
-runtime/retroarch directory of OpenRetro. The feature set is selected by
+runtime/retroarch directory of Lince. The feature set is selected by
 configure-flags.txt and configure-flags-linux.txt; the patches in
-openretro-build/patches are applied to the upstream source before compiling.
+lince-build/patches are applied to the upstream source before compiling.
 
 The controller profiles come from commit $AUTOCONFIG_COMMIT of
 $AUTOCONFIG_REPOSITORY. Emulator cores are not part of this package.
@@ -224,19 +224,19 @@ See DEPENDENCIES.txt for the copied SDL2 library and its notice.
 EOF
 
 rm -rf "$SOURCE_STAGE"
-mkdir -p "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build"
+mkdir -p "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build"
 git -C "$SOURCE_DIR" archive --format=tar --prefix="RetroArch-$RETROARCH_VERSION/" \
   -o "$SOURCE_STAGE/source.tar" "$RETROARCH_COMMIT"
 cp "$SCRIPT_DIR"/{build-linux.sh,build-mingw64.sh,configure-flags.txt,configure-flags-linux.txt,retroarch.cfg,upstream.env} \
-  "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build/"
-cp -R "$SCRIPT_DIR/tests" "$SCRIPT_DIR/patches" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/openretro-build/"
-tar -rf "$SOURCE_STAGE/source.tar" -C "$SOURCE_STAGE" "RetroArch-$RETROARCH_VERSION/openretro-build"
+  "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build/"
+cp -R "$SCRIPT_DIR/tests" "$SCRIPT_DIR/patches" "$SOURCE_STAGE/RetroArch-$RETROARCH_VERSION/lince-build/"
+tar -rf "$SOURCE_STAGE/source.tar" -C "$SOURCE_STAGE" "RetroArch-$RETROARCH_VERSION/lince-build"
 gzip -9 -c "$SOURCE_STAGE/source.tar" \
-  > "$DIST_ROOT/openretro-runtime-source-linux-$RETROARCH_VERSION-r$OPENRETRO_RUNTIME_REVISION.tar.gz"
+  > "$DIST_ROOT/lince-runtime-source-linux-$RETROARCH_VERSION-r$LINCE_RUNTIME_REVISION.tar.gz"
 
-tar -C "$OUTPUT_ROOT" -czf "$DIST_ROOT/openretro-runtime-linux-$ARCH.tar.gz" .
+tar -C "$OUTPUT_ROOT" -czf "$DIST_ROOT/lince-runtime-linux-$ARCH.tar.gz" .
 
 size_bytes="$(du -sb "$OUTPUT_ROOT" | awk '{print $1}')"
-echo "OpenRetro Runtime ready: $OUTPUT_ROOT ($((size_bytes / 1024 / 1024)) MB)"
-echo "Binary package: $DIST_ROOT/openretro-runtime-linux-$ARCH.tar.gz"
-echo "Source package: $DIST_ROOT/openretro-runtime-source-linux-$RETROARCH_VERSION-r$OPENRETRO_RUNTIME_REVISION.tar.gz"
+echo "Lince Runtime ready: $OUTPUT_ROOT ($((size_bytes / 1024 / 1024)) MB)"
+echo "Binary package: $DIST_ROOT/lince-runtime-linux-$ARCH.tar.gz"
+echo "Source package: $DIST_ROOT/lince-runtime-source-linux-$RETROARCH_VERSION-r$LINCE_RUNTIME_REVISION.tar.gz"

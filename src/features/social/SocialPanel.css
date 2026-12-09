@@ -339,8 +339,8 @@
   min-width: 22px;
   padding: 2px 7px;
   border-radius: calc(999px * var(--rs));
-  background: #2f8cff;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accentText);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -470,8 +470,8 @@
   min-width: 18px;
   padding: 1px 5px;
   border-radius: calc(999px * var(--rs));
-  background: #2f8cff;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accentText);
   font-size: 11px;
   font-weight: 700;
   text-align: center;

@@ -56,7 +56,7 @@ interface PlayState {
   playtime?: number;
 }
 
-const STATE_KEY = "openretro-web-play-state-v1";
+const STATE_KEY = "lince-web-play-state-v1";
 const LIST_URL =
   import.meta.env.VITE_PLAY_CATALOG_URL ||
   `${import.meta.env.BASE_URL}play/games.json`;
@@ -160,7 +160,7 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       genre: g.genre ?? "",
       genres: g.genre ? g.genre.split(", ") : undefined,
       artwork: "neutral",
-      color: "#12ace2",
+      color: "#f0b44c",
       coverUrl: cover,
       backgroundUrl: screenshots[0] ?? cover,
       screenshots,
@@ -187,7 +187,7 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       description: "",
       genre: "",
       artwork: "neutral",
-      color: "#12ace2",
+      color: "#f0b44c",
       coverUrl: rom.coverUrls[0],
     };
     return entry(game, state[id] ?? {}, rom.addedAt, true);

@@ -1,12 +1,12 @@
 [package]
-name = "openretro"
+name = "lince"
 version = "1.5.1"
 description = "An open home for your classic games"
-authors = ["OpenRetro contributors"]
+authors = ["Lince contributors"]
 edition = "2021"
 
 [lib]
-name = "openretro_lib"
+name = "lince_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -51,7 +51,7 @@ sevenz-rust2 = { version = "0.24.1", default-features = false, features = ["util
 sevenz-rust2 = { version = "0.24.1", default-features = false, features = ["util", "compress"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-# The runtime's game window lives inside OpenRetro's X11 window; a separate
+# The runtime's game window lives inside Lince's X11 window; a separate
 # connection keeps X errors (a window already gone) out of GTK's handler.
 x11rb = { version = "0.13", features = ["shape"] }
 raw-window-handle = "0.6"
@@ -89,7 +89,7 @@ debug = false
 
 # Our capture code and image's generic pixel conversions must keep up with
 # 720p frames even during development. Retain debug checks and backtraces.
-[profile.dev.package.openretro]
+[profile.dev.package.lince]
 opt-level = 3
 
 # Phone play encodes every frame as JPEG; keep that fast in debug builds too.
@@ -121,6 +121,6 @@ opt-level = 3
 opt-level = 3
 
 # Keep worker-thread AppHandle clones from touching Tao's non-atomic Rc counts.
-# See vendor/tauri-runtime-wry/OPENRETRO-PATCH.md.
+# See vendor/tauri-runtime-wry/LINCE-PATCH.md.
 [patch.crates-io]
 tauri-runtime-wry = { path = "vendor/tauri-runtime-wry" }

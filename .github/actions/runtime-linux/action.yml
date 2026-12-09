@@ -1,4 +1,4 @@
-name: Prepare OpenRetro Runtime (Linux)
+name: Prepare Lince Runtime (Linux)
 description: Reuse an exactly matching Linux runtime and its source archive, or build them cleanly.
 outputs:
   cache-hit:
@@ -25,7 +25,7 @@ runs:
           libgl-dev libegl-dev libx11-dev libx11-xcb-dev libxext-dev libxrandr-dev \
           libxinerama-dev libxxf86vm-dev libxi-dev libxss-dev libxkbcommon-dev \
           libwayland-dev wayland-protocols
-    - name: Build minimal OpenRetro Runtime on cache miss
+    - name: Build minimal Lince Runtime on cache miss
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: bash ./runtime/retroarch/build-linux.sh

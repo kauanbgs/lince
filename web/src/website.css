@@ -1,19 +1,19 @@
-/* Palette from the logo: its deep indigo outline and its cyan fill. */
+/* True black, the lynx's bone white, and the amber of its eyes. */
 :root {
-  --paper: #0c0d22;
-  --surface: #15173a;
-  --ink: #f4f1eb;
-  --slate: #a2abc0;
-  --line: rgba(196, 204, 255, 0.12);
-  --link: #4cc3ef;
-  --cyan: #12ace2;
-  --indigo: #2e2866;
-  --violet: #5b4fd6;
-  --night: #121434;
+  --paper: #000000;
+  --surface: #111111;
+  --ink: #f2efe9;
+  --slate: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.1);
+  --link: #f0b44c;
+  --cyan: #f0b44c;
+  --indigo: #262626;
+  --violet: #6b6b6b;
+  --night: #0a0a0a;
   --night-raised: #1c1c1c;
   --night-line: rgba(255, 255, 255, 0.12);
-  --night-text: #e9eaee;
-  --night-muted: #a4a7b0;
+  --night-text: #ededed;
+  --night-muted: #a3a3a3;
   --p2: #ef5b6c;
   --p3: #2fbf84;
   color-scheme: dark;
@@ -101,7 +101,7 @@ h2 {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(12, 13, 34, 0.45);
+  background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid transparent;
 }
@@ -261,7 +261,7 @@ h2 {
   top: 30%;
   width: 80%;
   height: 55%;
-  background: radial-gradient(closest-side, rgba(46, 40, 102, 0.95), transparent);
+  background: radial-gradient(closest-side, rgba(38, 38, 38, 0.95), transparent);
   animation: aurora-glow 26s ease-in-out infinite alternate;
 }
 .aurora-cyan {
@@ -269,7 +269,7 @@ h2 {
   top: -22%;
   width: 68%;
   height: 62%;
-  background: radial-gradient(closest-side, rgba(18, 172, 226, 0.62), transparent);
+  background: radial-gradient(closest-side, rgba(240, 180, 76, 0.16), transparent);
   animation: aurora-cyan 21s ease-in-out infinite alternate;
 }
 .aurora-violet {
@@ -277,7 +277,7 @@ h2 {
   top: -14%;
   width: 72%;
   height: 66%;
-  background: radial-gradient(closest-side, rgba(91, 79, 214, 0.75), transparent);
+  background: radial-gradient(closest-side, rgba(120, 120, 120, 0.35), transparent);
   animation: aurora-violet 27s ease-in-out infinite alternate;
 }
 /* The ribbons give the curtain shape: long, thin, tilted bands. */
@@ -288,8 +288,8 @@ h2 {
   height: 26%;
   background: radial-gradient(
     closest-side,
-    rgba(76, 220, 240, 0.7),
-    rgba(18, 172, 226, 0.3) 55%,
+    rgba(255, 255, 255, 0.22),
+    rgba(242, 239, 233, 0.08) 55%,
     transparent
   );
   filter: blur(18px);
@@ -303,8 +303,8 @@ h2 {
   height: 18%;
   background: radial-gradient(
     closest-side,
-    rgba(150, 134, 255, 0.62),
-    rgba(91, 79, 214, 0.26) 60%,
+    rgba(200, 200, 200, 0.18),
+    rgba(120, 120, 120, 0.1) 60%,
     transparent
   );
   animation: aurora-ribbon-2 23s ease-in-out infinite alternate;
@@ -318,8 +318,8 @@ h2 {
   width: min(1500px, 130%);
   height: 70%;
   background:
-    radial-gradient(closest-side at 30% 55%, rgba(18, 172, 226, 0.45), transparent),
-    radial-gradient(closest-side at 70% 45%, rgba(91, 79, 214, 0.55), transparent);
+    radial-gradient(closest-side at 30% 55%, rgba(240, 180, 76, 0.12), transparent),
+    radial-gradient(closest-side at 70% 45%, rgba(140, 140, 140, 0.18), transparent);
   pointer-events: none;
   transform: translateX(-50%);
   animation: aurora-low 24s ease-in-out infinite alternate;
@@ -383,12 +383,12 @@ h2 {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
   height: 640px;
-  border: 1px solid rgba(160, 200, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px 14px 0 0;
   background: #121212;
   box-shadow:
     0 0 0 6px rgba(255, 255, 255, 0.03),
-    0 -20px 90px -30px rgba(18, 172, 226, 0.55),
+    0 -20px 90px -30px rgba(240, 180, 76, 0.16),
     0 30px 80px -20px rgba(0, 0, 0, 0.8);
   color: var(--night-muted);
   font-size: 12.5px;
@@ -422,7 +422,7 @@ h2 {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #4b4fb8;
+  background: #3a3a3a;
 }
 .appwin-profile span {
   display: grid;
@@ -803,7 +803,7 @@ h2 {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #5aa9ff;
+  background: #f0b44c;
 }
 .party-players .p2 {
   background: var(--p2);

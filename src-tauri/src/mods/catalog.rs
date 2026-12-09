@@ -1,4 +1,4 @@
-//! The catalog of translations and ROM hacks. OpenRetro ships its own list
+//! The catalog of translations and ROM hacks. Lince ships its own list
 //! (`src/db/mods-catalog.json`) and accepts more lists from HTTPS URLs in the
 //! same format. An entry describes a patch, never a game: where the author
 //! publishes it, what it needs, and how to recognize the exact original file.
@@ -6,7 +6,9 @@ use super::formats::Format;
 use crate::database::{error, Result};
 use serde::{Deserialize, Serialize};
 
-pub const SCHEMA: &str = "openretro-mods/1";
+pub const SCHEMA: &str = "lince-mods/1";
+/// Catalogs written before OpenRetro became Lince; the format is the same.
+const LEGACY_SCHEMA: &str = "openretro-mods/1";
 pub const MAX_CATALOG_BYTES: usize = 4 * 1024 * 1024;
 const MAX_ENTRIES: usize = 5000;
 
@@ -237,9 +239,9 @@ pub fn parse(text: &str) -> Result<Catalog> {
     }
     let mut catalog: Catalog = serde_json::from_str(text.trim_start_matches('\u{feff}'))
         .map_err(|e| format!("Catálogo de mods inválido: {e}"))?;
-    if catalog.schema != SCHEMA {
+    if catalog.schema != SCHEMA && catalog.schema != LEGACY_SCHEMA {
         return Err(format!(
-            "Este catálogo usa o formato \"{}\"; o OpenRetro lê \"{SCHEMA}\".",
+            "Este catálogo usa o formato \"{}\"; o Lince lê \"{SCHEMA}\".",
             catalog.schema
         ));
     }
@@ -370,7 +372,7 @@ pub struct Listing {
 pub fn fetch(url: &str) -> Result<Catalog> {
     let url = crate::downloads::sources::direct_url(url)?;
     let client = reqwest::blocking::Client::builder()
-        .user_agent(concat!("OpenRetro/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Lince/", env!("CARGO_PKG_VERSION")))
         .timeout(std::time::Duration::from_secs(45))
         .build()
         .map_err(error)?;

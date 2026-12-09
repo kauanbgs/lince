@@ -18,7 +18,7 @@ export function hasRuntimeMenu(
   return (
     emulator?.id === "openretro-retroarch" ||
     emulator?.name.toLowerCase() === "retroarch" ||
-    emulator?.name.toLowerCase() === "openretro runtime"
+    emulator?.name.toLowerCase() === "lince runtime"
   );
 }
 
@@ -42,7 +42,7 @@ export function InGameMenuHelp({
         <h2>{t("Menu durante o jogo")}</h2>
         <p>
           {t("Aperte")} <strong>{t("PS")}</strong>{" "}
-          {t("para pausar e abrir o menu do OpenRetro. Alternativas:")}{" "}
+          {t("para pausar e abrir o menu do Lince. Alternativas:")}{" "}
           <strong>{t("Share + Options")}</strong> {t("(Select + Start) ou")}{" "}
           <strong>F1</strong>.
         </p>

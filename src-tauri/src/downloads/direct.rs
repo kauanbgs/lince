@@ -22,7 +22,7 @@ pub fn client() -> Result<Client> {
 pub fn client_with_headers(headers: header::HeaderMap) -> Result<Client> {
     Client::builder()
         .default_headers(headers)
-        .user_agent(concat!("OpenRetro/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Lince/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(30))
         .pool_max_idle_per_host(CONNECTIONS)

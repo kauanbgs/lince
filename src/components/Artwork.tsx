@@ -181,7 +181,7 @@ export function Artwork({
       </svg>
       {title && (
         <div className="cover-lettering">
-          <span>OPENRETRO ORIGINALS</span>
+          <span>LINCE ORIGINALS</span>
           <strong>
             {kind === "astral" ? (
               <>

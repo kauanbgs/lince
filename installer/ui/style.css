@@ -6,10 +6,10 @@
 }
 
 :root {
-  --text: #f4f8fb;
-  --muted: #b3c4d1;
-  --body: #86a0b3;
-  --blue: #12ace2;
+  --text: #f2efe9;
+  --muted: #b5b5b5;
+  --body: #8f8f8f;
+  --amber: #f0b44c;
   --line: rgba(255, 255, 255, 0.16);
 }
 
@@ -37,12 +37,12 @@ body {
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: #040a12;
+  background: #000;
   display: grid;
   grid-template-columns: 1fr 280px;
 }
 
-/* Slow blue aurora. Blobs overlap with "screen" so the colours add up like light. */
+/* Slow moonlight with a warm amber glint. Blobs overlap with "screen" so they add up like light. */
 .aurora {
   position: absolute;
   inset: 0;
@@ -63,7 +63,7 @@ body {
   height: 420px;
   left: -140px;
   top: -150px;
-  background: #0d6fa8;
+  background: #3a3a3a;
   opacity: 0.7;
   animation: move-1 16s ease-in-out infinite;
 }
@@ -73,8 +73,8 @@ body {
   height: 420px;
   right: -120px;
   top: -40px;
-  background: #12ace2;
-  opacity: 0.6;
+  background: #f0b44c;
+  opacity: 0.18;
   animation: move-2 21s ease-in-out infinite;
 }
 
@@ -83,7 +83,7 @@ body {
   height: 400px;
   left: 60px;
   bottom: -230px;
-  background: #2f46c9;
+  background: #262626;
   opacity: 0.6;
   animation: move-3 24s ease-in-out infinite;
 }
@@ -93,8 +93,8 @@ body {
   height: 340px;
   right: -40px;
   bottom: -190px;
-  background: #1590b0;
-  opacity: 0.55;
+  background: #4d4d4d;
+  opacity: 0.45;
   animation: move-4 18s ease-in-out infinite;
 }
 
@@ -171,7 +171,7 @@ header {
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--blue);
+  color: var(--amber);
 }
 
 .eyebrow span {
@@ -235,9 +235,9 @@ h1 {
 .actions .game {
   border: 0;
   border-radius: 6px;
-  background: var(--blue);
-  color: #04202c;
-  box-shadow: 0 4px 0 #0a6f95;
+  background: var(--amber);
+  color: #000;
+  box-shadow: 0 4px 0 #8f5f14;
   transition:
     transform 0.08s ease,
     box-shadow 0.08s ease,
@@ -245,12 +245,12 @@ h1 {
 }
 
 .actions .game:hover {
-  background: #3dc2f0;
+  background: #f6c66e;
 }
 
 .actions .game:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #0a6f95;
+  box-shadow: 0 1px 0 #8f5f14;
 }
 
 .actions .ghost {
@@ -278,7 +278,7 @@ h1 {
 #barFill {
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #2f46c9, #12ace2 70%, #8be6ff);
+  background: linear-gradient(90deg, #8f5f14, #f0b44c 70%, #ffd98f);
   transition: width 0.12s linear;
 }
 
@@ -321,7 +321,7 @@ h1 {
   width: 250px;
   height: 250px;
   border-radius: 50%;
-  background: radial-gradient(circle, #12ace288 0%, #2f46c944 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(240, 180, 76, 0.28) 0%, rgba(240, 180, 76, 0.08) 45%, transparent 70%);
   animation: pulse 5s ease-in-out infinite;
 }
 
@@ -337,7 +337,7 @@ h1 {
   width: 176px;
   height: 176px;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 24px #12ace2cc);
+  filter: drop-shadow(0 0 24px rgba(242, 239, 233, 0.35));
   animation: float 6s ease-in-out infinite;
 }
 
@@ -351,8 +351,8 @@ h1 {
   position: absolute;
   width: 8px;
   height: 8px;
-  background: #8be6ff;
-  box-shadow: 0 0 10px #12ace2;
+  background: #f0b44c;
+  box-shadow: 0 0 10px rgba(240, 180, 76, 0.8);
   animation: twinkle 3.2s ease-in-out infinite;
 }
 

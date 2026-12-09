@@ -1,8 +1,8 @@
 //! PlayStation 3 games run on RPCS3. Nobody installs it by hand: the first PS3
-//! game downloads a tested build into OpenRetro's data folder, along with
+//! game downloads a tested build into Lince's data folder, along with
 //! Sony's system software and Redump's disc keys, and every game then starts
 //! it from the command line without its own interface, its game window shown
-//! inside OpenRetro's like the runtime's. Before a game starts, its official
+//! inside Lince's like the runtime's. Before a game starts, its official
 //! updates are installed and RPCS3's recommended settings for it are on disk.
 use crate::database::{error, Result};
 use quick_xml::{events::Event, Reader};
@@ -22,7 +22,7 @@ const BUILD: &str = "0.0.43-20375-0dec46b1";
 const BUILD_URL: &str = "https://github.com/RPCS3/rpcs3-binaries-win/releases/download/build-0dec46b12e856756ba04271207a99a1de2208720/rpcs3-v0.0.43-20375-0dec46b1_win64_msvc.7z";
 #[cfg(windows)]
 const BUILD_SHA256: &str = "9cb45e282a968e17e490d92b649e556cab7ae89a9feb648ab7e134aac173f5eb";
-/// The same build as an AppImage. OpenRetro extracts it once, so playing
+/// The same build as an AppImage. Lince extracts it once, so playing
 /// needs no FUSE.
 #[cfg(not(windows))]
 const BUILD_URL: &str = "https://github.com/RPCS3/rpcs3-binaries-linux/releases/download/build-0dec46b12e856756ba04271207a99a1de2208720/rpcs3-v0.0.43-20375-0dec46b1_linux64.AppImage";
@@ -34,7 +34,7 @@ const FIRMWARE_LIST: &str =
 const FIRMWARE_HOST: &str = "http://dus01.ps3.update.playstation.net/";
 /// Redump's keys for the encrypted disc images its PS3 dumps are.
 const DISC_KEYS: &str = "http://redump.org/dkeys/ps3/";
-const INPUT_CONFIG: &str = "OpenRetro";
+const INPUT_CONFIG: &str = "Lince";
 /// Sony's update list for each title. The server presents a certificate from
 /// Sony's own authority, which RPCS3's updater also accepts unverified; the
 /// packages it names must come from Sony's package server.
@@ -99,7 +99,7 @@ fn client() -> Result<reqwest::blocking::Client> {
     reqwest::blocking::Client::builder()
         .connect_timeout(Duration::from_secs(20))
         .timeout(Duration::from_secs(30 * 60))
-        .user_agent("OpenRetro (+https://github.com/kauanbgs/openretro)")
+        .user_agent("Lince (+https://github.com/kauanbgs/lince)")
         .build()
         .map_err(error)
 }
@@ -165,7 +165,7 @@ pub fn prepare(app: &tauri::AppHandle) -> Result<PathBuf> {
     let directory = directory(app)?;
     std::fs::create_dir_all(&directory).map_err(error)?;
     recover_instance_lock(&directory)?;
-    let marker = directory.join("openretro-build.txt");
+    let marker = directory.join("lince-build.txt");
     if std::fs::read_to_string(&marker).ok().as_deref() != Some(BUILD)
         || !executable(&directory).is_file()
     {
@@ -207,7 +207,7 @@ fn install_build(archive: &Path, directory: &Path) -> std::result::Result<(), St
 }
 
 /// Linux has no lock to recover: RPCS3 only refuses to start twice. Refuse
-/// before downloads and installs when OpenRetro's RPCS3 still runs.
+/// before downloads and installs when Lince's RPCS3 still runs.
 #[cfg(not(windows))]
 fn recover_instance_lock(directory: &Path) -> Result<()> {
     let app = directory.join("app");
@@ -252,7 +252,7 @@ fn recent(path: &Path, age: Duration) -> bool {
 }
 
 /// RPCS3 applies the database's settings for a game that has none of its own.
-/// Without its interface it reads only the copy on disk, so OpenRetro keeps
+/// Without its interface it reads only the copy on disk, so Lince keeps
 /// that copy current.
 fn refresh_config_database(directory: &Path) -> Result<()> {
     let target = directory.join("GuiConfigs/config_database.dat");
@@ -394,7 +394,7 @@ pub fn install_updates(app: &tauri::AppHandle, game: &Path) -> Result<()> {
     };
     let directory = directory(app)?;
     let checked = directory
-        .join("openretro-updates")
+        .join("lince-updates")
         .join(format!("{serial}.checked"));
     if recent(&checked, UPDATE_CHECK_AGE) {
         return Ok(());
@@ -688,7 +688,7 @@ pub fn phones_take_first(controllers: &[(i32, String)], phones: bool) -> bool {
 /// RPCS3 fills in each handler's default buttons; Cross is explicit so the
 /// first native confirmation dialog has a known binding. With remote players
 /// (a Party or phone play), only the first controller plays on the PC:
-/// players 2 to 4 are XInput pads 2 to 4 of OpenRetro's shim
+/// players 2 to 4 are XInput pads 2 to 4 of Lince's shim
 /// (`remote_play::xinput`). With phones and no controller, player 1 is an
 /// XInput pad too, which a phone takes over; a PC controller that is not
 /// XInput keeps J1 and phones play from J2.
@@ -732,7 +732,7 @@ pub fn input_config(controllers: &[(i32, String)], remote: bool, phones: bool) -
     config
 }
 
-/// The guest's pad for `player`. Windows: OpenRetro's XInput shim pad of the
+/// The guest's pad for `player`. Windows: Lince's XInput shim pad of the
 /// same number. Linux: the `index`-th uinput pad (`remote_play::xinput`),
 /// which SDL names like a wired Xbox 360 controller, after the PC's own ones.
 fn remote_pad(player: usize, index: usize, controllers: &[(i32, String)]) -> String {
@@ -821,7 +821,7 @@ fn set_ini(text: &str, section: &str, key: &str, value: &str) -> String {
     lines.join("\n") + "\n"
 }
 
-/// RPCS3 loads xinput1_3.dll from its own folder first. OpenRetro's copy is
+/// RPCS3 loads xinput1_3.dll from its own folder first. Lince's copy is
 /// there only with remote players; other games use Windows' XInput untouched.
 #[cfg(windows)]
 fn install_party_pads(directory: &Path, remote: bool) -> Result<()> {
@@ -840,8 +840,8 @@ fn install_party_pads(directory: &Path, remote: bool) -> Result<()> {
     Ok(())
 }
 
-/// Arguments that boot `game` with OpenRetro's controller setup and none of
-/// RPCS3's own dialogs, which would open outside OpenRetro.
+/// Arguments that boot `game` with Lince's controller setup and none of
+/// RPCS3's own dialogs, which would open outside Lince.
 pub fn launch_args(
     directory: &Path,
     sdl_library: Option<&Path>,
@@ -926,7 +926,7 @@ mod tests {
         assert_eq!(sfo_string(&sfo, "TITLE_ID").as_deref(), Some("BLUS30464"));
         assert_eq!(sfo_string(&sfo, "CATEGORY"), None);
 
-        let game = std::env::temp_dir().join(format!("openretro-ps3-{}", uuid::Uuid::new_v4()));
+        let game = std::env::temp_dir().join(format!("lince-ps3-{}", uuid::Uuid::new_v4()));
         let usrdir = game.join("PS3_GAME/USRDIR");
         std::fs::create_dir_all(&usrdir).unwrap();
         std::fs::write(game.join("PS3_GAME/PARAM.SFO"), &sfo).unwrap();
@@ -972,7 +972,7 @@ mod tests {
 
     #[test]
     fn truncated_isos_are_refused() {
-        let iso = std::env::temp_dir().join(format!("openretro-{}.iso", uuid::Uuid::new_v4()));
+        let iso = std::env::temp_dir().join(format!("lince-{}.iso", uuid::Uuid::new_v4()));
         let mut image = vec![0u8; 20 * 2048];
         image[0x8050..0x8054].copy_from_slice(&20u32.to_le_bytes());
         std::fs::write(&iso, &image).unwrap();
@@ -1099,7 +1099,7 @@ mod tests {
     fn instance_recovery_never_removes_a_live_lock() {
         use std::os::windows::fs::OpenOptionsExt;
         let directory =
-            std::env::temp_dir().join(format!("openretro-lock-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("lince-lock-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&directory).unwrap();
         let path = directory.join("RPCS3.buf");
         recover_instance_lock(&directory).unwrap();

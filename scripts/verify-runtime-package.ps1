@@ -17,15 +17,15 @@ function Get-StreamSha256($stream) {
   finally { $sha.Dispose() }
 }
 function Test-Manifest($manifest) {
-  if ($manifest.kind -ne 'openretro-minimal' -or
+  if ($manifest.kind -ne 'lince-minimal' -or
       $manifest.target -ne 'windows-x86_64' -or
       $manifest.menuIncluded -ne $false -or $manifest.coresIncluded -ne $false -or
       $manifest.retroarchVersion -ne $settings.RETROARCH_VERSION -or
       $manifest.retroarchCommit -ne $settings.RETROARCH_COMMIT -or
       $manifest.autoconfigCommit -ne $settings.AUTOCONFIG_COMMIT -or
-      [string]$manifest.runtimeRevision -ne $settings.OPENRETRO_RUNTIME_REVISION -or
+      [string]$manifest.runtimeRevision -ne $settings.LINCE_RUNTIME_REVISION -or
       $manifest.retroarchSha256 -notmatch '^[0-9a-f]{64}$') {
-    throw 'The runtime manifest does not match the pinned OpenRetro recipe.'
+    throw 'The runtime manifest does not match the pinned Lince recipe.'
   }
 }
 $requiredFiles = @('runtime-manifest.json', 'retroarch.exe', 'SDL2.dll', 'retroarch.cfg', 'SOURCE.md', 'DEPENDENCIES.txt', 'licenses/RetroArch-GPL-3.0.txt')
@@ -46,7 +46,7 @@ try { $binaryHash = Get-StreamSha256 $stream } finally { $stream.Dispose() }
 if ($binaryHash -ne $manifest.retroarchSha256) { throw 'The runtime executable failed its SHA-256 check.' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $DistDirectory 'openretro-runtime-windows-x86_64.zip'))
+$zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $DistDirectory 'lince-runtime-windows-x86_64.zip'))
 try {
   $archivedFiles = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
   foreach ($file in $requiredFiles) {
@@ -67,12 +67,12 @@ try {
 } finally { $zip.Dispose() }
 
 $version = $settings.RETROARCH_VERSION
-$revision = $settings.OPENRETRO_RUNTIME_REVISION
-$source = Join-Path $DistDirectory "openretro-runtime-source-$version-r$revision.tar.gz"
+$revision = $settings.LINCE_RUNTIME_REVISION
+$source = Join-Path $DistDirectory "lince-runtime-source-$version-r$revision.tar.gz"
 if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw 'The corresponding runtime source archive is missing.' }
-$entries = @("RetroArch-$version/COPYING", "RetroArch-$version/openretro-build/upstream.env", "RetroArch-$version/openretro-build/configure-flags.txt")
+$entries = @("RetroArch-$version/COPYING", "RetroArch-$version/lince-build/upstream.env", "RetroArch-$version/lince-build/configure-flags.txt")
 $listing = & tar -tzf $source @entries
 if ($LASTEXITCODE -ne 0 -or @($listing).Count -ne $entries.Count) {
   throw 'The corresponding source archive is invalid or is missing its license/build recipe.'
 }
-Write-Host "OpenRetro Runtime verified: pinned revision $revision, binary SHA-256, ZIP, license and corresponding source."
+Write-Host "Lince Runtime verified: pinned revision $revision, binary SHA-256, ZIP, license and corresponding source."

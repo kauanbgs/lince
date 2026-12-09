@@ -114,7 +114,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
-    // The web build (openretro.com.br) signs in with a session cookie, so
+    // The web build (lincee.site) signs in with a session cookie, so
     // only its origin may send credentials (social/web-session.mjs).
     const web = Boolean(webOrigin(request));
     const allowed =
@@ -314,7 +314,7 @@ export default {
       if (url.pathname === "/health")
         return reply({
           ok: true,
-          service: "openretro-party",
+          service: "lince-party",
           platform: "cloudflare",
         });
       if (request.method !== "GET" && request.method !== "HEAD")
@@ -950,7 +950,7 @@ export class PartyRoom extends DurableObject {
               send(ws, {
                 type: "error",
                 message:
-                  "Para entrar, use o botão Entrar na lista de amigos do OpenRetro.",
+                  "Para entrar, use o botão Entrar na lista de amigos do Lince.",
               });
               ws.close(1008, "Account required");
               return;

@@ -1,4 +1,4 @@
-# OpenRetro v0.9.0
+# Lince v0.9.0
 
 - A busca agora sugere jogos enquanto você digita: até oito títulos do catálogo com capa, console e ano. Use as setas e Enter para abrir um jogo direto, ou "Ver todos os resultados" para ir ao Catálogo.
 - A busca do Catálogo ficou muito mais rápida e não trava mais enquanto você digita.

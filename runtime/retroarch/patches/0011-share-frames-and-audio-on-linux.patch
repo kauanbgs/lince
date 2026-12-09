@@ -10,11 +10,11 @@ index ab737bd4bc..61c15bd81b 100644
 +#include <fcntl.h>
 +#include <sys/mman.h>
 +#include <unistd.h>
-+#include "openretro_game_audio.h"
-+/* Linux: /dev/shm/OpenRetroAudio-<pid>, the same ring as on Windows. */
-+static void openretro_publish_game_audio(const float *samples, size_t frames, unsigned rate)
++#include "lince_game_audio.h"
++/* Linux: /dev/shm/LinceAudio-<pid>, the same ring as on Windows. */
++static void lince_publish_game_audio(const float *samples, size_t frames, unsigned rate)
 +{
-+   static struct openretro_audio_ring *ring = NULL;
++   static struct lince_audio_ring *ring = NULL;
 +   static bool unavailable = false;
 +   if (!frames || rate < 8000 || rate > 192000)
 +      return;
@@ -22,7 +22,7 @@ index ab737bd4bc..61c15bd81b 100644
 +   {
 +      char name[64];
 +      int fd;
-+      snprintf(name, sizeof(name), "/OpenRetroAudio-%lu", (unsigned long)getpid());
++      snprintf(name, sizeof(name), "/LinceAudio-%lu", (unsigned long)getpid());
 +      fd = shm_open(name, O_RDWR | O_CREAT, 0600);
 +      if (fd >= 0)
 +      {
@@ -30,31 +30,31 @@ index ab737bd4bc..61c15bd81b 100644
 +         {
 +            void *view = mmap(NULL, sizeof(*ring), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 +            if (view != MAP_FAILED)
-+               ring = (struct openretro_audio_ring*)view;
++               ring = (struct lince_audio_ring*)view;
 +         }
 +         close(fd);
 +      }
 +      if (!ring) { unavailable = true; return; }
-+      ring->capacity = OPENRETRO_AUDIO_FRAMES;
++      ring->capacity = LINCE_AUDIO_FRAMES;
 +      ring->channels = 2;
-+      ring->magic = OPENRETRO_AUDIO_MAGIC;
++      ring->magic = LINCE_AUDIO_MAGIC;
 +   }
 +   __sync_add_and_fetch(&ring->sequence, 1);
-+   openretro_audio_store(ring, samples, frames, rate);
++   lince_audio_store(ring, samples, frames, rate);
 +   __sync_add_and_fetch(&ring->sequence, 1);
 +}
 +#endif
 +
  #ifdef _WIN32
  #include <windows.h>
- #include "openretro_game_audio.h"
+ #include "lince_game_audio.h"
 @@ -632,7 +671,7 @@ static void audio_driver_flush(audio_driver_state_t *audio_st,
     }
  #endif
  
 -#ifdef _WIN32
 +#if defined(_WIN32) || defined(__linux__)
-    openretro_publish_game_audio(audio_st->output_samples_buf,
+    lince_publish_game_audio(audio_st->output_samples_buf,
           src_data.output_frames, config_get_ptr()->uints.audio_output_sample_rate);
  #endif
 diff --git a/gfx/drivers/gl2.c b/gfx/drivers/gl2.c
@@ -67,8 +67,8 @@ index e3383dfa4d..ce90858cf0 100644
  
 -#if defined(_WIN32) && !defined(HAVE_OPENGLES)
 +#if (defined(_WIN32) || defined(__linux__)) && !defined(HAVE_OPENGLES)
- bool openretro_frame_wanted(void);
- void openretro_publish_frame(const void *data, unsigned width,
+ bool lince_frame_wanted(void);
+ void lince_publish_frame(const void *data, unsigned width,
        unsigned height, size_t pitch, unsigned format);
 @@ -3715,7 +3715,7 @@ static bool gl2_frame(void *data, const void *frame,
  #endif
@@ -76,7 +76,7 @@ index e3383dfa4d..ce90858cf0 100644
  
 -#if defined(_WIN32) && !defined(HAVE_OPENGLES)
 +#if (defined(_WIN32) || defined(__linux__)) && !defined(HAVE_OPENGLES)
-    openretro_gpu_readback(gl);
+    lince_gpu_readback(gl);
  #endif
  
 diff --git a/gfx/video_driver.c b/gfx/video_driver.c
@@ -112,28 +112,28 @@ index 4235f0ca88..80954bbe00 100644
  
 -#ifdef _WIN32
 +#if defined(_WIN32) || defined(__linux__)
- /* OpenRetro: publish frames in shared memory named after this process, so
-  * OpenRetro can stream them to a phone. The sequence number is odd while a
-  * frame is written. OpenRetro stamps `wanted` with GetTickCount() while a
-@@ -3761,6 +3776,7 @@ static struct openretro_frame_header *openretro_frames(void)
+ /* Lince: publish frames in shared memory named after this process, so
+  * Lince can stream them to a phone. The sequence number is odd while a
+  * frame is written. Lince stamps `wanted` with GetTickCount() while a
+@@ -3761,6 +3776,7 @@ static struct lince_frame_header *lince_frames(void)
     if (!shared && !unavailable)
     {
        char name[64];
 +#ifdef _WIN32
        HANDLE mapping;
-       snprintf(name, sizeof(name), "Local\\OpenRetroFrames-%lu",
+       snprintf(name, sizeof(name), "Local\\LinceFrames-%lu",
              (unsigned long)GetCurrentProcessId());
-@@ -3769,6 +3785,27 @@ static struct openretro_frame_header *openretro_frames(void)
+@@ -3769,6 +3785,27 @@ static struct lince_frame_header *lince_frames(void)
        if (mapping)
-          shared = (struct openretro_frame_header*)MapViewOfFile(mapping,
+          shared = (struct lince_frame_header*)MapViewOfFile(mapping,
                 FILE_MAP_ALL_ACCESS, 0, 0, 0);
 +#else
-+      /* /dev/shm/OpenRetroFrames-<pid>, readable only by this user. The
++      /* /dev/shm/LinceFrames-<pid>, readable only by this user. The
 +       * pages are only touched once written, so the 16 MiB costs nothing
-+       * until a phone watches. OpenRetro removes the name after the game. */
++       * until a phone watches. Lince removes the name after the game. */
 +      int fd;
-+      size_t bytes = sizeof(*shared) + OPENRETRO_FRAME_BYTES;
-+      snprintf(name, sizeof(name), "/OpenRetroFrames-%lu",
++      size_t bytes = sizeof(*shared) + LINCE_FRAME_BYTES;
++      snprintf(name, sizeof(name), "/LinceFrames-%lu",
 +            (unsigned long)getpid());
 +      fd = shm_open(name, O_RDWR | O_CREAT, 0600);
 +      if (fd >= 0)
@@ -143,13 +143,13 @@ index 4235f0ca88..80954bbe00 100644
 +            void *view = mmap(NULL, bytes, PROT_READ | PROT_WRITE,
 +                  MAP_SHARED, fd, 0);
 +            if (view != MAP_FAILED)
-+               shared = (struct openretro_frame_header*)view;
++               shared = (struct lince_frame_header*)view;
 +         }
 +         close(fd);
 +      }
 +#endif
        if (shared)
-          shared->magic = OPENRETRO_FRAME_MAGIC;
+          shared->magic = LINCE_FRAME_MAGIC;
        else
 @@ -3848,7 +3885,7 @@ void video_driver_frame(const void *data, unsigned width,
     if (!video_driver_active)
@@ -157,6 +157,6 @@ index 4235f0ca88..80954bbe00 100644
  
 -#ifdef _WIN32
 +#if defined(_WIN32) || defined(__linux__)
-    openretro_share_frame(data, width, height, pitch, video_driver_pix_fmt);
+    lince_share_frame(data, width, height, pitch, video_driver_pix_fmt);
  #endif
  

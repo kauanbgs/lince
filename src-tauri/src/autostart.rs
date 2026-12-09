@@ -1,4 +1,4 @@
-//! Opening OpenRetro when the player signs in to Windows (or to a Linux desktop,
+//! Opening Lince when the player signs in to Windows (or to a Linux desktop,
 //! through an XDG autostart entry). It is a value in the
 //! per-user Run key, so it needs no administrator rights and the player (or
 //! Windows' own Startup apps page) can remove it at any time. Off until chosen.
@@ -9,7 +9,10 @@ use crate::database::Result;
 #[cfg(windows)]
 const KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 #[cfg(windows)]
-const NAME: &str = "OpenRetro";
+const NAME: &str = "Lince";
+/// The name the entry had before OpenRetro became Lince.
+#[cfg(windows)]
+const LEGACY_NAME: &str = "OpenRetro";
 
 #[cfg(windows)]
 fn reg(args: &[&str]) -> std::io::Result<std::process::Output> {
@@ -28,7 +31,26 @@ fn desktop_entry() -> Option<std::path::PathBuf> {
         .map(std::path::PathBuf::from)
         .filter(|path| path.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".config")))?;
-    Some(config.join("autostart").join("openretro.desktop"))
+    Some(config.join("autostart").join("lince.desktop"))
+}
+
+/// An entry left by OpenRetro starts the old program: it is replaced by
+/// one for Lince, so starting with the system stays as the player chose.
+pub fn migrate_legacy() {
+    #[cfg(windows)]
+    let had_legacy = reg(&["query", KEY, "/v", LEGACY_NAME]).is_ok_and(|output| output.status.success())
+        && reg(&["delete", KEY, "/v", LEGACY_NAME, "/f"]).is_ok_and(|output| output.status.success());
+    #[cfg(target_os = "linux")]
+    let had_legacy = desktop_entry()
+        .map(|path| path.with_file_name("openretro.desktop"))
+        .is_some_and(|legacy| std::fs::remove_file(legacy).is_ok());
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let had_legacy = false;
+    if had_legacy {
+        if let Err(message) = set_autostart(true) {
+            log::warn!("Could not move starting with the system over to Lince: {message}");
+        }
+    }
 }
 
 #[tauri::command]
@@ -83,7 +105,7 @@ pub fn set_autostart(enabled: bool) -> Result<()> {
             .map_or_else(|| std::env::current_exe().map_err(|e| e.to_string()), Ok)?;
         let exe = exe.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"");
         let entry = format!(
-            "[Desktop Entry]\nType=Application\nName=OpenRetro\nExec=\"{exe}\"\nIcon=openretro\nX-GNOME-Autostart-enabled=true\n"
+            "[Desktop Entry]\nType=Application\nName=Lince\nExec=\"{exe}\"\nIcon=lince\nX-GNOME-Autostart-enabled=true\n"
         );
         std::fs::create_dir_all(path.parent().ok_or("Pasta de inicialização inválida.")?)
             .map_err(|e| e.to_string())?;

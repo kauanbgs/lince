@@ -163,7 +163,7 @@ pub fn emulators(db: &Connection) -> Result<Vec<Emulator>> {
 mod tests {
     #[test]
     fn migrations_can_run_again_on_an_existing_database() {
-        let path = std::env::temp_dir().join(format!("openretro-db-{}.sqlite", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!("lince-db-{}.sqlite", uuid::Uuid::new_v4()));
         drop(super::initialize(&path).unwrap());
         // Every boot replays the idempotent migrations against the upgraded schema.
         let db = super::initialize(&path).unwrap();

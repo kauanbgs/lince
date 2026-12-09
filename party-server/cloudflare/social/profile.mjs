@@ -1,4 +1,4 @@
-// Public profiles (openretro.com.br/profile/<username>) and their look.
+// Public profiles (lincee.site/profile/<username>) and their look.
 //
 // The ids below are the ones in shared/profileCosmetics.ts, which draws them;
 // src/services/profileCosmetics.test.ts keeps the two lists identical.
@@ -30,7 +30,7 @@ export const RESERVED_USERNAMES = new Set([
   "me",
   "moderador",
   "mod",
-  "openretro",
+  "lince",
   "party",
   "play",
   "privacidade",
@@ -76,7 +76,7 @@ export function chosenBio(value) {
 export function chosenCosmetic(kind, value) {
   const list = { theme: PROFILE_THEMES }[kind];
   if (!list.includes(value))
-    throw new AccountError(400, "Escolha uma das opções do OpenRetro.");
+    throw new AccountError(400, "Escolha uma das opções do Lince.");
   return value;
 }
 /** A stored id the current list no longer has reads as the default. */

@@ -1,6 +1,6 @@
 //! Game catalog built from the LaunchBox Games Database dump. The dump is a
 //! single deflate stream, so it is downloaded whole, streamed once into a
-//! compact SQLite index holding only OpenRetro's consoles, then deleted.
+//! compact SQLite index holding only Lince's consoles, then deleted.
 //! Artwork stays on LaunchBox's image CDN and loads only when shown.
 use crate::database::{error, Result};
 use quick_xml::{events::Event, Reader};
@@ -23,9 +23,9 @@ const DUMP_URL: &str = "https://gamesdb.launchbox-app.com/Metadata.zip";
 const IMAGE_BASE: &str = "https://images.launchbox-app.com/";
 const DETAILS_BASE: &str = "https://gamesdb.launchbox-app.com/games/details/";
 const USER_AGENT: &str = concat!(
-    "OpenRetro/",
+    "Lince/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/kauanbgs/openretro)"
+    " (+https://github.com/kauanbgs/lince)"
 );
 /// Bump when the index layout changes so existing installs rebuild.
 const SCHEMA_VERSION: &str = "3";
@@ -42,7 +42,7 @@ const INDEX_SCHEMA: &str = "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
 const PAGE_SIZE: i64 = 24;
 const MAX_DUMP_BYTES: u64 = 512 * 1024 * 1024;
 
-/// LaunchBox platform names mapped to OpenRetro console ids.
+/// LaunchBox platform names mapped to Lince console ids.
 const PLATFORMS: &[(&str, &str)] = &[
     ("Nintendo Entertainment System", "nes"),
     ("Super Nintendo Entertainment System", "snes"),
@@ -1194,10 +1194,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires OPENRETRO_TEST_DUMP pointing to the public Metadata.zip"]
+    #[ignore = "requires LINCE_TEST_DUMP pointing to the public Metadata.zip"]
     fn indexes_public_dump() {
         let file =
-            std::fs::File::open(std::env::var("OPENRETRO_TEST_DUMP").expect("dump path")).unwrap();
+            std::fs::File::open(std::env::var("LINCE_TEST_DUMP").expect("dump path")).unwrap();
         let mut archive = zip::ZipArchive::new(file).unwrap();
         let entry = archive.by_name("Metadata.xml").unwrap();
         let mut conn = Connection::open_in_memory().unwrap();

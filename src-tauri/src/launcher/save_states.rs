@@ -216,7 +216,7 @@ mod tests {
     }
     #[test]
     fn finds_states_in_core_subfolders() {
-        let root = std::env::temp_dir().join(format!("openretro-states-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-states-{}", uuid::Uuid::new_v4()));
         let core = root.join("runtime").join("states").join("Snes9x");
         std::fs::create_dir_all(&core).unwrap();
         std::fs::write(core.join("Zelda.state2"), b"x").unwrap();
@@ -231,7 +231,7 @@ mod tests {
     }
     #[test]
     fn states_follow_the_runtime_state_directory() {
-        let root = std::env::temp_dir().join(format!("openretro-states-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("lince-states-{}", uuid::Uuid::new_v4()));
         let runtime = root.join("runtime");
         std::fs::create_dir_all(&runtime).unwrap();
         let game = root.join("roms").join("Zelda.sfc");

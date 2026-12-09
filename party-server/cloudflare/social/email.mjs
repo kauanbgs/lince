@@ -14,7 +14,7 @@ export async function sendLoginEmail(
     // The only credential log is an explicit localhost-only development code.
     // Never include the email, session token or a Party ticket in this message.
     logger.info(
-      `[OpenRetro local login] Código: ${code} (válido por 10 minutos)`,
+      `[Lince local login] Código: ${code} (válido por 10 minutos)`,
     );
     return;
   }
@@ -23,19 +23,19 @@ export async function sendLoginEmail(
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
-      "Idempotency-Key": `openretro-login/${challenge}`,
+      "Idempotency-Key": `lince-login/${challenge}`,
     },
     body: JSON.stringify({
       from: env.EMAIL_FROM,
       to: [email],
       ...(mailLocale(locale) === "en"
         ? {
-            subject: "Your OpenRetro sign-in code",
-            text: `Your OpenRetro sign-in code is: ${code}\n\nIt is valid for 10 minutes and can only be used once.\nIf this wasn't you, ignore this email.`,
+            subject: "Your Lince sign-in code",
+            text: `Your Lince sign-in code is: ${code}\n\nIt is valid for 10 minutes and can only be used once.\nIf this wasn't you, ignore this email.`,
           }
         : {
-            subject: "Seu código de acesso ao OpenRetro",
-            text: `Seu código de acesso ao OpenRetro é: ${code}\n\nEle é válido por 10 minutos e só pode ser usado uma vez.\nSe não foi você, ignore este e-mail.`,
+            subject: "Seu código de acesso ao Lince",
+            text: `Seu código de acesso ao Lince é: ${code}\n\nEle é válido por 10 minutos e só pode ser usado uma vez.\nSe não foi você, ignore este e-mail.`,
           }),
     }),
     signal: AbortSignal.timeout(10000),

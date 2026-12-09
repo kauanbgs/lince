@@ -10,7 +10,7 @@ export { languages, type Language } from "../../shared/languages";
 
 /** Most source text is Portuguese; each dictionary translates source strings
  * into the chosen language, including the older English source messages. */
-const STORAGE_KEY = "openretro-language";
+const STORAGE_KEY = "lince-language";
 
 /** Follow Portuguese or Spanish on Windows/phones; other languages use English.
  * Outside a browser (tests) the source language stays. */

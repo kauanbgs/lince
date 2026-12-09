@@ -1,5 +1,5 @@
 //! The in-game loop on Linux: F1 or a controller's Guide button opens
-//! OpenRetro's game menu, which the controller then drives; T and M reach the
+//! Lince's game menu, which the controller then drives; T and M reach the
 //! Party chat; Ctrl+Alt+Q closes an emulator that takes no commands. The same
 //! rules as controller.rs on Windows, read from X11 (keyboard) and the
 //! runtime's SDL2 (controllers), so they work while the game has the focus.
@@ -19,7 +19,7 @@ const CONTROL: [u32; 2] = [0xffe3, 0xffe4];
 const ALT: [u32; 2] = [0xffe9, 0xffea];
 
 /// Windows brings the game's own process forward; on Linux the game window
-/// lives inside OpenRetro's, and `host::focus` already gives it the keyboard.
+/// lives inside Lince's, and `host::focus` already gives it the keyboard.
 pub fn focus_process(_pid: u32) {}
 
 struct Keys {
@@ -82,7 +82,7 @@ pub fn start(app: tauri::AppHandle) {
             if main_window.is_none() {
                 main_window = host::main_window_id(&app);
             }
-            // The game, embedded in OpenRetro's window, or that window has the keyboard.
+            // The game, embedded in Lince's window, or that window has the keyboard.
             let game_foreground = match (host::keyboard_owner(), main_window) {
                 (Some(owner), Some(main)) => host::within(owner, main),
                 _ => false,
@@ -123,7 +123,7 @@ pub fn start(app: tauri::AppHandle) {
                 sdl = sdl_library.as_deref().and_then(super::sdl::Sdl::load);
                 sdl_pid = pid;
                 log::info!(
-                    "OpenRetro background controller input: {}",
+                    "Lince background controller input: {}",
                     if sdl.is_some() { "SDL2" } else { "keyboard only (runtime SDL2 unavailable)" }
                 );
             }

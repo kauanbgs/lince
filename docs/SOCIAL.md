@@ -1,4 +1,4 @@
-# Contas e social do OpenRetro
+# Contas e social do Lince
 
 **Estado: fases 1 a 4 implementadas localmente. Nada foi publicado.**
 
@@ -102,7 +102,7 @@ de SPF e DKIM no painel. Consulte [domínios no Resend](https://resend.com/docs/
 2. Mantenha rastreamento de aberturas e cliques desativado para esse domínio.
 3. Crie uma chave de envio, restrita ao domínio quando possível.
 4. Troque a var pública `EMAIL_FROM` em `party-server/cloudflare/wrangler.jsonc`
-   por `OpenRetro <conta@login.seu-dominio.com.br>`.
+   por `Lince <conta@login.seu-dominio.com.br>`.
 5. Não coloque a chave no JSON, no chat ou em arquivo versionado. Use o prompt
    interativo de Workers Secrets abaixo.
 
@@ -269,7 +269,7 @@ O domínio não é necessário para desenvolvimento. Depois de iniciar o Worker
 local conforme a seção 4, abra outro terminal na raiz do projeto:
 
 ```powershell
-$env:OPENRETRO_SOCIAL_URL = 'http://127.0.0.1:8787'
+$env:LINCE_SOCIAL_URL = 'http://127.0.0.1:8787'
 npm run tauri -- dev
 ```
 
@@ -420,8 +420,8 @@ sem reutilizar o segredo de autenticação. Para testar conta e Party no mesmo
 Worker local, use as duas variáveis no terminal do app:
 
 ```powershell
-$env:OPENRETRO_SOCIAL_URL = 'http://127.0.0.1:8787'
-$env:OPENRETRO_PARTY_URL = 'http://127.0.0.1:8787'
+$env:LINCE_SOCIAL_URL = 'http://127.0.0.1:8787'
+$env:LINCE_PARTY_URL = 'http://127.0.0.1:8787'
 npm run tauri -- dev
 ```
 

@@ -489,6 +489,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   app.http.listen(
     Number(process.env.PORT || 8787),
     process.env.HOST || "127.0.0.1",
-    () => console.log("OpenRetro Party listening"),
+    () => console.log("Lince Party listening"),
   );
 }

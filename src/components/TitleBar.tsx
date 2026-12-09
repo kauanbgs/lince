@@ -19,7 +19,7 @@ export function TitleBar() {
     <header className="titlebar" data-tauri-drag-region>
       <span className="titlebar-brand" data-tauri-drag-region>
         <BrandMark />
-        {t("OpenRetro")}
+        {t("Lince")}
       </span>
       <div className="titlebar-controls">
         <button

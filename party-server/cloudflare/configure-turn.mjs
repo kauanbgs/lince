@@ -19,9 +19,9 @@ const rl = createInterface({
   terminal: Boolean(process.stdin.isTTY),
 });
 try {
-  console.log("OpenRetro Party — configurar Cloudflare TURN");
+  console.log("Lince Party — configurar Cloudflare TURN");
   console.log(
-    "No painel Cloudflare, abra Realtime → TURN e crie uma chave para OpenRetro Party.",
+    "No painel Cloudflare, abra Realtime → TURN e crie uma chave para Lince Party.",
   );
   console.log(
     "Cole os valores abaixo somente neste terminal. Eles não serão salvos no projeto.",
