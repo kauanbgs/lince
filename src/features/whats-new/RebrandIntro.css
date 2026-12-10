@@ -155,7 +155,7 @@
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
   background: #0b5a5c;
-  opacity: 0;
+  opacity: 0.001;
   animation: rebrand-sky 5.2s linear 1.1s both;
 }
 .rebrand-sky canvas {
@@ -178,7 +178,7 @@
 }
 @keyframes rebrand-up {
   from {
-    opacity: 0;
+    opacity: 0.001;
     transform: translateY(10px);
   }
 }
@@ -197,7 +197,7 @@
 }
 @keyframes rebrand-arrive {
   from {
-    opacity: 0;
+    opacity: 0.001;
     transform: scale(0.92);
   }
 }
@@ -209,7 +209,7 @@
   }
   34.6%,
   65.4% {
-    opacity: 0;
+    opacity: 0.001;
     animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
   100% {
@@ -218,7 +218,7 @@
 }
 @keyframes rebrand-sky {
   0% {
-    opacity: 0;
+    opacity: 0.001;
     animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
   34.6%,
@@ -227,8 +227,20 @@
     animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
   100% {
-    opacity: 0;
+    opacity: 0.001;
   }
+}
+
+/*
+ * Hidden parts start at opacity 0.001, not 0: invisible, but the browser
+ * still paints them (the masked head, the text) before they show, instead of
+ * doing that work on the frame they appear, which stuttered mid-intro.
+ *
+ * Held at its first frame until the auroras and the app are ready.
+ */
+.rebrand-intro.waiting,
+.rebrand-intro.waiting * {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

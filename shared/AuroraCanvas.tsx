@@ -96,6 +96,8 @@ export function AuroraCanvas({
   offset = 0,
   focus = 0,
   during = [0, Infinity],
+  play = true,
+  onReady,
 }: {
   className?: string;
   /** How much to darken the middle, 0 to 1, to leave room for what sits on it. */
@@ -103,10 +105,14 @@ export function AuroraCanvas({
   /** Starts this canvas further along, so two of them don't match. */
   offset?: number;
   /**
-   * When it can be seen, in ms after it mounts: outside this it draws nothing,
-   * since the CSS keeps it at opacity 0 then.
+   * When it can be seen, in ms after it starts playing: outside this it draws
+   * nothing, since the CSS keeps it at opacity 0 then.
    */
   during?: readonly [number, number];
+  /** Holds the clock at zero until true, so a page can wait until it's ready. */
+  play?: boolean;
+  /** Called once it can draw without stalling (or has fallen back to still). */
+  onReady?: () => void;
 }) {
   const [from, until] = during;
   const ref = useRef<HTMLCanvasElement>(null);
@@ -116,15 +122,22 @@ export function AuroraCanvas({
     () =>
       import.meta.env.DEV && new URLSearchParams(location.search).has("nogl"),
   );
+  const playing = useRef(play);
+  playing.current = play;
+  const ready = useRef(onReady);
+  ready.current = onReady;
 
   useEffect(() => {
+    if (still) {
+      ready.current?.();
+      return;
+    }
     const canvas = ref.current;
     const gl = canvas?.getContext("webgl", {
       alpha: false,
       antialias: false,
       depth: false,
     });
-    if (still) return;
     if (!canvas || !gl) {
       setStill(true);
       return;
@@ -140,85 +153,128 @@ export function AuroraCanvas({
     gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX));
     gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT));
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      setStill(true);
-      return;
-    }
-    gl.useProgram(program);
+    // The first compile on a machine can take a while (the shader cache is
+    // empty, and the intro only plays once). Where the browser can compile in
+    // the background, wait for it frame by frame instead of blocking on it.
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
 
-    // One triangle that covers the whole canvas.
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW,
-    );
-    const a = gl.getAttribLocation(program, "a");
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const size = gl.getUniformLocation(program, "size");
-    const time = gl.getUniformLocation(program, "time");
-    gl.uniform1f(gl.getUniformLocation(program, "focus"), focus);
-
-    // Size the canvas when its box changes, not by reading layout every frame.
-    let resized = true;
-    const watch = new ResizeObserver(() => (resized = true));
-    watch.observe(canvas);
-    // Scrolled out of view (on the website), it draws nothing.
-    let onScreen = true;
-    const seen = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-    });
-    seen.observe(canvas);
-
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
-    let last = -Infinity;
     let frame = 0;
-    let scale = SCALE;
-    let previous = 0; // Last callback, to time the frames.
-    let spent = 0;
-    let counted = 0;
-    const draw = (now: number) => {
-      const elapsed = now - start;
-      if (elapsed > until) return; // Faded out for good: stop.
-      if (!calm) frame = requestAnimationFrame(draw);
-
-      // Time every frame the screen gives us while drawing. A long gap from a
-      // hidden or paused window says nothing about the GPU, so it is skipped.
-      const gap = now - previous;
-      previous = now;
-      if (elapsed >= from && onScreen && gap < 250) {
-        spent += gap;
-        counted += 1;
-        if (counted === SAMPLE) {
-          if (spent / counted > SLOW && scale > MIN_SCALE) {
-            scale = Math.max(MIN_SCALE, scale * 0.7);
-            resized = true;
-          }
-          spent = 0;
-          counted = 0;
-        }
+    let stop = () => {};
+    const begin = () => {
+      if (
+        parallel &&
+        !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
+      ) {
+        frame = requestAnimationFrame(begin);
+        return;
       }
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        setStill(true);
+        return;
+      }
+      stop = run();
+    };
 
-      if (elapsed < from || !onScreen || now - last < GAP) return;
-      last = now;
-      if (resized) {
-        resized = false;
-        canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
-        canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+    const run = () => {
+      gl.useProgram(program);
+
+      // One triangle that covers the whole canvas.
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW,
+      );
+      const a = gl.getAttribLocation(program, "a");
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      const size = gl.getUniformLocation(program, "size");
+      const time = gl.getUniformLocation(program, "time");
+      gl.uniform1f(gl.getUniformLocation(program, "focus"), focus);
+
+      // Size it and draw once now, while nothing shows it, so allocating the
+      // buffer and the driver's first-use work happen here and not on the
+      // first visible frame.
+      let scale = SCALE;
+      const fit = () => {
+        const w = Math.max(1, Math.round(canvas.clientWidth * scale));
+        const h = Math.max(1, Math.round(canvas.clientHeight * scale));
+        // Setting the size reallocates the buffer even when it is the same.
+        if (canvas.width === w && canvas.height === h) return;
+        canvas.width = w;
+        canvas.height = h;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(size, canvas.width, canvas.height);
-      }
-      gl.uniform1f(time, offset + elapsed / 1000);
+      };
+      fit();
+      gl.uniform1f(time, offset);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      ready.current?.();
+
+      // Size the canvas when its box changes, not by reading layout every frame.
+      let resized = false;
+      const watch = new ResizeObserver(() => (resized = true));
+      watch.observe(canvas);
+      // Scrolled out of view (on the website), it draws nothing.
+      let onScreen = true;
+      const seen = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+      });
+      seen.observe(canvas);
+
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let start = performance.now();
+      let last = -Infinity;
+      let previous = 0; // Last callback, to time the frames.
+      let spent = 0;
+      let counted = 0;
+      const draw = (now: number) => {
+        if (!playing.current) {
+          start = now; // The clock starts when it plays.
+          frame = requestAnimationFrame(draw);
+          return;
+        }
+        const elapsed = now - start;
+        if (elapsed > until) return; // Faded out for good: stop.
+        if (!calm) frame = requestAnimationFrame(draw);
+
+        // Time every frame the screen gives us while drawing. A long gap from
+        // a hidden or paused window says nothing about the GPU: skipped.
+        const gap = now - previous;
+        previous = now;
+        if (elapsed >= from && onScreen && gap < 250) {
+          spent += gap;
+          counted += 1;
+          if (counted === SAMPLE) {
+            if (spent / counted > SLOW && scale > MIN_SCALE) {
+              scale = Math.max(MIN_SCALE, scale * 0.7);
+              resized = true;
+            }
+            spent = 0;
+            counted = 0;
+          }
+        }
+
+        if (elapsed < from || !onScreen || now - last < GAP) return;
+        last = now;
+        if (resized) {
+          resized = false;
+          fit();
+        }
+        gl.uniform1f(time, offset + elapsed / 1000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      frame = requestAnimationFrame(draw);
+      return () => {
+        watch.disconnect();
+        seen.disconnect();
+      };
     };
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(begin);
 
     return () => {
       cancelAnimationFrame(frame);
-      watch.disconnect();
-      seen.disconnect();
+      stop();
       // Not loseContext(): the canvas may be reused (StrictMode runs this twice).
       gl.deleteProgram(program);
     };

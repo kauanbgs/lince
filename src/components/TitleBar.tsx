@@ -17,9 +17,12 @@ export function TitleBar() {
   const window = getCurrentWindow();
   return (
     <header className="titlebar" data-tauri-drag-region>
-      <span className="titlebar-brand" data-tauri-drag-region>
+      <span
+        className="titlebar-brand"
+        data-tauri-drag-region
+        aria-label={t("Lince")}
+      >
         <BrandMark />
-        {t("Lince")}
       </span>
       <div className="titlebar-controls">
         <button

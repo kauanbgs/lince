@@ -5,12 +5,15 @@
 :root {
   font-family: "Noto Sans Variable", "Segoe UI", sans-serif;
   --display: "Noto Sans Variable", "Segoe UI", sans-serif;
-  --bg: #000000;
-  --sidebar: #0b0b0b;
-  --panel: #0b0b0b;
-  --panel2: #1a1a1a;
-  --border: #ffffff1a;
-  --border-strong: #ffffff38;
+  /* Solid greys, not pure black: one flat surface for the sidebar and the
+     page, with solid lines between them. */
+  --bg: #111111;
+  --sidebar: #111111;
+  --titlebar: #0d0d0d;
+  --panel: #181818;
+  --panel2: #232323;
+  --border: #222222;
+  --border-strong: #3a3a3a;
   --text: #f2efe9;
   --muted: #bdbbb6;
   --body: #8f8d89;
@@ -21,7 +24,7 @@
   --success: #1c9749;
   --danger: #e06c6e;
   --danger-bg: #801d1e;
-  --brand-cutout: #0b0b0b;
+  --brand-cutout: #111111;
   --sidebar-width: 250px;
   --header-height: 68px;
   --bottom-height: 30px;
@@ -177,7 +180,7 @@ input[type="radio"] {
 
 /* ---------- Title bar ---------- */
 html.custom-titlebar {
-  --titlebar-height: 32px;
+  --titlebar-height: 40px;
 }
 .titlebar {
   position: fixed;
@@ -187,7 +190,7 @@ html.custom-titlebar {
   align-items: center;
   justify-content: space-between;
   height: var(--titlebar-height);
-  background: var(--sidebar);
+  background: var(--titlebar, var(--sidebar));
   border-bottom: 1px solid var(--border);
   user-select: none;
 }
@@ -195,14 +198,11 @@ html.custom-titlebar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 12px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  padding-left: 16px;
 }
 .titlebar-brand .brand-mark {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 .titlebar-controls {
   display: flex;
@@ -211,7 +211,7 @@ html.custom-titlebar {
 .titlebar-controls button {
   display: grid;
   place-items: center;
-  width: 46px;
+  width: 50px;
   min-height: 0;
   padding: 0;
   border: 0;

@@ -50,8 +50,10 @@ export function WhatsNew({
   const version = preview || installed;
   const found = releaseNoteFor(version);
   const note = found?.note;
+  // Keyed by the note's version, not the app's: a patch release that reuses
+  // the last note (1.6.1 showing 1.6.0's) doesn't show it again.
   const [open, setOpen] = useState(
-    () => Boolean(note) && (Boolean(preview) || seen() !== version),
+    () => Boolean(note) && (Boolean(preview) || seen() !== found?.version),
   );
   if (show) {
     const history = releaseHistory(version);
@@ -60,7 +62,7 @@ export function WhatsNew({
   }
   if (!found || !note || !open) return null;
   const close = () => {
-    if (!preview) markSeen(version);
+    if (!preview) markSeen(found.version);
     setOpen(false);
     onHide?.();
   };

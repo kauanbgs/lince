@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LYNX } from "../../components/Brand";
 import { t } from "../../i18n";
 import { AuroraCanvas } from "../../../shared/AuroraCanvas";
@@ -14,6 +14,8 @@ const MASK = `url("data:image/svg+xml,${encodeURIComponent(
 /** When each aurora can be seen, matching the CSS timeline. */
 const AURORA = [400, Infinity] as const;
 const INSIDE = [1100, 6300] as const;
+/** The longest it waits for the app to settle before it plays anyway. */
+const WAIT_MAX = 2000;
 
 function read(key: string) {
   try {
@@ -40,14 +42,40 @@ export function RebrandIntro({ onDone }: { onDone: () => void }) {
 
   const go = useRef<HTMLButtonElement>(null);
 
+  // It starts once both auroras can draw without stalling and the app has
+  // finished its own start-up work, so the first seconds run smoothly. It
+  // never waits more than WAIT_MAX.
+  const [play, setPlay] = useState(false);
+  const auroras = useRef(0);
+  const [drawn, setDrawn] = useState(false);
+  const auroraReady = useCallback(() => {
+    auroras.current += 1;
+    if (auroras.current === 2) setDrawn(true);
+  }, []);
+  useEffect(() => {
+    const cap = window.setTimeout(() => setPlay(true), WAIT_MAX);
+    return () => window.clearTimeout(cap);
+  }, []);
+  useEffect(() => {
+    if (!drawn || play) return;
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setPlay(true), { timeout: 800 })
+      : window.setTimeout(() => setPlay(true), 200);
+    return () =>
+      window.cancelIdleCallback
+        ? window.cancelIdleCallback(idle)
+        : window.clearTimeout(idle);
+  }, [drawn, play]);
+
   // The button takes focus once it is on screen, so Enter works too.
   useEffect(() => {
+    if (!play) return;
     const timer = window.setTimeout(
       () => go.current?.focus({ preventScroll: true }),
       8400,
     );
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [play]);
 
   // Only the button lets the app in.
   const finish = () => {
@@ -65,13 +93,19 @@ export function RebrandIntro({ onDone }: { onDone: () => void }) {
   return (
     <div
       ref={root}
-      className="rebrand-intro"
+      className={play ? "rebrand-intro" : "rebrand-intro waiting"}
       role="dialog"
       aria-modal="true"
       aria-label={t("Lince, o novo nome do OpenRetro")}
     >
       {/* Northern lights over the whole screen, moving slowly. */}
-      <AuroraCanvas className="rebrand-aurora" focus={0.3} during={AURORA} />
+      <AuroraCanvas
+        className="rebrand-aurora"
+        focus={0.3}
+        during={AURORA}
+        play={play}
+        onReady={auroraReady}
+      />
       <div className="rebrand-stack">
         <div className="rebrand-mark" aria-hidden="true">
           <svg className="rebrand-solid" viewBox={VIEWBOX}>
@@ -81,7 +115,12 @@ export function RebrandIntro({ onDone }: { onDone: () => void }) {
             className="rebrand-sky"
             style={{ maskImage: MASK, WebkitMaskImage: MASK }}
           >
-            <AuroraCanvas offset={40} during={INSIDE} />
+            <AuroraCanvas
+              offset={40}
+              during={INSIDE}
+              play={play}
+              onReady={auroraReady}
+            />
           </div>
         </div>
         <h1 className="rebrand-name">Lince</h1>
