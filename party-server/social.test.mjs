@@ -147,19 +147,30 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
     const a = await f.login("kauan@example.test"),
       b = await f.login("other@example.test");
     const patch = (who, value) =>
-      f.call("/api/account/profile", value, { token: who.token, method: "PATCH" });
+      f.call("/api/account/profile", value, {
+        token: who.token,
+        method: "PATCH",
+      });
     const view = (name, ip) =>
       f.call(`/api/profile/${name}`, undefined, ip ? { ip } : {});
     // No name yet, no address.
-    assert.equal((await (await patch(a, { avatar: 2 })).json()).user.username, null);
-    const named = (await (await patch(a, { displayName: "Kauan BGS" })).json()).user;
+    assert.equal(
+      (await (await patch(a, { avatar: 2 })).json()).user.username,
+      null,
+    );
+    const named = (await (await patch(a, { displayName: "Kauan BGS" })).json())
+      .user;
     assert.equal(named.username, "kauanbgs");
     assert.equal(named.theme, "classic");
     assert.equal(named.publicProfile, true);
     assert.equal(named.publicHistory, false);
     // The same name gives the next player the tag too.
-    const second = (await (await patch(b, { displayName: "Kauan BGS" })).json()).user;
-    assert.equal(second.username, `kauanbgs_${second.friendCode.split("#")[1]}`);
+    const second = (await (await patch(b, { displayName: "Kauan BGS" })).json())
+      .user;
+    assert.equal(
+      second.username,
+      `kauanbgs_${second.friendCode.split("#")[1]}`,
+    );
     for (const value of [
       { username: "ab" },
       { username: "kauan bgs" },
@@ -201,6 +212,7 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
         backgroundImage: null,
         historyVisible: false,
         recentGames: [],
+        achievements: null,
       },
     );
     assert.equal(page.id, undefined);
@@ -219,11 +231,20 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
       },
       { token: a.token },
     );
-    assert.equal((await (await view("kauan_retro")).json()).recentGames.length, 0);
+    assert.equal(
+      (await (await view("kauan_retro")).json()).recentGames.length,
+      0,
+    );
     await patch(a, { publicHistory: true });
-    assert.equal((await (await view("kauan_retro")).json()).recentGames.length, 1);
+    assert.equal(
+      (await (await view("kauan_retro")).json()).recentGames.length,
+      1,
+    );
     await patch(a, { shareHistory: false });
-    assert.equal((await (await view("kauan_retro")).json()).historyVisible, false);
+    assert.equal(
+      (await (await view("kauan_retro")).json()).historyVisible,
+      false,
+    );
     // An empty bio clears it; a private profile has no page.
     assert.equal((await (await patch(a, { bio: "" })).json()).user.bio, null);
     await patch(a, { publicProfile: false });
@@ -232,35 +253,126 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
     // Friends still see the look in the app, without a link to a private page.
     await pair(f, { ...a, user: saved }, { ...b, user: second });
     const friend = await (
-      await f.call(`/api/friends/people/${a.user.id}`, undefined, { token: b.token })
+      await f.call(`/api/friends/people/${a.user.id}`, undefined, {
+        token: b.token,
+      })
     ).json();
     assert.equal(friend.theme, "synthwave");
     assert.equal(friend.username, null);
+  }));
+test("profiles show a validated RetroAchievements summary unless turned off", () =>
+  using(async (f) => {
+    const a = await f.login("cheevos@example.test");
+    const patch = (value) =>
+      f.call("/api/account/profile", value, {
+        token: a.token,
+        method: "PATCH",
+      });
+    const send = (value, method = "PUT") =>
+      f.call("/api/friends/achievements", value, { token: a.token, method });
+    const user = (await (await patch({ displayName: "Cheevo Hunter" })).json())
+      .user;
+    assert.equal(user.publicAchievements, true);
+    const game = {
+      gameId: 32650,
+      title: "Kingdom Hearts",
+      iconUrl: "https://media.retroachievements.org/Images/123456.png",
+      total: 68,
+      unlocked: 12,
+      unlockedHardcore: 4,
+      points: 900,
+      earnedPoints: 140,
+    };
+    const summary = {
+      account: { username: "Cheevo_Hunter", score: 140, softcoreScore: 20 },
+      games: [game],
+    };
+    for (const value of [
+      { ...summary, token: "x" },
+      { ...summary, account: { ...summary.account, username: "no spaces" } },
+      { ...summary, account: { ...summary.account, password: "x" } },
+      { ...summary, games: [{ ...game, unlocked: 69 }] },
+      { ...summary, games: [{ ...game, unlockedHardcore: 13 }] },
+      { ...summary, games: [{ ...game, iconUrl: "https://evil.test/a.png" }] },
+      { ...summary, games: [game, game] },
+      {
+        ...summary,
+        games: Array.from({ length: 13 }, (_, i) => ({
+          ...game,
+          gameId: i + 1,
+        })),
+      },
+    ])
+      assert.equal(
+        (await send(value)).status,
+        400,
+        JSON.stringify(value).slice(0, 80),
+      );
+    assert.equal((await send(summary)).status, 204);
+    const view = async () =>
+      (await (await f.call(`/api/profile/${user.username}`)).json())
+        .achievements;
+    const shown = await view();
+    assert.equal(shown.account.username, "Cheevo_Hunter");
+    assert.deepEqual(shown.games, [game]);
+    assert.equal(typeof shown.updatedAt, "number");
+    await patch({ publicAchievements: false });
+    assert.equal(await view(), null);
+    await patch({ publicAchievements: true });
+    assert.equal((await send(undefined, "DELETE")).status, 204);
+    assert.equal(await view(), null);
+    assert.equal(
+      (await f.call("/api/friends/achievements", summary)).status,
+      401,
+    );
   }));
 test("players upload their own icon and background, served only as images", () =>
   using(async (f) => {
     const a = await f.login("pictures@example.test"),
       b = await f.login("pictures-friend@example.test");
     const named = await (
-      await f.call("/api/account/profile", { displayName: "Pintor" }, { token: a.token, method: "PATCH" })
+      await f.call(
+        "/api/account/profile",
+        { displayName: "Pintor" },
+        { token: a.token, method: "PATCH" },
+      )
     ).json();
     const png = (width, height, extra = 64) => {
       const bytes = new Uint8Array(33 + extra);
-      bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82]);
+      bytes.set([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68,
+        82,
+      ]);
       new DataView(bytes.buffer).setUint32(16, width);
       new DataView(bytes.buffer).setUint32(20, height);
       return Buffer.from(bytes).toString("base64");
     };
     const put = (who, kind, image) =>
-      f.call(`/api/account/image/${kind}`, { image }, { token: who.token, method: "PUT" });
+      f.call(
+        `/api/account/image/${kind}`,
+        { image },
+        { token: who.token, method: "PUT" },
+      );
     assert.equal(
-      (await f.call("/api/account/image/avatar", { image: png(8, 8) }, { method: "PUT" })).status,
+      (
+        await f.call(
+          "/api/account/image/avatar",
+          { image: png(8, 8) },
+          { method: "PUT" },
+        )
+      ).status,
       401,
     );
     assert.equal((await put(a, "wallpaper", png(8, 8))).status, 404);
     assert.equal((await put(a, "avatar", "not base64!")).status, 400);
     assert.equal(
-      (await put(a, "avatar", Buffer.from("<script>alert(1)</script>").toString("base64"))).status,
+      (
+        await put(
+          a,
+          "avatar",
+          Buffer.from("<script>alert(1)</script>").toString("base64"),
+        )
+      ).status,
       400,
     );
     assert.equal((await put(a, "avatar", png(4000, 4000))).status, 400);
@@ -268,7 +380,9 @@ test("players upload their own icon and background, served only as images", () =
     const saved = (await (await put(a, "avatar", png(512, 512))).json()).user;
     assert.match(saved.avatarImage, /^\/media\/[0-9a-f]{32}$/);
     assert.equal((await put(a, "banner", png(1500, 500))).status, 404);
-    const background = (await (await put(a, "background", png(1920, 1080))).json()).user;
+    const background = (
+      await (await put(a, "background", png(1920, 1080))).json()
+    ).user;
     assert.match(background.backgroundImage, /^\/media\/[0-9a-f]{32}$/);
     assert.equal((await put(a, "background", png(4000, 2000))).status, 400);
     const media = await f.call(saved.avatarImage);
@@ -277,22 +391,32 @@ test("players upload their own icon and background, served only as images", () =
     assert.equal(media.headers.get("X-Content-Type-Options"), "nosniff");
     assert.match(media.headers.get("Cache-Control"), /immutable/);
     assert.match(media.headers.get("Content-Security-Policy"), /sandbox/);
-    assert.equal(Buffer.from(await media.arrayBuffer()).toString("base64"), png(512, 512));
+    assert.equal(
+      Buffer.from(await media.arrayBuffer()).toString("base64"),
+      png(512, 512),
+    );
     // A new picture gets a new address; the old one is gone.
-    const replaced = (await (await put(a, "avatar", png(256, 256))).json()).user;
+    const replaced = (await (await put(a, "avatar", png(256, 256))).json())
+      .user;
     assert.notEqual(replaced.avatarImage, saved.avatarImage);
     assert.equal((await f.call(saved.avatarImage)).status, 404);
     assert.equal((await f.call("/media/../api/auth/session")).status, 401);
     // Everyone who sees the player sees the picture.
-    const page = await (await f.call(`/api/profile/${named.user.username}`)).json();
+    const page = await (
+      await f.call(`/api/profile/${named.user.username}`)
+    ).json();
     assert.equal(page.avatarImage, replaced.avatarImage);
     assert.equal(page.backgroundImage, background.backgroundImage);
     assert.equal((await put(a, "frame", png(512, 512))).status, 404);
     await pair(f, { ...a, user: replaced }, b);
-    const friends = await (await f.call("/api/friends", undefined, { token: b.token })).json();
+    const friends = await (
+      await f.call("/api/friends", undefined, { token: b.token })
+    ).json();
     assert.equal(friends.friends[0].avatarImage, replaced.avatarImage);
     const detail = await (
-      await f.call(`/api/friends/people/${a.user.id}`, undefined, { token: b.token })
+      await f.call(`/api/friends/people/${a.user.id}`, undefined, {
+        token: b.token,
+      })
     ).json();
     assert.equal(detail.backgroundImage, background.backgroundImage);
     // Removing it brings the preset back.

@@ -43,6 +43,7 @@ export const USER_QUOTA_SCOPES = [
   "party-invites",
   "people-read",
   "history-write",
+  "achievements-write",
   "messages-burst",
   "messages-hour",
   "messages-read",

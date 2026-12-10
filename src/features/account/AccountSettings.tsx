@@ -529,6 +529,11 @@ export function AccountSettings({
                         on: user.publicHistory === true,
                       },
                       {
+                        key: "publicAchievements",
+                        label: "Mostrar conquistas no perfil público",
+                        on: user.publicAchievements !== false,
+                      },
+                      {
                         key: "emailAlerts",
                         label: "Avisos por e-mail",
                         on: user.emailAlerts !== false,
@@ -550,9 +555,11 @@ export function AccountSettings({
                                     ? "Qualquer pessoa com o link do seu perfil vê seu nome, ícone, descrição e visual. Desative para tirá-lo do ar."
                                     : item.key === "publicHistory"
                                       ? "Seus últimos jogos aparecem para qualquer pessoa no seu perfil público, se você também os compartilha com amigos."
-                                      : item.key === "emailAlerts"
-                                        ? "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no Lince. No máximo 2 por dia."
-                                        : "Seus amigos verão você como offline.",
+                                      : item.key === "publicAchievements"
+                                        ? "Seu usuário, seus pontos e seu progresso no RetroAchievements aparecem no seu perfil público."
+                                        : item.key === "emailAlerts"
+                                          ? "Receba um e-mail quando alguém te adicionar ou te mandar a primeira mensagem em dias, se você não estiver no Lince. No máximo 2 por dia."
+                                          : "Seus amigos verão você como offline.",
                           )}
                         </p>
                       </div>

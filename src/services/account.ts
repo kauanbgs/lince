@@ -24,6 +24,7 @@ export interface AccountUser {
   theme?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
+  publicAchievements?: boolean;
   createdAt: number;
 }
 export interface AccountSession {
@@ -52,6 +53,7 @@ export interface AccountPatch {
   theme?: string;
   publicProfile?: boolean;
   publicHistory?: boolean;
+  publicAchievements?: boolean;
 }
 export const signedOut: AccountSession = {
   supported: false,

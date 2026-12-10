@@ -7,6 +7,14 @@ use std::{ffi::c_void, path::Path};
 pub const RUNTIME_LIBRARY: &str = "SDL2.dll";
 #[cfg(not(windows))]
 pub const RUNTIME_LIBRARY: &str = "lib/libSDL2-2.0.so.0";
+/// SDL3, which the runtime's SDL2 (sdl2-compat) loads by name when it starts.
+/// The name is searched next to Lince's own executable, not the runtime's, so
+/// Lince loads it from the runtime first and sdl2-compat reuses that copy;
+/// otherwise it shows "Failed loading SDL3 library" every time a game starts.
+#[cfg(windows)]
+const RUNTIME_SDL3: &str = "SDL3.dll";
+#[cfg(not(windows))]
+const RUNTIME_SDL3: &str = "libSDL3.so.0";
 
 #[cfg(windows)]
 #[link(name = "kernel32")]
@@ -64,6 +72,8 @@ impl Drop for Library {
 }
 pub struct Sdl {
     _library: Library,
+    /// Declared after SDL2, so it is released after it.
+    _sdl3: Option<Library>,
     quit: unsafe extern "C" fn(u32),
     update: unsafe extern "C" fn(),
     count: unsafe extern "C" fn() -> i32,
@@ -80,6 +90,11 @@ impl Sdl {
         if !path.is_absolute() || !path.is_file() {
             return None;
         }
+        let sdl3 = path
+            .parent()
+            .map(|dir| dir.join(RUNTIME_SDL3))
+            .filter(|sdl3| sdl3.is_file())
+            .and_then(|sdl3| Library::open(&sdl3));
         let library = Library::open(path)?;
         let module = library.0;
         unsafe {
@@ -104,6 +119,7 @@ impl Sdl {
             let init = symbol!("SDL_InitSubSystem", unsafe extern "C" fn(u32) -> i32);
             let mut driver = Self {
                 _library: library,
+                _sdl3: sdl3,
                 quit: symbol!("SDL_QuitSubSystem", unsafe extern "C" fn(u32)),
                 update: symbol!("SDL_GameControllerUpdate", unsafe extern "C" fn()),
                 count: symbol!("SDL_NumJoysticks", unsafe extern "C" fn() -> i32),

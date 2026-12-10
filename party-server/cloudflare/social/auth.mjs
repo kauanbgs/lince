@@ -93,6 +93,7 @@ export function publicUser(row) {
     ...imageViews(row),
     publicProfile: Boolean(row.public_profile ?? 1),
     publicHistory: Boolean(row.public_history),
+    publicAchievements: Boolean(row.public_achievements ?? 1),
     createdAt: row.created_at,
   };
 }
@@ -395,6 +396,11 @@ async function exportAccount(db, user, now, pepper) {
       [user.id],
     ],
     [
+      "achievements",
+      "SELECT summary,updated_at FROM achievement_profiles WHERE user_id=?",
+      [user.id],
+    ],
+    [
       "loginChallenges",
       "SELECT created_at, expires_at, attempts, used_at FROM login_codes WHERE email_hash = ?",
       [await emailHash(pepper, user.email)],
@@ -561,6 +567,7 @@ export async function accountRoute(request, env, url) {
             "theme",
             "publicProfile",
             "publicHistory",
+            "publicAchievements",
           ].includes(key),
       )
     )
@@ -591,6 +598,7 @@ export async function accountRoute(request, env, url) {
       "emailAlerts",
       "publicProfile",
       "publicHistory",
+      "publicAchievements",
     ])
       if (key in patch && typeof patch[key] !== "boolean")
         throw new AccountError(400, "Dados do perfil inválidos.");
@@ -625,7 +633,8 @@ export async function accountRoute(request, env, url) {
       avatar = COALESCE(?, avatar), discoverable = COALESCE(?, discoverable), share_history = COALESCE(?, share_history),
       email_alerts = COALESCE(?, email_alerts), username = COALESCE(?, username),
       bio = CASE WHEN ? THEN ? ELSE bio END, profile_theme = COALESCE(?, profile_theme),
-      public_profile = COALESCE(?, public_profile), public_history = COALESCE(?, public_history)
+      public_profile = COALESCE(?, public_profile), public_history = COALESCE(?, public_history),
+      public_achievements = COALESCE(?, public_achievements)
       WHERE id = ? AND NOT EXISTS (SELECT 1 FROM users other WHERE other.friend_code = ? AND other.id <> ?)
       AND NOT EXISTS (SELECT 1 FROM users other WHERE other.username = ? AND other.id <> ?) RETURNING *`,
       )
@@ -644,6 +653,7 @@ export async function accountRoute(request, env, url) {
         look.theme,
         "publicProfile" in patch ? Number(patch.publicProfile) : null,
         "publicHistory" in patch ? Number(patch.publicHistory) : null,
+        "publicAchievements" in patch ? Number(patch.publicAchievements) : null,
         user.id,
         friendCode,
         user.id,

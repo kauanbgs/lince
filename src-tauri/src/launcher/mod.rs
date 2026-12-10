@@ -449,6 +449,12 @@ pub async fn launch_game(
  // A GUI emulator can leave its process alive after its embedded game window
  // closes. Give it time to finish saves, then reap the managed child.
  let mut closed_since=None;
+ // Unlocks are read from the log as they happen, for the notice over the game.
+ let mut live_unlocks=match (achievements_session,&runtime_log) {
+    (true,Some(log))=>{ crate::in_game::achievement_notice::prepare(&app,&id); Some(crate::achievements::LiveUnlocks::new(log,&id)) }
+    _=>None,
+ };
+ let mut unlocks_checked=Instant::now();
  let mut checked=Instant::now();
  // Saving every few minutes needs the runtime's commands; online play, hardcore
  // and consoles that cannot load a state at boot are left alone.
@@ -504,6 +510,10 @@ pub async fn launch_game(
           }
        }
     }
+    if let Some(live)=live_unlocks.as_mut().filter(|_|unlocks_checked.elapsed()>=Duration::from_millis(400)) {
+       for unlock in live.poll() { crate::in_game::achievement_notice::announce(&app,&unlock); }
+       unlocks_checked=Instant::now();
+    }
     if runtime_session.as_ref().is_some_and(|session|session.window_closed()) {
        if closed_since.get_or_insert_with(Instant::now).elapsed()>=Duration::from_secs(5) {
           log::warn!("Emulator kept running after its game window closed; stopping session {session}");
@@ -512,7 +522,8 @@ pub async fn launch_game(
        }
     } else { closed_since=None; }
     std::thread::sleep(Duration::from_millis(100));
- }; let elapsed=timer.elapsed().as_secs() as i64; crate::discord::game_finished(&app);
+ }; if live_unlocks.is_some() { crate::in_game::achievement_notice::finish(&app); }
+ let elapsed=timer.elapsed().as_secs() as i64; crate::discord::game_finished(&app);
  // Linux keeps the runtime's shared frames and sound in /dev/shm until removed.
  #[cfg(target_os = "linux")]
  if managed_retroarch { crate::remote_play::shared_memory::forget(child.id()); }

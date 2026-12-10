@@ -27,12 +27,20 @@ const PartyChatOverlay = lazy(() =>
     default: PartyChatOverlay,
   })),
 );
+const AchievementNoticeOverlay = lazy(() =>
+  import("./features/achievements/AchievementNoticeOverlay").then(
+    ({ AchievementNoticeOverlay }) => ({ default: AchievementNoticeOverlay }),
+  ),
+);
 const flags = window as Window & {
   __LINCE_GAME_MENU__?: boolean;
   __LINCE_PARTY_CHAT__?: boolean;
+  __LINCE_ACHIEVEMENT_NOTICE__?: boolean;
 };
 const partyChatWindow = Boolean(flags.__LINCE_PARTY_CHAT__);
-const inGameWindow = Boolean(flags.__LINCE_GAME_MENU__) || partyChatWindow;
+const achievementWindow = Boolean(flags.__LINCE_ACHIEVEMENT_NOTICE__);
+const inGameWindow =
+  Boolean(flags.__LINCE_GAME_MENU__) || partyChatWindow || achievementWindow;
 const client = new QueryClient({
   defaultOptions: {
     queries: {
@@ -55,7 +63,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           )
         }
       >
-        {partyChatWindow ? (
+        {achievementWindow ? (
+          <AchievementNoticeOverlay />
+        ) : partyChatWindow ? (
           <PartyChatOverlay />
         ) : inGameWindow ? (
           <InGameOverlay />

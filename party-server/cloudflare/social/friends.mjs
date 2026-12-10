@@ -6,6 +6,7 @@ import { partyRoute } from "./invites.mjs";
 import { FRIEND_CODE } from "./friend-code.mjs";
 import { peopleRoute } from "./people.mjs";
 import { historyRoute } from "./history.mjs";
+import { achievementsRoute } from "./achievements.mjs";
 import { messagesRoute } from "./messages.mjs";
 import { emailAlert } from "./alerts.mjs";
 import { mediaPath } from "./media.mjs";
@@ -42,6 +43,8 @@ export async function friendsRoute(request, env, url) {
   const { user, session, via } = await authenticate(request, db, now);
   if (url.pathname === "/api/friends/history")
     return historyRoute(request, env, { db, user, now });
+  if (url.pathname === "/api/friends/achievements")
+    return achievementsRoute(request, env, { db, user, now });
   if (
     url.pathname === "/api/friends/people" ||
     url.pathname.startsWith("/api/friends/people/")

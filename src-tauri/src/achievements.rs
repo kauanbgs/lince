@@ -26,7 +26,7 @@ struct Credentials {
     token: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Account {
     username: String,
@@ -172,15 +172,19 @@ fn sign_in(params: &[(&str, &str)]) -> std::result::Result<Account, Failure> {
 
 /// The signed-in account with its current points, or None while signed out.
 #[tauri::command]
-pub async fn achievements_account() -> Result<Option<Account>> {
-    tauri::async_runtime::spawn_blocking(|| {
+pub async fn achievements_account(app: tauri::AppHandle) -> Result<Option<Account>> {
+    tauri::async_runtime::spawn_blocking(move || {
         let Some(saved) = credentials() else {
             return Ok(None);
         };
         match sign_in(&[("r", "login2"), ("u", &saved.username), ("t", &saved.token)]) {
-            Ok(account) => Ok(Some(account)),
+            Ok(account) => {
+                share(&app, Some(account.clone()));
+                Ok(Some(account))
+            }
             Err(Failure::SignedOut) => {
                 vault::clear();
+                unshare();
                 Ok(None)
             }
             Err(failure) => Err(failure.into()),
@@ -191,18 +195,23 @@ pub async fn achievements_account() -> Result<Option<Account>> {
 }
 
 #[tauri::command]
-pub async fn achievements_sign_in(username: String, password: String) -> Result<Account> {
+pub async fn achievements_sign_in(
+    app: tauri::AppHandle,
+    username: String,
+    password: String,
+) -> Result<Account> {
     let username = username.trim().to_string();
     if !plain(&username) || password.is_empty() {
         return Err("Digite seu usuário e sua senha do RetroAchievements.".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
-        sign_in(&[("r", "login2"), ("u", &username), ("p", &password)]).map_err(|failure| {
-            match failure {
+        let account = sign_in(&[("r", "login2"), ("u", &username), ("p", &password)])
+            .map_err(|failure| match failure {
                 Failure::SignedOut => "Usuário ou senha incorretos.".to_string(),
                 Failure::Message(message) => message,
-            }
-        })
+            })?;
+        share(&app, Some(account.clone()));
+        Ok(account)
     })
     .await
     .map_err(error)?
@@ -211,6 +220,131 @@ pub async fn achievements_sign_in(username: String, password: String) -> Result<
 #[tauri::command]
 pub fn achievements_sign_out() {
     vault::clear();
+    unshare();
+}
+
+/// The account last read from RetroAchievements and when the profile last
+/// got the summary: browsing game pages sends it at most once a minute.
+static SHARED: std::sync::Mutex<(Option<Account>, Option<std::time::Instant>)> =
+    std::sync::Mutex::new((None, None));
+
+/// Sends the player's RetroAchievements summary to their Lince profile, in
+/// the background. With no fresh account it reuses the last one read, or
+/// reads it once. Does nothing while signed out of the Lince account.
+fn share(app: &tauri::AppHandle, fresh: Option<Account>) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let account = {
+            let Ok(mut shared) = SHARED.lock() else { return };
+            let forced = fresh.is_some();
+            if let Some(account) = fresh {
+                shared.0 = Some(account);
+            }
+            if !forced
+                && shared
+                    .1
+                    .is_some_and(|at| at.elapsed() < Duration::from_secs(60))
+            {
+                return;
+            }
+            shared.1 = Some(std::time::Instant::now());
+            shared.0.clone()
+        };
+        let account = match account {
+            Some(account) => account,
+            None => {
+                let Some(saved) = credentials() else { return };
+                match sign_in(&[("r", "login2"), ("u", &saved.username), ("t", &saved.token)]) {
+                    Ok(account) => {
+                        if let Ok(mut shared) = SHARED.lock() {
+                            shared.0 = Some(account.clone());
+                        }
+                        account
+                    }
+                    Err(_) => return,
+                }
+            }
+        };
+        match summary(&app.state::<Database>(), &account) {
+            Ok(summary) => crate::account::share_achievements(Some(summary)),
+            Err(message) => log::warn!("Could not build the achievement summary: {message}"),
+        }
+    });
+}
+
+/// Signed out of RetroAchievements: the profile stops showing the summary.
+fn unshare() {
+    if let Ok(mut shared) = SHARED.lock() {
+        *shared = (None, None);
+    }
+    crate::account::share_achievements(None);
+}
+
+/// How many games the profile lists; the account server accepts no more.
+const PROFILE_GAMES: usize = 12;
+
+/// What the profile shows: the RetroAchievements account and the games with
+/// the most recent progress, started ones first.
+fn summary(db: &Database, account: &Account) -> Result<serde_json::Value> {
+    let conn = db.read()?;
+    let mut statement = conn
+        .prepare(
+            "SELECT p.game_id,p.title,p.icon_url,p.total,p.unlocked,p.unlocked_hardcore,p.points,p.earned_points
+             FROM achievement_progress p JOIN achievement_games a
+               ON a.library_item_id=p.library_item_id AND a.game_id=p.game_id
+             WHERE p.username=?1 AND p.total>0
+             ORDER BY p.unlocked>0 DESC, p.updated_at DESC",
+        )
+        .map_err(error)?;
+    let rows = statement
+        .query_map([&account.username], |r| {
+            Ok((
+                r.get::<_, u64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, u64>(3)?,
+                r.get::<_, u64>(4)?,
+                r.get::<_, u64>(5)?,
+                r.get::<_, u64>(6)?,
+                r.get::<_, u64>(7)?,
+            ))
+        })
+        .map_err(error)?
+        .filter_map(|row| row.ok());
+    let mut seen = std::collections::HashSet::new();
+    let games: Vec<_> = rows
+        .filter(|row| seen.insert(row.0))
+        .take(PROFILE_GAMES)
+        .map(|(game_id, title, icon, total, unlocked, hardcore, points, earned)| {
+            let unlocked = unlocked.min(total);
+            serde_json::json!({
+                "gameId": game_id,
+                "title": title.chars().take(120).collect::<String>(),
+                "iconUrl": if profile_icon(&icon) { icon } else { String::new() },
+                "total": total,
+                "unlocked": unlocked,
+                "unlockedHardcore": hardcore.min(unlocked),
+                "points": points,
+                "earnedPoints": earned.min(points),
+            })
+        })
+        .collect();
+    Ok(serde_json::json!({
+        "account": {
+            "username": account.username,
+            "score": account.score,
+            "softcoreScore": account.softcore_score,
+        },
+        "games": games,
+    }))
+}
+
+/// Only RetroAchievements' own game icons go on the public profile.
+fn profile_icon(url: &str) -> bool {
+    url.strip_prefix(MEDIA)
+        .and_then(|rest| rest.strip_prefix("/Images/"))
+        .and_then(|rest| rest.strip_suffix(".png"))
+        .is_some_and(|id| !id.is_empty() && id.len() <= 12 && id.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// Hardcore is the player's choice in Settings; it is off until turned on.
@@ -291,10 +425,12 @@ pub async fn game_achievements(app: tauri::AppHandle, id: String) -> Result<Game
                 if let Err(message) = save_progress(&db, &id, &saved.username, &set) {
                     log::warn!("Could not save the achievement progress: {message}");
                 }
+                share(&app, None);
                 Ok(GameAchievements::Ready(set))
             }
             Err(Failure::SignedOut) => {
                 vault::clear();
+                unshare();
                 Ok(GameAchievements::SignedOut)
             }
             Err(failure) => Err(failure.into()),
@@ -614,9 +750,79 @@ fn settings(saved: &Credentials, hardcore: bool) -> String {
          cheevos_badges_enable = \"false\"\n\
          cheevos_auto_screenshot = \"false\"\n\
          cheevos_visibility_account = \"false\"\n\
-         cheevos_visibility_unlock = \"true\"\n",
+         cheevos_visibility_unlock = \"false\"\n",
         saved.username, saved.token
     )
+}
+
+/// One unlock as the runtime reported it, for the notice over the game.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct LiveUnlock {
+    pub library_item_id: String,
+    pub achievement_id: u64,
+    pub points: u64,
+    pub hardcore: bool,
+}
+
+/// Reads the session log while the game runs, so each unlock is shown the
+/// moment it happens instead of when the game closes.
+pub struct LiveUnlocks {
+    log: PathBuf,
+    library_item_id: String,
+    read: u64,
+    partial: String,
+}
+
+impl LiveUnlocks {
+    pub fn new(log: &Path, library_item_id: &str) -> Self {
+        Self {
+            log: log.to_path_buf(),
+            library_item_id: library_item_id.into(),
+            read: 0,
+            partial: String::new(),
+        }
+    }
+
+    /// The unlocks written since the last call.
+    pub fn poll(&mut self) -> Vec<LiveUnlock> {
+        use std::io::{Seek, SeekFrom};
+        let Ok(mut file) = std::fs::File::open(&self.log) else {
+            return Vec::new();
+        };
+        let length = file.metadata().map(|m| m.len()).unwrap_or(0);
+        if length < self.read {
+            // The runtime started the log again.
+            self.read = 0;
+            self.partial.clear();
+        }
+        if length == self.read || file.seek(SeekFrom::Start(self.read)).is_err() {
+            return Vec::new();
+        }
+        let mut bytes = Vec::new();
+        if file.read_to_end(&mut bytes).is_err() {
+            return Vec::new();
+        }
+        self.read += bytes.len() as u64;
+        self.partial.push_str(&String::from_utf8_lossy(&bytes));
+        // A line still being written waits for the next call.
+        let complete = self.partial.rfind('\n').map_or(0, |end| end + 1);
+        let text: String = self.partial.drain(..complete).collect();
+        text.lines()
+            .filter_map(|line| unlock_line(line, &self.library_item_id))
+            .collect()
+    }
+}
+
+fn unlock_line(line: &str, library_item_id: &str) -> Option<LiveUnlock> {
+    let rest = line.split("[Lince] Achievement unlocked: ").nth(1)?;
+    let mut fields = rest.split_whitespace();
+    Some(LiveUnlock {
+        library_item_id: library_item_id.into(),
+        achievement_id: fields.next()?.parse().ok()?,
+        points: fields.next().and_then(|p| p.parse().ok()).unwrap_or(0),
+        hardcore: fields.next() == Some("1"),
+    })
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -669,6 +875,7 @@ pub fn finish_session(app: &tauri::AppHandle, id: &str, title: &str, original: b
     let report = report(&String::from_utf8_lossy(&log));
     if report.signed_out {
         vault::clear();
+        unshare();
         let _ = app.emit("achievements-signed-out", ());
     }
     if let (Some(game), true) = (report.game, original) {
@@ -898,6 +1105,31 @@ mod tests {
         );
         assert!(config.contains("cheevos_token = \"abc123\""));
         assert!(config.contains("cheevos_hardcore_mode_enable = \"true\""));
+    }
+
+    #[test]
+    fn profile_takes_only_retroachievements_game_icons() {
+        assert!(profile_icon(&format!("{MEDIA}/Images/085573.png")));
+        assert!(!profile_icon(&format!("{MEDIA}/Images/../x.png")));
+        assert!(!profile_icon(&format!("{MEDIA}/UserPic/me.png")));
+        assert!(!profile_icon("https://evil.test/Images/1.png"));
+        assert!(!profile_icon(""));
+    }
+
+    #[test]
+    fn live_unlocks_read_only_new_complete_lines() {
+        let path = file("runtime.log", b"[INFO] start\n[INFO] [Lince] Achievement unlocked: 12 5 0\n[INFO] [Lince] Achievement unl");
+        let mut live = LiveUnlocks::new(&path, "item");
+        let first = live.poll();
+        assert_eq!(first.len(), 1);
+        assert_eq!((first[0].achievement_id, first[0].points, first[0].hardcore), (12, 5, false));
+        assert!(live.poll().is_empty());
+        let mut log = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
+        std::io::Write::write_all(&mut log, b"ocked: 40 25 1\n").unwrap();
+        let second = live.poll();
+        assert_eq!(second.len(), 1);
+        assert_eq!((second[0].achievement_id, second[0].points, second[0].hardcore), (40, 25, true));
+        assert_eq!(second[0].library_item_id, "item");
     }
 
     #[test]

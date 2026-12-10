@@ -222,6 +222,7 @@ pub fn run() {
             in_game::party_chat::party_chat_show,
             in_game::party_chat::party_chat_hide,
             in_game::party_chat::party_chat_release,
+            in_game::achievement_notice::achievement_notice_hide,
             mods::mods_overview,
             mods::mods_search_plaza,
             mods::mods_set_plaza_key,

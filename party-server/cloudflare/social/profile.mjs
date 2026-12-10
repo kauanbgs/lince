@@ -5,6 +5,7 @@
 import { AccountError } from "./http.mjs";
 import { quota } from "./limits.mjs";
 import { imageViews } from "./media.mjs";
+import { achievementsView } from "./achievements.mjs";
 
 export const PROFILE_THEMES = [
   "classic",
@@ -130,7 +131,7 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
   const row = await db
     .prepare(
       `SELECT id, username, display_name, friend_code, avatar, bio, profile_theme,
-      public_history, share_history, created_at,
+      public_history, share_history, public_achievements, created_at,
       avatar_image, background_image FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
     )
     .bind(name)
@@ -158,6 +159,9 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
       ...imageViews(row),
       historyVisible,
       recentGames,
+      achievements: row.public_achievements
+        ? await achievementsView(db, row.id)
+        : null,
     },
     // Short, shared caching: a changed look shows up within a minute.
     headers: { "Cache-Control": "public, max-age=60" },

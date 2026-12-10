@@ -1,5 +1,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Check, Copy, Download, Gamepad2, LockKeyhole } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Gamepad2,
+  LockKeyhole,
+  Trophy,
+} from "lucide-react";
 import partyUrl from "../../../src-tauri/src/remote_play/party-url.txt?raw";
 import { avatarArt } from "../../../shared/accountAvatarArt";
 import { USERNAME_PATTERN, safeLook } from "../../../shared/profileCosmetics";
@@ -12,6 +20,22 @@ interface RecentGame {
   cover: string | null;
   lastPlayedAt: number;
   playSeconds: number;
+}
+interface AchievementGame {
+  gameId: number;
+  title: string;
+  iconUrl: string;
+  total: number;
+  unlocked: number;
+  unlockedHardcore: number;
+  points: number;
+  earnedPoints: number;
+}
+/** The player's RetroAchievements progress, as their Lince app sent it. */
+interface Achievements {
+  account: { username: string; score: number; softcoreScore: number };
+  games: AchievementGame[];
+  updatedAt: number;
 }
 interface PublicProfile {
   username: string;
@@ -26,6 +50,7 @@ interface PublicProfile {
   createdAt: number;
   historyVisible: boolean;
   recentGames: RecentGame[];
+  achievements: Achievements | null;
 }
 type State =
   | { kind: "loading" }
@@ -113,6 +138,139 @@ function setMeta(title: string, description: string) {
     ['meta[property="og:description"]', description],
   ])
     document.querySelector(selector)?.setAttribute("content", value);
+}
+
+const number = (value: number) => value.toLocaleString(locale);
+
+function AchievementsPanel({ data }: { data: Achievements }) {
+  const { account, games } = data;
+  const name = encodeURIComponent(account.username);
+  const completed = games.filter(
+    (game) => game.total > 0 && game.unlocked === game.total,
+  ).length;
+  const unlocked = games.reduce((sum, game) => sum + game.unlocked, 0);
+  return (
+    <section className="pp-panel pp-cheevos">
+      <div className="pp-panel-title">
+        <h2>{t("Achievements")}</h2>
+        <a
+          href={`https://retroachievements.org/user/${name}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t("RetroAchievements profile")}
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="pp-cheevos-head">
+        <img
+          className="pp-cheevos-avatar"
+          src={`https://media.retroachievements.org/UserPic/${name}.png`}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={(e) => {
+            e.currentTarget.style.visibility = "hidden";
+          }}
+        />
+        <div className="pp-cheevos-score">
+          <strong>{number(account.score)}</strong>
+          <span>
+            {account.softcoreScore > 0
+              ? t("points · {softcore} softcore", {
+                  softcore: number(account.softcoreScore),
+                })
+              : t("points")}
+          </span>
+        </div>
+        <dl>
+          <div>
+            <dt>{t("Achievements unlocked")}</dt>
+            <dd>{number(unlocked)}</dd>
+          </div>
+          <div>
+            <dt>{t("Completed games")}</dt>
+            <dd>{number(completed)}</dd>
+          </div>
+        </dl>
+      </div>
+      {games.length ? (
+        <ol className="pp-game-list pp-cheevos-games">
+          {games.map((game) => {
+            const percent = game.total
+              ? Math.round((game.unlocked / game.total) * 100)
+              : 0;
+            const mastered =
+              game.total > 0 && game.unlockedHardcore === game.total;
+            return (
+              <li key={game.gameId}>
+                <span className="pp-cheevos-icon">
+                  <Trophy size={20} aria-hidden="true" />
+                  {game.iconUrl && (
+                    <img
+                      src={game.iconUrl}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
+                </span>
+                <div className="pp-game-name">
+                  <h3>
+                    <a
+                      href={`https://retroachievements.org/game/${game.gameId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {game.title}
+                    </a>
+                    {percent === 100 && (
+                      <span className="pp-cheevos-tag">
+                        {mastered ? t("Mastered") : t("Completed")}
+                      </span>
+                    )}
+                  </h3>
+                  <div
+                    className="pp-cheevos-bar"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={game.total}
+                    aria-valuenow={game.unlocked}
+                    aria-label={t("{unlocked} of {total} achievements", {
+                      unlocked: String(game.unlocked),
+                      total: String(game.total),
+                    })}
+                  >
+                    <span style={{ width: `${percent}%` }} />
+                  </div>
+                </div>
+                <div className="pp-game-time">
+                  <strong>
+                    {t("{unlocked} of {total}", {
+                      unlocked: String(game.unlocked),
+                      total: String(game.total),
+                    })}
+                  </strong>
+                  <span>
+                    {t("{earned} of {points} points", {
+                      earned: number(game.earnedPoints),
+                      points: number(game.points),
+                    })}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <div className="pp-empty-inline">
+          <p>{t("No achievement progress yet.")}</p>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function ProfilePage() {
@@ -296,6 +454,10 @@ export function ProfilePage() {
                   </section>
                 )}
 
+                {profile.achievements && (
+                  <AchievementsPanel data={profile.achievements} />
+                )}
+
                 <section className="pp-panel">
                   <div className="pp-panel-title">
                     <h2>{t("Recently played")}</h2>
@@ -359,9 +521,7 @@ export function ProfilePage() {
                   {t("Play with {name}", { name: profile.displayName })}
                 </h2>
                 <div className="pp-add-body">
-                  <p>
-                    {t("In Lince, open Friends and add this friend code:")}
-                  </p>
+                  <p>{t("In Lince, open Friends and add this friend code:")}</p>
                   <button
                     className="pp-code"
                     onClick={() =>

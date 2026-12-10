@@ -12,6 +12,7 @@ mod host;
 #[cfg(target_os = "linux")]
 #[path = "host_x11.rs"]
 mod host;
+pub mod achievement_notice;
 pub mod party_chat;
 mod screen_view;
 #[cfg(any(windows, target_os = "linux"))]
@@ -601,6 +602,7 @@ pub fn setup(app: &tauri::AppHandle) -> tauri::Result<()> {
         }
     });
     party_chat::setup(app)?;
+    achievement_notice::setup(app)?;
     #[cfg(any(windows, target_os = "linux"))]
     controller::start(app.clone());
     Ok(())

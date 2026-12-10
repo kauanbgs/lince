@@ -91,6 +91,8 @@ pub struct User {
     public_profile: bool,
     #[serde(default)]
     public_history: bool,
+    #[serde(default = "default_discoverable")]
+    public_achievements: bool,
     created_at: i64,
 }
 /// What a profile looks like (shared/profileCosmetics.ts). Ids are checked
@@ -228,6 +230,8 @@ pub struct ProfilePatch {
     public_profile: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     public_history: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    public_achievements: Option<bool>,
 }
 impl ProfilePatch {
     fn validate(&mut self) -> AccountResult<()> {
@@ -300,6 +304,7 @@ impl ProfilePatch {
             && self.theme.is_none()
             && self.public_profile.is_none()
             && self.public_history.is_none()
+            && self.public_achievements.is_none()
         {
             return Err(AccountError::new("invalid", "Dados do perfil inválidos."));
         }
@@ -534,6 +539,27 @@ impl<V: Vault> Service<V> {
         }
         Ok(view)
     }
+}
+/// Keeps the RetroAchievements summary on the player's profile; None removes
+/// it. Best effort, and nothing at all while signed out of the Lince account.
+pub fn share_achievements(summary: Option<Value>) {
+    tauri::async_runtime::spawn(async move {
+        let Ok(service) = service() else { return };
+        let Ok(token) = service.token() else { return };
+        let (method, body) = match summary {
+            Some(summary) => (Method::PUT, Some(summary)),
+            None => (Method::DELETE, None),
+        };
+        if let Err(error) = service
+            .request(method, "/api/friends/achievements", body, Some(&token))
+            .await
+        {
+            // The server answers 204, which reads as an empty value here.
+            if error.kind != "invalid" {
+                log::warn!("Could not update the profile achievements: {}", error.message);
+            }
+        }
+    });
 }
 fn service() -> AccountResult<Service<NativeVault>> {
     if !cfg!(any(windows, target_os = "linux")) {

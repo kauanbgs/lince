@@ -303,6 +303,128 @@ h2.pp-panel-title {
   font-size: 13px;
   font-weight: 600;
 }
+/* Achievements: the RetroAchievements score up top, then progress per game. */
+.pp-cheevos .pp-panel-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pp-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.pp-cheevos .pp-panel-title a:hover,
+.pp-cheevos .pp-panel-title a:focus-visible {
+  color: var(--pp-text);
+}
+.pp-cheevos-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: center;
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--pp-line);
+}
+.pp-cheevos-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--pp-radius);
+  background: var(--pp-strip);
+  object-fit: cover;
+}
+.pp-cheevos-score {
+  display: grid;
+  margin-right: auto;
+}
+.pp-cheevos-score strong {
+  color: var(--pf-accent);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pp-cheevos-score span {
+  margin-top: 4px;
+  color: var(--pp-muted);
+  font-size: 13px;
+}
+.pp-cheevos-head dl {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+.pp-cheevos-head dt {
+  color: var(--pp-muted);
+  font-size: 12px;
+}
+.pp-cheevos-head dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pp-cheevos-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--pp-strip);
+  color: #5a5a5a;
+}
+.pp-cheevos-icon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pp-cheevos-games h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.pp-cheevos-games h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.pp-cheevos-games h3 a:hover,
+.pp-cheevos-games h3 a:focus-visible {
+  text-decoration: underline;
+}
+.pp-cheevos-tag {
+  padding: 1px 7px;
+  border-radius: var(--pp-radius);
+  background: color-mix(in srgb, var(--pf-accent) 20%, transparent);
+  color: var(--pf-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pp-cheevos-bar {
+  height: 5px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--pp-line);
+}
+.pp-cheevos-bar span {
+  display: block;
+  height: 100%;
+  background: var(--pf-accent);
+}
+@media (max-width: 560px) {
+  .pp-cheevos-head dl {
+    width: 100%;
+  }
+  .pp-cheevos-score strong {
+    font-size: 28px;
+  }
+}
+
 .pp-empty-inline {
   padding: 32px 16px;
   color: var(--pp-muted);

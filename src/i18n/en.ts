@@ -2722,4 +2722,12 @@ export const en: Record<string, string> = {
   "{title}, bloqueada": "{title}, locked",
   "{title}, desbloqueada": "{title}, unlocked",
   "{unlocked} de {total}": "{unlocked} of {total}",
+  "Conquista desbloqueada": "Achievement unlocked",
+  "Conquista desbloqueada no modo hardcore": "Achievement unlocked in hardcore",
+  "Nova conquista": "New achievement",
+  "+{points} pts": "+{points} pts",
+  "Mostrar conquistas no perfil público":
+    "Show achievements on the public profile",
+  "Seu usuário, seus pontos e seu progresso no RetroAchievements aparecem no seu perfil público.":
+    "Your RetroAchievements username, points and progress appear on your public profile.",
 };
