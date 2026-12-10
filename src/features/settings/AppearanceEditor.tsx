@@ -4,6 +4,7 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
 import {
   appearanceStore,
+  CORNER_BASE,
   colorKeys,
   fonts,
   presetThemes,
@@ -99,19 +100,19 @@ function Swatch({ theme }: { theme: SavedTheme }) {
             : background.kind === "nebula"
               ? "radial-gradient(circle at 75% 25%, #2fc9b088, transparent 60%), radial-gradient(circle at 25% 80%, #3ddc9766, transparent 60%), #050a0c"
               : bg,
-        borderRadius: 10 * radius,
+        borderRadius: 10 * radius * CORNER_BASE,
       }}
     >
       <i
         style={{
           background: colors.panel ?? "#0c0c0c",
-          borderRadius: 4 * radius,
+          borderRadius: 4 * radius * CORNER_BASE,
         }}
       />
       <b
         style={{
           background: colors.accent ?? "#c0c1c7",
-          borderRadius: 3 * radius,
+          borderRadius: 3 * radius * CORNER_BASE,
         }}
       />
     </span>

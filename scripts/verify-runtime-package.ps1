@@ -39,6 +39,50 @@ foreach ($file in $requiredFiles) {
     throw "Runtime package is missing $file."
   }
 }
+# The DLLs a PE file imports by name, read from its import table.
+function Get-PeImports([string]$path) {
+  $bytes = [System.IO.File]::ReadAllBytes($path)
+  $pe = [BitConverter]::ToInt32($bytes, 0x3c)
+  $sections = [BitConverter]::ToUInt16($bytes, $pe + 6)
+  $optional = $pe + 24
+  $plus = [BitConverter]::ToUInt16($bytes, $optional) -eq 0x20b
+  $table = [BitConverter]::ToUInt32($bytes, $optional + $(if ($plus) { 120 } else { 104 }))
+  $first = $optional + [BitConverter]::ToUInt16($bytes, $pe + 20)
+  $offset = {
+    param($rva)
+    for ($i = 0; $i -lt $sections; $i++) {
+      $s = $first + $i * 40
+      $virtualAddress = [BitConverter]::ToUInt32($bytes, $s + 12)
+      $size = [Math]::Max([BitConverter]::ToUInt32($bytes, $s + 8), [BitConverter]::ToUInt32($bytes, $s + 16))
+      if ($rva -ge $virtualAddress -and $rva -lt $virtualAddress + $size) {
+        return $rva - $virtualAddress + [BitConverter]::ToUInt32($bytes, $s + 20)
+      }
+    }
+  }
+  $names = @()
+  for ($entry = & $offset $table; ; $entry += 20) {
+    $nameRva = [BitConverter]::ToUInt32($bytes, $entry + 12)
+    if ($nameRva -eq 0) { break }
+    $start = & $offset $nameRva
+    $end = [Array]::IndexOf($bytes, [byte]0, $start)
+    $names += [System.Text.Encoding]::ASCII.GetString($bytes, $start, $end - $start)
+  }
+  return $names
+}
+# Windows loads SDL3.dll only when a game starts, so a DLL it needs that is
+# missing from the package shows up as "Failed loading SDL3 library" for
+# players, never on a build machine with MSYS2 or Git on PATH.
+$sdl3 = Join-Path $RuntimeDirectory 'SDL3.dll'
+if (Test-Path -LiteralPath $sdl3 -PathType Leaf) {
+  $system = Join-Path $env:SystemRoot 'System32'
+  foreach ($import in Get-PeImports $sdl3) {
+    if (-not (Test-Path -LiteralPath (Join-Path $RuntimeDirectory $import)) -and
+        -not (Test-Path -LiteralPath (Join-Path $system $import))) {
+      throw "Runtime package is missing $import, which SDL3.dll needs."
+    }
+    if (Test-Path -LiteralPath (Join-Path $RuntimeDirectory $import)) { $requiredFiles += $import }
+  }
+}
 $manifest = Get-Content -LiteralPath (Join-Path $RuntimeDirectory 'runtime-manifest.json') -Raw | ConvertFrom-Json
 Test-Manifest $manifest
 $stream = [System.IO.File]::OpenRead((Join-Path $RuntimeDirectory 'retroarch.exe'))

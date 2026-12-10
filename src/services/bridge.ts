@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { detectPlatforms } from "../db/platforms";
 import type {
   AchievementsAccount,
+  AchievementsOverview,
   AppSettings,
   Emulator,
   EmulatorInstall,
@@ -104,9 +105,7 @@ export const bridge = {
     truncated: boolean;
   }> {
     if (!isDesktop)
-      throw new Error(
-        t("Abra o aplicativo Lince para acessar seus arquivos."),
-      );
+      throw new Error(t("Abra o aplicativo Lince para acessar seus arquivos."));
     return invoke("browse_files", { path, query, directoriesOnly });
   },
   async pickSourceJson(): Promise<string | null> {
@@ -591,6 +590,11 @@ export const bridge = {
   },
   async achievementsSignOut(): Promise<void> {
     if (isDesktop) return invoke("achievements_sign_out");
+  },
+  async achievementsOverview(): Promise<AchievementsOverview> {
+    return isDesktop
+      ? invoke("achievements_overview")
+      : { state: "ready", games: [], unchecked: [] };
   },
   async gameAchievements(id: string): Promise<GameAchievements> {
     return isDesktop

@@ -212,3 +212,203 @@ html[data-theme="light"] .ra-item-meta em.hardcore {
 html[data-theme="light"] .ra-bar span {
   background: #b8860b;
 }
+
+/* The Achievements page: every game's progress in one list. */
+.ra-page {
+  display: grid;
+  gap: 16px;
+}
+.ra-summary .ra-account-info {
+  flex: 0 1 auto;
+}
+.ra-stats {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 0;
+}
+.ra-stats div {
+  display: grid;
+  gap: 2px;
+}
+.ra-stats dt {
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ra-stats dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ra-stats dd small {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ra-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ra-sort {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+}
+.ra-games li + li {
+  border-top: 1px solid var(--border);
+}
+.ra-game-row {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ra-game-row:hover,
+.ra-game-row:focus-visible {
+  background: #ffffff0a;
+}
+.ra-game-row .ra-item-text {
+  gap: 6px;
+}
+.ra-game-row:not(.unlocked) .ra-item-text strong {
+  color: var(--text);
+}
+.ra-game-row:not(.unlocked) img {
+  opacity: 1;
+}
+.ra-icon-placeholder {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: calc(6px * var(--rs));
+  background: var(--panel2);
+  color: var(--quiet);
+}
+.ra-page-note {
+  text-align: center;
+}
+.ra-unchecked {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+html[data-theme="light"] .ra-game-row:hover,
+html[data-theme="light"] .ra-game-row:focus-visible {
+  background: #0000000a;
+}
+
+/* The game page overview: progress and a shelf of badges. */
+.ra-summary-card {
+  display: grid;
+  gap: 10px;
+  max-width: 820px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: calc(12px * var(--rs));
+  background: var(--panel);
+}
+.ra-summary-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app .game-page .ra-summary-card h2 {
+  margin: 0;
+}
+.ra-summary-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.ra-summary-progress strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.ra-summary-progress span {
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ra-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ra-shelf li,
+.ra-shelf-loading span {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(7px * var(--rs));
+  background: var(--panel2);
+}
+.ra-shelf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ra-shelf li:not(.unlocked) img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.ra-shelf li.unlocked {
+  box-shadow: 0 0 0 1px #e0b84f66;
+}
+.ra-shelf-more button {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ra-shelf-more button:hover {
+  color: var(--text);
+}
+.ra-shelf-loading span {
+  animation: ra-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ra-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ra-shelf-loading span {
+    animation: none;
+  }
+}
+.ra-summary-quiet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--body);
+  font-size: 14px;
+}
+.ra-summary-quiet svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}

@@ -278,6 +278,29 @@ export type GameAchievements =
       hardcore: boolean;
       achievements: Achievement[];
     };
+/** The progress last seen on a game's set, kept on this computer. */
+export interface AchievementProgress {
+  title: string;
+  iconUrl: string;
+  total: number;
+  unlocked: number;
+  unlockedHardcore: number;
+  points: number;
+  earnedPoints: number;
+  updatedAt: string;
+}
+export type AchievementsOverview =
+  | { state: "signedOut" }
+  | {
+      state: "ready";
+      games: {
+        libraryItemId: string;
+        gameId: number;
+        progress: AchievementProgress | null;
+      }[];
+      /** Games never checked for a set, found without playing them. */
+      unchecked: string[];
+    };
 export const defaultSettings: AppSettings = {
   autoResume: true,
   theme: "dark",

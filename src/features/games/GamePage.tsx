@@ -18,10 +18,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Camera,
-  ChevronDown,
   Clock3,
   Gamepad2,
   FilePlus2,
+  Trophy,
 } from "lucide-react";
 import { GameMedia } from "./GameMedia";
 import "./GamePage.css";
@@ -55,6 +55,7 @@ import {
   achievementsProgress,
   useGameAchievements,
 } from "../achievements/AchievementsTab";
+import { AchievementsSummary } from "../achievements/AchievementsSummary";
 import { RemoveGameDialog } from "../../components/RemoveGameDialog";
 import { playedSha256 } from "../../services/mods";
 import { formatRelative } from "../../utils/format";
@@ -80,6 +81,7 @@ export function GamePage({
   refresh,
   notify,
   startOnline = false,
+  initialTab = "Overview",
 }: {
   game: GameMetadata;
   entry?: LibraryGame;
@@ -91,9 +93,11 @@ export function GamePage({
   notify: (message: string) => void;
   /** Open with the online-play dialog showing (Big Picture's "Jogar online"). */
   startOnline?: boolean;
+  /** The tab to open on, such as "Achievements" from the Achievements page. */
+  initialTab?: string;
 }) {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useState(initialTab);
   const achievementsAvailable = Boolean(entry) && isDesktop && !isRemote;
   const achievements = useGameAchievements(
     entry?.item.id,
@@ -266,178 +270,238 @@ export function GamePage({
       await refresh();
     }
   }
+  const lastPlayed = entry?.item.lastPlayedAt
+    ? formatRelative(new Date(entry.item.lastPlayedAt))
+    : undefined;
+  const playtime = entry?.item.playtime
+    ? t("{hours}h {minutes}min", {
+        hours: Math.floor(entry.item.playtime / 3600),
+        minutes: Math.floor((entry.item.playtime % 3600) / 60),
+      })
+    : undefined;
+  const achievementSet =
+    achievements.data?.state === "ready" ? achievements.data : undefined;
+  const unlockedCount =
+    achievementSet?.achievements.filter((a) => a.unlocked).length ?? 0;
+  const facts: [string, string | number | undefined][] = [
+    [t("Plataforma"), platform?.name ?? game.platformId],
+    [t("Lançamento"), game.year || undefined],
+    [t("Gênero"), game.genre],
+    [t("Desenvolvedora"), game.developer],
+    [t("Publicadora"), game.publisher],
+    [t("Franquia"), game.franchise],
+    [t("Jogadores"), game.maxPlayers ?? undefined],
+    [t("Perspectiva"), game.perspectives?.join(", ")],
+    [t("Temas"), game.themes?.join(", ")],
+  ];
   return (
     <div className="game-page">
-      <div className="game-hero">
-        <GameArtwork game={game} hero />
-        <div className="game-hero-content">
-          <h2>{game.title}</h2>
-          <p>
-            {[platform?.name, game.year || null, game.developer]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
-          <div className="detail-badges">
-            {entry?.item.activeVariant && (
+      <header className="gp-hero">
+        <div className="gp-backdrop" aria-hidden="true">
+          <GameArtwork game={game} hero loading="eager" />
+        </div>
+        <div className="gp-hero-inner">
+          <div className="gp-sleeve">
+            <GameArtwork game={game} loading="eager" />
+          </div>
+          <div className="gp-heading">
+            <p className="gp-platform">{platform?.name ?? game.platformId}</p>
+            <h2>{game.title}</h2>
+            <p className="gp-byline">
+              {[game.year || null, game.developer, game.genre]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            <div className="detail-badges">
+              {entry?.item.activeVariant && (
+                <button
+                  className="detail-badge accent"
+                  title={t("Esta versão é usada ao jogar")}
+                  onClick={() => setTab("Mods")}
+                >
+                  {t("Versão:")} {entry.item.activeVariant.name}
+                </button>
+              )}
+              {game.rating !== undefined && (
+                <span
+                  className="detail-badge"
+                  title={t("{count} avaliações no LaunchBox", {
+                    count: game.ratingCount ?? 0,
+                  })}
+                >
+                  <Star size={13} fill="currentColor" /> {game.rating}
+                </span>
+              )}
+              {game.gameModes?.map((mode) => (
+                <span className="detail-badge" key={mode}>
+                  {multiplayer.test(mode) && <Users size={13} />} {mode}
+                </span>
+              ))}
+            </div>
+            <div className="gp-actions">
               <button
-                className="detail-badge accent"
-                title={t("Esta versão é usada ao jogar")}
-                onClick={() => setTab("Mods")}
+                className={`button primary ${entry ? "play-button" : ""}`}
+                disabled={running || busy}
+                onClick={() =>
+                  entry
+                    ? void startPlay()
+                    : (setDownloadQuery(""),
+                      setDownloadSource("all"),
+                      setDownloadOptions(true))
+                }
               >
-                {t("Versão:")} {entry.item.activeVariant.name}
+                {running ? (
+                  <LoaderCircle className="spin" size={18} />
+                ) : entry ? (
+                  <Play size={18} fill="currentColor" />
+                ) : (
+                  <Download size={18} />
+                )}
+                {running
+                  ? t("Jogo em execução")
+                  : entry
+                    ? t("Jogar")
+                    : t("Opções de download")}
               </button>
-            )}
-            {game.rating !== undefined && (
-              <span
-                className="detail-badge"
-                title={t("{count} avaliações no LaunchBox", {
-                  count: game.ratingCount ?? 0,
-                })}
-              >
-                <Star size={13} fill="currentColor" /> {game.rating}
+              {entry &&
+                resolution?.state === "READY" &&
+                resolution.emulator?.id === MANAGED_RUNTIME_ID &&
+                NETPLAY_PLATFORMS.includes(game.platformId) && (
+                  <button
+                    className="button outline"
+                    disabled={running || busy}
+                    onClick={() => setNetplay(true)}
+                  >
+                    <Users size={16} /> {t("Jogar online")}
+                  </button>
+                )}
+              {!entry && !isRemote && (
+                <button
+                  className="button outline"
+                  onClick={() => onImport(game)}
+                >
+                  <FolderOpen size={16} /> {t("Adicionar à biblioteca")}
+                </button>
+              )}
+              <span className="gp-tools">
+                {entry && (
+                  <button
+                    className={`icon-button ${entry.item.favorite ? "favorited" : ""}`}
+                    aria-pressed={entry.item.favorite}
+                    aria-label={
+                      entry.item.favorite
+                        ? t("Remover dos favoritos")
+                        : t("Favoritar jogo")
+                    }
+                    title={
+                      entry.item.favorite
+                        ? t("Remover dos favoritos")
+                        : t("Favoritar jogo")
+                    }
+                    onClick={() =>
+                      void action(() =>
+                        bridge.favorite(entry.item.id, !entry.item.favorite),
+                      )
+                    }
+                  >
+                    <Heart
+                      size={17}
+                      fill={entry.item.favorite ? "currentColor" : "none"}
+                    />
+                  </button>
+                )}
+                {game.trailers?.length ? (
+                  <button
+                    className="icon-button"
+                    aria-label={t("Assistir trailer")}
+                    title={t("Assistir trailer")}
+                    onClick={() => setTrailer(game.trailers![0].id)}
+                  >
+                    <Clapperboard size={17} />
+                  </button>
+                ) : null}
+                {entry?.item.platformId === "switch" &&
+                  isDesktop &&
+                  !isRemote && (
+                    <button
+                      className="icon-button"
+                      disabled={running || busy}
+                      title={t("Arquivos do jogo")}
+                      aria-label={t("Arquivos do jogo")}
+                      onClick={() => setChooseFile(true)}
+                    >
+                      <FilePlus2 size={17} />
+                    </button>
+                  )}
+                {entry && !isRemote && (
+                  <button
+                    className="icon-button"
+                    aria-label={t("Remover jogo")}
+                    title={t("Remover jogo")}
+                    disabled={running || busy}
+                    onClick={() => setRemove(true)}
+                  >
+                    <Trash2 size={17} />
+                  </button>
+                )}
               </span>
-            )}
-            {game.gameModes?.map((mode) => (
-              <span className="detail-badge" key={mode}>
-                {multiplayer.test(mode) && <Users size={13} />} {mode}
-              </span>
-            ))}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="hero-panel">
-        <div className="hero-panel-content">
-          {entry ? (
-            <>
-              <p>
-                {entry.item.lastPlayedAt
-                  ? t("Jogou pela última vez {when}", {
-                      when: formatRelative(new Date(entry.item.lastPlayedAt)),
-                    })
-                  : t("Você ainda não jogou")}
-              </p>
-              <p>
-                {entry.item.playtime
-                  ? t("{hours}h {minutes}min de jogo", {
-                      hours: Math.floor(entry.item.playtime / 3600),
-                      minutes: Math.floor((entry.item.playtime % 3600) / 60),
-                    })
-                  : t("Na sua biblioteca")}
-              </p>
-            </>
-          ) : (
-            <p>
+      </header>
+      <dl className="gp-record">
+        {entry ? (
+          <>
+            <div>
+              <dt>
+                <Clock3 size={15} /> {t("Última partida")}
+              </dt>
+              <dd>{lastPlayed ?? t("Ainda não jogou")}</dd>
+            </div>
+            <div>
+              <dt>
+                <Gamepad2 size={15} /> {t("Tempo de jogo")}
+              </dt>
+              <dd>{playtime ?? t("Nenhum ainda")}</dd>
+            </div>
+            {achievementSet && (
+              <div>
+                <dt>
+                  <Trophy size={15} /> {t("Conquistas")}
+                </dt>
+                <dd>
+                  <button
+                    className="gp-record-link"
+                    onClick={() => setTab("Achievements")}
+                  >
+                    {t("{unlocked} de {total}", {
+                      unlocked: unlockedCount,
+                      total: achievementSet.achievements.length,
+                    })}
+                    <span className="ra-bar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${(unlockedCount / Math.max(1, achievementSet.achievements.length)) * 100}%`,
+                        }}
+                      />
+                    </span>
+                  </button>
+                </dd>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="gp-record-note">
+            <dd>
               {isRemote
                 ? t(
                     "Escolha uma versão nas suas fontes para baixar no computador.",
                   )
                 : t("Adicione este jogo à sua biblioteca para começar.")}
-            </p>
-          )}
-        </div>
-        <div className="hero-panel-actions">
-          <button
-            className={`button primary ${entry ? "play-button" : ""}`}
-            disabled={running || busy}
-            onClick={() =>
-              entry
-                ? void startPlay()
-                : (setDownloadQuery(""),
-                  setDownloadSource("all"),
-                  setDownloadOptions(true))
-            }
-          >
-            {running ? (
-              <LoaderCircle className="spin" size={16} />
-            ) : entry ? (
-              <Play size={16} fill="currentColor" />
-            ) : (
-              <Download size={16} />
-            )}
-            {running
-              ? t("Jogo em execução")
-              : entry
-                ? t("Jogar")
-                : t("Opções de download")}
-          </button>
-          {entry?.item.platformId === "switch" && isDesktop && !isRemote && (
-            <button
-              className="button outline"
-              disabled={running || busy}
-              title={t("Arquivos do jogo")}
-              aria-label={t("Arquivos do jogo")}
-              onClick={() => setChooseFile(true)}
-            >
-              <FilePlus2 size={16} />
-            </button>
-          )}
-          {!entry && !isRemote && (
-            <button className="button outline" onClick={() => onImport(game)}>
-              <FolderOpen size={16} /> {t("Adicionar à biblioteca")}
-            </button>
-          )}
-          {entry &&
-            resolution?.state === "READY" &&
-            resolution.emulator?.id === MANAGED_RUNTIME_ID &&
-            NETPLAY_PLATFORMS.includes(game.platformId) && (
-              <button
-                className="button outline"
-                disabled={running || busy}
-                onClick={() => setNetplay(true)}
-              >
-                <Users size={16} /> {t("Jogar online")}
-              </button>
-            )}
-          {entry && !isRemote && (
-            <button
-              className="button outline"
-              aria-label={t("Remover jogo")}
-              title={t("Remover jogo")}
-              disabled={running || busy}
-              onClick={() => setRemove(true)}
-            >
-              <Trash2 size={16} />
-            </button>
-          )}
-          {game.trailers?.length ? (
-            <button
-              className="button outline"
-              aria-label={t("Assistir trailer")}
-              title={t("Assistir trailer")}
-              onClick={() => setTrailer(game.trailers![0].id)}
-            >
-              <Clapperboard size={16} />
-            </button>
-          ) : null}
-          {entry && (
-            <>
-              <button
-                className={`button outline ${entry.item.favorite ? "favorited" : ""}`}
-                aria-label={
-                  entry.item.favorite
-                    ? t("Remover dos favoritos")
-                    : t("Favoritar jogo")
-                }
-                title={
-                  entry.item.favorite
-                    ? t("Remover dos favoritos")
-                    : t("Favoritar jogo")
-                }
-                onClick={() =>
-                  void action(() =>
-                    bridge.favorite(entry.item.id, !entry.item.favorite),
-                  )
-                }
-              >
-                <Heart
-                  size={16}
-                  fill={entry.item.favorite ? "currentColor" : "none"}
-                />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
+            </dd>
+          </div>
+        )}
+      </dl>
       <div className="detail-body">
         {entry && resolution && resolution.state !== "READY" && (
           <div className="resolver-notice">
@@ -478,64 +542,33 @@ export function GamePage({
             )}
           </div>
         )}
+        <nav className="tabs" aria-label={t("Seções do jogo")}>
+          {[
+            "Overview",
+            ...(entry ? ["Saves"] : []),
+            ...(isRemote ? [] : ["Mods"]),
+            ...(achievementsAvailable ? ["Achievements"] : []),
+            "Screenshots",
+            "Details",
+          ].map((t) => (
+            <button
+              className={tab === t ? "selected" : ""}
+              aria-pressed={tab === t}
+              key={t}
+              onClick={() => setTab(t)}
+            >
+              {tabLabels[t]}
+              {t === "Achievements" && achievementsCount && (
+                <small className="tab-count">{achievementsCount}</small>
+              )}
+            </button>
+          ))}
+        </nav>
         <div className="detail-layout">
           <div className="detail-main">
-            <div className="game-release">
-              <span>
-                {game.year
-                  ? t("Lançado em {year}", { year: game.year })
-                  : t("Lançamento não informado")}
-              </span>
-              {(game.publisher || game.developer) && (
-                <span>
-                  {game.publisher
-                    ? t("Publicado por {publisher}", {
-                        publisher: game.publisher,
-                      })
-                    : game.developer}
-                </span>
-              )}
-            </div>
-            {tab === "Overview" && (
-              <GameMedia
-                game={game}
-                images={gallery}
-                onImage={setLightbox}
-                onTrailer={setTrailer}
-              />
-            )}
-            {entry && !isRemote && (
-              <InGameMenuHelp
-                entry={entry}
-                emulators={emulators}
-                notify={notify}
-              />
-            )}
-            <nav className="tabs" aria-label={t("Seções do jogo")}>
-              {[
-                "Overview",
-                ...(entry ? ["Saves"] : []),
-                ...(isRemote ? [] : ["Mods"]),
-                ...(achievementsAvailable ? ["Achievements"] : []),
-                "Screenshots",
-                "Details",
-              ].map((t) => (
-                <button
-                  className={tab === t ? "selected" : ""}
-                  aria-pressed={tab === t}
-                  key={t}
-                  onClick={() => setTab(t)}
-                >
-                  {tabLabels[t]}
-                  {t === "Achievements" && achievementsCount && (
-                    <small className="tab-count">{achievementsCount}</small>
-                  )}
-                </button>
-              ))}
-            </nav>
             {tab === "Overview" ? (
               <div className="overview">
-                <div>
+                <section className="gp-about">
                   <h2>{t("Sobre o jogo")}</h2>
                   <p>{game.description}</p>
                   {game.storyline && (
@@ -561,7 +594,27 @@ export function GamePage({
                       {t("Ver no LaunchBox")} <ExternalLink size={14} />
                     </a>
                   )}
-                </div>
+                </section>
+                {achievementsAvailable && (
+                  <AchievementsSummary
+                    data={achievements.data}
+                    pending={achievements.isPending}
+                    onOpen={() => setTab("Achievements")}
+                  />
+                )}
+                <GameMedia
+                  game={game}
+                  images={gallery}
+                  onImage={setLightbox}
+                  onTrailer={setTrailer}
+                />
+                {entry && !isRemote && (
+                  <InGameMenuHelp
+                    entry={entry}
+                    emulators={emulators}
+                    notify={notify}
+                  />
+                )}
               </div>
             ) : tab === "Saves" && entry ? (
               <SaveTimeline
@@ -704,85 +757,32 @@ export function GamePage({
             )}
           </div>
           <aside className="detail-aside">
-            <details className="game-statistics" open>
-              <summary>
-                <ChevronDown size={16} /> {t("Estatísticas")}
-              </summary>
+            <section className="detail-aside-card gp-facts">
+              <h2>{t("Ficha do jogo")}</h2>
               <dl>
+                {facts
+                  .filter(([, value]) => value !== undefined && value !== "")
+                  .map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
                 {game.rating !== undefined && (
                   <div>
-                    <dt>
-                      <Star size={16} /> {t("Avaliação")}
-                    </dt>
+                    <dt>{t("Avaliação")}</dt>
                     <dd>
                       <Star size={13} fill="currentColor" /> {game.rating}
+                      {game.ratingCount !== undefined && (
+                        <small>
+                          {t("{count} avaliações", {
+                            count: game.ratingCount.toLocaleString(locale()),
+                          })}
+                        </small>
+                      )}
                     </dd>
                   </div>
                 )}
-                {game.ratingCount !== undefined && (
-                  <div>
-                    <dt>
-                      <Users size={16} /> {t("Avaliações no catálogo")}
-                    </dt>
-                    <dd>{game.ratingCount.toLocaleString(locale())}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>
-                    <Gamepad2 size={16} /> {t("Jogadores")}
-                  </dt>
-                  <dd>{game.maxPlayers ?? t("Não informado")}</dd>
-                </div>
-                {entry && (
-                  <div>
-                    <dt>
-                      <Clock3 size={16} /> {t("Tempo de jogo")}
-                    </dt>
-                    <dd>
-                      {t("{hours}h {minutes}min de jogo", {
-                        hours: Math.floor(entry.item.playtime / 3600),
-                        minutes: Math.floor((entry.item.playtime % 3600) / 60),
-                      })}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </details>
-            <section className="detail-aside-card">
-              <h2>{t("Informações do jogo")}</h2>
-              <dl>
-                <dt>{t("Plataforma")}</dt>
-                <dd>{platform?.name ?? game.platformId}</dd>
-                <dt>{t("Lançamento")}</dt>
-                <dd>{game.year || t("Desconhecido")}</dd>
-                <dt>{t("Gênero")}</dt>
-                <dd>{game.genre || t("Desconhecido")}</dd>
-                <dt>{t("Desenvolvedora")}</dt>
-                <dd>{game.developer || t("Desconhecida")}</dd>
-                {game.publisher && (
-                  <>
-                    <dt>{t("Publicadora")}</dt>
-                    <dd>{game.publisher}</dd>
-                  </>
-                )}
-                {game.franchise && (
-                  <>
-                    <dt>{t("Franquia")}</dt>
-                    <dd>{game.franchise}</dd>
-                  </>
-                )}
-                {game.perspectives?.length ? (
-                  <>
-                    <dt>{t("Perspectiva")}</dt>
-                    <dd>{game.perspectives.join(", ")}</dd>
-                  </>
-                ) : null}
-                {game.themes?.length ? (
-                  <>
-                    <dt>{t("Temas")}</dt>
-                    <dd>{game.themes.join(", ")}</dd>
-                  </>
-                ) : null}
               </dl>
             </section>
             {!entry && (

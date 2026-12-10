@@ -26,6 +26,7 @@ export function AchievementsAccount({
   const [error, setError] = useState("");
   function changed() {
     void client.invalidateQueries({ queryKey: ["game-achievements"] });
+    void client.invalidateQueries({ queryKey: ["achievements-overview"] });
   }
   async function signIn() {
     setBusy(true);

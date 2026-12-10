@@ -100,6 +100,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             achievements::achievements_account,
+            achievements::achievements_overview,
             achievements::achievements_sign_in,
             achievements::achievements_sign_out,
             achievements::game_achievements,

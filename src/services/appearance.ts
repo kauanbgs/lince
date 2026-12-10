@@ -45,6 +45,11 @@ export interface Appearance {
   cssEnabled: boolean;
 }
 
+/** The stylesheets write their corner radii at twice the stock look; the
+ * "Cantos" setting's 100% is this fraction of them, so the default stays
+ * crisp while 200% still reaches the old, rounder corners. */
+export const CORNER_BASE = 0.5;
+
 export const defaultAppearance: Appearance = {
   colors: {},
   radius: 1,
@@ -296,7 +301,7 @@ export function appearanceVariables(a: Appearance): Record<string, string> {
     vars["--accentText"] = bg ?? "var(--bg)";
   }
   if (glass < 1 && !bg) vars["--bg"] = "transparent";
-  vars["--rs"] = String(a.radius);
+  vars["--rs"] = String(a.radius * CORNER_BASE);
   const stack = fonts[a.font].stack;
   if (stack) vars["--font"] = stack;
   return vars;

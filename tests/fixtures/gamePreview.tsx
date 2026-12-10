@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ArrowLeft, Search } from "lucide-react";
 import { GamePage } from "../../src/features/games/GamePage";
-import type { GameMetadata } from "../../src/types";
+import type { GameMetadata, LibraryGame } from "../../src/types";
 import "../../src/fonts.css";
 import "../../src/styles.css";
-import "../../src/hydra.css";
+import "../../src/shell.css";
 import "../../src/features/games/GamePage.css";
 
 const params = new URLSearchParams(location.search);
@@ -41,6 +41,37 @@ const game: GameMetadata = {
   description:
     "Acelere pelos circuitos do Reino dos Cogumelos com Mario e seus amigos. Escolha seu piloto, domine as curvas e use os itens da pista para alcançar o primeiro lugar. Dispute o Grand Prix ou desafie um amigo nas corridas e batalhas para dois jogadores.",
 };
+// ?owned: the game is in the library (see gameDesktopMock.js).
+const entry: LibraryGame | undefined = params.has("owned")
+  ? {
+      game,
+      item: {
+        id: "fixture-item",
+        gameId: game.id,
+        platformId: game.platformId,
+        sourceProvider: "local",
+        sourcePath: "C:/Jogos/Super Mario Kart.sfc",
+        emulatorId: null,
+        installed: true,
+        favorite: params.has("favorite"),
+        addedAt: "2026-11-02T18:00:00Z",
+        lastPlayedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+        playtime: 4 * 3600 + 32 * 60,
+        sha256: "0".repeat(64),
+        biosPath: null,
+        runtimeArgs: [],
+      } as LibraryGame["item"],
+    }
+  : undefined;
+const runtime = [
+  {
+    id: "openretro-retroarch",
+    name: "Lince Runtime",
+    executablePath: "C:/Lince/runtime.exe",
+    supportedPlatforms: [game.platformId],
+    defaultPlatforms: [game.platformId],
+  },
+];
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
@@ -75,7 +106,8 @@ function Preview() {
         </header>
         <GamePage
           game={game}
-          emulators={[]}
+          entry={entry}
+          emulators={entry ? runtime : []}
           onBack={() => {}}
           onSelect={() => {}}
           onImport={() => setNotice("Adicionar arquivo selecionado")}

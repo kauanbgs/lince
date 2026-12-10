@@ -2114,8 +2114,8 @@ export const es: Record<string, string> = {
   "Conquistas contam no ranking principal do RetroAchievements, mas não dá para carregar estados salvos nem continuar de onde parou. Salvar estados continua funcionando. Partidas online jogam sempre em softcore.":
     "Los logros cuentan para la clasificación principal de RetroAchievements, pero no puedes cargar estados ni reanudar donde lo dejaste. Puedes seguir guardando estados. Las sesiones en línea siempre usan el modo softcore.",
   "Onde aparecem": "Dónde aparecen",
-  "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso. Jogos de PS3 não têm conquistas.":
-    "Mientras juegas, cada logro aparece en un aviso en pantalla. Después, la página del juego los muestra con tu progreso. Los juegos de PS3 no tienen logros.",
+  "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso, e a página Conquistas reúne todos os seus jogos. Jogos de PS3 não têm conquistas.":
+    "Mientras juegas, cada logro aparece en un aviso en pantalla. Después, la página del juego los muestra con tu progreso, y la página Logros reúne todos tus juegos. Los juegos de PS3 no tienen logros.",
   "Conectado ao RetroAchievements como {name}.":
     "Sesión iniciada en RetroAchievements como {name}.",
   "Verificando sua conta…": "Comprobando tu cuenta…",
@@ -3098,4 +3098,45 @@ export const es: Record<string, string> = {
   "Novo sistema: Lince 1.6. Ver as novidades":
     "Nuevo sistema: Lince 1.6. Ver las novedades",
   "Nebulosa verde": "Nebulosa verde",
+  "Atualizando ({count})": "Actualizando ({count})",
+  "Buscando progresso…": "Buscando progreso…",
+  Completo: "Completo",
+  Completos: "Completos",
+  Dominado: "Dominado",
+  "Entrar no RetroAchievements": "Iniciar sesión en RetroAchievements",
+  "Entre com sua conta do RetroAchievements para ver o progresso de todos os seus jogos aqui.":
+    "Inicia sesión con tu cuenta de RetroAchievements para ver aquí el progreso de todos tus juegos.",
+  "Jogos com conquistas": "Juegos con logros",
+  "Nenhum jogo da sua biblioteca tem conquistas conhecidas ainda. Jogue um jogo ou abra a página dele para o Lince procurar.":
+    "Ningún juego de tu biblioteca tiene logros conocidos todavía. Juega a un juego o abre su página para que Lince los busque.",
+  "Nenhum jogo neste filtro.": "Ningún juego en este filtro.",
+  "Não foi possível atualizar {count} jogos. Confira sua conexão e tente de novo.":
+    "No se pudieron actualizar {count} juegos. Revisa tu conexión e inténtalo de nuevo.",
+  "Não iniciados": "Sin empezar",
+  "O progresso do RetroAchievements em todos os jogos da sua biblioteca.":
+    "Tu progreso de RetroAchievements en todos los juegos de tu biblioteca.",
+  "Pontos nestes jogos": "Puntos en estos juegos",
+  "Procurar conquistas": "Buscar logros",
+  Progresso: "Progreso",
+  "Progresso indisponível": "Progreso no disponible",
+  "Suas conquistas em um só lugar": "Todos tus logros en un solo lugar",
+  "{count} jogos da biblioteca ainda não foram verificados. O Lince confere os arquivos para encontrar as conquistas deles.":
+    "{count} juegos de la biblioteca aún no se han comprobado. Lince lee sus archivos para encontrar sus logros.",
+  "{earned} de {points} pts": "{earned} de {points} pts",
+  "{score} pontos hardcore · {softcore} softcore":
+    "{score} puntos hardcore · {softcore} softcore",
+  "As conquistas deste jogo aparecem depois da primeira partida.":
+    "Los logros de este juego aparecen después de la primera partida.",
+  "Entre no RetroAchievements em Configurações → Conquistas para ver as conquistas deste jogo.":
+    "Inicia sesión en RetroAchievements en Configuración → Logros para ver los logros de este juego.",
+  "Ficha do jogo": "Ficha del juego",
+  "Nenhum ainda": "Ninguno todavía",
+  "Progresso nas conquistas": "Progreso en los logros",
+  "Todas as {total} conquistas": "Los {total} logros",
+  "Ver todas": "Ver todos",
+  "{count} avaliações": "{count} valoraciones",
+  "{hours}h {minutes}min": "{hours}h {minutes}min",
+  "{title}, bloqueada": "{title}, bloqueado",
+  "{title}, desbloqueada": "{title}, desbloqueado",
+  "{unlocked} de {total}": "{unlocked} de {total}",
 };

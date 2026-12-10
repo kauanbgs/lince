@@ -30,8 +30,9 @@
   --bottom-height: 30px;
   --titlebar-height: 0px;
   --page-gutter: 24px;
-  /* Corner scale: 1 is the stock look, 0 is square. Appearance settings move it. */
-  --rs: 1;
+  /* Corner scale: 0 is square. The stock look is half the radii written in the
+     stylesheets (CORNER_BASE in appearance.ts); Appearance settings move it. */
+  --rs: 0.5;
   /* Hover and pressed tints follow the text color, so they read on any theme. */
   --hover-soft: color-mix(in srgb, var(--text) 5%, transparent);
   --hover: color-mix(in srgb, var(--text) 8%, transparent);

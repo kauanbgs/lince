@@ -26,6 +26,7 @@ import {
   CheckCircle2,
   CircleAlert,
   LoaderCircle,
+  Trophy,
 } from "lucide-react";
 import { PageLoading } from "./components/PageLoading";
 import { SearchSuggestions } from "./components/SearchSuggestions";
@@ -55,6 +56,7 @@ import { PartyGuestScreen } from "./features/party/PartyGuestScreen";
 import { startPartyChatRelay } from "./features/party/partyChatRelay";
 import { partyOwnsInput } from "./features/party/partyInput";
 import type { Friend } from "./services/social";
+import type { Section as SettingsSection } from "./features/settings/SettingsPage";
 import { AccountAvatar } from "./features/social/accountAvatars";
 import { socialStore, startSocialClient } from "./services/social";
 import { startMessages } from "./services/messages";
@@ -138,6 +140,11 @@ const SourcesPage = lazy(() =>
     default: module.SourcesPage,
   })),
 );
+const AchievementsPage = lazy(() =>
+  import("./features/achievements/AchievementsPage").then((module) => ({
+    default: module.AchievementsPage,
+  })),
+);
 const SettingsPage = lazy(() =>
   import("./features/settings/SettingsPage").then((module) => ({
     default: module.SettingsPage,
@@ -149,10 +156,17 @@ const BigPicture = lazy(() =>
   })),
 );
 type Page =
-  "Home" | "Library" | "Discover" | "Downloads" | "Sources" | "Settings";
+  | "Home"
+  | "Library"
+  | "Achievements"
+  | "Discover"
+  | "Downloads"
+  | "Sources"
+  | "Settings";
 const pageLabels: Record<Page, string> = {
   Home: t("Início"),
   Library: t("Biblioteca"),
+  Achievements: t("Conquistas"),
   Discover: t("Catálogo"),
   Downloads: t("Downloads"),
   Sources: t("Fontes"),
@@ -177,12 +191,17 @@ const navItems = isWebPlay
         { page: "Library" as Page, icon: Library },
         { page: "Discover" as Page, icon: Compass },
         { page: "Downloads" as Page, icon: Download },
+        { page: "Achievements" as Page, icon: Trophy },
         { page: "Sources" as Page, icon: Link2 },
         { page: "Settings" as Page, icon: Settings },
       ];
 export function App() {
   const [page, setPage] = useState<Page>("Home");
   const [selected, setSelected] = useState<GameMetadata>();
+  /** A game opened on a given tab, such as its achievements. */
+  const [gameTab, setGameTab] = useState<{ id: string; tab: string }>();
+  const [settingsSection, setSettingsSection] =
+    useState<SettingsSection>("General");
   const [importing, setImporting] = useState(false);
   const [importGame, setImportGame] = useState<GameMetadata>();
   const [importCandidate, setImportCandidate] = useState<ImportCandidate>();
@@ -328,10 +347,29 @@ export function App() {
       void queryClient.invalidateQueries({
         queryKey: ["achievements-account"],
       });
+      void queryClient.invalidateQueries({
+        queryKey: ["achievements-overview"],
+      });
     });
+    // The runtime named the game's set during a session without unlocks;
+    // a page that was told to wait for the first session reads it now.
+    const identified = listen<string>(
+      "achievements-identified",
+      ({ payload }) => {
+        void queryClient.invalidateQueries({
+          queryKey: ["game-achievements", payload],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["achievements-overview"],
+        });
+      },
+    );
     const signedOut = listen("achievements-signed-out", () => {
       queryClient.setQueryData(["achievements-account"], null);
       void queryClient.invalidateQueries({ queryKey: ["game-achievements"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["achievements-overview"],
+      });
       notify(
         t(
           "Sua sessão do RetroAchievements expirou. Entre de novo em Configurações.",
@@ -340,6 +378,7 @@ export function App() {
     });
     return () => {
       void unlocked.then((unlisten) => unlisten());
+      void identified.then((unlisten) => unlisten());
       void signedOut.then((unlisten) => unlisten());
     };
   }, [notify, queryClient]);
@@ -399,6 +438,7 @@ export function App() {
     setSearchOpen(false);
     setPage(p);
     setSelected(undefined);
+    setSettingsSection("General");
     setQuery("");
     setPlatform("all");
   };
@@ -866,7 +906,11 @@ export function App() {
               game={selected}
               entry={activeEntry}
               emulators={emulators}
-              onBack={() => setSelected(undefined)}
+              initialTab={gameTab?.id === selected.id ? gameTab.tab : undefined}
+              onBack={() => {
+                setSelected(undefined);
+                setGameTab(undefined);
+              }}
               onImport={(game) => openImport(game)}
               onSelect={(game) => {
                 setSelected(game);
@@ -920,6 +964,18 @@ export function App() {
               onSelect={setSelected}
               onImport={() => openImport()}
             />
+          ) : page === "Achievements" ? (
+            <AchievementsPage
+              library={library}
+              onOpen={(game) => {
+                setGameTab({ id: game.id, tab: "Achievements" });
+                setSelected(game);
+              }}
+              onSignIn={() => {
+                navigate("Settings");
+                setSettingsSection("Achievements");
+              }}
+            />
           ) : page === "Downloads" ? (
             <DownloadsPage
               jobs={jobs}
@@ -934,7 +990,11 @@ export function App() {
           ) : page === "Sources" ? (
             <SourcesPage />
           ) : (
-            <SettingsPage notify={notify} />
+            <SettingsPage
+              key={settingsSection}
+              notify={notify}
+              initialSection={settingsSection}
+            />
           )}
         </Suspense>
       </main>

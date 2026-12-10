@@ -2074,8 +2074,8 @@ export const en: Record<string, string> = {
   "Conquistas contam no ranking principal do RetroAchievements, mas não dá para carregar estados salvos nem continuar de onde parou. Salvar estados continua funcionando. Partidas online jogam sempre em softcore.":
     "Achievements count toward RetroAchievements' main ranking, but you cannot load save states or resume where you left off. Saving states still works. Online sessions always play in softcore.",
   "Onde aparecem": "Where they show up",
-  "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso. Jogos de PS3 não têm conquistas.":
-    "While you play, each achievement shows up in an on-screen notice. Afterwards, the game page lists them all with your progress. PS3 games have no achievements.",
+  "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso, e a página Conquistas reúne todos os seus jogos. Jogos de PS3 não têm conquistas.":
+    "While you play, each achievement shows up in an on-screen notice. Afterwards, the game page lists them all with your progress, and the Achievements page gathers all your games. PS3 games have no achievements.",
   "Conectado ao RetroAchievements como {name}.":
     "Signed in to RetroAchievements as {name}.",
   "Verificando sua conta…": "Checking your account…",
@@ -2681,4 +2681,45 @@ export const en: Record<string, string> = {
   "Novo sistema: Lince 1.6. Ver as novidades":
     "New system: Lince 1.6. See what's new",
   "Nebulosa verde": "Green nebula",
+  "Atualizando ({count})": "Refreshing ({count})",
+  "Buscando progresso…": "Fetching progress…",
+  Completo: "Complete",
+  Completos: "Complete",
+  Dominado: "Mastered",
+  "Entrar no RetroAchievements": "Sign in to RetroAchievements",
+  "Entre com sua conta do RetroAchievements para ver o progresso de todos os seus jogos aqui.":
+    "Sign in with your RetroAchievements account to see your progress in all your games here.",
+  "Jogos com conquistas": "Games with achievements",
+  "Nenhum jogo da sua biblioteca tem conquistas conhecidas ainda. Jogue um jogo ou abra a página dele para o Lince procurar.":
+    "No game in your library has known achievements yet. Play a game or open its page so Lince can look.",
+  "Nenhum jogo neste filtro.": "No games in this filter.",
+  "Não foi possível atualizar {count} jogos. Confira sua conexão e tente de novo.":
+    "Could not refresh {count} games. Check your connection and try again.",
+  "Não iniciados": "Not started",
+  "O progresso do RetroAchievements em todos os jogos da sua biblioteca.":
+    "Your RetroAchievements progress in every game in your library.",
+  "Pontos nestes jogos": "Points in these games",
+  "Procurar conquistas": "Look for achievements",
+  Progresso: "Progress",
+  "Progresso indisponível": "Progress unavailable",
+  "Suas conquistas em um só lugar": "All your achievements in one place",
+  "{count} jogos da biblioteca ainda não foram verificados. O Lince confere os arquivos para encontrar as conquistas deles.":
+    "{count} library games have not been checked yet. Lince reads their files to find their achievements.",
+  "{earned} de {points} pts": "{earned} of {points} pts",
+  "{score} pontos hardcore · {softcore} softcore":
+    "{score} hardcore points · {softcore} softcore",
+  "As conquistas deste jogo aparecem depois da primeira partida.":
+    "This game's achievements show up after your first session.",
+  "Entre no RetroAchievements em Configurações → Conquistas para ver as conquistas deste jogo.":
+    "Sign in to RetroAchievements in Settings → Achievements to see this game's achievements.",
+  "Ficha do jogo": "Game facts",
+  "Nenhum ainda": "None yet",
+  "Progresso nas conquistas": "Achievement progress",
+  "Todas as {total} conquistas": "All {total} achievements",
+  "Ver todas": "See all",
+  "{count} avaliações": "{count} ratings",
+  "{hours}h {minutes}min": "{hours}h {minutes}min",
+  "{title}, bloqueada": "{title}, locked",
+  "{title}, desbloqueada": "{title}, unlocked",
+  "{unlocked} de {total}": "{unlocked} of {total}",
 };

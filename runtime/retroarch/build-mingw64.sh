@@ -140,14 +140,18 @@ The entries below are the MSYS2 packages that supplied copied DLLs. Package
 source and metadata are available at https://packages.msys2.org/.
 EOF
 
-# Copy only non-system DLLs linked by the final executable. Windows system DLLs
+# Copy the non-system DLLs a binary links, recursively. Windows system DLLs
 # never live below /mingw64 and are intentionally left to the operating system.
-while IFS= read -r dependency; do
-  if [[ "$dependency" =~ ^[A-Za-z]:\\ ]]; then
-    dependency="$(cygpath -u "$dependency")"
-  fi
-  [[ "$dependency" == /mingw64/* ]] || continue
-  if [[ -f "$dependency" ]]; then
+copy_dependencies() {
+  local dependency package short_package license_dir
+  while IFS= read -r dependency; do
+    if [[ "$dependency" =~ ^[A-Za-z]:\\ ]]; then
+      dependency="$(cygpath -u "$dependency")"
+    fi
+    [[ "$dependency" == /mingw64/* ]] || continue
+    [[ -f "$dependency" ]] || continue
+    # Several binaries share a dependency; record each one once.
+    [[ -f "$OUTPUT_ROOT/$(basename "$dependency")" ]] && continue
     cp -f "$dependency" "$OUTPUT_ROOT/$(basename "$dependency")"
     if command -v pacman >/dev/null 2>&1; then
       package="$(pacman -Qqo "$dependency" 2>/dev/null || true)"
@@ -161,9 +165,10 @@ while IFS= read -r dependency; do
         printf '%s — %s\n' "$(basename "$dependency")" "$(pacman -Q "$package")" >> "$OUTPUT_ROOT/DEPENDENCIES.txt"
       fi
     fi
-  fi
-# The C locale keeps sort from failing on non-ASCII project paths.
-done < <(ntldd -R "$SOURCE_DIR/retroarch.exe" | awk '/=>/ { print $3 }' | LC_ALL=C sort -u)
+  # The C locale keeps sort from failing on non-ASCII project paths.
+  done < <(ntldd -R "$1" | awk '/=>/ { print $3 }' | LC_ALL=C sort -u)
+}
+copy_dependencies "$SOURCE_DIR/retroarch.exe"
 
 # SDL2 is required both by RetroArch and by Lince's Guide-button listener.
 if [[ -f /mingw64/bin/SDL2.dll ]]; then
@@ -192,6 +197,10 @@ if [[ "$(pacman -Qqo /mingw64/bin/SDL2.dll 2>/dev/null || true)" == *sdl2-compat
     mkdir -p "$OUTPUT_ROOT/licenses/runtime-dependencies/${sdl3_package#mingw-w64-x86_64-}"
     cp -R "$sdl3_licenses/." "$OUTPUT_ROOT/licenses/runtime-dependencies/${sdl3_package#mingw-w64-x86_64-}/"
   fi
+  # SDL3.dll links DLLs of its own (libiconv-2.dll): without them Windows
+  # cannot load it, and the bridge shows the same "Failed loading SDL3
+  # library". Machines with Git or MSYS2 on PATH hide this, so copy them.
+  copy_dependencies /mingw64/bin/SDL3.dll
 fi
 
 binary_sha="$(sha256sum "$OUTPUT_ROOT/retroarch.exe" | awk '{print $1}')"

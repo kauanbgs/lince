@@ -30,7 +30,7 @@ import {
 } from "./LibraryServerSettings";
 import { LibraryServerGuide } from "./LibraryServerGuide";
 import { failed } from "../../utils/notice";
-type Section =
+export type Section =
   | "General"
   | "Games"
   | "Keyboard"
@@ -136,11 +136,13 @@ function Switch({
 export function SettingsPage({
   notify,
   languageInput,
+  initialSection = "General",
 }: {
   notify: (s: string) => void;
   languageInput?: RefObject<((key: string) => boolean) | null>;
+  initialSection?: Section;
 }) {
-  const [section, setSection] = useState<Section>("General");
+  const [section, setSection] = useState<Section>(initialSection);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const writes = useRef(Promise.resolve());
@@ -561,7 +563,7 @@ export function SettingsPage({
                     <strong>{t("Onde aparecem")}</strong>
                     <p>
                       {t(
-                        "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso. Jogos de PS3 não têm conquistas.",
+                        "Durante o jogo, cada conquista aparece num aviso na tela. Depois, a página do jogo mostra todas, com o seu progresso, e a página Conquistas reúne todos os seus jogos. Jogos de PS3 não têm conquistas.",
                       )}
                     </p>
                   </div>

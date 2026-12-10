@@ -287,7 +287,12 @@ pub async fn game_achievements(app: tauri::AppHandle, id: String) -> Result<Game
         })();
         match result {
             Ok(set) if set.achievements.is_empty() => Ok(GameAchievements::NoSet),
-            Ok(set) => Ok(GameAchievements::Ready(set)),
+            Ok(set) => {
+                if let Err(message) = save_progress(&db, &id, &saved.username, &set) {
+                    log::warn!("Could not save the achievement progress: {message}");
+                }
+                Ok(GameAchievements::Ready(set))
+            }
             Err(Failure::SignedOut) => {
                 vault::clear();
                 Ok(GameAchievements::SignedOut)
@@ -364,6 +369,136 @@ fn set(
     }
 }
 
+fn save_progress(db: &Database, id: &str, username: &str, set: &AchievementSet) -> Result<()> {
+    let count = |hardcore: bool| {
+        set.achievements
+            .iter()
+            .filter(|a| if hardcore { a.unlocked_hardcore } else { a.unlocked })
+            .count()
+    };
+    let points: u64 = set.achievements.iter().map(|a| a.points).sum();
+    let earned: u64 = set
+        .achievements
+        .iter()
+        .filter(|a| a.unlocked)
+        .map(|a| a.points)
+        .sum();
+    db.0.lock()
+        .map_err(error)?
+        .execute(
+            "INSERT OR REPLACE INTO achievement_progress(library_item_id,username,game_id,title,icon_url,total,unlocked,unlocked_hardcore,points,earned_points,updated_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+            rusqlite::params![
+                id,
+                username,
+                set.game_id,
+                set.title,
+                set.icon_url,
+                set.achievements.len(),
+                count(false),
+                count(true),
+                points,
+                earned,
+                chrono::Utc::now().to_rfc3339()
+            ],
+        )
+        .map_err(error)?;
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Progress {
+    title: String,
+    icon_url: String,
+    total: u64,
+    unlocked: u64,
+    unlocked_hardcore: u64,
+    points: u64,
+    earned_points: u64,
+    updated_at: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverviewGame {
+    library_item_id: String,
+    game_id: u64,
+    /// None until the set is read once with this account.
+    progress: Option<Progress>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase", tag = "state")]
+pub enum Overview {
+    SignedOut,
+    #[serde(rename_all = "camelCase")]
+    Ready {
+        games: Vec<OverviewGame>,
+        /// Entries never checked for a set whose files can be identified
+        /// without playing them.
+        unchecked: Vec<String>,
+    },
+}
+
+/// Every library game with an achievement set and the progress last seen on
+/// it. Reads only the local database: the page refreshes games one by one.
+#[tauri::command]
+pub fn achievements_overview(app: tauri::AppHandle) -> Result<Overview> {
+    let Some(saved) = credentials() else {
+        return Ok(Overview::SignedOut);
+    };
+    let db = app.state::<Database>();
+    let conn = db.read()?;
+    let mut statement = conn
+        .prepare(
+            "SELECT a.library_item_id,a.game_id,p.title,p.icon_url,p.total,p.unlocked,p.unlocked_hardcore,p.points,p.earned_points,p.updated_at
+             FROM achievement_games a JOIN library_items l ON l.id=a.library_item_id
+             LEFT JOIN achievement_progress p ON p.library_item_id=a.library_item_id AND p.username=?1 AND p.game_id=a.game_id
+             WHERE a.game_id>0",
+        )
+        .map_err(error)?;
+    let games = statement
+        .query_map([&saved.username], |r| {
+            let title: Option<String> = r.get(2)?;
+            Ok(OverviewGame {
+                library_item_id: r.get(0)?,
+                game_id: r.get(1)?,
+                progress: match title {
+                    Some(title) => Some(Progress {
+                        title,
+                        icon_url: r.get(3)?,
+                        total: r.get(4)?,
+                        unlocked: r.get(5)?,
+                        unlocked_hardcore: r.get(6)?,
+                        points: r.get(7)?,
+                        earned_points: r.get(8)?,
+                        updated_at: r.get(9)?,
+                    }),
+                    None => None,
+                },
+            })
+        })
+        .map_err(error)?
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .map_err(error)?;
+    let mut statement = conn
+        .prepare(
+            "SELECT id,platform_id FROM library_items l WHERE installed=1 AND NOT EXISTS
+             (SELECT 1 FROM achievement_games a WHERE a.library_item_id=l.id)",
+        )
+        .map_err(error)?;
+    let unchecked = statement
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .map_err(error)?
+        .filter_map(|row| row.ok())
+        .filter(|(_, platform)| {
+            hashable(platform) && crate::launcher::core_name(platform).is_some()
+        })
+        .map(|(id, _)| id)
+        .collect();
+    Ok(Overview::Ready { games, unchecked })
+}
+
 fn remember(db: &Database, id: &str, game: u64) -> Result<()> {
     db.0.lock()
         .map_err(error)?
@@ -375,6 +510,14 @@ fn remember(db: &Database, id: &str, game: u64) -> Result<()> {
     Ok(())
 }
 
+/// Consoles whose sets Lince finds from the file, before the first session.
+fn hashable(platform: &str) -> bool {
+    matches!(
+        platform,
+        "arcade" | "nes" | "snes" | "n64" | "gb" | "gbc" | "gba" | "sms" | "gg" | "genesis"
+    )
+}
+
 /// RetroAchievements' hash for consoles whose files hash directly, so the
 /// game page lists achievements before the first session. Disc-based
 /// consoles and the DS are identified by the runtime when they first play.
@@ -384,10 +527,7 @@ fn hash(platform: &str, path: &Path) -> Option<String> {
         let name = path.file_stem()?.to_str()?;
         return Some(format!("{:x}", Md5::digest(name.as_bytes())));
     }
-    if !matches!(
-        platform,
-        "nes" | "snes" | "n64" | "gb" | "gbc" | "gba" | "sms" | "gg" | "genesis"
-    ) {
+    if !hashable(platform) {
         return None;
     }
     let mut data = contents(path)?;
@@ -535,8 +675,20 @@ pub fn finish_session(app: &tauri::AppHandle, id: &str, title: &str, original: b
         if let Err(message) = remember(&app.state::<Database>(), id, game) {
             log::warn!("Could not remember the achievement set: {message}");
         }
+        // A disc game's set is known only once the runtime has read the disc:
+        // the game page asked before and was told to wait for this session.
+        if report.unlocked == 0 {
+            let _ = app.emit("achievements-identified", id);
+        }
     }
     if report.unlocked > 0 {
+        // The saved progress is behind now; the page reads the set again.
+        if let Ok(conn) = app.state::<Database>().0.lock() {
+            let _ = conn.execute(
+                "DELETE FROM achievement_progress WHERE library_item_id=?1",
+                [id],
+            );
+        }
         let _ = app.emit(
             "achievements-unlocked",
             Unlocked {
