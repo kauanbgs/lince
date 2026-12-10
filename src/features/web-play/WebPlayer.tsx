@@ -50,7 +50,7 @@ export function WebPlayer({ entry }: { entry: LibraryGame }) {
         w.EJS_color =
           getComputedStyle(document.documentElement)
             .getPropertyValue("--accent")
-            .trim() || "#f0b44c";
+            .trim() || "#4fe3a0";
         w.EJS_backgroundColor = "#000000";
         const script = document.createElement("script");
         script.src = `${DATA_PATH}loader.js`;

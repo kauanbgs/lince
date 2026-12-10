@@ -13,8 +13,10 @@ describe("releaseNoteFor", () => {
       expect(releaseNoteFor(version)?.version).toBe("1.3.0");
     for (const version of ["1.4.0", "1.4.2"])
       expect(releaseNoteFor(version)?.version).toBe("1.4.0");
-    for (const version of ["1.5.0", "1.5.3", "1.10.3"])
+    for (const version of ["1.5.0", "1.5.3"])
       expect(releaseNoteFor(version)?.version).toBe("1.5.0");
+    for (const version of ["1.6.0", "1.6.2", "1.10.3"])
+      expect(releaseNoteFor(version)?.version).toBe("1.6.0");
     expect(releaseNoteFor("2.0.0")).toBeNull();
     expect(releaseNoteFor("0.9.7")).toBeNull();
   });

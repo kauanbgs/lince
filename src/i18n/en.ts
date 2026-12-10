@@ -2676,4 +2676,7 @@ export const en: Record<string, string> = {
   "Imagem inválida.": "Invalid picture.",
   "A imagem é grande demais.": "The picture is too large.",
   "Use uma imagem PNG, JPEG ou WebP.": "Use a PNG, JPEG or WebP picture.",
+  "Lince, o novo nome do OpenRetro": "Lince, OpenRetro's new name",
+  "Novo sistema, mesmas funções.": "New system, same features.",
+  "Testar novo sistema": "Try the new system",
 };

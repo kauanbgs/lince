@@ -56,7 +56,7 @@
   padding: 22px 0 20px;
   border-radius: calc(10px * var(--rs));
   background:
-    radial-gradient(circle at 85% 0%, rgba(240, 180, 76, 0.12), transparent 55%),
+    radial-gradient(circle at 85% 0%, rgba(79, 227, 160, 0.12), transparent 55%),
     linear-gradient(135deg, #050505, #141414 60%, #1d1d1d);
   color: #f4f1eb;
 }
@@ -100,7 +100,7 @@
 }
 .whats-new-panel figcaption span {
   padding-bottom: 8px;
-  border-bottom: 2px solid #f0b44c;
+  border-bottom: 2px solid #4fe3a0;
   font-size: 15px;
 }
 .whats-new-panel figcaption b {

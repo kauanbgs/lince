@@ -10,7 +10,7 @@
   --ps-glass: rgba(16, 16, 16, 0.55);
   --ps-glass-strong: rgba(10, 10, 10, 0.88);
   --ps-line: rgba(255, 255, 255, 0.14);
-  --ps-ring: 0 0 0 3px #fff, 0 0 28px 4px rgba(240, 180, 76, 0.3);
+  --ps-ring: 0 0 0 3px #fff, 0 0 28px 4px rgba(79, 227, 160, 0.3);
   --ps-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
   /* Focusing a control must never scroll the screen itself. */
   overflow: clip;
@@ -717,7 +717,7 @@
   height: 22px;
   padding: 0 6px;
   border-radius: calc(999px * var(--rs));
-  background: #f0b44c;
+  background: #4fe3a0;
   color: #000;
   font-size: 12px;
   line-height: 22px;
@@ -728,7 +728,7 @@
   outline: none;
   background: #fff;
   color: #000;
-  box-shadow: 0 0 30px 2px rgba(240, 180, 76, 0.28);
+  box-shadow: 0 0 30px 2px rgba(79, 227, 160, 0.28);
   transform: translateY(-6px);
 }
 .ps-console .ps-center-cards button.danger.focused {
@@ -846,8 +846,8 @@
   line-height: 1.4;
 }
 .console-mode .console-theme-card[aria-pressed="true"] {
-  border-color: #f0b44c;
-  background: rgba(240, 180, 76, 0.084);
+  border-color: #4fe3a0;
+  background: rgba(79, 227, 160, 0.084);
 }
 .console-mode .console-theme-card:hover,
 .console-mode .console-theme-card[data-console-focus],

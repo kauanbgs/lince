@@ -1,0 +1,40 @@
+/*
+ * The still aurora, for machines without graphics acceleration: the same
+ * diagonal green ribbons on navy, painted once with gradients and never
+ * moved, so it costs nothing after the first frame.
+ * div.aurora-still outranks the plain class the page gives the element.
+ */
+div.aurora-still {
+  --aurora-focus: 0;
+  background:
+    /* Quieter in the middle, as with the moving one. */
+    radial-gradient(
+      closest-side at 50% 50%,
+      rgba(7, 22, 33, calc(var(--aurora-focus) * 0.9)),
+      transparent
+    ),
+    /* Bright crests, the lower edges of the ribbons. */
+    linear-gradient(
+        150deg,
+        transparent 18%,
+        rgba(107, 242, 168, 0.5) 24%,
+        rgba(31, 150, 140, 0.18) 31%,
+        transparent 40%,
+        transparent 52%,
+        rgba(107, 242, 168, 0.42) 58%,
+        rgba(31, 150, 140, 0.16) 66%,
+        transparent 75%
+      ),
+    /* Soft light trailing above them. */
+    radial-gradient(
+        70% 45% at 25% 30%,
+        rgba(23, 120, 128, 0.55),
+        transparent 70%
+      ),
+    radial-gradient(
+      65% 40% at 78% 70%,
+      rgba(23, 120, 128, 0.5),
+      transparent 70%
+    ),
+    #071621;
+}

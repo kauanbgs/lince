@@ -44,7 +44,7 @@
   --console-text: #f2efe9;
   --console-muted: #a3a3a3;
   --console-quiet: #8c8c8c;
-  --console-accent: #f0b44c;
+  --console-accent: #4fe3a0;
   --console-accent-text: #000000;
   --bg: var(--console-bg);
   --sidebar: var(--console-bg);
@@ -106,7 +106,7 @@ h3 {
   font-weight: 500;
 }
 ::selection {
-  background: rgba(240, 180, 76, 0.22);
+  background: rgba(79, 227, 160, 0.22);
 }
 button:focus-visible,
 a:focus-visible,
@@ -136,7 +136,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(240, 180, 76, 0.08);
+  box-shadow: 0 0 0 2px rgba(79, 227, 160, 0.08);
 }
 select {
   color-scheme: dark;
@@ -1441,7 +1441,7 @@ html[data-theme="light"] {
   --text: #141414;
   --muted: #575652;
   --quiet: #696864;
-  --accent: #8a5a0b;
+  --accent: #0f7a52;
   --accentText: #ffffff;
   --brand-cutout: #e5e4e0;
   --danger: #ac3c43;

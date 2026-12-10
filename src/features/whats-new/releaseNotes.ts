@@ -697,6 +697,92 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       es: "Es la primera versión para Linux: si algo no funciona, avísanos. ¡Que te diviertas!",
     },
   },
+  "1.6.0": {
+    date: "2026-12-09",
+    title: {
+      pt: "O OpenRetro agora se chama Lince",
+      en: "OpenRetro is now called Lince",
+      es: "OpenRetro ahora se llama Lince",
+    },
+    banner: [
+      {
+        art: "logo",
+        lead: { pt: "Novo", en: "A new", es: "Nuevo" },
+        strong: { pt: "nome", en: "name", es: "nombre" },
+        text: {
+          pt: "Lince, com um lince no lugar da estrela.",
+          en: "Lince, with a lynx in place of the star.",
+          es: "Lince, con un lince en lugar de la estrella.",
+        },
+      },
+      {
+        art: "landscape",
+        lead: { pt: "Tudo", en: "Everything", es: "Todo" },
+        strong: { pt: "no lugar", en: "where you left it", es: "en su sitio" },
+        text: {
+          pt: "Sua biblioteca, saves, conta e configurações vieram junto.",
+          en: "Your library, saves, account and settings came along.",
+          es: "Tu biblioteca, partidas, cuenta y ajustes vinieron contigo.",
+        },
+      },
+    ],
+    body: [
+      {
+        pt: "Olá, pessoal! 🐈‍⬛",
+        en: "Hi everyone! 🐈‍⬛",
+        es: "¡Hola a todos! 🐈‍⬛",
+      },
+      {
+        pt: "O OpenRetro mudou de nome: agora é Lince. É o mesmo app, feito pelas mesmas pessoas, com cara nova.",
+        en: "OpenRetro has a new name: it's now Lince. Same app, made by the same people, with a new look.",
+        es: "OpenRetro cambió de nombre: ahora es Lince. La misma app, hecha por las mismas personas, con un aspecto nuevo.",
+      },
+      {
+        pt: "O que muda:",
+        en: "What changes:",
+        es: "Qué cambia:",
+      },
+    ],
+    highlights: [
+      {
+        title: { pt: "Novo endereço", en: "New address", es: "Nueva dirección" },
+        text: {
+          pt: "o site agora é lincee.site, e os perfis públicos ficam em lincee.site/profile/seu-nome.",
+          en: "the website is now lincee.site, and public profiles live at lincee.site/profile/your-name.",
+          es: "el sitio ahora es lincee.site, y los perfiles públicos están en lincee.site/profile/tu-nombre.",
+        },
+      },
+      {
+        title: { pt: "Visual preto", en: "A black look", es: "Aspecto negro" },
+        text: {
+          pt: "o app ficou preto de verdade, com destaques no verde da aurora. Seus temas personalizados continuam valendo.",
+          en: "the app is now truly black, with aurora-green highlights. Your custom themes still apply.",
+          es: "la app ahora es negra de verdad, con detalles en verde aurora. Tus temas personalizados siguen funcionando.",
+        },
+      },
+      {
+        title: { pt: "Nada se perde", en: "Nothing is lost", es: "No se pierde nada" },
+        text: {
+          pt: "biblioteca, saves, conta, conquistas e configurações foram trazidos do OpenRetro sozinhos.",
+          en: "your library, saves, account, achievements and settings moved over from OpenRetro on their own.",
+          es: "biblioteca, partidas, cuenta, logros y ajustes se trajeron de OpenRetro solos.",
+        },
+      },
+      {
+        title: { pt: "Convites antigos", en: "Old invites", es: "Invitaciones antiguas" },
+        text: {
+          pt: "códigos de convite e catálogos de mods do OpenRetro continuam funcionando.",
+          en: "invite codes and mod catalogs from OpenRetro still work.",
+          es: "los códigos de invitación y catálogos de mods de OpenRetro siguen funcionando.",
+        },
+      },
+    ],
+    closing: {
+      pt: "Se algo não veio junto, conta pra gente. Bom jogo!",
+      en: "If something didn't come along, let us know. Have fun!",
+      es: "Si algo no vino contigo, avísanos. ¡Que te diviertas!",
+    },
+  },
 };
 
 const parts = (version: string) => version.split(".").map(Number);

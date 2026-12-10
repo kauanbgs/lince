@@ -160,7 +160,7 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       genre: g.genre ?? "",
       genres: g.genre ? g.genre.split(", ") : undefined,
       artwork: "neutral",
-      color: "#f0b44c",
+      color: "#4fe3a0",
       coverUrl: cover,
       backgroundUrl: screenshots[0] ?? cover,
       screenshots,
@@ -187,7 +187,7 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       description: "",
       genre: "",
       artwork: "neutral",
-      color: "#f0b44c",
+      color: "#4fe3a0",
       coverUrl: rom.coverUrls[0],
     };
     return entry(game, state[id] ?? {}, rom.addedAt, true);

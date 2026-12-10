@@ -91,7 +91,7 @@
 .ob-logo .brand-mark {
   width: 60px;
   height: 60px;
-  filter: drop-shadow(0 6px 22px rgba(240, 180, 76, 0.25));
+  filter: drop-shadow(0 6px 22px rgba(79, 227, 160, 0.25));
   animation: ob-drop 0.7s steps(7, end) both;
 }
 .ob-logo span {
@@ -334,7 +334,7 @@
   right: 0;
 }
 .ob-face-button.a kbd {
-  background: #f0b44c;
+  background: #4fe3a0;
   color: #000;
 }
 .ob-face-button.b {
@@ -389,7 +389,7 @@
   text-overflow: ellipsis;
 }
 .ob-friend small.playing {
-  color: #f0b44c;
+  color: #4fe3a0;
 }
 .ob-bubble {
   position: absolute;
@@ -397,7 +397,7 @@
   bottom: -26px;
   padding: 10px 14px;
   border-radius: 14px 14px 4px 14px;
-  background: #f0b44c;
+  background: #4fe3a0;
   color: #000;
   font-size: 13px;
   font-weight: 700;

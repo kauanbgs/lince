@@ -19,9 +19,9 @@
 }
 
 .console-mode {
-  --fx-a: #f0b44c;
-  --fx-a-hot: #ffd27f;
-  --fx-a-soft: #f6dba6;
+  --fx-a: #4fe3a0;
+  --fx-a-hot: #8ff5c6;
+  --fx-a-soft: #c2f7df;
   --fx-b: #787878;
   --fx-c: #4a4a4a;
   --fx-base: #000000;
@@ -321,7 +321,7 @@
 .console-mode.menu-open .tv-side-rail {
   box-shadow:
     40px 0 140px rgba(0, 0, 0, 0.75),
-    inset -1px 0 0 rgba(240, 180, 76, 0.15);
+    inset -1px 0 0 rgba(79, 227, 160, 0.15);
 }
 .console-mode .tv-menu-scrim {
   background: radial-gradient(
@@ -365,12 +365,12 @@
 .console-mode .tv-nav-cursor {
   background: linear-gradient(
     90deg,
-    rgba(240, 180, 76, 0.144),
-    rgba(240, 180, 76, 0.012)
+    rgba(79, 227, 160, 0.144),
+    rgba(79, 227, 160, 0.012)
   );
   box-shadow:
     inset 3px 0 0 var(--fx-a),
-    0 0 26px -6px rgba(240, 180, 76, 0.36);
+    0 0 26px -6px rgba(79, 227, 160, 0.36);
   transition:
     transform 480ms var(--fx-spring),
     opacity 200ms ease;
@@ -388,7 +388,7 @@
 }
 .console-mode .tv-nav button.active svg {
   color: var(--fx-a);
-  filter: drop-shadow(0 0 8px rgba(240, 180, 76, 0.48));
+  filter: drop-shadow(0 0 8px rgba(79, 227, 160, 0.48));
 }
 .console-mode .tv-nav button.nav-focus,
 .console-mode .tv-rail-bottom button.nav-focus {
@@ -786,7 +786,7 @@
 .console-mode .tv-game-grid > button.focused > span,
 .console-mode .tv-catalog-grid > button.focused > strong {
   color: #fff;
-  text-shadow: 0 0 20px rgba(240, 180, 76, 0.42);
+  text-shadow: 0 0 20px rgba(79, 227, 160, 0.42);
 }
 .console-mode .tv-game-grid .tv-card-play {
   inset: auto 14px 72px;
@@ -818,8 +818,8 @@
 }
 .console-mode .tv-catalog-badges small.available {
   color: var(--fx-a-soft);
-  border-color: rgba(240, 180, 76, 0.24);
-  background: rgba(240, 180, 76, 0.06);
+  border-color: rgba(79, 227, 160, 0.24);
+  background: rgba(79, 227, 160, 0.06);
 }
 /* list view: slide instead of tilt */
 .console-mode .tv-library .tv-library-list > button {
@@ -830,7 +830,7 @@
 }
 .console-mode .tv-library .tv-library-list > button.focused {
   transform: translateX(10px);
-  border-color: rgba(240, 180, 76, 0.36);
+  border-color: rgba(79, 227, 160, 0.36);
   box-shadow: 0 0 40px -12px var(--fx-a);
 }
 .console-mode .tv-library .tv-library-list .artwork {
@@ -882,7 +882,7 @@
   outline: none;
   border-color: var(--fx-a) !important;
   box-shadow:
-    0 0 0 3px rgba(240, 180, 76, 0.12),
+    0 0 0 3px rgba(79, 227, 160, 0.12),
     0 0 30px -6px var(--fx-a);
   transform: translateY(-1px);
 }
@@ -930,7 +930,7 @@
 .console-mode .tv-home-recent button:focus-visible {
   outline: none;
   transform: translateY(-4px) scale(1.02);
-  border-color: rgba(240, 180, 76, 0.36) !important;
+  border-color: rgba(79, 227, 160, 0.36) !important;
   box-shadow: 0 20px 50px -18px var(--fx-a);
 }
 .console-mode .tv-home-recent button > svg {
@@ -1019,7 +1019,7 @@
     transform 400ms var(--fx-spring);
 }
 .console-mode .tv-list article.focused {
-  border-color: rgba(240, 180, 76, 0.36);
+  border-color: rgba(79, 227, 160, 0.36);
   transform: translateX(6px);
 }
 .console-mode .tv-dialog-backdrop {
@@ -1155,8 +1155,8 @@
   outline: none;
   background: linear-gradient(
     90deg,
-    rgba(240, 180, 76, 0.15),
-    rgba(240, 180, 76, 0.024)
+    rgba(79, 227, 160, 0.15),
+    rgba(79, 227, 160, 0.024)
   );
   box-shadow: inset 3px 0 0 var(--fx-a);
   transform: translateX(4px);
@@ -1190,7 +1190,7 @@
   background: linear-gradient(
     100deg,
     rgba(255, 255, 255, 0.04) 20%,
-    rgba(240, 180, 76, 0.084) 45%,
+    rgba(79, 227, 160, 0.084) 45%,
     rgba(255, 255, 255, 0.04) 70%
   );
   background-size: 240% 100%;
@@ -1544,7 +1544,7 @@
   50% {
     box-shadow:
       0 14px 50px -6px rgba(157, 157, 157, 1),
-      0 0 0 6px rgba(240, 180, 76, 0.084),
+      0 0 0 6px rgba(79, 227, 160, 0.084),
       inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 }

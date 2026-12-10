@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AuroraCanvas } from "../../shared/AuroraCanvas";
 const REPO = "https://github.com/kauanbgs/lince";
 // Stable asset name published with every release; used until the API answers.
 const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/Lince-Setup.exe`;
@@ -667,13 +668,8 @@ export function Website() {
 
       <main id="main">
         <section className="hero">
-          <div className="aurora" aria-hidden="true">
-            <i className="aurora-glow" />
-            <i className="aurora-cyan" />
-            <i className="aurora-violet" />
-            <i className="aurora-ribbon" />
-            <i className="aurora-ribbon aurora-ribbon-2" />
-          </div>
+          {/* The same aurora as the app's intro, drawn on the GPU. */}
+          <AuroraCanvas className="aurora" focus={0.45} />
           <i className="aurora-low" aria-hidden="true" />
           <div className="wrap hero-copy">
             <h1>{t("All your retro games in one place, ready to play.")}</h1>

@@ -35,7 +35,7 @@
   color: #ffd27a;
 }
 .party-chat strong {
-  color: #f0b44c;
+  color: #4fe3a0;
 }
 .party-chat input {
   width: 100%;
@@ -49,7 +49,7 @@
   font-size: 14px;
 }
 .party-chat input:focus {
-  outline: 2px solid #f0b44c;
+  outline: 2px solid #4fe3a0;
 }
 @keyframes party-chat-in {
   from {

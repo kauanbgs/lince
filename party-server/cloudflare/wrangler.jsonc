@@ -11,8 +11,6 @@
 		{ "pattern": "party.lincee.site", "custom_domain": true },
 		// The admin panel has a host of its own; see ADMIN_HOST below.
 		{ "pattern": "admin.lincee.site", "custom_domain": true },
-		// Versions from before the rename still call the old address.
-		{ "pattern": "party.openretro.com.br", "custom_domain": true },
 	],
 	"preview_urls": false,
 	"assets": {

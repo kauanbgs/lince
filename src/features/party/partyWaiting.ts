@@ -127,7 +127,7 @@ function rounded(
 
 function alpha(color: string, value: number) {
   const hex = color.replace("#", "");
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return `rgba(240, 180, 76, ${value})`;
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return `rgba(79, 227, 160, ${value})`;
   const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${value})`;
 }
@@ -177,7 +177,7 @@ export function paintWaiting(
   const bg = color("--bg", "#080808"),
     text = color("--text", "#f3f3f3"),
     muted = color("--muted", "#a1a1a1"),
-    accent = color("--accent", "#f0b44c");
+    accent = color("--accent", "#4fe3a0");
   const W = WAITING_WIDTH,
     H = WAITING_HEIGHT;
   // A slow breath, one cycle every three seconds.

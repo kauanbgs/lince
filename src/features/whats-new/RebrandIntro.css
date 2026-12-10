@@ -1,0 +1,239 @@
+/*
+ * The lynx (6.4s):
+ *   0.15–0.75s  the white lynx comes in
+ *   0.4–1.8s    the aurora comes in behind it
+ *   1.1–6.3s    an aurora flows inside the lynx (1.8s in, 1.6s held, 1.8s out)
+ * The words (3.2s, stretched like the lynx):
+ *   6.3–7.6s    the lynx rises; "Lince" comes in under it (6.8s)
+ *   7.4s        the line under the name
+ *   8.4s        the button; the app opens only when it is clicked
+ */
+.rebrand-intro {
+  --size: clamp(140px, 26vmin, 230px);
+  --name: clamp(2.4rem, 6vmin, 3.2rem);
+  --line: 0.95rem;
+  /* Height of the name and line under the lynx: the stack starts this much
+     lower, by half, so the lynx alone sits in the middle. */
+  --button: 46px;
+  --text: calc(
+    18px + var(--name) + 8px + var(--line) * 1.4 + 24px + var(--button)
+  );
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-content: center;
+  background: rgba(0, 0, 0, 0.94);
+  user-select: none;
+  animation: rebrand-fade 0.5s ease-out both;
+}
+.rebrand-intro.leaving {
+  animation: rebrand-leave 0.42s ease-in forwards;
+}
+
+/* Aurora (drawn by AuroraCanvas); the navy shows if WebGL is missing. */
+.rebrand-aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #071621;
+  pointer-events: none;
+  animation: rebrand-fade 1.4s ease-out 0.4s both;
+}
+
+.rebrand-stack {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  animation: rebrand-rise 1.3s cubic-bezier(0.45, 0, 0.2, 1) 6.3s both;
+}
+.rebrand-name {
+  margin: 18px 0 0;
+  font-family: "Bricolage Grotesque Variable", "Noto Sans Variable", sans-serif;
+  font-size: var(--name);
+  font-weight: 600;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #f2efe9;
+  animation: rebrand-up 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 6.8s both;
+}
+.rebrand-line {
+  margin: 8px 0 0;
+  font-size: var(--line);
+  line-height: 1.4;
+  color: rgba(242, 239, 233, 0.72);
+  animation: rebrand-up 1s cubic-bezier(0.2, 0.8, 0.2, 1) 7.4s both;
+}
+
+/* A pill filled with aurora light, drifting slowly across it. */
+.rebrand-go {
+  position: relative;
+  margin: 24px 0 0;
+  height: var(--button);
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    110deg,
+    #1fb5a0,
+    #3ddc97 20%,
+    #7dffc4 40%,
+    #2fc9b0 60%,
+    #5dffb4 80%,
+    #1fb5a0
+  );
+  background-size: 300% 100%;
+  color: #071621;
+  font-family: "Bricolage Grotesque Variable", "Noto Sans Variable", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variation-settings: "opsz" 14;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  /* Entrance with "backwards", not "both", so hover can still move it. */
+  animation:
+    rebrand-up 1s cubic-bezier(0.2, 0.8, 0.2, 1) 8.4s backwards,
+    rebrand-flow 6s ease-in-out infinite alternate;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* The same light, blurred, glowing around it. */
+.rebrand-go::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  background-size: 300% 100%;
+  filter: blur(14px);
+  opacity: 0.5;
+  animation: rebrand-flow 6s ease-in-out infinite alternate;
+  transition: opacity 0.2s;
+}
+.rebrand-go:hover {
+  transform: translateY(-2px);
+}
+.rebrand-go:hover::before {
+  opacity: 0.85;
+}
+.rebrand-go:active {
+  transform: translateY(0) scale(0.98);
+}
+.rebrand-go:focus-visible {
+  outline: 2px solid #f2efe9;
+  outline-offset: 4px;
+}
+
+.rebrand-mark {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.rebrand-mark > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rebrand-solid path {
+  fill: #f2efe9;
+}
+.rebrand-solid {
+  z-index: 1;
+  /* Entrance and the white fading out for the aurora inside. */
+  animation:
+    rebrand-arrive 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both,
+    rebrand-clear 5.2s linear 1.1s both;
+}
+
+/* The aurora inside the head, for a moment. Eyes stay open (mask). */
+.rebrand-sky {
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  background: #0b5a5c;
+  opacity: 0;
+  animation: rebrand-sky 5.2s linear 1.1s both;
+}
+.rebrand-sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.2) saturate(1.1);
+}
+
+@keyframes rebrand-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* From the lynx alone in the middle up to where it sits over its name. */
+@keyframes rebrand-rise {
+  from {
+    transform: translateY(calc(var(--text) / 2));
+  }
+}
+@keyframes rebrand-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes rebrand-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+@keyframes rebrand-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rebrand-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+/* White gives way to the aurora inside and comes back. */
+@keyframes rebrand-clear {
+  0% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  34.6%,
+  65.4% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rebrand-sky {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  34.6%,
+  65.4% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rebrand-intro,
+  .rebrand-intro * {
+    animation: none !important;
+  }
+}

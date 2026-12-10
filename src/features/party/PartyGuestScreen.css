@@ -82,7 +82,7 @@
   width: 100%;
 }
 .party-guest button:focus-visible {
-  outline: 3px solid #f0b44c;
+  outline: 3px solid #4fe3a0;
   outline-offset: 4px;
 }
 .party-guest-play {

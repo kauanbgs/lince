@@ -35,7 +35,7 @@ html.in-game-overlay #root {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 26px;
-  color: #f0b44c;
+  color: #4fe3a0;
 }
 .game-menu-panel header span {
   display: flex;
@@ -51,7 +51,7 @@ html.in-game-overlay #root {
   cursor: pointer;
 }
 .game-menu-panel button:focus-visible {
-  outline: 2px solid #f0b44c;
+  outline: 2px solid #4fe3a0;
   outline-offset: 3px;
 }
 .game-menu-panel button:disabled {
@@ -116,7 +116,7 @@ html.in-game-overlay #root {
     color 120ms ease;
 }
 .game-menu-panel nav button.selected {
-  background: #f0b44c;
+  background: #4fe3a0;
   color: #000;
 }
 .game-menu-panel nav button.danger:not(.selected) {
@@ -190,7 +190,7 @@ html.in-game-overlay #root {
   border-radius: calc(6px * var(--rs));
 }
 .game-menu-confirm button.selected {
-  background: #f0b44c;
+  background: #4fe3a0;
   color: #000;
 }
 @keyframes game-menu-fade {

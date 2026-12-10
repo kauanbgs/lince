@@ -40,6 +40,10 @@ import { TitleBar } from "./components/TitleBar";
 import { PhonePlayDialog } from "./components/PhonePlayDialog";
 import { PartyDialog } from "./features/party/PartyDialog";
 import { WhatsNew } from "./features/whats-new/WhatsNew";
+import {
+  RebrandIntro,
+  shouldShowRebrandIntro,
+} from "./features/whats-new/RebrandIntro";
 import { UserProfile } from "./features/social/UserProfile";
 import { SocialPanel } from "./features/social/SocialPanel";
 import {
@@ -202,6 +206,10 @@ export function App() {
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
   const [changelog, setChangelog] = useState(false);
+  // Shown before the news, once, to everyone on a version under the new name.
+  const [intro, setIntro] = useState(
+    () => !isWebPlay && !isRemote && shouldShowRebrandIntro(),
+  );
   const [bigPicture, setBigPicture] = useState(false);
   // The desktop window has no system title bar; Big Picture covers the screen.
   // A paired phone has a backend but no Tauri window to drag or close.
@@ -966,7 +974,8 @@ export function App() {
           </button>
         </footer>
       )}
-      {!isWebPlay && (
+      {intro && <RebrandIntro onDone={() => setIntro(false)} />}
+      {!isWebPlay && !intro && (
         <WhatsNew
           version={appVersion}
           show={changelog}

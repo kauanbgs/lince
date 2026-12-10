@@ -15,8 +15,8 @@
   --muted: #bdbbb6;
   --body: #8f8d89;
   --quiet: #6d6b68;
-  /* The amber of the lynx's eyes: the one colour on the black. */
-  --accent: #f0b44c;
+  /* The green of the aurora: the one colour on the black. */
+  --accent: #4fe3a0;
   --accentText: #000000;
   --success: #1c9749;
   --danger: #e06c6e;
@@ -46,7 +46,7 @@ html[data-theme="light"] {
   --muted: #33353b;
   --body: #5d6068;
   --quiet: #767983;
-  --accent: #8a5a0b;
+  --accent: #0f7a52;
   --accentText: #ffffff;
   --brand-cutout: #e7e7e9;
 }
@@ -301,7 +301,7 @@ html.custom-titlebar {
   color: var(--text);
   font-weight: 600;
 }
-/* The current page's icon takes the lynx's amber. */
+/* The current page's icon takes the aurora's green. */
 .sidebar-nav button.active svg {
   color: var(--accent);
 }
