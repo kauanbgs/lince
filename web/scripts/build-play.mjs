@@ -2,15 +2,25 @@
 // every host that builds the site (Vercel for lincee.site, GitHub Pages)
 // serves the demo the "Try the demo" button opens.
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const site = fileURLToPath(new URL("../dist/", import.meta.url));
 const run = (command) => execSync(command, { cwd: root, stdio: "inherit" });
 
-// A host that only installed the site's packages installs the app's too.
-if (!existsSync(`${root}node_modules/vite`)) run("npm ci");
+// A host that only installed the site's packages installs the app's too, and
+// so does one whose cached copy misses a package the app gained since (Vercel
+// keeps node_modules between builds).
+const app = JSON.parse(readFileSync(`${root}package.json`, "utf8"));
+const missing = Object.keys({
+  ...app.dependencies,
+  ...app.devDependencies,
+}).filter((name) => !existsSync(`${root}node_modules/${name}/package.json`));
+if (missing.length) {
+  console.log(`Installing the app's packages (missing: ${missing.join(", ")})`);
+  run("npm ci");
+}
 run("npx vite build --mode play");
 rmSync(`${site}play`, { recursive: true, force: true });
 cpSync(`${root}dist-play`, `${site}play`, { recursive: true });
