@@ -14,7 +14,14 @@ export const colorKeys = ["bg", "panel", "text", "accent"] as const;
 export type ColorKey = (typeof colorKeys)[number];
 
 export type FontChoice = "default" | "system" | "serif" | "mono";
-export type BackgroundKind = "none" | "gradient" | "media";
+export type BackgroundKind = "none" | "gradient" | "media" | "nebula";
+
+/**
+ * The aurora launch event: while it lasts, the stock look sits on a green
+ * nebula. Set to false when the event ends; players who picked their own
+ * background keep it either way.
+ */
+export const AURORA_EVENT = true;
 
 export interface Appearance {
   /** Only the colors the player changed; the rest follow dark or light. */
@@ -43,10 +50,10 @@ export const defaultAppearance: Appearance = {
   radius: 1,
   font: "default",
   background: {
-    kind: "none",
+    kind: AURORA_EVENT ? "nebula" : "none",
     gradient: { from: "#1b2433", to: "#2d1b33", angle: 135 },
     media: null,
-    dim: 0.45,
+    dim: AURORA_EVENT ? 0 : 0.45,
     blur: 0,
     glass: 0.35,
   },
@@ -66,7 +73,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Carvão"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#000000", panel: "#0a0a0a", text: "#ededed", accent: "#ededed" },
+      colors: {
+        bg: "#000000",
+        panel: "#0a0a0a",
+        text: "#ededed",
+        accent: "#ededed",
+      },
       radius: 0.5,
     },
   },
@@ -74,7 +86,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Cartucho"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#17140f", panel: "#201c15", text: "#efe6d2", accent: "#e0a43a" },
+      colors: {
+        bg: "#17140f",
+        panel: "#201c15",
+        text: "#efe6d2",
+        accent: "#e0a43a",
+      },
       radius: 0.75,
     },
   },
@@ -82,7 +99,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Tijolão"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#0f380f", panel: "#306230", text: "#cadc9f", accent: "#9bbc0f" },
+      colors: {
+        bg: "#0f380f",
+        panel: "#306230",
+        text: "#cadc9f",
+        accent: "#9bbc0f",
+      },
       radius: 0,
       font: "mono",
     },
@@ -91,7 +113,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Cinza clássico"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#d6d3cc", panel: "#c4c0b8", text: "#26252d", accent: "#5b4b8a" },
+      colors: {
+        bg: "#d6d3cc",
+        panel: "#c4c0b8",
+        text: "#26252d",
+        accent: "#5b4b8a",
+      },
       radius: 1.25,
     },
   },
@@ -99,7 +126,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Vidro"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#0c1020", panel: "#1a2038", text: "#f4f6ff", accent: "#9fc3ff" },
+      colors: {
+        bg: "#0c1020",
+        panel: "#1a2038",
+        text: "#f4f6ff",
+        accent: "#9fc3ff",
+      },
       radius: 1,
       background: {
         ...defaultAppearance.background,
@@ -116,7 +148,12 @@ export const presetThemes: SavedTheme[] = [
     name: t("Meia-noite"),
     appearance: {
       ...defaultAppearance,
-      colors: { bg: "#0c1020", panel: "#141a30", text: "#e4e8f7", accent: "#7aa2ff" },
+      colors: {
+        bg: "#0c1020",
+        panel: "#141a30",
+        text: "#e4e8f7",
+        accent: "#7aa2ff",
+      },
       radius: 1.5,
       background: {
         ...defaultAppearance.background,
@@ -171,7 +208,9 @@ export function sanitizeAppearance(input: unknown): Appearance {
     radius: clamp(source.radius, 0, 2, base.radius),
     font: source.font in fonts ? source.font : base.font,
     background: {
-      kind: ["none", "gradient", "media"].includes(bg.kind) ? bg.kind : "none",
+      kind: ["none", "gradient", "media", "nebula"].includes(bg.kind)
+        ? bg.kind
+        : base.background.kind,
       gradient: {
         from: color(gradient.from, base.background.gradient.from),
         to: color(gradient.to, base.background.gradient.to),
@@ -228,7 +267,9 @@ function mix(a: string, share: number, b: string) {
 export function appearanceVariables(a: Appearance): Record<string, string> {
   const vars: Record<string, string> = {};
   const { bg, panel, text, accent } = a.colors;
-  const media = a.background.kind !== "none";
+  // The nebula keeps the panels solid; only pictures and gradients go glass.
+  const media =
+    a.background.kind === "gradient" || a.background.kind === "media";
   const glass = media ? 1 - a.background.glass : 1;
   const surface = (value: string) =>
     glass < 1 ? mix(value, glass, "transparent") : value;
@@ -265,7 +306,8 @@ const managed = new Set<string>();
 function apply() {
   const root = document.documentElement;
   const vars = appearanceVariables(state);
-  for (const name of managed) if (!(name in vars)) root.style.removeProperty(name);
+  for (const name of managed)
+    if (!(name in vars)) root.style.removeProperty(name);
   managed.clear();
   for (const [name, value] of Object.entries(vars)) {
     root.style.setProperty(name, value);
@@ -273,7 +315,9 @@ function apply() {
   }
   const stack = vars["--font"];
   root.style.fontFamily = stack ?? "";
-  root.dataset.backdrop = state.background.kind === "none" ? "off" : "on";
+  const kind = state.background.kind;
+  root.dataset.backdrop =
+    kind === "none" ? "off" : kind === "nebula" ? "nebula" : "on";
   let style = document.getElementById(CSS_ID) as HTMLStyleElement | null;
   const css = state.cssEnabled ? state.css.trim() : "";
   if (css) {
@@ -332,7 +376,8 @@ export const appearanceStore = {
     try {
       const parsed = JSON.parse(text);
       // Looks saved before OpenRetro became Lince are marked openretroTheme.
-      if (!parsed || (parsed.linceTheme !== 1 && parsed.openretroTheme !== 1)) return false;
+      if (!parsed || (parsed.linceTheme !== 1 && parsed.openretroTheme !== 1))
+        return false;
       const next = sanitizeAppearance(parsed);
       next.cssEnabled = false;
       if (next.background.kind === "media") {

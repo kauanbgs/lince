@@ -673,18 +673,8 @@ html.custom-titlebar {
    it is cropped. */
 .hero.hero-launch {
   height: auto;
-  aspect-ratio: 1600 / 373;
+  aspect-ratio: 2400 / 560;
   background: #050607;
-}
-.hero-launch-open {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
   cursor: pointer;
 }
 .hero-launch video {
@@ -692,27 +682,6 @@ html.custom-titlebar {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.hero-launch-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #000000a6;
-  color: #f2efe9;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.hero-launch:hover .hero-launch-close,
-.hero-launch-close:focus-visible {
-  opacity: 1;
 }
 .hero > .artwork {
   position: absolute;
@@ -901,7 +870,6 @@ html.custom-titlebar {
 .source-manager {
   display: grid;
   gap: 16px;
-  max-width: 1000px;
   min-width: 0;
 }
 .source-head {
@@ -949,12 +917,25 @@ html.custom-titlebar {
 .source-empty {
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  gap: 14px;
+  padding: 56px 24px;
+  border: 1px solid var(--border);
+  border-radius: calc(12px * var(--rs));
+  background: var(--panel);
   color: var(--body);
   text-align: center;
+}
+.source-empty > svg {
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.source-empty p {
+  max-width: 460px;
+  margin: 0;
+  line-height: 1.55;
 }
 .source-list {
   margin: 0;

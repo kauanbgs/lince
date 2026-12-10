@@ -2680,5 +2680,5 @@ export const en: Record<string, string> = {
   "Testar novo sistema": "Try the new system",
   "Novo sistema: Lince 1.6. Ver as novidades":
     "New system: Lince 1.6. See what's new",
-  "Fechar banner": "Close banner",
+  "Nebulosa verde": "Green nebula",
 };

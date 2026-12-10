@@ -44,7 +44,11 @@ export function AppBackdrop({ paused }: { paused: boolean }) {
   const source = kind === "media" && media ? convertFileSrc(media) : null;
   return (
     <div
-      className="app-backdrop"
+      className={
+        kind === "nebula"
+          ? `app-backdrop app-backdrop-nebula${stopped ? " still" : ""}`
+          : "app-backdrop"
+      }
       aria-hidden="true"
       style={
         kind === "gradient"
@@ -54,6 +58,12 @@ export function AppBackdrop({ paused }: { paused: boolean }) {
           : undefined
       }
     >
+      {kind === "nebula" && (
+        <>
+          <div className="nebula-gas" />
+          <div className="nebula-stars" />
+        </>
+      )}
       {source &&
         (isVideo(media!) ? (
           <video

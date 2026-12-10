@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Dices, Flame, Gamepad2, Library, X } from "lucide-react";
+import { ChevronRight, Dices, Flame, Gamepad2, Library } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { GameArtwork } from "../../components/GameArtwork";
 import { GameCard } from "../../components/GameCard";
 import { PlayTogether } from "../../components/PlayTogether";
 import { RecommendationRows } from "../../components/RecommendationRows";
@@ -10,28 +9,14 @@ import { Shelf } from "../../components/Shelf";
 import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
 import {
   metadataProvider,
-  catalogGameDetails,
-  isCatalogGame,
   catalogStatus,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import type { PlayersFilter } from "../../providers/metadata/types";
-import { platformById } from "../../db/platforms";
-import { enrichGameMetadata } from "../../utils/metadata";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
-import { PixelLandscape } from "../../components/PixelLandscape";
 import launchBanner from "../../assets/lince-1-6-banner.webp";
 import launchVideo from "../../assets/lince-1-6-banner.mp4";
 
-/** Set once the 1.6 banner is closed; the usual banner comes back. */
-const LAUNCH_KEY = "lince-1-6-banner-closed";
-function launchClosed() {
-  try {
-    return localStorage.getItem(LAUNCH_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
 interface Props {
   library: LibraryGame[];
   onSelect: (game: GameMetadata) => void;
@@ -70,20 +55,11 @@ export function HomePage({
   onFriends,
   onNews,
 }: Props) {
-  const [launch, setLaunch] = useState(() => !launchClosed());
   // The banner plays as a video; the still frame stands in when motion is
   // reduced or the video can't play (Linux without the H.264 codec).
   const [still, setStill] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const closeLaunch = () => {
-    try {
-      localStorage.setItem(LAUNCH_KEY, "1");
-    } catch {
-      // Without storage it shows again next time; nothing else depends on it.
-    }
-    setLaunch(false);
-  };
   const [category, setCategory] = useState<Category>("popular");
   const current = categories.find((c) => c.id === category)!;
   const [surprising, setSurprising] = useState(false);
@@ -122,32 +98,7 @@ export function HomePage({
     staleTime: 86400000,
   });
   const games = shelf.data?.games ?? [];
-  // The banner stays put while switching categories.
-  const popular = useQuery({
-    queryKey: ["catalog-home", "popular", null],
-    queryFn: () => metadataProvider.browse("", "all", 1, undefined, "popular"),
-    enabled: ready,
-    retry: false,
-    staleTime: 86400000,
-  });
-  const primary = played[0]?.game ?? popular.data?.games[0];
-  const details = useQuery({
-    queryKey: [
-      "game-detail",
-      primary?.metadataProvider,
-      primary?.id,
-      primary?.platformId,
-    ],
-    queryFn: () => catalogGameDetails(primary!),
-    enabled: ready && Boolean(primary && isCatalogGame(primary)),
-    retry: false,
-    staleTime: 86400000,
-  });
-  const featured = useMemo(
-    () => (primary ? enrichGameMetadata(primary, details.data) : undefined),
-    [primary, details.data],
-  );
-  const grid = games.filter((game) => game.id !== featured?.id).slice(0, 12);
+  const grid = games.slice(0, 12);
   const downloads = useDownloadAvailability(grid);
   const owned = new Map(library.map((x) => [x.game.id, x.item]));
   async function surprise() {
@@ -164,81 +115,26 @@ export function HomePage({
   }
   return (
     <div className="page-content home">
-      {launch ? (
-        <div className="hero hero-launch">
-          <button
-            className="hero-launch-open"
-            onClick={() => onNews?.()}
-            aria-label={t("Novo sistema: Lince 1.6. Ver as novidades")}
-          >
-            {still ? (
-              <img src={launchBanner} alt="" />
-            ) : (
-              <video
-                src={launchVideo}
-                poster={launchBanner}
-                autoPlay
-                muted
-                loop
-                playsInline
-                onError={() => setStill(true)}
-              />
-            )}
-          </button>
-          <button
-            className="hero-launch-close"
-            onClick={closeLaunch}
-            aria-label={t("Fechar banner")}
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-      ) : featured ? (
-        <button className="hero" onClick={() => onSelect(featured)}>
-          <GameArtwork game={featured} hero />
-          <div className="hero-backdrop">
-            <div className="hero-content">
-              <small>
-                {played.length
-                  ? t("Continue jogando")
-                  : t("Destaque do catálogo")}
-              </small>
-              <h2>{featured.title}</h2>
-              <p>{featured.description}</p>
-              <span>
-                {platformById(featured.platformId)?.name}
-                {featured.year ? `, ${featured.year}` : ""}
-              </span>
-            </div>
-          </div>
-        </button>
-      ) : (
-        <div className="hero hero-empty">
-          <div className="artwork">
-            <PixelLandscape />
-          </div>
-          <div className="hero-backdrop">
-            <div className="hero-content">
-              <h2>
-                {status.data?.state === "building"
-                  ? t("Preparando o catálogo")
-                  : t("Seus clássicos começam aqui")}
-              </h2>
-              <p>
-                {status.data?.state === "building"
-                  ? t(
-                      "O Lince está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.",
-                    )
-                  : status.data?.state === "unavailable"
-                    ? t("O catálogo de jogos funciona no aplicativo desktop.")
-                    : t(
-                        "Adicione um jogo do seu computador ou explore o catálogo.",
-                      )}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* The Lince 1.6 banner, always on top of the home page. */}
+      <button
+        className="hero hero-launch"
+        onClick={() => onNews?.()}
+        aria-label={t("Novo sistema: Lince 1.6. Ver as novidades")}
+      >
+        {still ? (
+          <img src={launchBanner} alt="" />
+        ) : (
+          <video
+            src={launchVideo}
+            poster={launchBanner}
+            autoPlay
+            muted
+            loop
+            playsInline
+            onError={() => setStill(true)}
+          />
+        )}
+      </button>
       {library.length > 0 && (
         <section className="library-shelf" aria-label={t("Minha biblioteca")}>
           <div className="section-head">

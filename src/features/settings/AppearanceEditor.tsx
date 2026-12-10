@@ -96,7 +96,9 @@ function Swatch({ theme }: { theme: SavedTheme }) {
         background:
           background.kind === "gradient"
             ? `linear-gradient(${background.gradient.angle}deg, ${background.gradient.from}, ${background.gradient.to})`
-            : bg,
+            : background.kind === "nebula"
+              ? "radial-gradient(circle at 75% 25%, #2fc9b088, transparent 60%), radial-gradient(circle at 25% 80%, #3ddc9766, transparent 60%), #050a0c"
+              : bg,
         borderRadius: 10 * radius,
       }}
     >
@@ -339,6 +341,7 @@ export function AppearanceEditor({
           >
             <option value="none">{t("Só a cor")}</option>
             <option value="gradient">{t("Degradê")}</option>
+            <option value="nebula">{t("Nebulosa verde")}</option>
             <option value="media" disabled={!canAdd}>
               {t("Imagem ou vídeo")}
             </option>

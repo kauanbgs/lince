@@ -3097,5 +3097,5 @@ export const es: Record<string, string> = {
   "Testar novo sistema": "Probar el nuevo sistema",
   "Novo sistema: Lince 1.6. Ver as novidades":
     "Nuevo sistema: Lince 1.6. Ver las novedades",
-  "Fechar banner": "Cerrar banner",
+  "Nebulosa verde": "Nebulosa verde",
 };

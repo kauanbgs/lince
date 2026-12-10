@@ -26,3 +26,75 @@ html[data-backdrop="on"] .header {
 html[data-backdrop="on"] body {
   background: transparent;
 }
+
+/* The green nebula of the aurora event: soft clouds of the aurora's greens on
+   a deep night, with a scatter of stars. The page shows it through; the
+   sidebar, header and cards stay solid. */
+html[data-backdrop="nebula"]:not([data-theme="light"]),
+html[data-backdrop="nebula"]:not([data-theme="light"]) body {
+  background: transparent;
+}
+/* Over the nebula the greys take its night teal, so the surfaces belong to
+   the same sky. Panels stay opaque: menus and dialogs sit on them. Colors the player set
+   themselves (inline on the root) still win. */
+html[data-backdrop="nebula"]:not([data-theme="light"]) {
+  --bg: #060d0f;
+  --sidebar: #060d0f;
+  --titlebar: #040a0b;
+  --panel: #0b1a1b;
+  --panel2: #12292a;
+  --border: #173130;
+  --border-strong: #2a4f4b;
+  --brand-cutout: #060d0f;
+}
+html[data-backdrop="nebula"]:not([data-theme="light"]) .header {
+  background: #060d0fd9;
+}
+html[data-theme="light"] .app-backdrop-nebula {
+  display: none;
+}
+.app-backdrop-nebula {
+  background: #050a0c;
+}
+.nebula-gas {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 45% 38% at 78% 18%, #2fc9b05c, transparent 70%),
+    radial-gradient(ellipse 38% 46% at 22% 82%, #3ddc974a, transparent 70%),
+    radial-gradient(ellipse 30% 26% at 56% 52%, #7dffc41f, transparent 72%),
+    radial-gradient(ellipse 55% 30% at 92% 88%, #0f7a5266, transparent 70%),
+    radial-gradient(ellipse 42% 30% at 8% 14%, #1fb5a033, transparent 70%),
+    radial-gradient(ellipse 60% 55% at 60% 40%, #0b3f4a80, transparent 75%);
+  filter: blur(40px);
+  animation: nebula-drift 90s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.nebula-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, #ffffffb3, transparent),
+    radial-gradient(1px 1px at 68% 12%, #ffffff99, transparent),
+    radial-gradient(1.5px 1.5px at 84% 46%, #c8ffe6cc, transparent),
+    radial-gradient(1px 1px at 36% 64%, #ffffff80, transparent),
+    radial-gradient(1px 1px at 52% 86%, #ffffff99, transparent),
+    radial-gradient(1.5px 1.5px at 22% 42%, #c8ffe6aa, transparent),
+    radial-gradient(1px 1px at 92% 74%, #ffffff80, transparent),
+    radial-gradient(1px 1px at 6% 90%, #ffffff99, transparent);
+  background-size: 520px 520px;
+  opacity: 0.7;
+}
+.app-backdrop-nebula.still .nebula-gas {
+  animation-play-state: paused;
+}
+@keyframes nebula-drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nebula-gas {
+    animation: none;
+  }
+}
