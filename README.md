@@ -8,10 +8,6 @@
 <a href="https://github.com/kauanbgs/lince/releases/latest"><img src="https://img.shields.io/github/v/release/kauanbgs/lince?label=version" alt="version" /></a>
 <a href="https://lincee.site"><img src="https://img.shields.io/badge/site-lincee.site-12ace2" alt="site" /></a>
 
-<br /><br />
-
-<img src="docs/lince-home.webp" width="900" alt="Lince home screen" />
-
 </div>
 
 ## Features
