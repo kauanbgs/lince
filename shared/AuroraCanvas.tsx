@@ -21,6 +21,8 @@ const GAP = 12;
  */
 const SLOW = 25;
 const SAMPLE = 30;
+/** A first draw slower than this, in ms, means a GPU too weak to animate it. */
+const TOO_SLOW = 120;
 
 const VERTEX = `
 attribute vec2 a;
@@ -133,10 +135,15 @@ export function AuroraCanvas({
       return;
     }
     const canvas = ref.current;
+    // Without a real GPU (software rendering), drawing this every frame takes
+    // so long that the browser resets its graphics and the window goes white:
+    // the still aurora stands in instead.
     const gl = canvas?.getContext("webgl", {
       alpha: false,
       antialias: false,
       depth: false,
+      failIfMajorPerformanceCaveat: true,
+      powerPreference: "low-power",
     });
     if (!canvas || !gl) {
       setStill(true);
@@ -208,7 +215,15 @@ export function AuroraCanvas({
       };
       fit();
       gl.uniform1f(time, offset);
+      // Time one full draw: reading a pixel waits for it to finish. A GPU
+      // this slow would stall the page every frame, so it shows the still one.
+      const before = performance.now();
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      if (performance.now() - before > TOO_SLOW) {
+        setStill(true);
+        return () => {};
+      }
       ready.current?.();
 
       // Size the canvas when its box changes, not by reading layout every frame.
@@ -271,8 +286,12 @@ export function AuroraCanvas({
       };
     };
     frame = requestAnimationFrame(begin);
+    // If the graphics reset anyway, the still one takes over.
+    const lost = () => setStill(true);
+    canvas.addEventListener("webglcontextlost", lost);
 
     return () => {
+      canvas.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(frame);
       stop();
       // Not loseContext(): the canvas may be reused (StrictMode runs this twice).

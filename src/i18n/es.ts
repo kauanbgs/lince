@@ -363,8 +363,7 @@ export const es: Record<string, string> = {
   Configurações: "Configuración",
   "Adicione arquivos pelo computador, ou baixe pelo catálogo daqui.":
     "Añade archivos de tu equipo o descarga desde el catálogo aquí.",
-  "Atualizando o Lince para {version}":
-    "Actualizando Lince a {version}",
+  "Atualizando o Lince para {version}": "Actualizando Lince a {version}",
   "Atualizando o Lince": "Actualizando Lince",
   "O app reabre sozinho em alguns segundos.":
     "La aplicación se volverá a abrir en unos segundos.",
@@ -1282,8 +1281,7 @@ export const es: Record<string, string> = {
   Joystick: "Joystick",
   Escudo: "Escudo",
   Diamante: "Gema",
-  "Escolha um dos ícones do Lince.":
-    "Elige uno de los iconos de Lince.",
+  "Escolha um dos ícones do Lince.": "Elige uno de los iconos de Lince.",
   "Mostrar o jogo no Discord": "Mostrar el juego en Discord",
   "Seus amigos no Discord veem o jogo, o console e a capa enquanto você joga. Precisa do Discord aberto neste computador.":
     "Tus amigos de Discord ven el juego, la consola y la portada mientras juegas. Discord debe estar abierto en este equipo.",
@@ -2231,8 +2229,7 @@ export const es: Record<string, string> = {
     "Abre la aplicación de escritorio para usar tus imágenes.",
   "Escolher imagem de fundo": "Elige una imagen de fondo",
   "Vale Lince": "El valle de Lince",
-  "A paisagem em pixel art do Lince.":
-    "El paisaje de Lince en pixel art.",
+  "A paisagem em pixel art do Lince.": "El paisaje de Lince en pixel art.",
   "Aurora boreal": "Aurora boreal",
   "Aurora sobre o lago Bear, no Alasca.": "La aurora sobre Bear Lake, Alaska.",
   "Grand Teton": "Grand Teton",
@@ -2374,8 +2371,7 @@ export const es: Record<string, string> = {
     "Elige una imagen PNG, JPG, WEBP o GIF.",
   "Você já tem imagens demais. Remova alguma antes.":
     "Ya tienes demasiadas imágenes. Elimina algunas primero.",
-  "Essa imagem não é um fundo do Lince.":
-    "Esa imagen no es un fondo de Lince.",
+  "Essa imagem não é um fundo do Lince.": "Esa imagen no es un fondo de Lince.",
   "Este console não tem estados salvos pelo Lince.":
     "Esta consola no tiene estados guardados gestionados por Lince.",
   "A janela do chat não está disponível.":
@@ -3077,8 +3073,7 @@ export const es: Record<string, string> = {
   "Esse nome de usuário é reservado.": "Ese nombre de usuario está reservado.",
   "Esse nome de usuário já está em uso. Escolha outro.":
     "Ese nombre de usuario ya está en uso. Elige otro.",
-  "Escolha uma das opções do Lince.":
-    "Elige una de las opciones de Lince.",
+  "Escolha uma das opções do Lince.": "Elige una de las opciones de Lince.",
   "Use até 200 caracteres na descrição, sem caracteres de controle.":
     "Usa hasta 200 caracteres en la descripción, sin caracteres de control.",
   "Trocar imagem": "Cambiar imagen",
@@ -3100,4 +3095,7 @@ export const es: Record<string, string> = {
   "Lince, o novo nome do OpenRetro": "Lince, el nuevo nombre de OpenRetro",
   "Novo sistema, mesmas funções.": "Nuevo sistema, mismas funciones.",
   "Testar novo sistema": "Probar el nuevo sistema",
+  "Novo sistema: Lince 1.6. Ver as novidades":
+    "Nuevo sistema: Lince 1.6. Ver las novedades",
+  "Fechar banner": "Cerrar banner",
 };

@@ -1359,8 +1359,7 @@ export const en: Record<string, string> = {
   "Jogador não encontrado.": "Player not found.",
   "Use o aplicativo desktop para adicionar downloads.":
     "Use the desktop app to add downloads.",
-  "Importe patches pelo aplicativo Lince.":
-    "Import patches in the Lince app.",
+  "Importe patches pelo aplicativo Lince.": "Import patches in the Lince app.",
   "Selecione o patch (.ips, .bps, .ups, .xdelta) ou um .zip/.7z":
     "Select the patch (.ips, .bps, .ups, .xdelta) or a .zip/.7z",
   "Abra o aplicativo desktop para jogar no celular.":
@@ -2679,4 +2678,7 @@ export const en: Record<string, string> = {
   "Lince, o novo nome do OpenRetro": "Lince, OpenRetro's new name",
   "Novo sistema, mesmas funções.": "New system, same features.",
   "Testar novo sistema": "Try the new system",
+  "Novo sistema: Lince 1.6. Ver as novidades":
+    "New system: Lince 1.6. See what's new",
+  "Fechar banner": "Close banner",
 };

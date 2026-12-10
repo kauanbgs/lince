@@ -669,6 +669,51 @@ html.custom-titlebar {
   background: var(--panel);
   text-align: left;
 }
+/* The 1.6 launch banner: as tall as its art at this width, so nothing in
+   it is cropped. */
+.hero.hero-launch {
+  height: auto;
+  aspect-ratio: 1600 / 373;
+  background: #050607;
+}
+.hero-launch-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+.hero-launch video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-launch-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #000000a6;
+  color: #f2efe9;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.hero-launch:hover .hero-launch-close,
+.hero-launch-close:focus-visible {
+  opacity: 1;
+}
 .hero > .artwork {
   position: absolute;
   inset: 0;

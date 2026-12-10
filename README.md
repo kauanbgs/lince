@@ -1,10 +1,6 @@
 <div align="center">
 
-<img src="docs/readme-logo.svg" width="144" alt="Lince logo" />
-
-<h1>Lince</h1>
-
-<hr />
+<img src="docs/readme-banner.webp" width="900" alt="Lince: your retro library, in one place." />
 
 <p><b>Lince is an open-source launcher for classic games. It keeps your whole retro library in one place, from NES to PlayStation 3, and lets you play it on the PC, on your phone or online with friends. It's written in React, TypeScript and Rust (Tauri).</b></p>
 

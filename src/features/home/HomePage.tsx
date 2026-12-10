@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Dices, Flame, Gamepad2, Library } from "lucide-react";
+import { ChevronRight, Dices, Flame, Gamepad2, Library, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { GameArtwork } from "../../components/GameArtwork";
 import { GameCard } from "../../components/GameCard";
@@ -20,6 +20,18 @@ import { enrichGameMetadata } from "../../utils/metadata";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
 import { PixelLandscape } from "../../components/PixelLandscape";
+import launchBanner from "../../assets/lince-1-6-banner.webp";
+import launchVideo from "../../assets/lince-1-6-banner.mp4";
+
+/** Set once the 1.6 banner is closed; the usual banner comes back. */
+const LAUNCH_KEY = "lince-1-6-banner-closed";
+function launchClosed() {
+  try {
+    return localStorage.getItem(LAUNCH_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 interface Props {
   library: LibraryGame[];
   onSelect: (game: GameMetadata) => void;
@@ -30,6 +42,8 @@ interface Props {
   onPhone: () => void;
   onParty: () => void;
   onFriends: () => void;
+  /** Opens this version's news. */
+  onNews?: () => void;
 }
 type Category = "popular" | "multiplayer";
 const categories: {
@@ -54,7 +68,22 @@ export function HomePage({
   onPhone,
   onParty,
   onFriends,
+  onNews,
 }: Props) {
+  const [launch, setLaunch] = useState(() => !launchClosed());
+  // The banner plays as a video; the still frame stands in when motion is
+  // reduced or the video can't play (Linux without the H.264 codec).
+  const [still, setStill] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const closeLaunch = () => {
+    try {
+      localStorage.setItem(LAUNCH_KEY, "1");
+    } catch {
+      // Without storage it shows again next time; nothing else depends on it.
+    }
+    setLaunch(false);
+  };
   const [category, setCategory] = useState<Category>("popular");
   const current = categories.find((c) => c.id === category)!;
   const [surprising, setSurprising] = useState(false);
@@ -135,7 +164,36 @@ export function HomePage({
   }
   return (
     <div className="page-content home">
-      {featured ? (
+      {launch ? (
+        <div className="hero hero-launch">
+          <button
+            className="hero-launch-open"
+            onClick={() => onNews?.()}
+            aria-label={t("Novo sistema: Lince 1.6. Ver as novidades")}
+          >
+            {still ? (
+              <img src={launchBanner} alt="" />
+            ) : (
+              <video
+                src={launchVideo}
+                poster={launchBanner}
+                autoPlay
+                muted
+                loop
+                playsInline
+                onError={() => setStill(true)}
+              />
+            )}
+          </button>
+          <button
+            className="hero-launch-close"
+            onClick={closeLaunch}
+            aria-label={t("Fechar banner")}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : featured ? (
         <button className="hero" onClick={() => onSelect(featured)}>
           <GameArtwork game={featured} hero />
           <div className="hero-backdrop">

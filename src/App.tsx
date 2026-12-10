@@ -884,6 +884,7 @@ export function App() {
             />
           ) : page === "Home" ? (
             <HomePage
+              onNews={() => setChangelog(true)}
               onFriends={() => {
                 setSocialView("friends");
                 setSocialOpen(true);
