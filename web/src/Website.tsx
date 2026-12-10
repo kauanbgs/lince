@@ -1,6 +1,12 @@
 import { t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   Compass,
   Download,
@@ -8,6 +14,8 @@ import {
   Home,
   Library,
   Link2,
+  Minus,
+  Square,
   Settings,
   Share2,
   Smartphone,
@@ -15,6 +23,13 @@ import {
   X,
 } from "lucide-react";
 import { AuroraCanvas } from "../../shared/AuroraCanvas";
+import { LYNX } from "../../src/components/Brand";
+import {
+  FeatureBento,
+  StepsLive,
+  SystemsMarquee,
+  ThemePlayground,
+} from "./Showcase";
 const REPO = "https://github.com/kauanbgs/lince";
 // Stable asset name published with every release; used until the API answers.
 const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/Lince-Setup.exe`;
@@ -140,11 +155,13 @@ const themes: {
 }[] = [
   {
     name: t("Default"),
-    bg: "#121212",
-    panel: "#0c0c0c",
+    bg: "#060d0f",
+    panel: "#060d0f",
     text: "#e9eaee",
-    accent: "#c0c1c7",
+    accent: "#4fe3a0",
     radius: 1,
+    backdrop:
+      "radial-gradient(60% 55% at 82% 12%, #1c5f55, transparent 70%), radial-gradient(55% 50% at 18% 92%, #154c3a, transparent 70%), #060d0f",
   },
   {
     name: t("Charcoal"),
@@ -314,6 +331,96 @@ function WindowsMark({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
+const VIEWBOX = "-10.5 -52.5 880 880";
+const lynxMask = (eyesOnly: boolean) => {
+  // The head with its eyes cut out, or only the eyes.
+  const parts = LYNX.split(/(?=M)/);
+  const d = eyesOnly ? parts.slice(1).join("") : LYNX;
+  return `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}"><path fill-rule="evenodd" d="${d}"/></svg>`,
+  )}")`;
+};
+const HEAD = lynxMask(false);
+const EYES = lynxMask(true);
+/** How far the page dives into the eye at the end of the scroll. */
+const DIVE = 22;
+
+/**
+ * The lynx, lit by the aurora, waits after the hero. Scrolling dives through
+ * its left eye, and the app's window waits on the other side, lit by the
+ * aurora. Without motion it
+ * is the words, the lynx, then the app, one under the other.
+ */
+function Portal() {
+  const root = useRef<HTMLElement>(null);
+  const [still] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const el = root.current;
+    if (!el || still) return;
+    let frame = 0;
+    const smooth = (a: number, b: number, x: number) => {
+      const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return k * k * (3 - 2 * k);
+    };
+    const update = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      const run = box.height - window.innerHeight;
+      const p = run > 0 ? Math.min(1, Math.max(0, -box.top / run)) : 0;
+      const dive = smooth(0.12, 0.78, p);
+      el.style.setProperty("--dive", String(Math.pow(DIVE, dive)));
+      el.style.setProperty("--glide", String(smooth(0.12, 0.5, p)));
+      el.style.setProperty("--words", String(1 - smooth(0.02, 0.22, p)));
+      el.style.setProperty("--veil", String(1 - smooth(0.7, 0.8, p)));
+      el.style.setProperty("--arrive", String(smooth(0.3, 0.7, p)));
+    };
+    const ask = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+    };
+  }, [still]);
+
+  return (
+    <section
+      ref={root}
+      className={still ? "portal still" : "portal"}
+      aria-label={t("Look closer.")}
+    >
+      <div className="portal-view">
+        {/* Inside the eye: the app's window, lit by the aurora. */}
+        <div className="portal-light" />
+        <div className="portal-app">
+          <div className="portal-window">
+            <AppWindow />
+          </div>
+        </div>
+        <div
+          className="portal-veil"
+          aria-hidden="true"
+          style={{ "--eyes": EYES } as CSSProperties}
+        >
+          <div
+            className="portal-head"
+            style={{ maskImage: HEAD, WebkitMaskImage: HEAD }}
+          >
+            <AuroraCanvas offset={40} focus={0.5} />
+          </div>
+        </div>
+        <p className="portal-words">{t("Look closer.")}</p>
+      </div>
+    </section>
+  );
+}
+
 function Brand() {
   return (
     <a className="brand" href="#top" aria-label={t("Lince home")}>
@@ -522,6 +629,15 @@ function AppWindow() {
   ];
   return (
     <div className="appwin" aria-hidden="true">
+      {/* The title bar as it ships: the mark alone, then the window buttons. */}
+      <div className="appwin-bar">
+        <img src="./lince.svg" alt="" width="16" height="16" />
+        <span className="appwin-controls">
+          <Minus size={14} strokeWidth={1.6} />
+          <Square size={11} strokeWidth={1.8} />
+          <X size={14} strokeWidth={1.6} />
+        </span>
+      </div>
       <aside className="appwin-side">
         <div className="appwin-profile">
           <i />
@@ -565,12 +681,32 @@ function AppWindow() {
           <span className="appwin-pill">{"Big Picture"}</span>
           <span className="appwin-search">{t("Search games")}</span>
         </div>
-        <div className="appwin-hero">
-          <img src="./art/donkey-kong.jpg" alt="" />
+        {/* The home as it ships now: the 1.6 banner, then playing together. */}
+        <img
+          className="appwin-banner"
+          src="./art/lince-1-6-banner.webp"
+          alt=""
+        />
+        <div className="appwin-together">
           <div>
-            <small>{t("Continue playing")}</small>
-            <b>{"Donkey Kong Country"}</b>
-            <span>{"Super Nintendo, 1994"}</span>
+            <i>
+              <Smartphone size={16} strokeWidth={1.8} />
+            </i>
+            <span>
+              <b>{t("Play on your phone")}</b>
+              <small>{t("Take your games to another screen.")}</small>
+            </span>
+            <em>{t("Connect phone")}</em>
+          </div>
+          <div>
+            <i>
+              <Users size={16} strokeWidth={1.8} />
+            </i>
+            <span>
+              <b>{t("Play with friends")}</b>
+              <small>{t("Open a match and invite your friends.")}</small>
+            </span>
+            <em>{t("Start a Party")}</em>
           </div>
         </div>
         <p className="appwin-title">{t("My library")}</p>
@@ -587,34 +723,6 @@ function AppWindow() {
         </div>
       </div>
     </div>
-  );
-}
-function ThemeThumb({ theme }: { theme: (typeof themes)[number] }) {
-  return (
-    <figure
-      className="thumb"
-      style={
-        {
-          "--t-bg": theme.bg,
-          "--t-panel": theme.panel,
-          "--t-text": theme.text,
-          "--t-accent": theme.accent,
-          "--t-radius": `${Math.round(8 * theme.radius)}px`,
-          "--t-backdrop": theme.backdrop ?? theme.bg,
-        } as CSSProperties
-      }
-    >
-      <div className="thumb-window" aria-hidden="true">
-        <i className="thumb-side" />
-        <i className="thumb-top" />
-        <i className="thumb-hero" />
-        <i className="thumb-card" />
-        <i className="thumb-card" />
-        <i className="thumb-card" />
-        <b className="thumb-accent" />
-      </div>
-      <figcaption>{theme.name}</figcaption>
-    </figure>
   );
 }
 export function Website() {
@@ -670,7 +778,6 @@ export function Website() {
         <section className="hero">
           {/* The same aurora as the app's intro, drawn on the GPU. */}
           <AuroraCanvas className="aurora" focus={0.45} />
-          <i className="aurora-low" aria-hidden="true" />
           <div className="wrap hero-copy">
             <h1>{t("All your retro games in one place, ready to play.")}</h1>
             <p className="lede">
@@ -690,54 +797,27 @@ export function Website() {
             </div>
             <DownloadNote installer={installer} platform={platform} />
           </div>
-          <div className="wrap stage">
-            <AppWindow />
-          </div>
         </section>
 
-        <section className="systems wrap" aria-label={t("Supported systems")}>
-          <h2>{t("Plays games from every system you grew up with")}</h2>
-          <div className="systems-grid">
-            {systemGroups.map((group) => (
-              <div key={group.maker}>
-                <h3>{group.maker}</h3>
-                <ul>
-                  {group.names.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Portal />
 
-        <section className="how wrap" id="how">
-          <h2>{t("Playing in three steps")}</h2>
-          <ol>
-            {steps.map((step) => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <SystemsMarquee groups={systemGroups} />
 
-        <section className="look wrap" id="look">
-          <div className="look-copy">
-            <h2>{t("Make it look like yours")}</h2>
-            <p>
-              {t(
-                "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.",
-              )}
-            </p>
-          </div>
-          <div className="thumbs">
-            {themes.map((theme) => (
-              <ThemeThumb key={theme.name} theme={theme} />
-            ))}
-          </div>
-        </section>
+        <StepsLive
+          steps={steps}
+          covers={[
+            "mario-world",
+            "sonic",
+            "chrono-trigger",
+            "metroid",
+            "crash",
+            "donkey-kong",
+          ]}
+        />
+
+        <ThemePlayground themes={themes}>
+          <AppWindow />
+        </ThemePlayground>
 
         <section className="friends wrap" id="friends">
           <div className="friends-panel">
@@ -790,17 +870,7 @@ export function Website() {
           </div>
         </section>
 
-        <section className="features wrap">
-          <h2>{t("Everything else you'd expect")}</h2>
-          <dl>
-            {features.map((item) => (
-              <div key={item.title}>
-                <dt>{item.title}</dt>
-                <dd>{item.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <FeatureBento features={features} />
 
         <section className="faq wrap" id="faq">
           <h2>{t("Questions")}</h2>
@@ -815,11 +885,12 @@ export function Website() {
         </section>
 
         <section className="final">
+          <p className="final-word" aria-hidden="true">
+            {"Lince"}
+          </p>
           <div className="wrap final-inner">
-            <div>
-              <h2>{t("Ready when you are")}</h2>
-              <p>{t("Free, open source and set up in a couple of minutes.")}</p>
-            </div>
+            <h2>{t("Ready when you are")}</h2>
+            <p>{t("Free, open source and set up in a couple of minutes.")}</p>
             <div className="final-action">
               {button("footer")}
               <DownloadNote installer={installer} platform={platform} />

@@ -201,6 +201,24 @@ h2 {
   overflow: hidden;
   text-align: center;
 }
+/* The aurora melts into the black where the dive begins, with no seam. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 45%;
+  background: linear-gradient(0deg, var(--paper) 10%, transparent);
+  pointer-events: none;
+}
+/* The hero fills the first screen by itself; the lynx waits below it. */
+.hero {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: clamp(64px, 10vh, 120px);
+}
 .hero-copy {
   display: grid;
   justify-items: center;
@@ -246,39 +264,11 @@ h2 {
   z-index: -1;
   display: block;
   width: 100%;
-  height: min(1150px, 140vh);
+  height: 100%;
   background: #071621;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 95%);
-  mask-image: linear-gradient(180deg, #000 45%, transparent 95%);
-}
-/* A low band behind the app window, so the light reaches the product. */
-.aurora-low {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  z-index: -1;
-  width: min(1500px, 130%);
-  height: 70%;
-  background:
-    radial-gradient(
-      closest-side at 30% 55%,
-      rgba(79, 227, 160, 0.12),
-      transparent
-    ),
-    radial-gradient(
-      closest-side at 70% 45%,
-      rgba(140, 140, 140, 0.18),
-      transparent
-    );
-  pointer-events: none;
-  transform: translateX(-50%);
-  animation: aurora-low 24s ease-in-out infinite alternate;
-}
-@keyframes aurora-low {
-  to {
-    transform: translateX(-46%) scale(1.12, 0.92);
-  }
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 .stage::after {
   content: "";
@@ -293,10 +283,23 @@ h2 {
 .appwin {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: 34px minmax(0, 1fr);
   height: 640px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px 14px 0 0;
-  background: #121212;
+  border-radius: 14px;
+  /* The app's default look: the green nebula behind a night teal. */
+  background:
+    radial-gradient(
+      60% 55% at 82% 12%,
+      rgba(47, 201, 176, 0.2),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 18% 92%,
+      rgba(61, 220, 151, 0.12),
+      transparent 70%
+    ),
+    #060d0f;
   box-shadow:
     0 0 0 6px rgba(255, 255, 255, 0.03),
     0 -20px 90px -30px rgba(79, 227, 160, 0.16),
@@ -306,6 +309,24 @@ h2 {
   line-height: 1.4;
   overflow: hidden;
   user-select: none;
+}
+.appwin-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--night-line);
+  background: #040a0b;
+}
+.appwin-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: #8a8a8a;
+}
+.appwin {
+  --night-line: #173130;
 }
 .appwin ul {
   margin: 0;
@@ -318,7 +339,7 @@ h2 {
   gap: 4px;
   padding: 0 8px 12px;
   border-right: 1px solid var(--night-line);
-  background: #0c0c0c;
+  background: #060d0f;
 }
 .appwin-profile {
   display: flex;
@@ -412,44 +433,62 @@ h2 {
   border-color: var(--night-line);
   color: #6f727b;
 }
-.appwin-hero {
-  position: relative;
-  height: 230px;
+/* The 1.6 banner, and the two "play together" cards under it. */
+.appwin-banner {
+  width: 100%;
+  aspect-ratio: 2400 / 560;
+  object-fit: cover;
   border: 1px solid var(--night-line);
   border-radius: 12px;
-  overflow: hidden;
 }
-.appwin-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.appwin-hero > div {
-  position: absolute;
-  inset: 0;
+.appwin-together {
   display: grid;
-  align-content: end;
-  justify-items: start;
-  gap: 4px;
-  padding: 20px 24px;
-  background: linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.88) 8%,
-    rgba(0, 0, 0, 0.1) 70%
-  );
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: -4px;
 }
-.appwin-hero small {
-  padding: 2px 9px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
+.appwin-together > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--night-line);
+  border-radius: 10px;
+  background: rgba(12, 28, 28, 0.72);
+}
+.appwin-together i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--night-text);
+}
+.appwin-together span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.appwin-together b {
+  color: var(--night-text);
+  font-size: 12.5px;
+}
+.appwin-together small {
+  overflow: hidden;
   font-size: 11px;
-  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.appwin-hero b {
-  color: #fff;
-  font-size: 24px;
-  line-height: 1.15;
+.appwin-together em {
+  padding: 5px 10px;
+  border: 1px solid var(--night-line);
+  border-radius: 7px;
+  color: var(--night-text);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .appwin-title {
   color: var(--night-text);
@@ -489,152 +528,6 @@ h2 {
   color: #c0c1c7;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-/* Sections */
-.systems,
-.how,
-.look,
-.features,
-.faq {
-  padding-top: clamp(72px, 9vw, 120px);
-}
-.systems {
-  display: grid;
-  gap: 36px;
-}
-.systems-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 0.8fr;
-  gap: 32px;
-}
-.systems h3,
-.how h3 {
-  font-size: 16px;
-  font-weight: 650;
-}
-.systems-grid > div {
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.4);
-}
-.systems ul {
-  display: grid;
-  gap: 4px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--slate);
-}
-.how ol {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  margin: 40px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-.how li {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  counter-increment: step;
-}
-.how li::before {
-  content: counter(step);
-  display: block;
-  margin-bottom: 36px;
-  color: var(--slate);
-  font-size: 14px;
-  font-weight: 600;
-}
-.how h3 {
-  font-size: 20px;
-}
-.how p {
-  margin-top: 6px;
-  max-width: 28em;
-  color: var(--slate);
-}
-
-/* Your look */
-.look {
-  display: grid;
-  gap: 40px;
-}
-.look-copy {
-  display: grid;
-  max-width: 640px;
-  gap: 14px;
-}
-.look-copy p {
-  color: var(--slate);
-  font-size: 18px;
-}
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
-}
-.thumb {
-  display: grid;
-  gap: 10px;
-}
-.thumb figcaption {
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.thumb-window {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--t-backdrop);
-  overflow: hidden;
-}
-.thumb-window i,
-.thumb-window b {
-  position: absolute;
-  display: block;
-  background: var(--t-panel);
-  border-radius: var(--t-radius);
-}
-.thumb-side {
-  inset: 0 auto 0 0;
-  width: 22%;
-  border-radius: 0 !important;
-  opacity: 0.9;
-}
-.thumb-top {
-  inset: 8% 6% auto 28%;
-  height: 8%;
-  opacity: 0.7;
-}
-.thumb-hero {
-  inset: 22% 6% auto 28%;
-  height: 32%;
-  background: color-mix(in srgb, var(--t-text) 16%, var(--t-panel));
-}
-.thumb-card {
-  top: 62%;
-  width: 19%;
-  height: 28%;
-  background: color-mix(in srgb, var(--t-text) 12%, var(--t-panel));
-}
-.thumb-card:nth-of-type(4) {
-  left: 28%;
-}
-.thumb-card:nth-of-type(5) {
-  left: 50%;
-}
-.thumb-card:nth-of-type(6) {
-  left: 72%;
-}
-.thumb-accent {
-  left: 5%;
-  top: 14%;
-  width: 12%;
-  height: 7%;
-  background: var(--t-accent) !important;
 }
 
 /* Friends: a dark panel set into the page */
@@ -734,29 +627,9 @@ h2 {
   background: none;
 }
 
-/* Features */
-.features dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 56px;
-  margin-top: 36px;
-}
-.features dl > div {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 24px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-}
-.features dt {
-  font-weight: 650;
-}
-.features dd {
-  color: var(--slate);
-}
-
 /* FAQ */
 .faq {
+  padding-top: clamp(96px, 12vw, 160px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 48px;
@@ -798,39 +671,6 @@ h2 {
 }
 .faq details a {
   color: var(--link);
-}
-
-/* Final call to action */
-.final {
-  margin-top: clamp(72px, 9vw, 120px);
-  padding: clamp(48px, 6vw, 72px) 0;
-  border-block: 1px solid var(--line);
-  background: var(--night);
-  color: var(--night-text);
-}
-.final-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px 48px;
-}
-.final h2 {
-  color: #fff;
-}
-.final-inner > div:first-child p {
-  margin-top: 6px;
-  color: var(--night-muted);
-  font-size: 17px;
-}
-.final-action {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-.final .download-note {
-  color: var(--night-muted);
 }
 
 /* Footer */
@@ -966,15 +806,6 @@ h2 {
   .appwin-side {
     display: none;
   }
-  .systems-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .thumbs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .features dl {
-    grid-template-columns: 1fr;
-  }
   .faq {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -998,8 +829,7 @@ h2 {
   .lede {
     font-size: 17px;
   }
-  .hero-action .download,
-  .final-action .download {
+  .hero-action .download {
     width: 100%;
   }
   .appwin-cards {
@@ -1008,18 +838,8 @@ h2 {
   .appwin-cards figure:nth-child(n + 4) {
     display: none;
   }
-  .appwin-hero {
-    height: 170px;
-  }
   .appwin-search {
     display: none;
-  }
-  .how ol,
-  .features dl > div {
-    grid-template-columns: 1fr;
-  }
-  .features dl > div {
-    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1032,4 +852,144 @@ h2 {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* The dive: the lynx waits in the dark; scrolling flies through its left eye
+   into the app. --dive is the zoom, --words, --veil and --arrive fade the
+   heading, the dark around the lynx and the app (set from the scroll). */
+.portal {
+  --head: min(58vmin, 520px);
+  /* The left eye's center, as a share of the lynx's box. */
+  --eye-x: 0.361;
+  --eye-y: 0.582;
+  position: relative;
+  height: 340vh;
+}
+.portal-view {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.portal-app {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  /* Hidden until the eye is wide open, so the eyes start empty. */
+  opacity: var(--arrive, 0);
+  transform: scale(calc(1.5 - 0.5 * var(--arrive, 0)));
+  will-change: transform;
+}
+/* On the far side of the eye: the app's window, whole and centered, over
+   a soft aurora light that fades into the black around it. */
+.portal-light {
+  position: absolute;
+  inset: 0;
+  /* One soft light behind the window, centered, gone well before the edges. */
+  background: radial-gradient(
+    46% 42% at 50% 52%,
+    rgba(31, 181, 160, 0.2),
+    rgba(31, 181, 160, 0.06) 55%,
+    transparent 80%
+  );
+  opacity: var(--arrive, 0);
+}
+.portal-window {
+  width: min(1180px, 100% - 48px);
+  margin: 0 auto;
+}
+.portal-window .appwin {
+  height: min(640px, 100vh - 150px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 40px 100px -20px rgba(0, 0, 0, 0.95);
+}
+.portal-veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  /* Faded, never hidden: hiding it would make the browser redraw the lynx at
+     full zoom on the way back, which stalls the page. */
+  opacity: var(--veil, 1);
+  /* Everything but the eyes, which show the app behind. */
+  -webkit-mask:
+    linear-gradient(#000 0 0),
+    var(--eyes) center / var(--head) var(--head) no-repeat;
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0),
+    var(--eyes) center / var(--head) var(--head) no-repeat;
+  mask-composite: exclude;
+  /* Zoom around the eye while gliding it to the middle of the screen. */
+  transform: translate(
+      calc((0.5 - var(--eye-x)) * var(--head) * var(--glide, 0)),
+      calc((0.5 - var(--eye-y)) * var(--head) * var(--glide, 0))
+    )
+    scale(var(--dive, 1));
+  transform-origin: calc(50% + (var(--eye-x) - 0.5) * var(--head))
+    calc(50% + (var(--eye-y) - 0.5) * var(--head));
+  will-change: transform;
+}
+.portal-head {
+  position: relative;
+  width: var(--head);
+  height: var(--head);
+  background: #071621;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+.portal-head canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portal-words {
+  position: absolute;
+  inset: auto 0 calc(50% + var(--head) / 2 + 28px);
+  margin: 0;
+  color: var(--ink, #f2efe9);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 500;
+  opacity: var(--words, 1);
+  transform: translateY(calc((1 - var(--words, 1)) * -24px));
+  pointer-events: none;
+}
+/* Without motion: the words, the lynx, then the app, one under the other. */
+.portal.still {
+  height: auto;
+}
+.portal.still .portal-view {
+  position: relative;
+  height: auto;
+  display: grid;
+  gap: 48px;
+  padding: 96px 0 0;
+}
+.portal.still .portal-words {
+  position: static;
+  order: -2;
+}
+.portal.still .portal-veil {
+  position: static;
+  order: -1;
+  mask: none;
+  -webkit-mask: none;
+  transform: none;
+}
+.portal.still .portal-light {
+  display: none;
+}
+.portal.still .portal-app {
+  position: static;
+  opacity: 1;
+  transform: none;
 }

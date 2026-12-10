@@ -24,6 +24,18 @@ export const pt: Record<string, string> = {
   "Add a game and it shows up with its cover, year and description.":
     "Adicione um jogo e ele aparece com capa, ano e descrição.",
   "Make it look like yours": "Deixe com a sua cara",
+  "Look closer.": "Olhe mais de perto.",
+  "Take your games to another screen.": "Leve seus jogos para outra tela.",
+  "Open a match and invite your friends.":
+    "Abra uma partida e convide seus amigos.",
+  "Connect phone": "Conectar celular",
+  "Start a Party": "Criar Party",
+  Installing: "Instalando",
+  Play: "Jogar",
+  "Achievement unlocked": "Conquista desbloqueada",
+  "Star collector": "Colecionador de estrelas",
+  Playing: "Jogando",
+  "{time} elapsed": "{time} decorridos",
   "Pick colors, corners and a font, or put a picture or video behind everything.":
     "Escolha cores, cantos e uma fonte, ou coloque uma imagem ou vídeo de fundo.",
   "Controller-first TV mode": "Modo TV com controle",
@@ -217,6 +229,18 @@ export const es: Record<string, string> = {
   "Add a game and it shows up with its cover, year and description.":
     "Añade un juego y aparecerá con su portada, año y descripción.",
   "Make it look like yours": "Ponlo a tu gusto",
+  "Look closer.": "Mira más de cerca.",
+  "Take your games to another screen.": "Lleva tus juegos a otra pantalla.",
+  "Open a match and invite your friends.":
+    "Abre una partida e invita a tus amigos.",
+  "Connect phone": "Conectar móvil",
+  "Start a Party": "Crear Party",
+  Installing: "Instalando",
+  Play: "Jugar",
+  "Achievement unlocked": "Logro desbloqueado",
+  "Star collector": "Coleccionista de estrellas",
+  Playing: "Jugando",
+  "{time} elapsed": "{time} transcurridos",
   "Pick colors, corners and a font, or put a picture or video behind everything.":
     "Elige colores, esquinas y una fuente, o pon una imagen o vídeo de fondo.",
   "Controller-first TV mode": "Modo TV con mando",
