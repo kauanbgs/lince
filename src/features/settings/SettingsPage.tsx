@@ -521,9 +521,9 @@ export function SettingsPage({
                   </div>
                   <Switch
                     label={t("Atualizar jogos de PlayStation 3")}
-                    on={settings.ps3Updates !== false}
+                    on={settings.ps3Updates === true}
                     onToggle={() =>
-                      void save({ ps3Updates: settings.ps3Updates === false })
+                      void save({ ps3Updates: settings.ps3Updates !== true })
                     }
                   />
                 </div>

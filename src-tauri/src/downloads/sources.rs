@@ -51,7 +51,7 @@ pub struct SourceMatch {
 pub struct SourceIndex(Mutex<Option<Arc<Index>>>);
 pub struct Index {
     entries: Vec<SourceMatch>,
-    /// Lowercase entry titles, one per line, aligned with `entries`.
+    /// Entry titles as `match_key`s, one per line, aligned with `entries`.
     titles: String,
 }
 pub fn invalidate(app: &tauri::AppHandle) {
@@ -93,7 +93,7 @@ fn index(app: &tauri::AppHandle) -> Result<Arc<Index>> {
         let doc: SourceDocument = serde_json::from_str(&document).map_err(error)?;
         // Japanese-only, other-language and bad-dump releases are never offered.
         for entry in doc.downloads.into_iter().filter(|e| super::region::accepted(&e.title)) {
-            titles.push_str(&entry.title.to_lowercase().replace('\n', " "));
+            titles.push_str(&match_key(&entry.title));
             titles.push('\n');
             entries.push(SourceMatch {
                 id: entry_id(&entry),
@@ -107,6 +107,26 @@ fn index(app: &tauri::AppHandle) -> Result<Arc<Index>> {
     *cached = Some(index.clone());
     Ok(index)
 }
+/// A title reduced to lowercase words split by single spaces, so catalog and
+/// source spellings meet: "Need for Speed: Most Wanted" and Redump's
+/// "Need for Speed - Most Wanted (USA)" both hold "need for speed most wanted".
+/// Apostrophes vanish instead, so "Assassin's" matches "Assassins".
+fn match_key(title: &str) -> String {
+    let mut key = String::with_capacity(title.len());
+    for c in title.chars().flat_map(char::to_lowercase) {
+        if c.is_alphanumeric() {
+            key.push(c);
+        } else if matches!(c, '\'' | '\u{2019}' | '`') {
+            continue;
+        } else if !key.is_empty() && !key.ends_with(' ') {
+            key.push(' ');
+        }
+    }
+    if key.ends_with(' ') {
+        key.pop();
+    }
+    key
+}
 impl Index {
     fn matching<'a>(&'a self, query: &'a str) -> impl Iterator<Item = &'a SourceMatch> {
         self.titles
@@ -117,9 +137,9 @@ impl Index {
     }
     /// Titles that appear inside at least one entry title, in one pass over the index.
     fn available(&self, titles: Vec<String>) -> Result<Vec<String>> {
-        let patterns: Vec<String> = titles.iter().map(|title| title.to_lowercase()).collect();
+        let patterns: Vec<String> = titles.iter().map(|title| match_key(title)).collect();
         let checked: Vec<usize> = (0..patterns.len())
-            .filter(|&i| patterns[i].len() >= 3 && !patterns[i].contains('\n'))
+            .filter(|&i| patterns[i].len() >= 3)
             .collect();
         if checked.is_empty() {
             return Ok(Vec::new());
@@ -415,7 +435,7 @@ pub async fn search_download_sources(
         if query.len() > 1000 {
             return Err("Search is too long.".into());
         }
-        let query = query.trim().to_lowercase();
+        let query = match_key(&query);
         let mut found: Vec<SourceMatch> = index(&app)?.matching(&query).cloned().collect();
         // Portuguese first, then English, Europe and untagged releases.
         found.sort_by_key(|m| super::region::fit(&m.entry.title));
@@ -528,7 +548,7 @@ mod tests {
                 .collect(),
             titles: titles
                 .iter()
-                .map(|t| format!("{}\n", t.to_lowercase()))
+                .map(|t| format!("{}\n", match_key(t)))
                 .collect(),
         }
     }
@@ -547,6 +567,32 @@ mod tests {
             .available(vec!["(USA) Super".into()])
             .unwrap()
             .is_empty());
+    }
+    #[test]
+    fn availability_ignores_punctuation_differences() {
+        let index = index_of(&[
+            "Need for Speed - Most Wanted (USA)",
+            "Assassins Creed II (Europe)",
+            "Ratchet & Clank (USA)",
+        ]);
+        let titles = [
+            "Need for Speed: Most Wanted",
+            "Assassin's Creed II",
+            "Ratchet & Clank",
+            "Need for Speed: Carbon",
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(
+            index.available(titles).unwrap(),
+            vec!["Need for Speed: Most Wanted", "Assassin's Creed II", "Ratchet & Clank"]
+        );
+        let query = match_key("need for speed: most wanted");
+        let found: Vec<_> = index
+            .matching(&query)
+            .map(|m| m.entry.title.as_str())
+            .collect();
+        assert_eq!(found, vec!["Need for Speed - Most Wanted (USA)"]);
     }
     #[test]
     fn search_keeps_entries_aligned_with_titles() {

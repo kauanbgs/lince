@@ -316,7 +316,7 @@ export const defaultSettings: AppSettings = {
   navigationSounds: true,
   autoUpdate: true,
   deleteArchives: true,
-  ps3Updates: true,
+  ps3Updates: false,
 };
 export type DownloadState =
   | "RESOLVING"
