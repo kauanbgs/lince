@@ -694,7 +694,9 @@ export function createPartySession(slot = 0) {
             for (let i = 0; i < length; i++)
               samples[i] = data.getInt16(5 + i * 4 + c * 2, true) / 32768;
           }
-          if (audioTime > context.currentTime + 0.2) return;
+          // Sound runs at most 80 ms behind: past that, a packet is dropped
+          // rather than queued, so a stall does not leave the sound late.
+          if (audioTime > context.currentTime + 0.08) return;
           const source = context.createBufferSource();
           source.buffer = buffer;
           source.connect(audio);
@@ -849,22 +851,32 @@ export function createPartySession(slot = 0) {
               });
             };
             channel.onopen = () => channel.send(speakersMessageText);
-            stream!.getTracks().forEach((track) => pc.addTrack(track, stream!));
+            // The picture and the game's sound go out as two streams. In one,
+            // the guest's browser would sync them and hold the picture back
+            // by however much sound is queued here (up to 200 ms).
+            for (const track of stream!.getTracks())
+              pc.addTrack(
+                track,
+                track.kind === "video" ? stream! : new MediaStream([track]),
+              );
             // A second audio line after the game's sound carries the voices.
-            const out = context!.createMediaStreamDestination();
-            const voiceSender = pc.addTrack(
-              out.stream.getAudioTracks()[0],
-              out.stream,
-            );
-            const voiceLine = pc
-              .getTransceivers()
-              .find((transceiver) => transceiver.sender === voiceSender);
-            if (voiceLine) peer.voice = { transceiver: voiceLine, out };
-            pc.ontrack = (event) => {
-              if (peer.voice && event.transceiver === peer.voice.transceiver)
-                hear(peer, event.track);
-            };
-            routeVoice();
+            // A kiosk has none: strangers play there one at a time.
+            if (!kioskSetup) {
+              const out = context!.createMediaStreamDestination();
+              const voiceSender = pc.addTrack(
+                out.stream.getAudioTracks()[0],
+                out.stream,
+              );
+              const voiceLine = pc
+                .getTransceivers()
+                .find((transceiver) => transceiver.sender === voiceSender);
+              if (voiceLine) peer.voice = { transceiver: voiceLine, out };
+              pc.ontrack = (event) => {
+                if (peer.voice && event.transceiver === peer.voice.transceiver)
+                  hear(peer, event.track);
+              };
+              routeVoice();
+            }
             for (const transceiver of pc.getTransceivers()) {
               if (transceiver.sender.track?.kind === "video")
                 preferH264VideoCodec(

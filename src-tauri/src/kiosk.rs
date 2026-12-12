@@ -280,6 +280,10 @@ fn write_config(data: &std::path::Path, slot: u8) -> Result<PathBuf> {
         "input_driver = \"null\"\n",
         "input_joypad_driver = \"null\"\n",
         "pause_nonactive = \"false\"\n",
+        // Nobody watches the kiosk on this PC: waiting for the monitor only
+        // delays each frame. The sound, muted here, still paces the game.
+        "video_vsync = \"false\"\n",
+        "audio_sync = \"true\"\n",
         "video_fullscreen = \"false\"\n",
         "video_windowed_fullscreen = \"false\"\n",
         "savestate_auto_save = \"false\"\n",

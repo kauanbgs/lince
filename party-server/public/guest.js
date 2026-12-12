@@ -64,6 +64,9 @@ if (kioskRoom) {
   // Back to every kiosk, from the line or from a turn, as in the app.
   $("arcade-back").hidden = false;
   $("kiosk-steps").hidden = false;
+  // Strangers play one at a time: no chat, reactions or voice.
+  $("chat-open").hidden = true;
+  $("chat").hidden = true;
   kioskStep(1);
   document.querySelector(".brand span").textContent = "Arcade";
   $("title").textContent = "Entre na fila.";
@@ -498,7 +501,7 @@ async function receive(m) {
       if (pc.connectionState === "connected") {
         $("lobby").hidden = true;
         $("stage").hidden = false;
-        $("react").hidden = !live;
+        $("react").hidden = !live || Boolean(kioskRoom);
         $("player").textContent = `J${player} · Você está na partida`;
         $("connection").textContent = "Conectado à Party";
         if (kioskRoom) {
@@ -524,7 +527,7 @@ async function receive(m) {
       await pc.setRemoteDescription(signal.sdp);
       // Answering "send and receive" lets the microphone start later without
       // negotiating again.
-      voice = voiceLine();
+      voice = kioskRoom ? undefined : voiceLine();
       if (voice) {
         voice.direction = "sendrecv";
         $("mic").hidden = false;
@@ -813,13 +816,19 @@ $("chat-input").addEventListener("keydown", (event) => {
 document.addEventListener("keydown", (event) => {
   // Typing a message never moves the player.
   if (event.target === $("chat-input")) return;
-  if (!$("stage").hidden && event.code === "KeyT" && !event.repeat) {
+  if (
+    !kioskRoom &&
+    !$("stage").hidden &&
+    event.code === "KeyT" &&
+    !event.repeat
+  ) {
     event.preventDefault();
     openChat();
     return;
   }
   const digit = /^Digit([1-6])$/.exec(event.code);
   if (
+    !kioskRoom &&
     !$("stage").hidden &&
     digit &&
     !event.repeat &&

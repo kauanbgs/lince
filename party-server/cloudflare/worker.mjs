@@ -1322,6 +1322,9 @@ export class PartyRoom extends DurableObject {
           this.roster();
           return;
         }
+        // A kiosk has no chat or reactions: strangers play there one at a time.
+        if ((m.type === "reaction" || m.type === "chat") && this.meta.kiosk)
+          return;
         if (m.type === "reaction") {
           if (a.role !== "host" && !a.player) return;
           if (!REACTIONS.has(m.reaction)) return;

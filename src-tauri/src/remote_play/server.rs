@@ -15,6 +15,7 @@ use super::{
     SERVER_PORT,
 };
 use crate::database::{Database, Result};
+use axum::serve::ListenerExt;
 use axum::{
     body::Bytes,
     extract::{
@@ -209,7 +210,12 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
         .with_state(shared);
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", SERVER_PORT))
         .await
-        .map_err(|_| format!("A porta {SERVER_PORT} já está em uso por outro programa."))?;
+        .map_err(|_| format!("A porta {SERVER_PORT} já está em uso por outro programa."))?
+        // Pad states and audio packets are small: without this, Windows may
+        // hold one back until the previous one is acknowledged.
+        .tap_io(|tcp| {
+            let _ = tcp.set_nodelay(true);
+        });
     let (shutdown, stopped) = oneshot::channel::<()>();
     tauri::async_runtime::spawn(async move {
         let served = axum::serve(

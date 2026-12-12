@@ -541,7 +541,13 @@
 .party-kiosk-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
+}
+/* Side by side, the buttons line up: the create button's own top margin
+   is for when it stands alone. */
+.party-kiosk-actions .party-create {
+  margin-top: 0;
 }
 .party-kiosk-setup {
   display: grid;
