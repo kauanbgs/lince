@@ -234,6 +234,8 @@ export const pt: Record<string, string> = {
   "Last played": "Jogado pela última vez",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
+  "See how to play each console on PC": "Veja como jogar cada console no PC",
+  Consoles: "Consoles",
 };
 export const es: Record<string, string> = {
   Demo: "Demo",
@@ -470,4 +472,6 @@ export const es: Record<string, string> = {
   "Last played": "Jugado por última vez",
   "{hours} h {minutes} min": "{hours} h {minutes} min",
   "{minutes} min": "{minutes} min",
+  "See how to play each console on PC": "Mira cómo jugar a cada consola en PC",
+  Consoles: "Consolas",
 };

@@ -1,0 +1,165 @@
+/* Console pages: the site's header, buttons and questions (website.css),
+   with a calmer, text-first body. Inlined by scripts/prerender.mjs. */
+.cp .header-inner nav a[aria-current] {
+  color: var(--ink);
+}
+.cp-languages {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+}
+.cp-languages a {
+  color: var(--slate);
+  text-decoration: none;
+}
+.cp-languages a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cp-hero {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+  padding: 72px 0 24px;
+}
+.cp-hero h1 {
+  margin: 0;
+  max-width: 16em;
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.cp-hero .lede {
+  margin: 0;
+  color: var(--slate);
+  font-size: clamp(17px, 2vw, 20px);
+}
+.cp-crumbs {
+  margin: 0;
+  color: var(--slate);
+  font-size: 14px;
+}
+.cp-crumbs a,
+.cp-section a {
+  color: var(--link);
+}
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.cp-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--slate);
+  font-size: 14px;
+}
+.cp-intro {
+  max-width: 44em;
+  margin: 12px 0 0;
+  font-size: 18px;
+}
+.cp-section {
+  padding: 56px 0 8px;
+}
+.cp-section h2,
+.cp .faq h2 {
+  margin: 0 0 24px;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.cp-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.cp-steps li,
+.cp-features > div {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.cp-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  color: var(--cyan);
+  font-weight: 700;
+}
+.cp-steps h3,
+.cp-features h3 {
+  margin: 6px 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.cp-steps p,
+.cp-features p {
+  margin: 0;
+  color: var(--slate);
+}
+.cp-needs {
+  display: grid;
+  gap: 12px;
+  max-width: 46em;
+  margin: 0;
+  padding-left: 20px;
+}
+.cp-games {
+  margin: 20px 0 0;
+  color: var(--slate);
+  font-size: 15px;
+}
+.cp-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.cp .faq {
+  padding-top: 56px;
+}
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.cp-grid a {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.cp-grid a:hover {
+  border-color: var(--cyan);
+}
+.cp-grid span {
+  color: var(--slate);
+  font-size: 14px;
+}
+.cp .footer {
+  margin-top: 72px;
+}
+/* The site hides the header links on narrow screens; keep the languages. */
+.cp .header .cp-languages {
+  display: flex;
+}
+@media (max-width: 560px) {
+  .cp .header .download {
+    display: none;
+  }
+}

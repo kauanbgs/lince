@@ -1,7 +1,10 @@
-// Writes the home page's text into the built HTML, once per language
-// (dist/index.html, dist/pt/index.html, dist/es/index.html). Without this the
-// page reaches search engines and link previews as an empty <div id="root">:
-// they read the text here, and the browser then draws the page as before.
+// Writes the site's pages as finished HTML, once per language, and the
+// sitemap that lists them:
+// - the home page (dist/index.html, dist/pt/, dist/es/). Without this it
+//   reaches search engines and link previews as an empty <div id="root">:
+//   they read the text here, and the browser then draws the page as before;
+// - one page per console (dist/ps2/, dist/pt/ps2/...) and their index
+//   (dist/consoles/...), plain text pages with no script of their own.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
@@ -59,6 +62,64 @@ function setAttribute(html, tag, value) {
 }
 
 const template = readFileSync(`${dist}index.html`, "utf8");
+if (!template.includes('<div id="root"></div>'))
+  throw new Error("Run vite build first: dist/index.html is already prerendered");
+const consoleCss = readFileSync(`${web}src/consoles/console.css`, "utf8");
+
+/** Writes one page: the template with this page's text, language and tags. */
+function writePage({ path, language, locale, title, description, body, alternates, standalone, data }) {
+  const url = SITE + path;
+  let html = template
+    .replace(/<html lang="[^"]*"/, `<html lang="${language}"`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+  html = setAttribute(html, 'meta name="description"', description);
+  html = setAttribute(html, 'meta property="og:title"', title);
+  html = setAttribute(html, 'meta name="twitter:title"', title);
+  html = setAttribute(html, 'meta property="og:description"', description);
+  html = setAttribute(html, 'meta name="twitter:description"', description);
+  html = setAttribute(html, 'meta property="og:url"', url);
+  html = setAttribute(html, 'meta property="og:locale"', locale);
+  html = setAttribute(html, 'link rel="canonical"', url);
+  const links = Object.entries(alternates)
+    .map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${SITE + href}" />`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${SITE + alternates.en}" />`)
+    .join("\n    ");
+  html = html
+    .replace(/\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>/g, "")
+    .replace(/(<link rel="canonical"[^>]*>)/, (tag) => `${tag}\n    ${links}`);
+  if (standalone) {
+    // Plain text pages: the site's styles, no script of the home page.
+    html = html
+      .replace(/\s*<script type="module"[^>]*><\/script>/, "")
+      .replace(/\s*<link rel="modulepreload"[^>]*>/g, "")
+      .replace("</head>", () => `  <style>${consoleCss}</style>\n  </head>`);
+  }
+  if (data)
+    html = html.replace(
+      "</head>",
+      () => `  <script type="application/ld+json">${JSON.stringify(data)}</script>\n  </head>`,
+    );
+  if (!html.includes(body)) throw new Error(`The text of /${path} was not written`);
+  // A page n folders down finds the site's relative files n levels up.
+  const depth = path.split("/").length - 1;
+  if (depth) html = html.replace(/((?:src|href)=")\.\//g, `$1${"../".repeat(depth)}`);
+  mkdirSync(dist + path, { recursive: true });
+  writeFileSync(`${dist}${path}index.html`, html);
+  return path;
+}
+
+const breadcrumbs = (items) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, path], index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name,
+    item: SITE + path,
+  })),
+});
+
 const vite = await createServer({
   root: web,
   configFile: `${web}vite.config.ts`,
@@ -66,40 +127,97 @@ const vite = await createServer({
   appType: "custom",
   server: { middlewareMode: true, hmr: false, ws: false },
 });
+/** Every page written, with its address in each language, for the sitemap. */
+const written = [];
 try {
+  const homes = Object.fromEntries(pages.map((page) => [page.id, page.folder]));
   for (const page of pages) {
     browser.location.pathname = `/${page.folder}`;
     browser.location.href = SITE + page.folder;
     vite.moduleGraph.invalidateAll();
     const { t } = await vite.ssrLoadModule("/src/i18n.ts");
     const { Website } = await vite.ssrLoadModule("/src/Website.tsx");
-    const body = renderToString(createElement(Website));
+    writePage({
+      path: page.folder,
+      language: page.id,
+      locale: page.locale,
+      title: t("Lince: free retro game launcher for Windows and Linux"),
+      description: t(
+        "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.",
+      ),
+      body: renderToString(createElement(Website)),
+      alternates: homes,
+    });
+    written.push(homes);
+  }
 
-    const title = t("Lince: free retro game launcher for Windows and Linux");
-    const description = t(
-      "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.",
-    );
-    const url = SITE + page.folder;
-    let html = template
-      .replace(/<html lang="[^"]*"/, `<html lang="${page.id}"`)
-      .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)}</title>`)
-      .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
-    html = setAttribute(html, 'meta name="description"', description);
-    html = setAttribute(html, 'meta property="og:title"', title);
-    html = setAttribute(html, 'meta name="twitter:title"', title);
-    html = setAttribute(html, 'meta property="og:description"', description);
-    html = setAttribute(html, 'meta name="twitter:description"', description);
-    html = setAttribute(html, 'meta property="og:url"', url);
-    html = setAttribute(html, 'meta property="og:locale"', page.locale);
-    html = setAttribute(html, 'link rel="canonical"', url);
-    if (!html.includes(body)) throw new Error("The page's text was not written");
-    // One folder down, the page's relative files are one level up.
-    if (page.folder) html = html.replace(/((?:src|href)=")\.\//g, "$1../");
-
-    mkdirSync(dist + page.folder, { recursive: true });
-    writeFileSync(`${dist}${page.folder}index.html`, html);
-    console.log(`Prerendered ${page.folder || "/"} (${page.id}, ${body.length} characters)`);
+  const { consoles } = await vite.ssrLoadModule("/src/consoles/data.ts");
+  const { ConsolePage, ConsolesIndex, copy, consolePath, indexPath } =
+    await vite.ssrLoadModule("/src/consoles/ConsolePage.tsx");
+  const byLanguage = (path) => Object.fromEntries(pages.map((page) => [page.id, path(page.id)]));
+  const indexes = byLanguage(indexPath);
+  for (const page of pages) {
+    const text = copy[page.id];
+    const path = indexPath(page.id);
+    writePage({
+      path,
+      language: page.id,
+      locale: page.locale,
+      title: text.indexTitle,
+      description: text.indexDescription,
+      body: renderToString(createElement(ConsolesIndex, { language: page.id, root: "../".repeat(path.split("/").length - 1) })),
+      alternates: indexes,
+      standalone: true,
+      data: breadcrumbs([["Lince", page.folder], [text.allConsoles, path]]),
+    });
+  }
+  written.push(indexes);
+  for (const item of consoles) {
+    const alternates = byLanguage((language) => consolePath(language, item.slug));
+    for (const page of pages) {
+      const text = copy[page.id];
+      const path = consolePath(page.id, item.slug);
+      writePage({
+        path,
+        language: page.id,
+        locale: page.locale,
+        title: text.title(item),
+        description: text.description(item),
+        body: renderToString(
+          createElement(ConsolePage, {
+            console: item,
+            language: page.id,
+            root: "../".repeat(path.split("/").length - 1),
+          }),
+        ),
+        alternates,
+        standalone: true,
+        data: breadcrumbs([
+          ["Lince", page.folder],
+          [text.allConsoles, indexPath(page.id)],
+          [item.name[page.id], path],
+        ]),
+      });
+    }
+    written.push(alternates);
   }
 } finally {
   await vite.close();
 }
+
+// The sitemap lists every page with its translations, plus the demo.
+const entry = (path, alternates) =>
+  `  <url>\n    <loc>${SITE + path}</loc>\n` +
+  Object.entries(alternates)
+    .map(([lang, href]) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE + href}" />\n`)
+    .join("") +
+  "  </url>\n";
+writeFileSync(
+  `${dist}sitemap.xml`,
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    written.flatMap((alternates) => Object.values(alternates).map((path) => entry(path, alternates))).join("") +
+    `  <url>\n    <loc>${SITE}play/</loc>\n  </url>\n` +
+    "</urlset>\n",
+);
+console.log(`Prerendered ${written.length * pages.length} pages and wrote sitemap.xml`);

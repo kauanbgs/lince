@@ -64,8 +64,11 @@ function useTravel<T extends HTMLElement>(name: string) {
 /* Systems: their names, huge, sliding past in opposite directions. */
 export function SystemsMarquee({
   groups,
+  more,
 }: {
   groups: { maker: string; names: string[] }[];
+  /** A link to the page of every console. */
+  more: { href: string; label: string };
 }) {
   const ref = useTravel<HTMLElement>("--m");
   const all = groups.flatMap((g) =>
@@ -77,6 +80,9 @@ export function SystemsMarquee({
       <h2 className="mq-title wrap">
         {t("Plays games from every system you grew up with")}
       </h2>
+      <p className="mq-more wrap">
+        <a href={more.href}>{more.label}</a>
+      </p>
       {/* The list as text, for screen readers and search. */}
       <ul className="sr-only">
         {all.map((s) => (

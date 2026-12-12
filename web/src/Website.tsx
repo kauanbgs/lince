@@ -1,4 +1,4 @@
-import { ROOT, t } from "./i18n";
+import { language, languageFolders, ROOT, t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
 import {
   useEffect,
@@ -39,6 +39,8 @@ const LATEST_RELEASE_API =
 const SITE = "https://lincee.site";
 // The app's web build (docs/PLAY_WEB.md), published next to the site.
 const DEMO = `${ROOT}play/`;
+// Every console's page (web/src/consoles), in the page's language.
+const CONSOLES = `${ROOT}${languageFolders[language]}consoles/`;
 
 type Installer = {
   url: string;
@@ -808,7 +810,13 @@ export function Website() {
 
         <Portal />
 
-        <SystemsMarquee groups={systemGroups} />
+        <SystemsMarquee
+          groups={systemGroups}
+          more={{
+            href: CONSOLES,
+            label: t("See how to play each console on PC"),
+          }}
+        />
 
         <StepsLive
           steps={steps}
@@ -918,6 +926,7 @@ export function Website() {
             {t("Report a problem")}
           </a>
           <a href={ARCADE_URL}>{t("Arcade")}</a>
+          <a href={CONSOLES}>{t("Consoles")}</a>
           <a href={`${ROOT}credits.html`}>{t("Credits and licenses")}</a>
         </nav>
         <p>
