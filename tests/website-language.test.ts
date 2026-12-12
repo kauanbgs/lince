@@ -12,6 +12,7 @@ function browser(
   preferred = "es-MX",
   cached: string | null = null,
   query = "",
+  pathname = "/",
 ) {
   const storage = new Map(cached ? [["lince-web-language", cached]] : []);
   const assign = vi.fn();
@@ -23,8 +24,9 @@ function browser(
     removeItem: (key: string) => storage.delete(key),
   });
   vi.stubGlobal("location", {
+    pathname,
     search: query,
-    href: `https://example.org/${query}#faq`,
+    href: `https://example.org${pathname}${query}#faq`,
     assign,
   });
   vi.stubGlobal("document", {
@@ -60,13 +62,37 @@ describe("website languages", () => {
     const { storage, assign } = browser("en-US", "es");
     const i18n = await import("../web/src/i18n");
     expect(i18n.language).toBe("es");
+    // The home page moves to the language's own address.
     i18n.setLanguage("pt-BR");
     expect(storage.get("lince-web-language")).toBe("pt-BR");
-    expect(assign).toHaveBeenLastCalledWith(
-      "https://example.org/?lang=pt-BR#faq",
-    );
+    expect(assign).toHaveBeenLastCalledWith("https://example.org/pt/");
     i18n.setLanguage("system");
     expect(storage.has("lince-web-language")).toBe(false);
+    expect(assign).toHaveBeenLastCalledWith("https://example.org/");
+  });
+
+  it.each([
+    ["/pt/", "pt-BR"],
+    ["/es/", "es"],
+    ["/pt/index.html", "pt-BR"],
+  ])("reads the language from %s over every preference", async (path, expected) => {
+    browser("en-US", "en", "?lang=en", path);
+    const i18n = await import("../web/src/i18n");
+    expect(i18n.language).toBe(expected);
+    expect(i18n.preference).toBe(expected);
+    expect(i18n.ROOT).toBe("../");
+    i18n.setLanguage("en");
+    expect(location.assign).toHaveBeenLastCalledWith("https://example.org/");
+  });
+
+  it("keeps a profile in place and changes its language in the link", async () => {
+    const { assign } = browser("en-US", null, "", "/profile/kauan");
+    const i18n = await import("../web/src/i18n");
+    expect(i18n.ROOT).toBe("./");
+    i18n.setLanguage("es");
+    expect(assign).toHaveBeenLastCalledWith(
+      "https://example.org/profile/kauan?lang=es#faq",
+    );
   });
 
   it("supports shared language links even if storage is blocked", async () => {
