@@ -218,6 +218,11 @@ pub fn ps2_upscale(setting: Option<&str>) -> &'static str {
     }
 }
 
+/// RetroArch keeps a core's options under the core's own library name. The PS2
+/// core reported "LRPS2" and newer builds report "ParaLLEl PS2"; options under
+/// the wrong name are ignored and the game runs at native resolution.
+pub const PS2_CORE_NAMES: [&str; 2] = ["ParaLLEl PS2", "LRPS2"];
+
 pub fn ps2_options(setting: Option<&str>, cores: usize) -> [(&'static str, &'static str); 2] {
     [
         ("pcsx2_upscale_multiplier", ps2_upscale(setting)),
