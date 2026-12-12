@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { ROOT, t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
 import {
   useEffect,
@@ -38,7 +38,7 @@ const LATEST_RELEASE_API =
   "https://api.github.com/repos/kauanbgs/lince/releases/latest";
 const SITE = "https://lincee.site";
 // The app's web build (docs/PLAY_WEB.md), published next to the site.
-const DEMO = "./play/";
+const DEMO = `${ROOT}play/`;
 
 type Installer = {
   url: string;
@@ -425,7 +425,7 @@ function Portal() {
 function Brand() {
   return (
     <a className="brand" href="#top" aria-label={t("Lince home")}>
-      <img src="./lince.svg" alt="" width="26" height="26" />
+      <img src={`${ROOT}lince.svg`} alt="" width="26" height="26" />
       {"Lince"}
     </a>
   );
@@ -632,7 +632,7 @@ function AppWindow() {
     <div className="appwin" aria-hidden="true">
       {/* The title bar as it ships: the mark alone, then the window buttons. */}
       <div className="appwin-bar">
-        <img src="./lince.svg" alt="" width="16" height="16" />
+        <img src={`${ROOT}lince.svg`} alt="" width="16" height="16" />
         <span className="appwin-controls">
           <Minus size={14} strokeWidth={1.6} />
           <Square size={11} strokeWidth={1.8} />
@@ -670,7 +670,7 @@ function AppWindow() {
         <ul className="appwin-games">
           {libraryCovers.slice(0, 4).map((game) => (
             <li key={game.id}>
-              <img src={`./art/${game.id}.jpg`} alt="" />
+              <img src={`${ROOT}art/${game.id}.jpg`} alt="" />
               {game.name}
             </li>
           ))}
@@ -685,7 +685,7 @@ function AppWindow() {
         {/* The home as it ships now: the 1.6 banner, then playing together. */}
         <img
           className="appwin-banner"
-          src="./art/lince-1-6-banner.webp"
+          src={`${ROOT}art/lince-1-6-banner.webp`}
           alt=""
         />
         <div className="appwin-together">
@@ -714,7 +714,7 @@ function AppWindow() {
         <div className="appwin-cards">
           {libraryCovers.map((game) => (
             <figure key={game.id}>
-              <img src={`./art/${game.id}.jpg`} alt="" />
+              <img src={`${ROOT}art/${game.id}.jpg`} alt="" />
               <figcaption>
                 <b>{game.name}</b>
                 <span>{game.system}</span>
@@ -843,7 +843,7 @@ export function Website() {
             </div>
             <div className="party" aria-hidden="true">
               <div className="party-screen">
-                <img src="./art/mario-kart.jpg" alt="" loading="lazy" />
+                <img src={`${ROOT}art/mario-kart.jpg`} alt="" loading="lazy" />
                 <div className="party-chat">
                   <span>
                     <b>{"Ana"}</b>
@@ -918,7 +918,7 @@ export function Website() {
             {t("Report a problem")}
           </a>
           <a href={ARCADE_URL}>{t("Arcade")}</a>
-          <a href="./credits.html">{t("Credits and licenses")}</a>
+          <a href={`${ROOT}credits.html`}>{t("Credits and licenses")}</a>
         </nav>
         <p>
           {t(

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { FolderOpen, Gamepad2, Play, Trophy } from "lucide-react";
-import { t } from "./i18n";
+import { ROOT, t } from "./i18n";
 import "./showcase.css";
 
 const still = () =>
@@ -122,7 +122,7 @@ export function StepsLive({
         {covers.slice(0, 6).map((id, i) => (
           <img
             key={id}
-            src={`./art/${id}.jpg`}
+            src={`${ROOT}art/${id}.jpg`}
             alt=""
             loading="lazy"
             style={{ "--i": i } as CSSProperties}
@@ -131,7 +131,7 @@ export function StepsLive({
       </div>
     </div>,
     <div className="sl-play" key="play">
-      <img src="./art/zelda.jpg" alt="" loading="lazy" />
+      <img src={`${ROOT}art/zelda.jpg`} alt="" loading="lazy" />
       <span className="sl-button">
         <Play size={16} fill="currentColor" />
         {t("Play")}
@@ -288,7 +288,7 @@ export function FeatureBento({
                 "metroid",
                 "crash",
               ].map((id) => (
-                <img key={id} src={`./art/${id}.jpg`} alt="" loading="lazy" />
+                <img key={id} src={`${ROOT}art/${id}.jpg`} alt="" loading="lazy" />
               ))}
               <b className="fb-focus" />
             </div>
@@ -309,7 +309,7 @@ export function FeatureBento({
           "disc",
           discord,
           <div className="fb-discord">
-            <img src="./art/mario-world.jpg" alt="" loading="lazy" />
+            <img src={`${ROOT}art/mario-world.jpg`} alt="" loading="lazy" />
             <span>
               <small>{t("Playing")}</small>
               <b>Super Mario World</b>
@@ -338,7 +338,7 @@ export function FeatureBento({
           <div className="fb-covers">
             {["castlevania", "final-fantasy", "tekken"].map((id, i) => (
               <span key={id} style={{ "--i": i } as CSSProperties}>
-                <img src={`./art/${id}.jpg`} alt="" loading="lazy" />
+                <img src={`${ROOT}art/${id}.jpg`} alt="" loading="lazy" />
               </span>
             ))}
           </div>,
@@ -347,7 +347,7 @@ export function FeatureBento({
           "res",
           resume,
           <div className="fb-resume">
-            <img src="./art/donkey-kong.jpg" alt="" loading="lazy" />
+            <img src={`${ROOT}art/donkey-kong.jpg`} alt="" loading="lazy" />
             <span>
               <small>{t("Continue playing")}</small>
               <b>Donkey Kong Country</b>

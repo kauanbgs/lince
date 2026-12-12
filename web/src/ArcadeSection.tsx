@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t } from "./i18n";
+import { ROOT, t } from "./i18n";
 import partyUrl from "../../src-tauri/src/remote_play/party-url.txt?raw";
 
 /** The Party server, which also serves the Arcade; a local one in
@@ -156,7 +156,7 @@ export function ArcadeSection({ onOpen }: { onOpen: (where: string) => void }) {
           </ul>
         ) : (
           <div className="arcade-empty-art" aria-hidden="true">
-            <img src="./art/mario-kart.jpg" alt="" loading="lazy" />
+            <img src={`${ROOT}art/mario-kart.jpg`} alt="" loading="lazy" />
           </div>
         )}
       </div>
