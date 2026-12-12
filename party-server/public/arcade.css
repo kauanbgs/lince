@@ -1,0 +1,776 @@
+/* Lince Arcade: the public arcade and a kiosk's own page, in the app's own
+   look (src/shell.css, src/components/AppBackdrop.css): the green nebula,
+   its night-teal surfaces, the library's game cards and the game page. */
+@font-face {
+  font-family: "Noto Sans Variable";
+  src: url("/noto-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root:has(body.arcade-page),
+:root:has(body.kiosk) {
+  --bg: #060d0f;
+  --panel: #0b1a1b;
+  --panel2: #12292a;
+  --border: #173130;
+  --border-strong: #2a4f4b;
+  --text: #f2efe9;
+  --muted: #bdbbb6;
+  --body: #a9acb5;
+  --quiet: #6d6b68;
+  --accent: #4fe3a0;
+  --accentText: #000000;
+  --live: var(--accent);
+  --hover: color-mix(in srgb, #f2efe9 8%, transparent);
+  --radius: 4px;
+  --radius-card: 6px;
+  font-family: "Noto Sans Variable", "Segoe UI", sans-serif;
+  color-scheme: dark;
+  background: #050a0c;
+}
+.arcade-page,
+.kiosk {
+  background: transparent;
+  font-size: 14px;
+}
+.arcade-page :focus-visible,
+.kiosk :focus-visible {
+  outline-color: var(--text);
+}
+
+/* The nebula behind every page, as in the app. */
+.nebula {
+  display: none;
+}
+.arcade-page .nebula,
+.kiosk .nebula {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050a0c;
+}
+.nebula i,
+.nebula b {
+  position: absolute;
+}
+.nebula i {
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 45% 38% at 78% 18%, #2fc9b05c, transparent 70%),
+    radial-gradient(ellipse 38% 46% at 22% 82%, #3ddc974a, transparent 70%),
+    radial-gradient(ellipse 30% 26% at 56% 52%, #7dffc41f, transparent 72%),
+    radial-gradient(ellipse 55% 30% at 92% 88%, #0f7a5266, transparent 70%),
+    radial-gradient(ellipse 42% 30% at 8% 14%, #1fb5a033, transparent 70%),
+    radial-gradient(ellipse 60% 55% at 60% 40%, #0b3f4a80, transparent 75%);
+  filter: blur(40px);
+  animation: nebula-drift 90s ease-in-out infinite alternate;
+}
+.nebula b {
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, #ffffffb3, transparent),
+    radial-gradient(1px 1px at 68% 12%, #ffffff99, transparent),
+    radial-gradient(1.5px 1.5px at 84% 46%, #c8ffe6cc, transparent),
+    radial-gradient(1px 1px at 36% 64%, #ffffff80, transparent),
+    radial-gradient(1px 1px at 52% 86%, #ffffff99, transparent),
+    radial-gradient(1.5px 1.5px at 22% 42%, #c8ffe6aa, transparent),
+    radial-gradient(1px 1px at 92% 74%, #ffffff80, transparent),
+    radial-gradient(1px 1px at 6% 90%, #ffffff99, transparent);
+  background-size: 520px 520px;
+  opacity: 0.7;
+}
+@keyframes nebula-drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.06);
+  }
+}
+
+/* The app's header bar. */
+.arcade-page header,
+.kiosk header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 56px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: #060d0fd9;
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+.arcade-page .brand,
+.kiosk .brand {
+  font-size: 15px;
+  font-weight: 700;
+}
+.arcade-page .brand span,
+.kiosk .brand span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.arcade-page header > span,
+.kiosk header > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.arcade-page main,
+.kiosk main {
+  max-width: 1280px;
+  padding: 24px;
+}
+.kiosk footer {
+  display: none;
+}
+
+/* Back to the arcade: the app's header back button. */
+.kiosk header {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.kiosk header > span {
+  margin-left: auto;
+}
+.header-back {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.header-back:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+/* The app's buttons. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accentText);
+}
+.button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 80%, #fff);
+}
+
+/* The arcade: a page header, then the kiosks as the library's game cards. */
+.arcade-head {
+  margin-bottom: 24px;
+}
+.arcade-head h1 {
+  margin: 8px 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+.arcade-head p {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.arcade-head #arcade-status {
+  margin-top: 10px;
+  color: var(--text);
+  font-weight: 600;
+}
+.arcade-empty {
+  max-width: 520px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.arcade-empty h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.arcade-empty p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.arcade-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.arcade-card {
+  position: relative;
+  display: block;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.arcade-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 28px #00000066;
+  transform: translateY(-3px);
+}
+.arcade-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.arcade-artwork {
+  position: absolute;
+  inset: 0;
+  background: var(--panel2);
+}
+.arcade-artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.arcade-card:hover .arcade-artwork img {
+  transform: scale(1.04);
+}
+/* Without art: the title, as the library's missing artwork. */
+.arcade-artwork span {
+  display: grid;
+  place-items: center;
+  height: 70%;
+  padding: 0 16px;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.arcade-state {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: #000000a6;
+  backdrop-filter: blur(6px);
+  color: #e9eaee;
+  font-size: 11px;
+  font-weight: 700;
+}
+.arcade-state.free {
+  background: var(--accent);
+  color: var(--accentText);
+}
+.arcade-card-content {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 4px;
+  padding: 28px 12px 10px;
+  background: linear-gradient(0deg, #0c0c0c 45%, #0c0c0c00);
+}
+.arcade-card-title {
+  margin: 0;
+  overflow: hidden;
+  color: #f1f1f3;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arcade-card-specifics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: #a9acb5;
+  font-size: 12px;
+}
+
+/* The first kiosk, large, as the banner on the app's home. */
+.arcade-featured {
+  margin-bottom: 32px;
+}
+.arcade-hero {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+.arcade-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.arcade-hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px;
+  background:
+    linear-gradient(90deg, #000000b3 0%, #0000 60%),
+    linear-gradient(0deg, #000000c7 10%, #0000 70%);
+}
+.arcade-hero-content .arcade-state {
+  position: static;
+}
+.arcade-hero-content h2 {
+  max-width: 900px;
+  margin: 0;
+  color: #fff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.arcade-hero-content p {
+  margin: 0;
+  color: #c0c1c7;
+  font-size: 13px;
+}
+.arcade-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+.arcade-hero-actions small {
+  color: #c0c1c7;
+  font-size: 12px;
+}
+.arcade-section + .arcade-section {
+  margin-top: 32px;
+}
+.arcade-section h2 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.arcade-page .header-link {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.arcade-page .header-link:hover {
+  color: var(--text);
+}
+
+/* A kiosk's page: the game page's hero, then its panel with the action. */
+.kiosk .lobby {
+  display: block;
+  min-height: 0;
+  place-items: normal;
+}
+.kiosk-hero {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--panel);
+}
+.kiosk-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kiosk-hero-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 24px;
+  background: linear-gradient(0deg, #000000c7 10%, #0000 70%);
+}
+.kiosk-hero-content h1 {
+  max-width: 900px;
+  margin: 0;
+  color: #fff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.kiosk-hero-content p {
+  max-width: 640px;
+  margin: 0;
+  color: #c0c1c7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.kiosk .ticket {
+  max-width: none;
+  padding: 16px 24px 20px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--panel);
+}
+.kiosk .ticket > * {
+  max-width: 440px;
+}
+.kiosk .ticket p.kiosk-state {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.kiosk .ticket p.kiosk-state::before {
+  background: var(--quiet);
+}
+.kiosk .ticket p.kiosk-state.free {
+  color: var(--text);
+}
+.kiosk .ticket p.kiosk-state.free::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+.kiosk .ticket label {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.kiosk .ticket input {
+  height: 36px;
+  padding: 0 12px;
+  border-color: var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 13px;
+}
+.kiosk .ticket > button {
+  height: 36px;
+  padding: 0 14px;
+  margin-top: 12px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accentText);
+  font-size: 13px;
+  font-weight: 600;
+}
+.kiosk .ticket > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 80%, #fff);
+}
+.kiosk .ticket #status {
+  min-height: 0;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+.kiosk .ticket #status:empty {
+  display: none;
+}
+.kiosk .ticket small {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top-color: var(--border);
+  color: var(--body);
+  font-size: 12px;
+}
+.kiosk .queue-ticket {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.kiosk .queue-ticket span,
+.kiosk .ticket .queue-ticket p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.kiosk .queue-ticket strong {
+  font-size: 72px;
+  letter-spacing: -2px;
+  color: var(--text);
+}
+.kiosk .queue-ticket button {
+  height: 36px;
+  border-color: var(--border-strong);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.kiosk .queue-ticket button:hover {
+  background: var(--hover);
+}
+/* The invitation to get Lince, as a panel of the app. */
+.kiosk .get-app {
+  max-width: none;
+  margin: 16px 0 0;
+  padding: 14px 24px;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+}
+.kiosk .get-app a {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+.kiosk .get-app a:hover {
+  background: var(--hover);
+}
+.kiosk .get-app button {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.kiosk .get-app button:hover {
+  color: var(--text);
+}
+/* Onboarding: the steps of a visit, numbered because they are a sequence. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-left: 36px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.steps b {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.steps span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* On a kiosk: the three steps side by side, the current one lit. */
+.kiosk .ticket > .kiosk-steps {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 4px 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.kiosk-steps li {
+  opacity: 0.55;
+}
+.kiosk-steps li[aria-current="step"],
+.kiosk-steps li.done {
+  opacity: 1;
+}
+.kiosk-steps li[aria-current="step"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accentText);
+}
+.kiosk-steps li.done::before {
+  content: "✓";
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* The first visit to the arcade. */
+.arcade-intro {
+  width: min(460px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--text);
+}
+.arcade-intro::backdrop {
+  background: #000000b3;
+}
+.arcade-intro h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.arcade-intro > p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.arcade-intro .steps {
+  display: grid;
+  gap: 16px;
+}
+.arcade-intro form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.arcade-intro .button {
+  border: 0;
+  cursor: pointer;
+}
+.arcade-page button.header-link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.arcade-page button.header-link + .header-link {
+  margin-left: 20px;
+}
+/* The start of a turn: the time and the controls, over the game. */
+.turn-intro {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: #0b1a1bf2;
+  color: var(--text);
+}
+.turn-intro h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.turn-intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.turn-intro dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 14px 0;
+}
+.turn-intro dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.turn-intro dt {
+  color: var(--muted);
+}
+.turn-intro dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+.turn-intro button {
+  height: 36px;
+  margin-top: 16px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accentText);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .kiosk .ticket > .kiosk-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .kiosk-steps li:not([aria-current="step"]) span {
+    display: none;
+  }
+  .arcade-page main,
+  .kiosk main {
+    padding: 16px;
+  }
+  .kiosk-hero,
+  .arcade-hero {
+    height: 260px;
+  }
+  .arcade-hero-content h2 {
+    font-size: 28px;
+  }
+  .kiosk-hero-content {
+    padding: 16px;
+  }
+  .kiosk-hero-content h1 {
+    font-size: 28px;
+  }
+  .kiosk .ticket {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nebula i {
+    animation: none;
+  }
+  .arcade-card,
+  .arcade-artwork img {
+    transition: none;
+  }
+  .arcade-card:hover,
+  .arcade-card:hover .arcade-artwork img {
+    transform: none;
+  }
+}

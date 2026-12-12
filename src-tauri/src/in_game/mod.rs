@@ -8,7 +8,7 @@ mod controller;
 #[path = "controller_linux.rs"]
 mod controller;
 #[cfg(target_os = "windows")]
-mod host;
+pub(crate) mod host;
 #[cfg(target_os = "linux")]
 #[path = "host_x11.rs"]
 mod host;

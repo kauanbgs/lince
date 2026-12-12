@@ -9,17 +9,44 @@
     <meta name="theme-color" content="#121212" />
     <title>Lince Party</title>
     <link rel="stylesheet" href="/guest.css" />
+    <link rel="stylesheet" href="/arcade.css" />
     <script type="module" src="/guest.js"></script>
   </head>
   <body>
+    <div class="nebula" aria-hidden="true"><i></i><b></b></div>
     <header>
-      <a href="/" class="brand">Lince <span>Party</span></a
+      <a
+        id="arcade-back"
+        class="header-back"
+        href="/arcade"
+        aria-label="Voltar ao Arcade"
+        title="Voltar ao Arcade"
+        hidden
+        ><svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" /></svg></a
+      ><a href="/" class="brand">Lince <span>Party</span></a
       ><span id="connection">Convite para jogar</span>
     </header>
     <main>
       <section id="lobby" class="lobby">
+        <!-- A kiosk opens like a game page in Lince: its art, then its title. -->
+        <div id="kiosk-hero" class="kiosk-hero" hidden>
+          <img alt="" decoding="async" referrerpolicy="no-referrer" hidden />
+          <div class="kiosk-hero-content"></div>
+        </div>
         <form id="join-form" class="ticket">
-          <h1>Entre na partida.</h1>
+          <h1 id="title">Entre na partida.</h1>
           <p id="lead">
             O Party é para amigos do Lince.<br />Você entra com a sua conta,
             pelo painel de amigos do app.
@@ -27,6 +54,31 @@
           <!-- Friends join with a ticket from their account; no code or name.
                A host's guest link asks only for a name. -->
           <input id="room-code" name="room-code" type="hidden" />
+          <!-- A kiosk shows where the visitor is: line, wait, play. -->
+          <ol id="kiosk-steps" class="steps kiosk-steps" hidden>
+            <li>
+              <b>Entre na fila</b
+              ><span
+                >Diga seu nome. Se o quiosque estiver livre, você joga na
+                hora.</span
+              >
+            </li>
+            <li>
+              <b>Espere a sua vez</b
+              ><span
+                >Deixe esta aba aberta. A página avisa quando chegar a sua
+                vez.</span
+              >
+            </li>
+            <li>
+              <b>Jogue</b
+              ><span id="kiosk-step-play"
+                >O jogo abre sozinho e aparece aqui. Jogue com controle, teclado
+                ou os botões na tela.</span
+              >
+            </li>
+          </ol>
+          <p id="kiosk-state" class="kiosk-state" hidden></p>
           <div id="name-field" hidden>
             <label for="name">Seu nome na partida</label>
             <input
@@ -37,6 +89,12 @@
               autocomplete="nickname"
               placeholder="Como o anfitrião vai te chamar"
             />
+          </div>
+          <div id="queue-ticket" class="queue-ticket" hidden>
+            <span>Sua senha na fila</span>
+            <strong id="queue-number"></strong>
+            <p id="queue-wait"></p>
+            <button id="queue-leave" type="button">Sair da fila</button>
           </div>
           <button id="join" type="submit">Entrar no Party</button>
           <p id="status" role="status" aria-live="polite"></p>
@@ -62,6 +120,43 @@
           ><button id="play" hidden type="button">
             Toque para ativar imagem e som
           </button>
+          <div
+            id="turn-intro"
+            class="turn-intro"
+            role="dialog"
+            aria-labelledby="turn-intro-title"
+            hidden
+          >
+            <h2 id="turn-intro-title">Sua vez começou</h2>
+            <p id="turn-intro-time">O tempo que falta aparece no topo.</p>
+            <dl>
+              <div>
+                <dt>Mover</dt>
+                <dd>Setas</dd>
+              </div>
+              <div>
+                <dt>Botões</dt>
+                <dd>Z, X, A e S</dd>
+              </div>
+              <div>
+                <dt>Start</dt>
+                <dd>Enter</dd>
+              </div>
+              <div>
+                <dt>Select</dt>
+                <dd>Shift direito</dd>
+              </div>
+              <div>
+                <dt>L e R</dt>
+                <dd>Q e W</dd>
+              </div>
+            </dl>
+            <p>
+              Um controle USB ou Bluetooth também funciona: aperte um botão
+              dele. No celular, use os botões na tela.
+            </p>
+            <button id="turn-intro-close" type="button">Começar a jogar</button>
+          </div>
           <ul id="speakers" aria-label="Falando agora" hidden></ul>
           <div id="react-float" aria-hidden="true"></div>
           <div id="reactions" role="group" aria-label="Reações" hidden>
@@ -123,13 +218,10 @@
       </section>
       <aside id="get-app" class="get-app" hidden>
         <p>
-          <strong>Curtiu?</strong> O Lince é grátis para Windows: organize
-          seus jogos e crie a sua própria Party.
+          <strong>Curtiu?</strong> O Lince é grátis para Windows: organize seus
+          jogos e crie a sua própria Party.
         </p>
-        <a
-          href="https://lincee.site"
-          target="_blank"
-          rel="noopener noreferrer"
+        <a href="https://lincee.site" target="_blank" rel="noopener noreferrer"
           >Baixar o Lince</a
         ><button id="get-app-close" type="button">Agora não</button>
       </aside>

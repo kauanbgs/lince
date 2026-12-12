@@ -39,4 +39,27 @@ describe("Party profile roster", () => {
     ])
       expect(() => parsePartyRoster(data)).toThrow();
   });
+  it("reads a kiosk line: one player in J1 and visitors waiting", () => {
+    const line = parsePartyRoster(
+      [
+        { id: "ana", name: "Ana", player: 1, kiosk: true, ends: 123 },
+        ...Array.from({ length: 7 }, (_, i) => ({
+          id: `wait${i}`,
+          name: "Visitante",
+          player: null,
+          kiosk: true,
+        })),
+      ],
+      true,
+    );
+    expect(line[0]).toMatchObject({ player: 1, kiosk: true, ends: 123 });
+    expect(line).toHaveLength(8);
+    // A kiosk has no J2 to J4, and a party has no J1 guest.
+    expect(() =>
+      parsePartyRoster([{ id: "x", name: "X", player: 2 }], true),
+    ).toThrow();
+    expect(() =>
+      parsePartyRoster([{ id: "x", name: "X", player: 1 }]),
+    ).toThrow();
+  });
 });

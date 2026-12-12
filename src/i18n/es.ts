@@ -3147,4 +3147,74 @@ export const es: Record<string, string> = {
   "Mostrar conquistas no perfil público": "Mostrar logros en el perfil público",
   "Seu usuário, seus pontos e seu progresso no RetroAchievements aparecem no seu perfil público.":
     "Tu usuario, tus puntos y tu progreso en RetroAchievements aparecen en tu perfil público.",
+  "Nome do quiosque": "Nombre del quiosco",
+  "Cada vez dura": "Cada turno dura",
+  "{minutes} minutos": "{minutes} minutos",
+  "Jogo do quiosque: {title}": "Juego del quiosco: {title}",
+  "Carregando a biblioteca…": "Cargando la biblioteca…",
+  "Nenhum jogo instalado na biblioteca.":
+    "No hay juegos instalados en la biblioteca.",
+  "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Quem entrar joga com o controle J1 e só vê a janela do jogo, que abre sozinha quando chega a vez.":
+    "Ofrece solo juegos que puedas distribuir, como homebrew con licencia libre. Quien entre juega como J1, solo ve la ventana del juego y el juego se abre solo cuando llega su turno.",
+  "Dê um nome ao quiosque.": "Ponle un nombre al quiosco.",
+  "Use um nome de até 40 caracteres.": "Usa un nombre de hasta 40 caracteres.",
+  "Escolha a duração de cada vez.": "Elige cuánto dura cada turno.",
+  "Escolha o jogo do quiosque.": "Elige el juego del quiosco.",
+  "Um quiosque serve um jogo só.": "Un quiosco ofrece un solo juego.",
+  "Um dos jogos não pode ser servido pelo quiosque.":
+    "Uno de los juegos no se puede ofrecer en el quiosco.",
+  "Abrindo quiosque…": "Abriendo quiosco…",
+  "Abrir quiosque": "Abrir quiosco",
+  Quiosque: "Quiosco",
+  "Quiosque aberto": "Quiosco abierto",
+  "Qualquer pessoa entra na fila pelo link ou pela vitrine {arcade} e joga pelo navegador. Cada vez dura {minutes} minutos.":
+    "Cualquiera entra en la fila con el enlace o desde la vitrina {arcade} y juega en el navegador. Cada turno dura {minutes} minutos.",
+  "Link do quiosque": "Enlace del quiosco",
+  "{name} está jogando · {clock}": "{name} está jugando · {clock}",
+  "Aguardando alguém na fila": "Esperando a alguien en la fila",
+  "Abrindo o jogo…": "Abriendo el juego…",
+  "Nenhum jogo aberto": "Ningún juego abierto",
+  "Encerrar esta vez": "Terminar este turno",
+  Fila: "Fila",
+  "Tirar {name} da fila": "Quitar a {name} de la fila",
+  "Modo quiosque": "Modo quiosco",
+  "Deixe o PC servindo jogos para qualquer pessoa na vitrine do Lince Arcade. Uma pessoa joga por vez, as outras esperam na fila.":
+    "Deja que tu PC sirva juegos a cualquiera en la vitrina de Lince Arcade. Juega una persona a la vez y las demás esperan en la fila.",
+  "Fliperama de {name}": "Arcade de {name}",
+  Lince: "Lince",
+  "Configurar quiosque": "Configurar quiosco",
+  "Uma vez do quiosque terminou por falta de atividade.":
+    "Un turno del quiosco terminó por falta de actividad.",
+  "A sala do quiosque fechou. Reabrindo em instantes…":
+    "La sala del quiosco se cerró. Reabriendo en un momento…",
+  "O quiosque não conseguiu fechar o jogo da vez anterior.":
+    "El quiosco no pudo cerrar el juego del turno anterior.",
+  "Escolha o jogo do quiosque": "Elige el juego del quiosco",
+  "Nenhum jogo com esse nome.": "Ningún juego con ese nombre.",
+  "{name} está jogando": "{name} está jugando",
+  "Tempo restante": "Tiempo restante",
+  "Ninguém jogando. Quem abrir o link joga na hora.":
+    "Nadie está jugando. Quien abra el enlace juega al instante.",
+  "Fila ({count})": "Fila ({count})",
+  "começa em até {minutes} min": "empieza en hasta {minutes} min",
+  "Tirar da fila": "Sacar de la fila",
+  "Ninguém esperando na fila.": "Nadie esperando en la fila.",
+  "Também aparece na vitrine: {arcade}":
+    "También aparece en la vitrina: {arcade}",
+  "{minutes} min por vez · {title}": "{minutes} min por turno · {title}",
+  "Fechar quiosque": "Cerrar quiosco",
+  Livre: "Libre",
+  "{name} jogando": "{name} jugando",
+  "Fila: {count}": "Fila: {count}",
+  "Copiar link de {name}": "Copiar el enlace de {name}",
+  "Fechar {name}": "Cerrar {name}",
+  "Fechar todos os quiosques": "Cerrar todos los quioscos",
+  "Fechar os {count} quiosques? Quem está jogando sai da partida.":
+    "¿Cerrar los {count} quioscos? Quien esté jugando sale de la partida.",
+  "Fechar todos": "Cerrar todos",
+  "Quiosques ({count} de {max})": "Quioscos ({count} de {max})",
+  "Cada quiosque tem o próprio jogo e a própria fila. Os jogos rodam em janelas próprias, atrás das suas, e não usam seu teclado nem seus controles.":
+    "Cada quiosco tiene su propio juego y su propia fila. Los juegos se ejecutan en ventanas propias, detrás de las tuyas, y no usan tu teclado ni tus controles.",
+  "Abrir outro quiosque": "Abrir otro quiosco",
+  "Feche um quiosque para abrir outro.": "Cierra un quiosco para abrir otro.",
 };

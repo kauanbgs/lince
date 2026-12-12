@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { AuroraCanvas } from "../../shared/AuroraCanvas";
+import { ArcadeSection, ARCADE_URL } from "./ArcadeSection";
 import { LYNX } from "../../src/components/Brand";
 import {
   FeatureBento,
@@ -750,6 +751,12 @@ export function Website() {
             <a href="#how">{t("How it works")}</a>
             <a href="#look">{t("Your look")}</a>
             <a href="#friends">{t("Play with friends")}</a>
+            <a
+              href={ARCADE_URL}
+              onClick={() => track("arcade_open", { where: "header" })}
+            >
+              {t("Arcade")}
+            </a>
             <a href="#faq">{t("FAQ")}</a>
             <a
               href={DEMO}
@@ -870,6 +877,8 @@ export function Website() {
           </div>
         </section>
 
+        <ArcadeSection onOpen={(where) => track("arcade_open", { where })} />
+
         <FeatureBento features={features} />
 
         <section className="faq wrap" id="faq">
@@ -908,6 +917,7 @@ export function Website() {
           <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">
             {t("Report a problem")}
           </a>
+          <a href={ARCADE_URL}>{t("Arcade")}</a>
           <a href="./credits.html">{t("Credits and licenses")}</a>
         </nav>
         <p>

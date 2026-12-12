@@ -2730,4 +2730,73 @@ export const en: Record<string, string> = {
     "Show achievements on the public profile",
   "Seu usuário, seus pontos e seu progresso no RetroAchievements aparecem no seu perfil público.":
     "Your RetroAchievements username, points and progress appear on your public profile.",
+  "Nome do quiosque": "Kiosk name",
+  "Cada vez dura": "Each turn lasts",
+  "{minutes} minutos": "{minutes} minutes",
+  "Jogo do quiosque: {title}": "Kiosk game: {title}",
+  "Carregando a biblioteca…": "Loading the library…",
+  "Nenhum jogo instalado na biblioteca.": "No installed games in the library.",
+  "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Quem entrar joga com o controle J1 e só vê a janela do jogo, que abre sozinha quando chega a vez.":
+    "Only serve games you may distribute, such as freely licensed homebrew. Visitors play as P1, see only the game window, and the game opens by itself when their turn starts.",
+  "Dê um nome ao quiosque.": "Give the kiosk a name.",
+  "Use um nome de até 40 caracteres.": "Use a name of up to 40 characters.",
+  "Escolha a duração de cada vez.": "Choose how long each turn lasts.",
+  "Escolha o jogo do quiosque.": "Choose the kiosk's game.",
+  "Um quiosque serve um jogo só.": "A kiosk serves one game only.",
+  "Um dos jogos não pode ser servido pelo quiosque.":
+    "One of the games cannot be offered by the kiosk.",
+  "Abrindo quiosque…": "Opening kiosk…",
+  "Abrir quiosque": "Open kiosk",
+  Quiosque: "Kiosk",
+  "Quiosque aberto": "Kiosk open",
+  "Qualquer pessoa entra na fila pelo link ou pela vitrine {arcade} e joga pelo navegador. Cada vez dura {minutes} minutos.":
+    "Anyone can join the line from the link or from the showcase at {arcade} and play in the browser. Each turn lasts {minutes} minutes.",
+  "Link do quiosque": "Kiosk link",
+  "{name} está jogando · {clock}": "{name} is playing · {clock}",
+  "Aguardando alguém na fila": "Waiting for someone in line",
+  "Abrindo o jogo…": "Opening the game…",
+  "Nenhum jogo aberto": "No game open",
+  "Encerrar esta vez": "End this turn",
+  Fila: "Line",
+  "Tirar {name} da fila": "Remove {name} from the line",
+  "Modo quiosque": "Kiosk mode",
+  "Deixe o PC servindo jogos para qualquer pessoa na vitrine do Lince Arcade. Uma pessoa joga por vez, as outras esperam na fila.":
+    "Let your PC serve games to anyone on the Lince Arcade showcase. One person plays at a time while the others wait in line.",
+  "Fliperama de {name}": "{name}'s arcade",
+  Lince: "Lince",
+  "Configurar quiosque": "Set up kiosk",
+  "Uma vez do quiosque terminou por falta de atividade.":
+    "A kiosk turn ended for lack of activity.",
+  "A sala do quiosque fechou. Reabrindo em instantes…":
+    "The kiosk room closed. Reopening shortly…",
+  "O quiosque não conseguiu fechar o jogo da vez anterior.":
+    "The kiosk could not close the previous turn's game.",
+  "Escolha o jogo do quiosque": "Choose the kiosk's game",
+  "Nenhum jogo com esse nome.": "No game with that name.",
+  "{name} está jogando": "{name} is playing",
+  "Tempo restante": "Time left",
+  "Ninguém jogando. Quem abrir o link joga na hora.":
+    "Nobody is playing. Whoever opens the link plays right away.",
+  "Fila ({count})": "Line ({count})",
+  "começa em até {minutes} min": "starts within {minutes} min",
+  "Tirar da fila": "Remove from line",
+  "Ninguém esperando na fila.": "Nobody waiting in line.",
+  "Também aparece na vitrine: {arcade}":
+    "Also listed on the showcase: {arcade}",
+  "{minutes} min por vez · {title}": "{minutes} min per turn · {title}",
+  "Fechar quiosque": "Close kiosk",
+  Livre: "Free",
+  "{name} jogando": "{name} playing",
+  "Fila: {count}": "Line: {count}",
+  "Copiar link de {name}": "Copy {name}'s link",
+  "Fechar {name}": "Close {name}",
+  "Fechar todos os quiosques": "Close all kiosks",
+  "Fechar os {count} quiosques? Quem está jogando sai da partida.":
+    "Close all {count} kiosks? Whoever is playing leaves the game.",
+  "Fechar todos": "Close all",
+  "Quiosques ({count} de {max})": "Kiosks ({count} of {max})",
+  "Cada quiosque tem o próprio jogo e a própria fila. Os jogos rodam em janelas próprias, atrás das suas, e não usam seu teclado nem seus controles.":
+    "Each kiosk has its own game and its own line. The games run in windows of their own, behind yours, and never use your keyboard or controllers.",
+  "Abrir outro quiosque": "Open another kiosk",
+  "Feche um quiosque para abrir outro.": "Close a kiosk to open another.",
 };

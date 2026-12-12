@@ -9,6 +9,7 @@ mod downloads;
 mod file_browser;
 mod filesystem;
 mod in_game;
+mod kiosk;
 mod launcher;
 mod library_server;
 mod metadata;
@@ -67,6 +68,7 @@ pub fn run() {
             app.manage(downloads::DownloadService::default());
             app.manage(downloads::sources::SourceIndex::default());
             app.manage(in_game::InGameService::default());
+            app.manage(kiosk::KioskGames::default());
             app.manage(remote_play::RemotePlay::default());
             app.manage(library_server::LibraryServer::default());
             app.manage(tailscale::Tailscale::default());
@@ -216,6 +218,9 @@ pub fn run() {
             launcher::bios::install_runtime_bios,
             launcher::save_states::delete_save_state,
             in_game::in_game_status,
+            kiosk::kiosk_launch,
+            kiosk::kiosk_running,
+            kiosk::kiosk_quit,
             in_game::in_game_action,
             in_game::open_steam_controller_settings,
             in_game::party_chat::party_chat_state,

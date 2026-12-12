@@ -59,6 +59,9 @@ struct Shared {
     rtc_phones: Mutex<HashMap<u64, RtcPhone>>,
     #[cfg(any(windows, target_os = "linux"))]
     media: Mutex<Option<Media>>,
+    /// Each kiosk's picture and sound, by kiosk.
+    #[cfg(any(windows, target_os = "linux"))]
+    kiosks: Mutex<HashMap<u8, Arc<KioskFeed>>>,
 }
 
 struct RtcPhone {
@@ -187,6 +190,8 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
         rtc_phones: Mutex::new(HashMap::new()),
         #[cfg(any(windows, target_os = "linux"))]
         media: Mutex::new(None),
+        #[cfg(any(windows, target_os = "linux"))]
+        kiosks: Mutex::new(HashMap::new()),
     });
     let router = Router::new()
         .route("/", get(interface))
@@ -194,6 +199,8 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
         .route("/ws", get(socket))
         .route("/party-stream", get(party_socket))
         .route("/party-input", get(party_input_socket))
+        .route("/kiosk-stream", get(kiosk_stream))
+        .route("/kiosk-input", get(kiosk_input))
         .route("/phone-encoder", get(encoder_socket))
         .route("/events", get(event_socket))
         .route("/api/invoke", post(api))
@@ -620,11 +627,11 @@ fn connected(shared: &Shared, joined: bool) {
                     last_shared.clone(),
                 ),
                 shared: super::frames::SharedFrames::start(
-                    shared.app.clone(),
+                    runtime_pid(&shared.app),
                     shared.video.clone(),
                     last_shared,
                 ),
-                sound: super::audio::AudioCapture::start(shared.app.clone(), shared.audio.clone()),
+                sound: super::audio::AudioCapture::start(runtime_pid(&shared.app), unshared_audio_pid(&shared.app), shared.audio.clone()),
             });
         } else if !joined && before == 1 {
             *media = None;
@@ -656,12 +663,12 @@ fn connected(shared: &Shared, joined: bool) {
             };
             *media = Some(Media {
                 shared: super::frames::SharedFrames::start(
-                    shared.app.clone(),
+                    runtime_pid(&shared.app),
                     shared.video.clone(),
                     last_shared,
                 ),
                 screen,
-                sound: super::audio::AudioCapture::start(shared.app.clone(), shared.audio.clone()),
+                sound: super::audio::AudioCapture::start(runtime_pid(&shared.app), unshared_audio_pid(&shared.app), shared.audio.clone()),
             });
         } else if !joined && before == 1 {
             *media = None;
@@ -997,6 +1004,181 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
     connected(&shared, false);
 }
 
+/// What the frame and sound readers follow: the PC's own game.
+#[cfg(any(windows, target_os = "linux"))]
+fn runtime_pid(app: &tauri::AppHandle) -> impl Fn() -> u32 + Send + 'static {
+    let app = app.clone();
+    move || crate::in_game::runtime_pid(&app).unwrap_or(0)
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+fn unshared_audio_pid(app: &tauri::AppHandle) -> impl Fn() -> Option<u32> + Send + 'static {
+    let app = app.clone();
+    move || crate::in_game::unshared_audio_pid(&app)
+}
+
+/// One kiosk's picture and sound, read from its own runtime (see
+/// `crate::kiosk`). It starts with the kiosk's first connection and stays
+/// while the server runs; with no game it only checks for one now and then.
+#[cfg(any(windows, target_os = "linux"))]
+struct KioskFeed {
+    video: video::Video,
+    audio: broadcast::Sender<Bytes>,
+    _frames: super::frames::SharedFrames,
+    _sound: super::audio::AudioCapture,
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+fn kiosk_feed(shared: &Shared, slot: u8) -> Option<Arc<KioskFeed>> {
+    let mut feeds = shared.kiosks.lock().ok()?;
+    if let Some(feed) = feeds.get(&slot) {
+        return Some(feed.clone());
+    }
+    let pid = {
+        let app = shared.app.clone();
+        move || crate::kiosk::pid(&app, slot)
+    };
+    let video = video::Video::default();
+    let audio = broadcast::channel(64).0;
+    let feed = Arc::new(KioskFeed {
+        _frames: super::frames::SharedFrames::start(
+            pid.clone(),
+            video.clone(),
+            Arc::new(AtomicU64::new(0)),
+        ),
+        _sound: super::audio::AudioCapture::start(pid, || None, audio.clone()),
+        video,
+        audio,
+    });
+    feeds.insert(slot, feed.clone());
+    Some(feed)
+}
+
+#[derive(Deserialize)]
+struct KioskQuery {
+    t: Option<String>,
+    slot: u8,
+}
+
+/// A kiosk room's picture and sound, from the PC's own webview.
+async fn kiosk_stream(
+    State(shared): State<Arc<Shared>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Query(query): Query<KioskQuery>,
+    headers: HeaderMap,
+    upgrade: WebSocketUpgrade,
+) -> Response {
+    kiosk_upgrade(shared, peer, query, headers, upgrade, true)
+}
+
+/// One kiosk visitor's controller.
+async fn kiosk_input(
+    State(shared): State<Arc<Shared>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Query(query): Query<KioskQuery>,
+    headers: HeaderMap,
+    upgrade: WebSocketUpgrade,
+) -> Response {
+    kiosk_upgrade(shared, peer, query, headers, upgrade, false)
+}
+
+fn kiosk_upgrade(
+    shared: Arc<Shared>,
+    peer: SocketAddr,
+    query: KioskQuery,
+    headers: HeaderMap,
+    upgrade: WebSocketUpgrade,
+    media: bool,
+) -> Response {
+    let pairing = Pairing { t: query.t };
+    // Only the PC's own webview runs kiosk rooms.
+    if !peer.ip().is_loopback()
+        || !paired_from(&shared, &pairing, &headers, peer)
+        || !crate::kiosk::valid(query.slot)
+    {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let slot = query.slot;
+    upgrade.on_upgrade(move |socket| kiosk_session(shared, socket, slot, media))
+}
+
+async fn kiosk_session(shared: Arc<Shared>, mut socket: WebSocket, slot: u8, media: bool) {
+    #[cfg(any(windows, target_os = "linux"))]
+    let feed = if media { kiosk_feed(&shared, slot) } else { None };
+    #[cfg(any(windows, target_os = "linux"))]
+    let (mut frames, mut audio) = (
+        feed.as_ref().map(|feed| feed.video.subscribe_party()),
+        feed.as_ref().map(|feed| feed.audio.subscribe()),
+    );
+    #[cfg(not(any(windows, target_os = "linux")))]
+    let (mut frames, mut audio) = (None, None);
+    let mut relay = if media {
+        None
+    } else {
+        match input::Relay::kiosk(crate::kiosk::pad_port(slot)) {
+            Ok(relay) => Some(relay),
+            Err(error) => {
+                log::warn!("Kiosk input relay unavailable: {error}");
+                None
+            }
+        }
+    };
+    let mut last_status = Value::Null;
+    let mut last_pad = std::time::Instant::now();
+    let mut tick = tokio::time::interval(std::time::Duration::from_millis(1000));
+    loop {
+        let outgoing = tokio::select! {
+            frame = next(&mut frames) => match frame {
+                Ok(frame) => Some(Message::Binary(frame)),
+                Err(broadcast::error::RecvError::Lagged(_)) => None,
+                Err(_) => break,
+            },
+            sound = next(&mut audio) => match sound {
+                Ok(sound) => Some(Message::Binary(sound)),
+                Err(broadcast::error::RecvError::Lagged(_)) => None,
+                Err(_) => break,
+            },
+            _ = tick.tick() => {
+                if let Some(relay) = relay.as_mut() {
+                    if last_pad.elapsed() > std::time::Duration::from_millis(750) {
+                        relay.release();
+                    }
+                    relay.set_dpad_as_stick(crate::kiosk::dpad_as_stick(&shared.app, slot));
+                }
+                let game = crate::kiosk::title(&shared.app, slot);
+                let now = json!({
+                    "type": "status",
+                    "partyAvailable": game.is_some(),
+                    "game": game.unwrap_or_default(),
+                });
+                (now != last_status).then(|| {
+                    last_status = now.clone();
+                    Message::Text(now.to_string().into())
+                })
+            },
+            incoming = socket.recv() => match incoming {
+                Some(Ok(Message::Text(text))) => {
+                    if let Ok(Incoming::Pad { player, buttons, axes }) = serde_json::from_str(&text) {
+                        last_pad = std::time::Instant::now();
+                        if let Some(relay) = relay.as_mut() {
+                            relay.set_player(player);
+                            relay.update(input::PadState { buttons, axes });
+                        }
+                    }
+                    None
+                }
+                Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
+                Some(Ok(_)) => None,
+            },
+        };
+        if let Some(message) = outgoing {
+            if socket.send(message).await.is_err() {
+                break;
+            }
+        }
+    }
+}
+
 fn handle(
     shared: &Shared,
     relay: Option<&mut input::Relay>,
@@ -1018,7 +1200,7 @@ fn handle(
         Incoming::Launch { id } => {
             let app = shared.app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(e) = crate::launcher::launch_game(app, id, None, None, None).await {
+                if let Err(e) = crate::launcher::launch_game(app, id, None, None, None, None).await {
                     log::warn!("Phone play launch: {e}");
                 }
             });

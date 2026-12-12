@@ -69,7 +69,7 @@
 		"EMAIL_FROM": "Lince <login@mail.lincee.site>",
 		"ADMIN_HOST": "admin.lincee.site",
 		"MAX_ROOMS": "32",
-		"MAX_ROOMS_PER_IP": "2",
+		"MAX_ROOMS_PER_IP": "4",
 		"MAX_CREATES_PER_10_MIN": "12",
 	},
 	"dev": {

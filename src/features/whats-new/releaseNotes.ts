@@ -745,7 +745,11 @@ export const releaseNotes: Record<string, ReleaseNote> = {
     ],
     highlights: [
       {
-        title: { pt: "Novo endereço", en: "New address", es: "Nueva dirección" },
+        title: {
+          pt: "Novo endereço",
+          en: "New address",
+          es: "Nueva dirección",
+        },
         text: {
           pt: "o site agora é lincee.site, e os perfis públicos ficam em lincee.site/profile/seu-nome.",
           en: "the website is now lincee.site, and public profiles live at lincee.site/profile/your-name.",
@@ -761,7 +765,11 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         },
       },
       {
-        title: { pt: "Nada se perde", en: "Nothing is lost", es: "No se pierde nada" },
+        title: {
+          pt: "Nada se perde",
+          en: "Nothing is lost",
+          es: "No se pierde nada",
+        },
         text: {
           pt: "biblioteca, saves, conta, conquistas e configurações foram trazidos do OpenRetro sozinhos.",
           en: "your library, saves, account, achievements and settings moved over from OpenRetro on their own.",
@@ -769,7 +777,11 @@ export const releaseNotes: Record<string, ReleaseNote> = {
         },
       },
       {
-        title: { pt: "Convites antigos", en: "Old invites", es: "Invitaciones antiguas" },
+        title: {
+          pt: "Convites antigos",
+          en: "Old invites",
+          es: "Invitaciones antiguas",
+        },
         text: {
           pt: "códigos de convite e catálogos de mods do OpenRetro continuam funcionando.",
           en: "invite codes and mod catalogs from OpenRetro still work.",
@@ -781,6 +793,112 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       pt: "Se algo não veio junto, conta pra gente. Bom jogo!",
       en: "If something didn't come along, let us know. Have fun!",
       es: "Si algo no vino contigo, avísanos. ¡Que te diviertas!",
+    },
+  },
+  "1.7.0": {
+    date: "2026-12-12",
+    title: {
+      pt: "Lince 1.7 - Chegou o Arcade",
+      en: "Lince 1.7 - The Arcade is here",
+      es: "Lince 1.7 - Llegó el Arcade",
+    },
+    banner: [
+      {
+        art: "logo",
+        lead: { pt: "Modo", en: "Kiosk", es: "Modo" },
+        strong: { pt: "quiosque", en: "mode", es: "quiosco" },
+        text: {
+          pt: "Deixe um jogo seu rodando para qualquer pessoa jogar.",
+          en: "Leave one of your games running for anyone to play.",
+          es: "Deja uno de tus juegos abierto para que cualquiera juegue.",
+        },
+      },
+      {
+        art: "landscape",
+        lead: { pt: "A vitrine", en: "The", es: "El" },
+        strong: { pt: "Arcade", en: "Arcade", es: "Arcade" },
+        text: {
+          pt: "Todos os quiosques abertos, em um só lugar.",
+          en: "Every open kiosk, in one place.",
+          es: "Todos los quioscos abiertos, en un solo lugar.",
+        },
+      },
+    ],
+    body: [
+      {
+        pt: "Olá, pessoal! 🕹️",
+        en: "Hi everyone! 🕹️",
+        es: "¡Hola a todos! 🕹️",
+      },
+      {
+        pt: "Agora o seu PC pode virar um fliperama: deixe um jogo rodando e qualquer pessoa joga pelo navegador, sem conta e sem instalar nada. Quem chega entra numa fila e cada um joga a sua vez.",
+        en: "Your PC can now become an arcade: leave a game running and anyone can play it from their browser, with no account and nothing to install. Visitors get in line and each one plays a turn.",
+        es: "Ahora tu PC puede ser una sala de juegos: deja un juego abierto y cualquiera juega desde el navegador, sin cuenta y sin instalar nada. Quien llega se pone en la fila y cada uno juega su turno.",
+      },
+      {
+        pt: "O que chegou:",
+        en: "What's new:",
+        es: "Qué llegó:",
+      },
+    ],
+    highlights: [
+      {
+        title: { pt: "Modo quiosque", en: "Kiosk mode", es: "Modo quiosco" },
+        text: {
+          pt: "em Jogar com amigos, clique em Configurar quiosque, escolha o jogo e quanto tempo dura cada vez. O jogo abre sozinho quando chega a vez de alguém.",
+          en: "in Play with friends, click Set up kiosk, pick the game and how long each turn lasts. The game opens by itself when someone's turn starts.",
+          es: "en Jugar con amigos, haz clic en Configurar quiosco, elige el juego y cuánto dura cada turno. El juego se abre solo cuando llega el turno de alguien.",
+        },
+      },
+      {
+        title: {
+          pt: "Até 16 de uma vez",
+          en: "Up to 16 at once",
+          es: "Hasta 16 a la vez",
+        },
+        text: {
+          pt: "abra vários quiosques ao mesmo tempo, cada um com o seu jogo e a sua fila, inclusive o mesmo jogo em vários.",
+          en: "open several kiosks at once, each with its own game and line, even the same game in several of them.",
+          es: "abre varios quioscos a la vez, cada uno con su juego y su fila, incluso el mismo juego en varios.",
+        },
+      },
+      {
+        title: {
+          pt: "Seu PC continua seu",
+          en: "Your PC stays yours",
+          es: "Tu PC sigue siendo tuyo",
+        },
+        text: {
+          pt: "os jogos do quiosque rodam por trás e sem som no seu PC, e você continua usando o computador normalmente.",
+          en: "kiosk games run in the background and silent on your PC, and you keep using your computer as usual.",
+          es: "los juegos del quiosco se ejecutan en segundo plano y sin sonido en tu PC, y sigues usando tu ordenador con normalidad.",
+        },
+      },
+      {
+        title: {
+          pt: "Saves separados",
+          en: "Separate saves",
+          es: "Partidas separadas",
+        },
+        text: {
+          pt: "o que os visitantes salvam fica em cada quiosque, longe dos seus saves, e o tempo deles não entra no seu histórico.",
+          en: "what visitors save stays in each kiosk, away from your saves, and their time doesn't count in your history.",
+          es: "lo que guardan los visitantes se queda en cada quiosco, lejos de tus partidas, y su tiempo no cuenta en tu historial.",
+        },
+      },
+      {
+        title: { pt: "A vitrine Arcade", en: "The Arcade", es: "El Arcade" },
+        text: {
+          pt: "todos os quiosques abertos aparecem em party.lincee.site/arcade e no site do Lince, com uma explicação curta para quem chega pela primeira vez.",
+          en: "every open kiosk shows up at party.lincee.site/arcade and on the Lince website, with a short guide for first-time visitors.",
+          es: "todos los quioscos abiertos aparecen en party.lincee.site/arcade y en el sitio de Lince, con una guía corta para quien llega por primera vez.",
+        },
+      },
+    ],
+    closing: {
+      pt: "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Bom jogo!",
+      en: "Only serve games you may distribute, such as freely licensed homebrew. Have fun!",
+      es: "Ofrece solo juegos que puedas distribuir, como homebrew con licencia libre. ¡Que te diviertas!",
     },
   },
 };

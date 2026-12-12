@@ -142,6 +142,26 @@ export const pt: Record<string, string> = {
   "Playing in three steps": "Jogue em três passos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
     "Escolha as cores, o arredondamento dos cantos e a fonte. Coloque um degradê, imagem ou vídeo de fundo e compartilhe seu visual com um amigo como texto.",
+  Arcade: "Arcade",
+  "Play on someone else's PC": "Jogue no PC de outra pessoa",
+  "In the Arcade, Lince players leave a game running on their PC for anyone to play. Get in line and play your turn from the browser, with no account and nothing to install.":
+    "No Arcade, jogadores do Lince deixam um jogo rodando no PC para qualquer pessoa jogar. Entre na fila e jogue a sua vez pelo navegador, sem conta e sem instalar nada.",
+  "Want to open yours? In Lince, go to Play with friends and set up a kiosk with one of your games.":
+    "Quer abrir o seu? No Lince, vá em Jogar com amigos e configure um quiosque com um dos seus jogos.",
+  "Open the Arcade": "Abrir o Arcade",
+  "Checking which kiosks are open…": "Vendo quais quiosques estão abertos…",
+  "No kiosk is open right now.": "Nenhum quiosque aberto agora.",
+  "1 kiosk open now, free to play.":
+    "1 quiosque aberto agora, livre para jogar.",
+  "1 kiosk open now.": "1 quiosque aberto agora.",
+  "{count} kiosks open now, {free} free to play.":
+    "{count} quiosques abertos agora, {free} livres para jogar.",
+  "{count} kiosks open now.": "{count} quiosques abertos agora.",
+  Free: "Livre",
+  "{count} in line": "{count} na fila",
+  "In a game": "Em jogo",
+  "On {host}'s PC": "No PC de {host}",
+  "A game": "Um jogo",
   "Your friends join from a link": "Seus amigos entram por um link",
   "The game runs on your PC. Start a Party and send the link: up to three friends play along from their browser, with a keyboard or a controller, and you can chat while you play.":
     "O jogo roda no seu PC. Abra uma Party e envie o link: até três amigos jogam pelo navegador, com teclado ou controle, e vocês conversam enquanto jogam.",
@@ -358,6 +378,26 @@ export const es: Record<string, string> = {
   "Playing in three steps": "Juega en tres pasos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
     "Elige los colores, el redondeo de las esquinas y la fuente. Pon un degradado, imagen o vídeo de fondo y comparte tu aspecto con un amigo como texto.",
+  Arcade: "Arcade",
+  "Play on someone else's PC": "Juega en el PC de otra persona",
+  "In the Arcade, Lince players leave a game running on their PC for anyone to play. Get in line and play your turn from the browser, with no account and nothing to install.":
+    "En el Arcade, jugadores de Lince dejan un juego abierto en su PC para que cualquiera juegue. Ponte en la fila y juega tu turno desde el navegador, sin cuenta y sin instalar nada.",
+  "Want to open yours? In Lince, go to Play with friends and set up a kiosk with one of your games.":
+    "¿Quieres abrir el tuyo? En Lince, ve a Jugar con amigos y configura un quiosco con uno de tus juegos.",
+  "Open the Arcade": "Abrir el Arcade",
+  "Checking which kiosks are open…": "Viendo qué quioscos están abiertos…",
+  "No kiosk is open right now.": "No hay ningún quiosco abierto ahora.",
+  "1 kiosk open now, free to play.":
+    "1 quiosco abierto ahora, libre para jugar.",
+  "1 kiosk open now.": "1 quiosco abierto ahora.",
+  "{count} kiosks open now, {free} free to play.":
+    "{count} quioscos abiertos ahora, {free} libres para jugar.",
+  "{count} kiosks open now.": "{count} quioscos abiertos ahora.",
+  Free: "Libre",
+  "{count} in line": "{count} en la fila",
+  "In a game": "En juego",
+  "On {host}'s PC": "En el PC de {host}",
+  "A game": "Un juego",
   "Your friends join from a link": "Tus amigos se unen desde un enlace",
   "The game runs on your PC. Start a Party and send the link: up to three friends play along from their browser, with a keyboard or a controller, and you can chat while you play.":
     "El juego se ejecuta en tu PC. Abre una Party y envía el enlace: hasta tres amigos juegan desde el navegador con teclado o mando y podéis conversar mientras jugáis.",

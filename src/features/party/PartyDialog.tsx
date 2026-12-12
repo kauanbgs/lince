@@ -39,6 +39,7 @@ import { locale, t } from "../../i18n";
 import { AccountAvatar } from "../social/accountAvatars";
 import { PartyChat } from "./PartyChat";
 import { PartyReactionTray } from "./PartyLiveParts";
+import { KioskList } from "./KioskPanel";
 import {
   chooseDevice,
   chosenDevice,
@@ -417,6 +418,13 @@ export function PartyDialog({
           <p className="party-error" role="alert">
             {t(room.error)}
           </p>
+        )}
+        {signedIn && (
+          <KioskList
+            defaultName={t("Fliperama de {name}", {
+              name: social.session.user?.displayName ?? t("Lince"),
+            })}
+          />
         )}
         {!isTauri && (
           <p className="party-note">

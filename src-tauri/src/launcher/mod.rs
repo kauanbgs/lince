@@ -205,6 +205,7 @@ pub async fn launch_game(
     slot: Option<i32>,
     netplay: Option<netplay::Netplay>,
     file: Option<String>,
+    kiosk: Option<u8>,
 ) -> Result<i64> {
     if slot.is_some_and(|slot| !(-1..=99).contains(&slot)) {
         return Err("Slot de estado inválido.".into());
@@ -239,6 +240,8 @@ pub async fn launch_game(
   };
   (entry,emulator,auto_resume,ps2_resolution,stretch,keys,sdl_library,hardcore_wanted,chosen,autosave_minutes)
  };
+ // A kiosk visitor starts the game fresh, and never saves over the host's state.
+ let auto_resume=auto_resume && kiosk.is_none();
  // The selected translation or hack plays instead of the original file.
  let variant=entry.item.active_variant.clone();
  let game_path=filesystem::canonical_file(chosen.as_ref().or(variant.as_ref().map(|v|&v.path)).unwrap_or(&entry.item.source_path)).map_err(|e| if chosen.is_none() && variant.is_some() { "O arquivo da versão modificada sumiu. Volte para o jogo original ou reinstale a modificação em \"Traduções e mods\".".to_string() } else { e })?;
@@ -251,8 +254,15 @@ pub async fn launch_game(
  let hosted=ps3 || switch;
  // Reserve before setup/installations so two launch requests cannot prepare
  // or boot the same managed emulator at the same time.
- let runtime_session=if managed_retroarch || hosted { Some(crate::in_game::reserve(&app, &id, &entry.game.title, slot.unwrap_or(0).max(0))?) } else { None };
- crate::remote_play::input::dpad_as_stick(&entry.game.platform_id);
+ let runtime_session=if (managed_retroarch || hosted) && kiosk.is_none() { Some(crate::in_game::reserve(&app, &id, &entry.game.title, slot.unwrap_or(0).max(0))?) } else { None };
+ // A kiosk runs the Lince Runtime in a window of its own, beside the PC's game (see crate::kiosk).
+ let mut kiosk_claim=match kiosk {
+    Some(_) if !managed_retroarch => return Err("O quiosque só abre jogos que rodam no Lince Runtime.".into()),
+    Some(_) if netplay.is_some() || slot.is_some() => return Err("O quiosque abre os jogos do começo.".into()),
+    Some(place)=>Some(crate::kiosk::claim(&app,place,&id,&entry.game.title,&entry.item.platform_id)?),
+    None=>None,
+ };
+ if kiosk.is_none() { crate::remote_play::input::dpad_as_stick(&entry.game.platform_id); }
  #[cfg(any(windows, target_os = "linux"))]
  if ps3 {
     let ready=rpcs3::prepare(&app).and_then(|_|rpcs3::ensure_disc_key(&app,&game_path));
@@ -313,7 +323,7 @@ pub async fn launch_game(
  if slot.is_some() && !boot_states { return Err("No PS2, carregue o estado pelo menu do jogo depois que ele abrir.".into()); }
  // Signed in to RetroAchievements, the runtime awards achievements. Online
  // sessions play in softcore: RetroArch pauses hardcore during netplay.
- let achievements=if managed_retroarch { crate::achievements::runtime_config(&app.path().app_data_dir().map_err(error)?, hardcore_wanted && netplay.is_none())? } else { None };
+ let achievements=if managed_retroarch && kiosk.is_none() { crate::achievements::runtime_config(&app.path().app_data_dir().map_err(error)?, hardcore_wanted && netplay.is_none())? } else { None };
  let achievements_session=achievements.is_some();
  let hardcore=achievements_session && hardcore_wanted && netplay.is_none();
  // Hardcore never loads a state: not the automatic one, nor a chosen slot.
@@ -336,6 +346,7 @@ pub async fn launch_game(
     let config=runtime_menu::prepare_game(&data, &executable, &entry.item.sha256, auto_resume && boot_states && !joining, (auto_resume || slot==Some(-1)) && boot_states && !joining && !hardcore, stretch, variant.as_ref().zip(variant_saves.as_ref()).map(|(v,s)|(v.id.as_str(),s)), &keys)?;
     // RetroArch reads several appended configs separated by "|".
     let appended=match &achievements { Some(extra)=>format!("{}|{}",config.display(),extra.path().display()), None=>config.to_string_lossy().into_owned() };
+    let appended=match kiosk { Some(place)=>format!("{appended}|{}",crate::kiosk::config(&app,place)?.display()), None=>appended };
     let mut args:Vec<String>=vec!["--appendconfig".into(),appended];
     // Only Windows RetroArch reads the retroarch.cfg beside it on its own.
     // Its saves and states go to folders beside it (see build-linux.sh), which
@@ -352,7 +363,8 @@ pub async fn launch_game(
     if entry.item.platform_id=="n64" {
        runtime_menu::set_core_options(executable.parent().ok_or("Invalid RetroArch directory.")?, "Mupen64Plus-Next", &runtime_menu::n64_options(video==diagnosis::DIRECT3D11))?;
     }
-    let log=diagnosis::session_log(&data)?;
+    // Each kiosk keeps a log of its own: runtimes running side by side would write over one log.
+    let log=match kiosk { Some(place)=>crate::kiosk::log(&data,place)?, None=>diagnosis::session_log(&data)? };
     // The log file comes first: verbose logging without one opens a console
     // window, which Lince would take for the game window.
     args.extend([format!("--log-file={}",log.display()),"-v".into()]);
@@ -385,9 +397,11 @@ pub async fn launch_game(
     args.push(if switch && ryujinx_family(&executable) { plain_path(&game_path) } else { game_path.to_string_lossy().into_owned() });
  }
  let session=uuid::Uuid::new_v4().to_string(); let started=chrono::Utc::now().to_rfc3339();
- {
+ // A kiosk game is the visitors' play, not the owner's: it keeps no session
+ // or playtime, so the same game can run in several kiosks and on the PC.
+ if kiosk.is_none() {
  let mut conn=db.0.lock().map_err(error)?; let tx=conn.transaction().map_err(error)?;
- tx.execute("INSERT INTO play_sessions(id,library_item_id,started_at) VALUES(?1,?2,?3)",params![session,id,started]).map_err(|_|"This game already has an active session. Close it before launching again.".to_string())?;
+ tx.execute("INSERT INTO play_sessions(id,library_item_id,started_at) VALUES(?1,?2,?3)",params![session,id,started]).map_err(|_| "This game already has an active session. Close it before launching again.".to_string())?;
  tx.commit().map_err(error)?;
  }
  let timer=Instant::now();
@@ -401,7 +415,10 @@ pub async fn launch_game(
  if switch && ryujinx_family(&executable) {
     match ryujinx_config::connect_players(&executable,stretch) { Ok(0)=>{}, Ok(count)=>log::info!("Updated {count} setting(s) in Ryujinx's controls"), Err(message)=>log::warn!("Could not check Ryujinx's controls: {message}") }
  }
- let mut command=Command::new(&executable);
+ // A kiosk game runs under a name of its own: Windows keeps its muted sound
+ // for that name only, so games the PC opens keep theirs.
+ let program=match kiosk { Some(_)=>crate::kiosk::runtime(&executable), None=>executable.clone() };
+ let mut command=Command::new(&program);
  command.args(&args).stdin(if managed_retroarch { std::process::Stdio::piped() } else { std::process::Stdio::inherit() }).current_dir(executable.parent().ok_or("Invalid emulator directory")?);
  // With output connected, the runtime never opens a console of its own.
  if managed_retroarch { command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()); }
@@ -440,14 +457,15 @@ pub async fn launch_game(
       return Err(match &runtime_log { Some(log)=>diagnosis::explain(&conn,log,code,message), None=>message });
     }
  }
+ if let Some(claim)=&kiosk_claim { claim.started(child.id(), child.stdin.take()); }
  // The runtime read its settings before opening the game window; the token goes now.
  drop(achievements);
  {
  let conn=db.0.lock().map_err(error)?;
  conn.execute("UPDATE library_items SET last_played_at=?1 WHERE id=?2",params![started,id]).map_err(error)?;
  }
- let _=app.emit("game-started",&id); log::info!("Started game session {session}");
- crate::discord::game_started(&app,crate::discord::activity(&entry.game.title,&entry.item.platform_id,entry.game.cover_url.as_deref(),chrono::Utc::now().timestamp()));
+ if kiosk.is_none() { let _=app.emit("game-started",&id); } log::info!("Started game session {session}");
+ if kiosk.is_none() { crate::discord::game_started(&app,crate::discord::activity(&entry.game.title,&entry.item.platform_id,entry.game.cover_url.as_deref(),chrono::Utc::now().timestamp())); }
  // A GUI emulator can leave its process alive after its embedded game window
  // closes. Give it time to finish saves, then reap the managed child.
  let mut closed_since=None;
@@ -460,7 +478,7 @@ pub async fn launch_game(
  let mut checked=Instant::now();
  // Saving every few minutes needs the runtime's commands; online play, hardcore
  // and consoles that cannot load a state at boot are left alone.
- let autosave_every=autosave_minutes.filter(|_|managed_retroarch && !hardcore && netplay.is_none() && boot_states).map(|m|Duration::from_secs(m*60));
+ let autosave_every=autosave_minutes.filter(|_|kiosk.is_none() && managed_retroarch && !hardcore && netplay.is_none() && boot_states).map(|m|Duration::from_secs(m*60));
  let mut autosaved=Instant::now();
  // A Switch emulator draws its game under a menu bar and a status bar. They
  // stay hidden, and show while the pointer is at the top or bottom edge.
@@ -484,6 +502,7 @@ pub async fn launch_game(
           Err(message)=>{ autosaved=Instant::now(); log::warn!("Autosave skipped: {message}"); }
        }
     }
+    if let Some(claim)=kiosk_claim.as_mut() { claim.keep_back(child.id()); }
     // The runtime can recreate its window or lose its place; keep the game inside Lince.
     if managed_retroarch && checked.elapsed()>=Duration::from_millis(500) {
        if let Some(session)=&runtime_session { session.keep_embedded(child.id()); }
@@ -525,16 +544,18 @@ pub async fn launch_game(
     } else { closed_since=None; }
     std::thread::sleep(Duration::from_millis(100));
  }; if live_unlocks.is_some() { crate::in_game::achievement_notice::finish(&app); }
- let elapsed=timer.elapsed().as_secs() as i64; crate::discord::game_finished(&app);
+ let elapsed=timer.elapsed().as_secs() as i64; if kiosk.is_none() { crate::discord::game_finished(&app); }
  // Linux keeps the runtime's shared frames and sound in /dev/shm until removed.
  #[cfg(target_os = "linux")]
  if managed_retroarch { crate::remote_play::shared_memory::forget(child.id()); }
+ if kiosk.is_none() {
  let mut conn=db.0.lock().map_err(error)?; let tx=conn.transaction().map_err(error)?;
  tx.execute("UPDATE play_sessions SET finished_at=?1,duration=?2,exit_code=?3 WHERE id=?4",params![chrono::Utc::now().to_rfc3339(),elapsed,status.as_ref().ok().and_then(|s|s.code()),session]).map_err(error)?;
  tx.execute("UPDATE library_items SET playtime=playtime+?1 WHERE id=?2",params![elapsed,id]).map_err(error)?;
  tx.commit().map_err(error)?; let _=app.emit("game-finished",&id);
  // finish_session writes through the same connection; holding it here deadlocked the app.
  drop(conn);
+ }
  if let (true,Some(log))=(achievements_session,&runtime_log) { crate::achievements::finish_session(&app,&id,&entry.game.title,variant.is_none(),log); }
  let status=status.map_err(error)?;
  // RPCS3 and Switch emulators can report an error code while shutting down after a normal exit.

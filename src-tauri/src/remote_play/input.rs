@@ -94,6 +94,8 @@ pub struct Relay {
     base_port: u16,
     /// A real pad message arrived for this player: a PS3 game sees its pad.
     plugged: bool,
+    /// A kiosk's own choice of D-pad as stick; others follow the PC's game.
+    dpad_as_stick: Option<bool>,
 }
 
 impl Relay {
@@ -105,7 +107,22 @@ impl Relay {
             synced: Instant::now() - Duration::from_secs(1),
             base_port: REMOTE_PAD_BASE_PORT,
             plugged: false,
+            dpad_as_stick: None,
         })
+    }
+
+    /// A kiosk game's pads, which listen from `base_port` (see `crate::kiosk`).
+    pub fn kiosk(base_port: u16) -> std::io::Result<Self> {
+        let mut relay = Self::new()?;
+        relay.base_port = base_port;
+        relay.dpad_as_stick = Some(false);
+        Ok(relay)
+    }
+
+    pub fn set_dpad_as_stick(&mut self, on: bool) {
+        if self.dpad_as_stick.is_some() {
+            self.dpad_as_stick = Some(on);
+        }
     }
 
     fn send(&self, packets: Vec<[u8; 20]>) {
@@ -118,7 +135,10 @@ impl Relay {
 
     /// A pad's state, as the phone reported it.
     pub fn update(&mut self, state: PadState) {
-        let state = if DPAD_AS_STICK.load(Ordering::Relaxed) {
+        let stick = self
+            .dpad_as_stick
+            .unwrap_or_else(|| DPAD_AS_STICK.load(Ordering::Relaxed));
+        let state = if stick {
             stick_from_dpad(state)
         } else {
             state
@@ -258,6 +278,25 @@ mod tests {
         assert_eq!(&packets[1][8..16], &[1, 0, 0, 0, 1, 0, 0, 0]);
         assert_eq!(&packets[0][16..18], &(-32768i16 as u16).to_le_bytes());
     }
+
+#[test]
+    fn a_kiosk_pad_reaches_its_own_port() {
+        let runtime = UdpSocket::bind("127.0.0.1:0").unwrap();
+        runtime
+            .set_read_timeout(Some(Duration::from_secs(1)))
+            .unwrap();
+        let mut relay = Relay::kiosk(runtime.local_addr().unwrap().port()).unwrap();
+        relay.synced = Instant::now();
+        relay.update(PadState {
+            buttons: UP,
+            axes: [0; 4],
+        });
+        let mut packet = [0; 20];
+        assert_eq!(runtime.recv(&mut packet).unwrap(), 20);
+        assert_eq!(packet, message(DEVICE_JOYPAD, 0, 4, 1));
+        assert!(!relay.has_pads());
+    }
+
 
     #[test]
     fn releasing_reaches_the_runtime_port() {

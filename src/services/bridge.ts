@@ -520,6 +520,27 @@ export const bridge = {
   async remotePlayStop(): Promise<void> {
     if (isDesktop) return invoke("remote_play_stop");
   },
+  /** Kiosk mode: each kiosk runs a game of its own, in its own window and
+   * pad ports. Opening settles only when the game closes again. */
+  async kioskLaunch(slot: number, id: string): Promise<number> {
+    if (!isDesktop) throw new Error("Kiosks run only in the desktop app.");
+    const start = () => invoke<number>("kiosk_launch", { slot, id });
+    try {
+      return await start();
+    } catch (error) {
+      // As in launch: the runtime switched to Direct3D 11, start again once.
+      if (String(error).startsWith("VIDEO_FALLBACK")) return start();
+      throw error;
+    }
+  },
+  /** The game a kiosk runs now: its library id, or null. */
+  async kioskRunning(slot: number): Promise<string | null> {
+    return isDesktop ? invoke("kiosk_running", { slot }) : null;
+  },
+  /** Asks a kiosk's game to close. Whether one was running. */
+  async kioskQuit(slot: number): Promise<boolean> {
+    return isDesktop ? invoke("kiosk_quit", { slot }) : false;
+  },
   /** Windows' page for the phone play network's profile. */
   async remotePlayNetworkSettings(): Promise<void> {
     if (isDesktop) return invoke("remote_play_network_settings");

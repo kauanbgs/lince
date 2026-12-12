@@ -403,3 +403,396 @@
 .party-mic-level span.on {
   background: #5ee38b;
 }
+
+/* Kiosk mode: the setup form and the open kiosk's turn and line. */
+.party-kiosk-intro {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 17px;
+}
+.party-kiosk-intro > strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.party-kiosk-intro > .button {
+  margin-top: 12px;
+}
+.party-kiosk-intro > p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* The open kiosks, one line each; a line opens to its whole room. */
+.party-kiosk-rows {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.party-kiosk-card + .party-kiosk-card {
+  border-top: 1px solid var(--border);
+}
+.party-kiosk-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 4px;
+}
+.party-kiosk-card.open > .party-kiosk-row {
+  background: var(--hover-soft);
+}
+.party-kiosk-row-toggle {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.party-kiosk-row-toggle:hover {
+  background: var(--hover);
+}
+.party-kiosk-row-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.party-kiosk-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+.party-kiosk-card.open .party-kiosk-chevron {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-kiosk-chevron {
+    transition: none;
+  }
+}
+.party-kiosk-row-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.party-kiosk-row-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.party-kiosk-row-status {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.party-kiosk-row-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.party-kiosk-row-status .party-kiosk-clock {
+  flex: none;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.party-kiosk-row-error {
+  color: var(--danger, #f87171);
+}
+.party-kiosk-row-line {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.party-kiosk-row-line.busy {
+  color: var(--text);
+}
+.party-kiosk-details {
+  display: grid;
+  gap: 10px;
+  padding: 4px 14px 14px 36px;
+}
+.party-kiosk-details > .party-note {
+  margin: 0;
+}
+.party-kiosk-close-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.party-kiosk-close-all > span {
+  flex: 1 1 220px;
+  font-size: 13px;
+}
+.party-kiosk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.party-kiosk-setup {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+}
+.party-kiosk-setup fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.party-kiosk-setup legend,
+.party-kiosk-setup > label {
+  padding: 0;
+  color: var(--body);
+  font-size: 12px;
+}
+.party-kiosk-setup > label {
+  display: grid;
+  gap: 6px;
+}
+.party-kiosk-setup input:not([type="checkbox"]):not([type="radio"]) {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(8px * var(--rs));
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+}
+/* Turn length: one choice among a few, shown side by side. */
+.party-kiosk-minutes > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.party-kiosk-minutes label {
+  position: relative;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--body);
+  cursor: pointer;
+}
+.party-kiosk-minutes label.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.party-kiosk-minutes input,
+.party-kiosk-games li input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.party-kiosk-minutes label:has(input:focus-visible),
+.party-kiosk-games li label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Games: the library's covers, picked by clicking them. */
+.party-kiosk-games-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+.party-kiosk-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  color: var(--body);
+}
+.party-kiosk-search input {
+  flex: 1;
+  padding: 6px 8px !important;
+}
+.party-kiosk-games > p {
+  font-size: 12px;
+  color: var(--body);
+  margin: 12px 0 0;
+}
+.party-kiosk-games ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 2px;
+  max-height: 300px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.party-kiosk-games li label {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--body);
+  cursor: pointer;
+}
+.party-kiosk-games li .artwork {
+  aspect-ratio: 3 / 4;
+  height: auto;
+  border-radius: calc(6px * var(--rs));
+  outline: 1px solid var(--border);
+  opacity: 0.55;
+  filter: grayscale(0.6);
+  transition:
+    opacity 0.15s,
+    filter 0.15s;
+}
+.party-kiosk-games li label:hover .artwork {
+  opacity: 0.85;
+}
+.party-kiosk-games li label.on {
+  color: var(--text);
+}
+.party-kiosk-games li label.on .artwork {
+  opacity: 1;
+  filter: none;
+  outline: 2px solid var(--accent);
+}
+.party-kiosk-games li span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.party-kiosk-tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accentText);
+}
+.party-kiosk-setup .party-create {
+  justify-self: start;
+}
+/* The open kiosk: the turn now, with its time running out, then the line. */
+.party-kiosk {
+  display: grid;
+  gap: 18px;
+  margin-top: 4px;
+}
+.party-kiosk-now {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: calc(10px * var(--rs));
+  background: var(--panel2);
+}
+.party-kiosk-now.playing {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.party-kiosk-now > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--body);
+}
+.party-kiosk-now-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.party-kiosk-now-head strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.party-kiosk-clock {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+.party-kiosk-time {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+.party-kiosk-time span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+.party-kiosk-now .button {
+  margin-top: 14px;
+}
+.party-kiosk-queue > strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.party-kiosk-queue > p {
+  font-size: 12px;
+  color: var(--body);
+  margin: 6px 0 0;
+}
+.party-kiosk-line {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.party-kiosk-line li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.party-kiosk-line li:first-child {
+  border-top: 0;
+}
+.party-kiosk-place {
+  width: 22px;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.party-kiosk-who {
+  font-weight: 550;
+}
+.party-kiosk-line small {
+  flex: 1;
+  font-size: 12px;
+  color: var(--body);
+}
+.party-kiosk .party-link-copy {
+  grid-template-columns: 1fr auto;
+}
+.party-kiosk .party-note {
+  margin: -10px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-kiosk-time span,
+  .party-kiosk-games li .artwork {
+    transition: none;
+  }
+}

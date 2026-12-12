@@ -99,34 +99,40 @@ pub struct AudioCapture {
     stop: Arc<AtomicBool>,
 }
 impl AudioCapture {
-    pub fn start(app: tauri::AppHandle, sound: broadcast::Sender<Bytes>) -> Self {
+    /// `pid` is the game's runtime; `unshared` a game that shares no sound
+    /// (RPCS3), whose process is captured instead.
+    pub fn start(
+        pid: impl Fn() -> u32 + Send + 'static,
+        unshared: impl Fn() -> Option<u32> + Send + 'static,
+        sound: broadcast::Sender<Bytes>,
+    ) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         std::thread::spawn(move || {
-            let (mut mapping, mut pid) = (None::<Mapping>, 0u32);
+            let (mut mapping, mut game) = (None::<Mapping>, 0u32);
             // RPCS3 shares no PCM; its process is captured instead, once
             // per game: a failure would otherwise repeat every 100 ms.
             let (mut process, mut tried) = (None::<super::process_audio::ProcessAudio>, 0u32);
             let mut checked = Instant::now() - Duration::from_secs(1);
             while !flag.load(Ordering::Acquire) {
                 if checked.elapsed() >= Duration::from_millis(100) {
-                    let running = crate::in_game::runtime_pid(&app).unwrap_or(0);
-                    if running != pid {
+                    let running = pid();
+                    if running != game {
                         mapping = None;
                         process = None;
-                        pid = running;
+                        game = running;
                     }
-                    match crate::in_game::unshared_audio_pid(&app) {
-                        Some(game) if game == pid => {
-                            if process.is_none() && tried != pid {
-                                tried = pid;
-                                match super::process_audio::ProcessAudio::start(pid) {
+                    match unshared() {
+                        Some(own) if own == game => {
+                            if process.is_none() && tried != game {
+                                tried = game;
+                                match super::process_audio::ProcessAudio::start(game) {
                                     Ok(capture) => process = Some(capture),
                                     Err(e) => log::warn!("Game sound capture unavailable: {e}"),
                                 }
                             }
                         }
-                        _ if pid != 0 && mapping.is_none() => mapping = Mapping::open(pid),
+                        _ if game != 0 && mapping.is_none() => mapping = Mapping::open(game),
                         _ => {}
                     }
                     checked = Instant::now();

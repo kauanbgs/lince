@@ -3610,3 +3610,218 @@ test("signing in again on the web ends the previous web session", () =>
     const desktop = await f.login("desktop@example.test");
     assert.match(desktop.token, /^[a-f0-9]{64}$/);
   }));
+
+test("a room whose host stops pinging ends and leaves the arcade, and a pinging host keeps it", () =>
+  using(
+    async (f) => {
+      const a = await f.login("alice@example.test");
+      const open = async (name) => {
+        const reservation = await f.call(
+          "/api/rooms",
+          {},
+          { base: "http://localhost", ip: "192.0.2.61", token: a.token },
+        );
+        assert.equal(reservation.status, 201);
+        const { code, ticket } = await reservation.json();
+        const host = await roomSocket(f, code);
+        host.send({
+          type: "create",
+          ticket,
+          kiosk: { name, minutes: 10, games: [{ id: "game-1", title: "Um" }] },
+        });
+        await eventually(() => host.messages.find((m) => m.type === "created"));
+        return { code, host };
+      };
+      const listed = async () =>
+        (
+          await (await f.mf.dispatchFetch("http://localhost/api/arcade")).json()
+        ).rooms.map((room) => room.code);
+      const alive = await open("Com sinal");
+      const quiet = await open("Sem sinal");
+      const pinging = setInterval(() => alive.host.ws.send("ping"), 200);
+      try {
+        assert.deepEqual(
+          (await listed()).sort(),
+          [alive.code, quiet.code].sort(),
+        );
+        // The quiet host dropped without closing: its room ends by itself.
+        await eventually(async () => {
+          const codes = await listed();
+          return codes.length === 1 && codes[0] === alive.code;
+        });
+        assert.ok(quiet.host.messages.some((m) => m.type === "ended"));
+        // Well past the silence, the pinging host keeps its kiosk listed.
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        assert.deepEqual(await listed(), [alive.code]);
+        assert.ok(!alive.host.messages.some((m) => m.type === "ended"));
+      } finally {
+        clearInterval(pinging);
+        alive.host.ws.close();
+        quiet.host.ws.close();
+      }
+    },
+    { PARTY_TICKET_SECRET: INVITE_SECRET, HOST_SILENCE_MS: "1200" },
+  ));
+
+test("a kiosk seats one visitor at a time from its line, serves only the host's game and lists it in the arcade", () =>
+  using(
+    async (f) => {
+      const a = await f.login("alice@example.test");
+      const reservation = await f.call(
+        "/api/rooms",
+        {},
+        { base: "http://localhost", ip: "192.0.2.60", token: a.token },
+      );
+      assert.equal(reservation.status, 201);
+      const { code, ticket } = await reservation.json();
+      const host = await roomSocket(f, code);
+      const sockets = [host.ws];
+      const latest = (client, type) =>
+        client.messages.filter((m) => m.type === type).at(-1);
+      try {
+        const cover = "https://images.launchbox-app.com/5654012a.jpg";
+        host.send({
+          type: "create",
+          ticket,
+          kiosk: {
+            name: "Fliperama",
+            minutes: 10,
+            games: [
+              {
+                id: "game-1",
+                title: "Homebrew Um",
+                cover,
+                // Art from anywhere else is dropped, not shown.
+                background: "https://tracker.example.test/pixel.jpg",
+              },
+            ],
+          },
+        });
+        const games = [
+          { id: "game-1", title: "Homebrew Um", cover, background: null },
+        ];
+        const created = await eventually(() => latest(host, "created"));
+        assert.equal(created.kiosk, true);
+        assert.match(created.url, new RegExp(`/arcade/${code}$`));
+        assert.equal(
+          (await f.mf.dispatchFetch(`http://localhost/arcade/${code}`)).status,
+          200,
+        );
+        assert.equal(
+          (await f.mf.dispatchFetch("http://localhost/arcade")).status,
+          200,
+        );
+        const arcade = async () =>
+          (await f.mf.dispatchFetch("http://localhost/api/arcade")).json();
+        const listed = (await arcade()).rooms;
+        assert.equal(listed.length, 1);
+        // The host's account name shows, never their account id or e-mail.
+        assert.ok(listed[0].host && !listed[0].host.includes("@"));
+        assert.deepEqual(
+          { ...listed[0], host: "" },
+          {
+            code,
+            name: "Fliperama",
+            host: "",
+            game: { title: "Homebrew Um", cover, background: null },
+            minutes: 10,
+            playing: false,
+            waiting: 0,
+          },
+        );
+
+        const visitor = async (name) => {
+          const client = await roomSocket(f, code);
+          sockets.push(client.ws);
+          client.send({ type: "join", room: code, name, kiosk: true });
+          await eventually(() => latest(client, "kiosk"));
+          return client;
+        };
+        const first = await visitor("Ana");
+        const accepted = await eventually(() => latest(first, "accepted"));
+        assert.equal(accepted.player, 1);
+        assert.ok(accepted.ends > Date.now());
+        assert.deepEqual(accepted.games, games);
+        const second = await visitor("Beto");
+        assert.equal(
+          (await eventually(() => latest(second, "queue"))).position,
+          1,
+        );
+        assert.equal(latest(second, "accepted"), undefined);
+        await eventually(async () => (await arcade()).rooms[0]?.waiting === 1);
+
+        // Visitors play the host's game: nobody picks another one.
+        first.send({ type: "pick", game: "game-1" });
+        second.send({ type: "pick", game: "game-1" });
+        host.send({ type: "kiosk-status", state: "playing", game: "game-1" });
+        assert.equal(
+          (await eventually(() => latest(first, "kiosk-status"))).game,
+          "game-1",
+        );
+        assert.equal(latest(host, "kiosk-pick"), undefined);
+        assert.equal(latest(second, "kiosk-status"), undefined);
+
+        // Manual seats and links are off in a kiosk.
+        host.send({ type: "guest-link" });
+        // Ending a turn seats the next in line.
+        const firstId = latest(host, "peer").id;
+        host.send({ type: "remove", id: firstId });
+        assert.match(
+          (await eventually(() => latest(first, "ended"))).message,
+          /sua vez/,
+        );
+        assert.equal(
+          (await eventually(() => latest(second, "accepted"))).player,
+          1,
+        );
+        assert.equal(latest(host, "guest-link"), undefined);
+        await eventually(async () => {
+          const [room] = (await arcade()).rooms;
+          return room?.playing && room.waiting === 0;
+        });
+      } finally {
+        for (const ws of sockets) ws.close();
+      }
+    },
+    { PARTY_TICKET_SECRET: INVITE_SECRET },
+  ));
+
+test("a kiosk refuses an invalid setup", () =>
+  using(
+    async (f) => {
+      const a = await f.login("alice@example.test");
+      const reservation = await f.call(
+        "/api/rooms",
+        {},
+        { base: "http://localhost", ip: "192.0.2.61", token: a.token },
+      );
+      const { code, ticket } = await reservation.json();
+      const host = await roomSocket(f, code);
+      try {
+        host.send({
+          type: "create",
+          ticket,
+          kiosk: {
+            name: "Fliperama",
+            minutes: 10,
+            games: [{ id: "../../etc", title: "X" }],
+          },
+        });
+        const error = await eventually(() =>
+          host.messages.find((m) => m.type === "error"),
+        );
+        assert.match(error.message, /quiosque/);
+        assert.deepEqual(
+          (
+            await (
+              await f.mf.dispatchFetch("http://localhost/api/arcade")
+            ).json()
+          ).rooms,
+          [],
+        );
+      } finally {
+        host.ws.close();
+      }
+    },
+    { PARTY_TICKET_SECRET: INVITE_SECRET },
+  ));

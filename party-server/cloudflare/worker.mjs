@@ -19,6 +19,10 @@ import { DurableObject } from "cloudflare:workers";
 
 const ROOM_MS = 3 * 60 * 60 * 1000;
 const RESERVATION_MS = 2 * 60 * 1000;
+// The host pings every 20 s. A host that goes quiet this long dropped without
+// closing (the app was killed, the PC slept, the network fell): its room ends,
+// leaving the arcade and the network's room quota.
+const HOST_SILENCE_MS = 70 * 1000;
 // A guest link opens one seat to someone without an account. Unclaimed, it
 // expires; once claimed it belongs to that browser until the host closes it.
 const GUEST_LINK_MS = 30 * 60 * 1000;
@@ -27,7 +31,8 @@ const linkClosed =
   "Este convite expirou ou foi fechado. Peça um novo link ao anfitrião.";
 const linkTaken =
   "Outra pessoa já entrou por este convite. Peça um novo link ao anfitrião.";
-const guestName = (value) =>
+/** A short name or title, without invisible or control characters. */
+const cleanText = (value, max) =>
   typeof value === "string"
     ? [
         ...value
@@ -37,10 +42,62 @@ const guestName = (value) =>
           )
           .trim(),
       ]
-        .slice(0, 24)
+        .slice(0, max)
         .join("")
         .trim()
     : "";
+const guestName = (value) => cleanText(value, 24);
+// Kiosk mode: the host's PC serves one game, the host's pick, to anyone, one
+// player at a time. Visitors wait in a line and each one gets a turn of the
+// host's length.
+const KIOSK_GAME_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
+const KIOSK_GAMES_MAX = 1;
+// The game's art the arcade shows comes only from the catalogs' image hosts,
+// which the page's img-src allows.
+const KIOSK_ART =
+  /^https:\/\/images\.(?:launchbox-app\.com|igdb\.com)\/[A-Za-z0-9_./-]{1,200}$/;
+const KIOSK_WAIT_MS = 60 * 60 * 1000;
+const KIOSK_STATES = new Set(["starting", "playing", "error", "idle"]);
+/** The host's kiosk setup as the room keeps it, or null when it is invalid. */
+function kioskConfig(value) {
+  if (!value || typeof value !== "object") return null;
+  const name = cleanText(value.name, 40);
+  const minutes = value.minutes;
+  if (
+    !name ||
+    !Number.isInteger(minutes) ||
+    minutes < 5 ||
+    minutes > 60 ||
+    !Array.isArray(value.games) ||
+    !value.games.length ||
+    value.games.length > KIOSK_GAMES_MAX
+  )
+    return null;
+  const games = [],
+    seen = new Set();
+  for (const game of value.games) {
+    if (
+      !game ||
+      typeof game !== "object" ||
+      typeof game.id !== "string" ||
+      !KIOSK_GAME_ID.test(game.id) ||
+      seen.has(game.id)
+    )
+      return null;
+    const title = cleanText(game.title, 80);
+    if (!title) return null;
+    seen.add(game.id);
+    const art = (value) =>
+      typeof value === "string" && KIOSK_ART.test(value) ? value : null;
+    games.push({
+      id: game.id,
+      title,
+      cover: art(game.cover),
+      background: art(game.background),
+    });
+  }
+  return { name, minutes, games };
+}
 const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const invalid =
@@ -133,7 +190,7 @@ export default {
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "no-store",
       "Content-Security-Policy":
-        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'",
+        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; img-src 'self' https://images.launchbox-app.com https://images.igdb.com; frame-ancestors 'none'; base-uri 'none'",
       ...(origin && allowed
         ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
         : {}),
@@ -277,6 +334,18 @@ export default {
         );
         return reply(reservation, 201);
       }
+      if (url.pathname === "/api/arcade") {
+        if (request.method !== "GET")
+          return reply({ error: "Método inválido." }, 405);
+        const found = await internal(
+          stub(env.DIRECTORY, "directory"),
+          "arcade-list",
+          {
+            ip: await hash(request.headers.get("CF-Connecting-IP") || "local"),
+          },
+        );
+        return reply(await found.json(), found.status);
+      }
       if (url.pathname.startsWith("/api/guest-link/")) {
         if (!allowed) return reply({ error: "Origem não permitida." }, 403);
         if (request.method !== "GET")
@@ -326,20 +395,28 @@ export default {
           ? "/admin.html"
           : url.pathname === "/" ||
               url.pathname === "/party" ||
-              /^(\/party\/[A-Z2-9]{6}|\/[A-HJ-NP-Z2-9]{6})$/.test(url.pathname)
+              /^(\/(?:party|arcade)\/[A-Z2-9]{6}|\/[A-HJ-NP-Z2-9]{6})$/.test(
+                url.pathname,
+              )
             ? "/index.html"
-            : /^\/p\/[a-z0-9-]{2,40}$/.test(url.pathname)
-              ? "/playtest.html"
-              : url.pathname === "/privacidade"
-                ? "/privacy.html"
-                : url.pathname === "/admin"
-                  ? "/admin.html"
-                  : url.pathname;
+            : url.pathname === "/arcade"
+              ? "/arcade.html"
+              : /^\/p\/[a-z0-9-]{2,40}$/.test(url.pathname)
+                ? "/playtest.html"
+                : url.pathname === "/privacidade"
+                  ? "/privacy.html"
+                  : url.pathname === "/admin"
+                    ? "/admin.html"
+                    : url.pathname;
       if (
         ![
           "/index.html",
           "/guest.js",
           "/guest.css",
+          "/arcade.html",
+          "/arcade.js",
+          "/arcade.css",
+          "/noto-sans.woff2",
           "/privacy.html",
           "/privacy.css",
           "/playtest.html",
@@ -402,7 +479,7 @@ export class PartyDirectory extends DurableObject {
           );
         if (
           [...rooms.values()].filter((r) => r.ip === value.ip).length >=
-          limit(this.env.MAX_ROOMS_PER_IP, 2)
+          limit(this.env.MAX_ROOMS_PER_IP, 4)
         )
           return json(
             {
@@ -461,6 +538,31 @@ export class PartyDirectory extends DurableObject {
           ? json({ room: link.room })
           : json({ error: linkClosed }, 404);
       }
+      if (path === "/arcade-list") {
+        const key = `alist:${value.ip}`;
+        let attempts = await this.ctx.storage.get(key);
+        if (!attempts || attempts.expires <= now)
+          attempts = { count: 0, expires: now + 60000 };
+        attempts.count++;
+        await this.ctx.storage.put(key, attempts);
+        await this.schedule();
+        if (attempts.count > 60)
+          return json({ error: "Aguarde um instante e tente novamente." }, 429);
+        const listed = await this.ctx.storage.list({ prefix: "arcade:" });
+        return json({
+          rooms: [...listed.values()]
+            .filter((entry) => rooms.has(`room:${entry.code}`))
+            .map(({ code, name, host, game, minutes, playing, waiting }) => ({
+              code,
+              name,
+              host,
+              game,
+              minutes,
+              playing,
+              waiting,
+            })),
+        });
+      }
       const current = rooms.get(`room:${value.code}`);
       if (!current || current.hostHash !== value.hostHash)
         return json({ error: invalid }, 404);
@@ -494,8 +596,23 @@ export class PartyDirectory extends DurableObject {
         await this.schedule();
         return json({ ok: true });
       }
+      if (path === "/arcade-set") {
+        await this.ctx.storage.put(`arcade:${value.code}`, {
+          code: value.code,
+          name: value.name,
+          host: value.host,
+          game: value.game,
+          minutes: value.minutes,
+          playing: value.playing,
+          waiting: value.waiting,
+          expires: current.expires,
+        });
+        await this.schedule();
+        return json({ ok: true });
+      }
       if (path === "/release") {
         await dropLinks();
+        await this.ctx.storage.delete(`arcade:${value.code}`);
         await this.ctx.storage.delete(`room:${value.code}`);
         return json({ ok: true });
       }
@@ -559,6 +676,7 @@ export class PartyRoom extends DurableObject {
           player: a.player,
           avatar: a.avatar ?? 0,
           ...(a.anonymous ? { anonymous: true } : {}),
+          ...(a.kiosk ? { kiosk: true, ends: a.ends ?? null } : {}),
         };
       }),
     });
@@ -702,6 +820,91 @@ export class PartyRoom extends DurableObject {
     await this.ctx.storage.put("room", this.meta);
     this.approve(ws, link.player, resume ? { resume } : {});
     this.roster();
+    await this.schedule();
+  }
+  /** The one playing a kiosk room, and everyone else in line by arrival. */
+  kioskLine() {
+    const guests = this.guests();
+    return {
+      seated: guests.find((ws) => ws.deserializeAttachment().player === 1),
+      waiting: guests
+        .filter((ws) => {
+          const a = ws.deserializeAttachment();
+          return a.kiosk && a.player === null;
+        })
+        .sort(
+          (x, y) =>
+            x.deserializeAttachment().joined - y.deserializeAttachment().joined,
+        ),
+    };
+  }
+  /** Lists the kiosk in the public arcade, again only when what it shows changed. */
+  async publishArcade() {
+    const kiosk = this.meta?.kiosk;
+    if (!kiosk || !this.meta.active) return;
+    const { seated, waiting } = this.kioskLine();
+    const entry = {
+      name: kiosk.name,
+      host: cleanText(this.meta.hostName, 40),
+      game: {
+        title: kiosk.games[0].title,
+        cover: kiosk.games[0].cover ?? null,
+        background: kiosk.games[0].background ?? null,
+      },
+      minutes: kiosk.minutes,
+      playing: Boolean(seated),
+      waiting: waiting.length,
+    };
+    const shown = JSON.stringify(entry);
+    if (shown === this.meta.arcadeShown) return;
+    const stored = await internal(
+      stub(this.env.DIRECTORY, "directory"),
+      "arcade-set",
+      { code: this.meta.code, hostHash: this.meta.hostHash, ...entry },
+    );
+    if (!stored.ok) return;
+    this.meta.arcadeShown = shown;
+    await this.ctx.storage.put("room", this.meta);
+  }
+  /** A visitor joins a kiosk's line with a name; no account, no invite. */
+  async kioskGuest(ws, a, m) {
+    const name = guestName(m.name);
+    if (!name) {
+      send(ws, { type: "error", message: "Digite seu nome para entrar." });
+      ws.close(1008, "Name required");
+      return;
+    }
+    a.role = "guest";
+    a.name = name;
+    a.avatar = 0;
+    a.kiosk = true;
+    a.joined = Date.now();
+    ws.serializeAttachment(a);
+    const kiosk = this.meta.kiosk;
+    send(ws, {
+      type: "kiosk",
+      name: kiosk.name,
+      minutes: kiosk.minutes,
+      games: kiosk.games,
+    });
+    await this.kioskTurn();
+  }
+  /** Seats the next in line when nobody plays, and tells the line where each stands. */
+  async kioskTurn() {
+    if (!this.meta?.kiosk) return;
+    const { seated, waiting } = this.kioskLine();
+    if (!seated && waiting.length) {
+      const next = waiting.shift();
+      const a = next.deserializeAttachment();
+      a.ends = Date.now() + this.meta.kiosk.minutes * 60000;
+      next.serializeAttachment(a);
+      this.approve(next, 1, { ends: a.ends, games: this.meta.kiosk.games });
+    }
+    waiting.forEach((ws, index) =>
+      send(ws, { type: "queue", position: index + 1 }),
+    );
+    this.roster();
+    await this.publishArcade();
     await this.schedule();
   }
   async social(request) {
@@ -895,6 +1098,15 @@ export class PartyRoom extends DurableObject {
               ws.close(1008, "Invalid session");
               return;
             }
+            const kiosk = m.kiosk === undefined ? null : kioskConfig(m.kiosk);
+            if (m.kiosk !== undefined && !kiosk) {
+              send(ws, {
+                type: "error",
+                message: "A configuração do quiosque é inválida.",
+              });
+              ws.close(1008, "Invalid kiosk");
+              return;
+            }
             const transport = await cloudflareTurn(this.env);
             if (ws.readyState !== 1) {
               await this.finish();
@@ -905,6 +1117,7 @@ export class PartyRoom extends DurableObject {
               active: true,
               expires: Date.now() + ROOM_MS,
               transport,
+              kiosk,
             };
             await this.ctx.storage.put("room", this.meta);
             await internal(stub(this.env.DIRECTORY, "directory"), "activate", {
@@ -917,11 +1130,13 @@ export class PartyRoom extends DurableObject {
             send(ws, {
               type: "created",
               code: this.meta.code,
-              url: `${this.meta.origin}/party/${this.meta.code}`,
+              url: `${this.meta.origin}/${kiosk ? "arcade" : "party"}/${this.meta.code}`,
               live: true,
+              ...(kiosk ? { kiosk: true } : {}),
               ...transport,
             });
             this.roster();
+            await this.publishArcade();
             await this.schedule();
             return;
           }
@@ -934,6 +1149,11 @@ export class PartyRoom extends DurableObject {
             if (this.guests().length >= 8) {
               send(ws, { type: "error", message: "A sala está cheia." });
               ws.close(1008, "Room full");
+              return;
+            }
+            // A kiosk takes anyone with a name into its line, and nothing else.
+            if (this.meta.kiosk) {
+              await this.kioskGuest(ws, a, m);
               return;
             }
             // The host's guest link: one seat, no account, no social data.
@@ -977,6 +1197,49 @@ export class PartyRoom extends DurableObject {
           send(ws, { type: "error", message: invalid });
           ws.close(1008, "Invalid session");
           return;
+        }
+        if (this.meta.kiosk) {
+          // A kiosk seats its line by itself: no manual seats or links.
+          if (
+            a.role === "host" &&
+            ["accept", "guest-link", "guest-link-close", "move"].includes(
+              m.type,
+            )
+          )
+            return;
+          if (a.role === "host" && m.type === "remove") {
+            const guest = this.guests().find(
+              (s) => s.deserializeAttachment().id === m.id,
+            );
+            if (guest)
+              this.remove(
+                guest,
+                guest.deserializeAttachment().player !== 1
+                  ? "O anfitrião tirou você da fila."
+                  : m.reason === "idle"
+                    ? "Sua vez terminou porque ninguém apertou nada por alguns minutos."
+                    : "O anfitrião encerrou sua vez. Obrigado por jogar!",
+              );
+            await this.kioskTurn();
+            return;
+          }
+          if (a.role === "host" && m.type === "kiosk-status") {
+            if (!KIOSK_STATES.has(m.state)) return;
+            const game =
+              m.game == null
+                ? null
+                : this.meta.kiosk.games.find((g) => g.id === m.game)?.id;
+            if (game === undefined) return;
+            const message =
+              m.message === undefined ? null : chatText(m.message);
+            send(this.kioskLine().seated, {
+              type: "kiosk-status",
+              state: m.state,
+              game,
+              ...(message ? { message } : {}),
+            });
+            return;
+          }
         }
         if (a.role === "host" && m.type === "accept") {
           const guest = this.guests().find(
@@ -1167,40 +1430,78 @@ export class PartyRoom extends DurableObject {
       ws.serializeAttachment(a);
       send(this.host(), { type: "left", id: a.id });
       this.roster();
+      if (a.kiosk) await this.kioskTurn();
     }
   }
   async webSocketError(ws) {
     await this.webSocketClose(ws);
   }
+  /** Whether the host stopped answering: no socket, or no ping for too long. */
+  hostSilent(now) {
+    const ws = this.host();
+    if (!ws) return true;
+    const last =
+      this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ??
+      ws.deserializeAttachment().joined;
+    return now - last > this.silence();
+  }
+  silence() {
+    return limit(this.env.HOST_SILENCE_MS, HOST_SILENCE_MS);
+  }
   async schedule() {
     if (!this.meta) return;
     let deadline = this.meta.expires;
+    // An open room looks for its host now and then.
+    if (this.meta.active)
+      deadline = Math.min(deadline, Date.now() + Math.ceil(this.silence() / 2));
     for (const ws of this.sockets()) {
       const a = ws.deserializeAttachment();
       if (a.role === "pending") deadline = Math.min(deadline, a.joined + 30000);
       if (a.role === "guest" && a.player === null)
-        deadline = Math.min(deadline, a.joined + RESERVATION_MS);
+        deadline = Math.min(
+          deadline,
+          a.joined + (a.kiosk ? KIOSK_WAIT_MS : RESERVATION_MS),
+        );
+      if (a.role === "guest" && a.kiosk && a.ends)
+        deadline = Math.min(deadline, a.ends);
     }
     await this.ctx.storage.setAlarm(deadline);
   }
   async alarm() {
     if (!this.meta) return;
-    if (this.meta.expires <= Date.now()) {
+    if (
+      this.meta.expires <= Date.now() ||
+      (this.meta.active && this.hostSilent(Date.now()))
+    ) {
       await this.finish();
       return;
     }
+    const now = Date.now();
     for (const ws of this.sockets()) {
       const a = ws.deserializeAttachment();
-      if (
-        (a.role === "pending" && a.joined + 30000 <= Date.now()) ||
+      if (a.role === "guest" && a.kiosk && a.ends && a.ends <= now)
+        this.remove(ws, "Seu tempo acabou. Obrigado por jogar!");
+      else if (
+        a.role === "guest" &&
+        a.kiosk &&
+        a.player === null &&
+        a.joined + KIOSK_WAIT_MS <= now
+      )
+        this.remove(ws, "Você ficou tempo demais na fila. Entre de novo.");
+      else if (
+        (a.role === "pending" && a.joined + 30000 <= now) ||
         (a.role === "guest" &&
+          !a.kiosk &&
           a.player === null &&
-          a.joined + RESERVATION_MS <= Date.now())
+          a.joined + RESERVATION_MS <= now)
       )
         this.remove(ws, "O pedido expirou. Entre novamente para participar.");
     }
-    this.roster();
-    await this.schedule();
+    if (this.meta.kiosk) await this.kioskTurn();
+    else {
+      this.roster();
+      await this.schedule();
+    }
   }
   async finish() {
     if (!this.meta) return;

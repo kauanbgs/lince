@@ -72,6 +72,9 @@ extern "system" {
     ) -> i32;
     fn ShowWindow(window: *mut c_void, command: i32) -> i32;
     fn SetForegroundWindow(window: *mut c_void) -> i32;
+    fn GetForegroundWindow() -> *mut c_void;
+    fn IsIconic(window: *mut c_void) -> i32;
+    fn AttachThreadInput(attach: u32, to: u32, enable: i32) -> i32;
     fn SetFocus(window: *mut c_void) -> *mut c_void;
     fn BringWindowToTop(window: *mut c_void) -> i32;
     fn SetWindowRgn(window: *mut c_void, region: *mut c_void, redraw: i32) -> i32;
@@ -81,6 +84,7 @@ extern "system" {
 
 #[link(name = "kernel32")]
 extern "system" {
+    fn GetCurrentThreadId() -> u32;
     fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
     fn WaitForSingleObject(handle: *mut c_void, millis: u32) -> u32;
     fn CloseHandle(handle: *mut c_void) -> i32;
@@ -599,5 +603,67 @@ mod tests {
         let style = child_style(WS_POPUP | WS_CAPTION | WS_THICKFRAME);
         assert_ne!(style & WS_CHILD, 0);
         assert_eq!(style & (WS_POPUP | WS_CAPTION | WS_THICKFRAME), 0);
+    }
+}
+
+/// A kiosk game's own window, once it shows (see `crate::kiosk`).
+pub fn kiosk_window(pid: u32) -> Option<isize> {
+    process_window(pid).map(|window| window as isize)
+}
+
+/// The window the host is using now.
+pub fn foreground() -> isize {
+    unsafe { GetForegroundWindow() as isize }
+}
+
+pub fn is_minimized(window: isize) -> bool {
+    unsafe { IsIconic(window as *mut c_void) != 0 }
+}
+
+/// Puts a kiosk game behind the host's windows. The runtime reads pads only
+/// while its window has its keyboard focus and is not minimized, so a
+/// minimized one is restored and focused again, without activating it; the
+/// host's window (`before`, or the one in front now) keeps the keyboard.
+pub fn send_back(window: isize, before: isize) {
+    const HWND_BOTTOM: isize = 1;
+    const SW_SHOWNOACTIVATE: i32 = 4;
+    const SWP_NOSIZE: u32 = 0x0001;
+    const SWP_NOMOVE: u32 = 0x0002;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    let window = window as *mut c_void;
+    unsafe {
+        if IsWindow(window) == 0 {
+            return;
+        }
+        let front = GetForegroundWindow();
+        let host = if before != 0 && IsWindow(before as *mut c_void) != 0 {
+            before as *mut c_void
+        } else {
+            front
+        };
+        let thread = GetWindowThreadProcessId(window, std::ptr::null_mut());
+        let me = GetCurrentThreadId();
+        let attached = thread != me && AttachThreadInput(me, thread, 1) != 0;
+        if IsIconic(window) != 0 {
+            ShowWindow(window, SW_SHOWNOACTIVATE);
+            SetFocus(window);
+        }
+        SetWindowPos(
+            window,
+            HWND_BOTTOM as *mut c_void,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE,
+        );
+        // Windows hands the foreground on only from the input queue that
+        // holds it, which the runtime shares with this thread for now.
+        if !host.is_null() && host != window && GetForegroundWindow() != host {
+            SetForegroundWindow(host);
+        }
+        if attached {
+            AttachThreadInput(me, thread, 0);
+        }
     }
 }

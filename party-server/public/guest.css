@@ -576,3 +576,74 @@ video {
     box-shadow: 0 0 0 3px #5ee38b;
   }
 }
+/* Kiosk lobby: whether it is free, and the visitor's numbered place in line. */
+:root {
+  --live: #5ee38b;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --live: #157a43;
+  }
+}
+.ticket p.kiosk-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.kiosk-state::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--body);
+}
+.ticket p.kiosk-state.free {
+  color: var(--text);
+}
+.kiosk-state.free::before {
+  background: var(--live);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 22%, transparent);
+}
+/* A ticket stub: the place in line is the one big thing on the page. */
+.queue-ticket {
+  margin-top: 24px;
+  padding: 22px 0 0;
+  border-top: 2px dashed var(--border);
+  display: grid;
+  justify-items: start;
+}
+.queue-ticket span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.queue-ticket strong {
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 4px;
+}
+.ticket .queue-ticket p {
+  margin: 0;
+  max-width: 34ch;
+}
+.queue-ticket button {
+  margin-top: 16px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.queue-ticket button:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}

@@ -31,6 +31,8 @@ export async function runtime(bindings = {}, options = {}) {
               "/index.html",
               "/guest.js",
               "/guest.css",
+              "/arcade.html",
+              "/arcade.js",
               "/privacy.html",
               "/privacy.css",
               "/playtest.html",

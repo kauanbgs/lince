@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060d0f" />
+    <title>Lince Arcade</title>
+    <link
+      rel="preload"
+      href="/noto-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/guest.css" />
+    <link rel="stylesheet" href="/arcade.css" />
+    <script type="module" src="/arcade.js"></script>
+  </head>
+  <body class="arcade-page">
+    <div class="nebula" aria-hidden="true"><i></i><b></b></div>
+    <header>
+      <a href="/arcade" class="brand">Lince <span>Arcade</span></a
+      ><button id="arcade-help" class="header-link" type="button">
+        Como funciona</button
+      ><a class="header-link" href="https://lincee.site">Conheça o Lince</a>
+    </header>
+    <main>
+      <div class="arcade-head">
+        <h1>Arcade</h1>
+        <p>
+          Jogos rodando no PC de outros jogadores do Lince. Entre na fila e
+          jogue a sua vez pelo navegador, sem conta e sem instalar nada.
+        </p>
+        <p id="arcade-status" role="status" aria-live="polite">
+          Procurando quiosques…
+        </p>
+      </div>
+      <div id="arcade-empty" class="arcade-empty" hidden>
+        <h2>Nenhum quiosque aberto agora</h2>
+        <p>
+          Esta página se atualiza sozinha. Para abrir o seu, vá em Jogar com
+          amigos no Lince e clique em Configurar quiosque.
+        </p>
+        <a class="button primary" href="https://lincee.site">Baixar o Lince</a>
+      </div>
+      <section id="arcade-featured" class="arcade-featured" hidden></section>
+      <section id="arcade-free" class="arcade-section" hidden>
+        <h2>Livres agora</h2>
+        <ul class="arcade-grid"></ul>
+      </section>
+      <section id="arcade-busy" class="arcade-section" hidden>
+        <h2>Em jogo</h2>
+        <ul class="arcade-grid"></ul>
+      </section>
+    </main>
+    <!-- Shown on the first visit, and again from Como funciona. -->
+    <dialog
+      id="arcade-intro"
+      class="arcade-intro"
+      aria-labelledby="arcade-intro-title"
+    >
+      <h2 id="arcade-intro-title">Como o Arcade funciona</h2>
+      <p>
+        Cada quiosque é o PC de um jogador do Lince com um jogo aberto para quem
+        quiser jogar.
+      </p>
+      <ol class="steps">
+        <li>
+          <b>Escolha um jogo</b
+          ><span
+            >Os livres você joga na hora. Nos outros, você entra na fila.</span
+          >
+        </li>
+        <li>
+          <b>Espere a sua vez</b
+          ><span
+            >Cada pessoa joga alguns minutos. Deixe a aba aberta: a página avisa
+            quando chegar a sua vez.</span
+          >
+        </li>
+        <li>
+          <b>Jogue pelo navegador</b
+          ><span
+            >Com controle, teclado ou toque. Sem conta e sem instalar
+            nada.</span
+          >
+        </li>
+      </ol>
+      <form method="dialog">
+        <button class="button primary">Entendi</button>
+      </form>
+    </dialog>
+  </body>
+</html>

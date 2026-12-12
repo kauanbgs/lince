@@ -211,7 +211,7 @@ impl SharedFrames {
     /// `last_frame` records when a shared frame was last sent (see `now_ms`);
     /// screen capture stays quiet while it is recent.
     pub fn start(
-        app: tauri::AppHandle,
+        pid: impl Fn() -> u32 + Send + 'static,
         frames: super::video::Video,
         last_frame: Arc<AtomicU64>,
     ) -> Self {
@@ -234,17 +234,17 @@ impl SharedFrames {
             }
         });
         std::thread::spawn(move || {
-            let (mut mapping, mut pid) = (None::<Mapping>, 0u32);
+            let (mut mapping, mut game) = (None::<Mapping>, 0u32);
             let (mut sequence, mut raw, mut rgb) = (0u32, Vec::new(), Vec::new());
             let mut checked = Instant::now() - Duration::from_secs(1);
             let mut prepared = Instant::now() - Duration::from_secs(1);
             while !flag.load(Ordering::Acquire) {
                 if checked.elapsed() > Duration::from_millis(500) {
                     checked = Instant::now();
-                    let running = crate::in_game::runtime_pid(&app).unwrap_or(0);
-                    if running != pid || mapping.is_none() {
-                        pid = running;
-                        mapping = (pid != 0).then(|| Mapping::open(pid)).flatten();
+                    let running = pid();
+                    if running != game || mapping.is_none() {
+                        game = running;
+                        mapping = (game != 0).then(|| Mapping::open(game)).flatten();
                         sequence = 0;
                     }
                     if let Some(mapping) = mapping.as_ref().filter(|_| frames.receiver_count() > 0)
