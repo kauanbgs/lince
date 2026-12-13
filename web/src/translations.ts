@@ -1,5 +1,33 @@
 /** English source text → Portuguese and Spanish. */
 export const pt: Record<string, string> = {
+  "What is Lince?": "O que é o Lince?",
+  "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.":
+    "O Lince reúne todos os seus jogos clássicos em um lugar só, do NES ao PlayStation 3, e configura sozinho o emulador certo pra cada um. Você adiciona seus jogos, aperta Jogar e pronto. Gratuito e de código aberto.",
+  "No emulator to set up": "Nenhum emulador pra configurar",
+  "Covers, years and descriptions fill in on their own.":
+    "Capas, anos e descrições aparecem sozinhos.",
+  "Friends join from a link": "Amigos entram por um link",
+  "The first time you play a system, Lince downloads and configures the right one.":
+    "Na primeira vez que você joga um sistema, o Lince baixa e configura o emulador certo.",
+  "A library that looks the part": "Uma biblioteca à altura dos seus jogos",
+  "They play along in their browser, with nothing to install.":
+    "Eles jogam junto pelo navegador, sem instalar nada.",
+  "Arcade · live": "Arcade · ao vivo",
+  "No account": "Sem conta",
+  "Nothing to install": "Nada para instalar",
+  "Free of charge": "Grátis",
+  "100k+": "100 mil+",
+  "people know the project": "pessoas conhecem o projeto",
+  "2,500+": "2.500+",
+  downloads: "downloads",
+  "$0": "R$ 0",
+  "no ads, no subscription": "sem anúncios, sem assinatura",
+  "Your first game runs in two minutes":
+    "Seu primeiro jogo roda em dois minutos",
+  "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
+    "Instale, escolha a pasta dos seus jogos e aperte Jogar. Funciona com NES, SNES, Nintendo 64, PlayStation 1, 2 e 3, PSP, Game Boy, DS, Switch e mais.",
+  "Over 2,500 downloads and 100k people who know Lince.":
+    "Mais de 2.500 downloads e 100 mil pessoas que conhecem o Lince.",
   Demo: "Demo",
   "Play in your browser, no account": "Jogue no navegador, sem conta",
   Other: "Outros",
@@ -136,10 +164,8 @@ export const pt: Record<string, string> = {
     "Todos os seus jogos retrô em um só lugar, prontos para jogar.",
   "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
     "O Lince é um launcher gratuito para Windows e Linux. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
-  "Supported systems": "Sistemas compatíveis",
-  "Plays games from every system you grew up with":
-    "Jogue nos sistemas que fizeram parte da sua infância",
   "Playing in three steps": "Jogue em três passos",
+  "three steps": "três passos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
     "Escolha as cores, o arredondamento dos cantos e a fonte. Coloque um degradê, imagem ou vídeo de fundo e compartilhe seu visual com um amigo como texto.",
   Arcade: "Arcade",
@@ -173,9 +199,9 @@ export const pt: Record<string, string> = {
   "Open seat": "Lugar livre",
   "Everything else you'd expect": "Tudo mais que você espera",
   Questions: "Dúvidas",
-  "Ready when you are": "Pronto quando você quiser",
-  "Free, open source and set up in a couple of minutes.":
-    "Gratuito, de código aberto e pronto em poucos minutos.",
+  "Your classics are waiting": "Seus clássicos estão esperando",
+  "Free, with no ads, and ready in two minutes. Add your games and press play.":
+    "Grátis, sem anúncios e pronto em dois minutos. Adicione seus jogos e aperte Jogar.",
   Footer: "Rodapé",
   "Source code": "Código-fonte",
   "Report a problem": "Relatar um problema",
@@ -238,6 +264,34 @@ export const pt: Record<string, string> = {
   Consoles: "Consoles",
 };
 export const es: Record<string, string> = {
+  "What is Lince?": "¿Qué es Lince?",
+  "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.":
+    "Lince reúne todos tus juegos clásicos en un solo lugar, de la NES a la PlayStation 3, y configura por sí solo el emulador adecuado para cada uno. Añades tus juegos, pulsas Jugar y listo. Gratis y de código abierto.",
+  "No emulator to set up": "Ningún emulador que configurar",
+  "Covers, years and descriptions fill in on their own.":
+    "Portadas, años y descripciones aparecen solos.",
+  "Friends join from a link": "Tus amigos entran con un enlace",
+  "The first time you play a system, Lince downloads and configures the right one.":
+    "La primera vez que juegas a un sistema, Lince descarga y configura el emulador adecuado.",
+  "A library that looks the part": "Una biblioteca a la altura de tus juegos",
+  "They play along in their browser, with nothing to install.":
+    "Juegan contigo desde el navegador, sin instalar nada.",
+  "Arcade · live": "Arcade · en vivo",
+  "No account": "Sin cuenta",
+  "Nothing to install": "Nada que instalar",
+  "Free of charge": "Gratis",
+  "100k+": "100 mil+",
+  "people know the project": "personas conocen el proyecto",
+  "2,500+": "2500+",
+  downloads: "descargas",
+  "$0": "0 €",
+  "no ads, no subscription": "sin anuncios ni suscripción",
+  "Your first game runs in two minutes":
+    "Tu primer juego funciona en dos minutos",
+  "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
+    "Instálalo, elige la carpeta de tus juegos y pulsa Jugar. Funciona con NES, SNES, Nintendo 64, PlayStation 1, 2 y 3, PSP, Game Boy, DS, Switch y más.",
+  "Over 2,500 downloads and 100k people who know Lince.":
+    "Más de 2500 descargas y 100 mil personas que conocen Lince.",
   Demo: "Demo",
   "Play in your browser, no account": "Juega en el navegador, sin cuenta",
   Other: "Otras",
@@ -374,10 +428,8 @@ export const es: Record<string, string> = {
     "Todos tus juegos retro en un solo lugar, listos para jugar.",
   "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
     "Lince es un lanzador gratuito para Windows y Linux. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
-  "Supported systems": "Sistemas compatibles",
-  "Plays games from every system you grew up with":
-    "Juega a los sistemas con los que creciste",
   "Playing in three steps": "Juega en tres pasos",
+  "three steps": "tres pasos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
     "Elige los colores, el redondeo de las esquinas y la fuente. Pon un degradado, imagen o vídeo de fondo y comparte tu aspecto con un amigo como texto.",
   Arcade: "Arcade",
@@ -411,9 +463,9 @@ export const es: Record<string, string> = {
   "Open seat": "Plaza libre",
   "Everything else you'd expect": "Todo lo demás que esperas",
   Questions: "Preguntas",
-  "Ready when you are": "Listo cuando tú quieras",
-  "Free, open source and set up in a couple of minutes.":
-    "Gratis, de código abierto y listo en pocos minutos.",
+  "Your classics are waiting": "Tus clásicos te están esperando",
+  "Free, with no ads, and ready in two minutes. Add your games and press play.":
+    "Gratis, sin anuncios y listo en dos minutos. Añade tus juegos y pulsa Jugar.",
   Footer: "Pie de página",
   "Source code": "Código fuente",
   "Report a problem": "Informar de un problema",

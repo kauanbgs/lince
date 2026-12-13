@@ -13,6 +13,8 @@ const CODE = /^[A-Z2-9]{6}$/;
 const ART =
   /^https:\/\/images\.(?:launchbox-app\.com|igdb\.com)\/[A-Za-z0-9_./-]{1,200}$/;
 const SHOWN = 3;
+/** The covers shown while no kiosk is open. */
+const WALL = ["mario-kart", "zelda", "sonic"];
 const REFRESH_MS = 30000;
 
 interface Kiosk {
@@ -92,17 +94,21 @@ export function ArcadeSection({ onOpen }: { onOpen: (where: string) => void }) {
     <section className="arcade wrap" id="arcade" aria-labelledby="arcade-title">
       <div className="arcade-panel">
         <div className="arcade-copy">
+          <span className="arcade-badge">
+            <i aria-hidden="true" />
+            {t("Arcade · live")}
+          </span>
           <h2 id="arcade-title">{t("Play on someone else's PC")}</h2>
           <p>
             {t(
               "In the Arcade, Lince players leave a game running on their PC for anyone to play. Get in line and play your turn from the browser, with no account and nothing to install.",
             )}
           </p>
-          <p>
-            {t(
-              "Want to open yours? In Lince, go to Play with friends and set up a kiosk with one of your games.",
-            )}
-          </p>
+          <ul className="arcade-perks">
+            <li>{t("No account")}</li>
+            <li>{t("Nothing to install")}</li>
+            <li>{t("Free of charge")}</li>
+          </ul>
           <div className="arcade-action">
             <a
               className="download"
@@ -116,6 +122,11 @@ export function ArcadeSection({ onOpen }: { onOpen: (where: string) => void }) {
               {status}
             </span>
           </div>
+          <p className="arcade-note">
+            {t(
+              "Want to open yours? In Lince, go to Play with friends and set up a kiosk with one of your games.",
+            )}
+          </p>
         </div>
         {kiosks && kiosks.length > 0 ? (
           <ul className="arcade-kiosks">
@@ -155,9 +166,13 @@ export function ArcadeSection({ onOpen }: { onOpen: (where: string) => void }) {
             ))}
           </ul>
         ) : (
-          <div className="arcade-empty-art" aria-hidden="true">
-            <img src={`${ROOT}art/mario-kart.jpg`} alt="" loading="lazy" />
-          </div>
+          <ul className="arcade-wall" aria-hidden="true">
+            {WALL.map((id) => (
+              <li key={id}>
+                <img src={`${ROOT}art/${id}.jpg`} alt="" loading="lazy" />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </section>

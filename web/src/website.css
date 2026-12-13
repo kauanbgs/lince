@@ -1,4 +1,5 @@
-/* True black, the lynx's bone white, and the green of the aurora. */
+/* True black at the top, a soft gray below it, the lynx's bone white,
+   and the green of the aurora. */
 :root {
   --paper: #000000;
   --surface: #111111;
@@ -17,7 +18,7 @@
   --p2: #ef5b6c;
   --p3: #2fbf84;
   color-scheme: dark;
-  font-family: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   color: var(--ink);
@@ -55,14 +56,14 @@ dd {
 }
 h1,
 h2 {
-  font-weight: 700;
+  font-weight: 600;
   text-wrap: balance;
 }
 h1 {
   letter-spacing: -0.02em;
 }
 h2 {
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: clamp(26px, 2.6vw, 34px);
   line-height: 1.15;
   letter-spacing: -0.012em;
 }
@@ -152,12 +153,12 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 12px 22px;
   border: 0;
   border-radius: 6px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -180,7 +181,7 @@ h2 {
 .demo-button {
   padding: 4px 0;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: rgba(244, 241, 235, 0.4);
@@ -201,17 +202,17 @@ h2 {
   overflow: hidden;
   text-align: center;
 }
-/* The aurora melts into the black where the dive begins, with no seam. */
+/* The aurora melts into the gray below, with no seam. */
 .hero::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   z-index: -1;
   height: 45%;
-  background: linear-gradient(0deg, var(--paper) 10%, transparent);
+  background: linear-gradient(0deg, var(--gray) 10%, transparent);
   pointer-events: none;
 }
-/* The hero fills the first screen by itself; the lynx waits below it. */
+/* The hero fills the first screen by itself. */
 .hero {
   display: grid;
   align-content: center;
@@ -226,15 +227,17 @@ h2 {
 }
 .hero h1 {
   max-width: 13.5em;
-  font-size: clamp(44px, 7vw, 96px);
+  font-size: clamp(44px, 7vw, 100px);
   font-weight: 500;
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
 }
 .lede {
   max-width: 34em;
-  color: var(--slate);
-  font-size: 19px;
+  /* Light enough to read over the bright aurora behind it. */
+  color: rgba(242, 239, 233, 0.84);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  font-size: 20px;
 }
 .hero-action {
   display: flex;
@@ -244,9 +247,17 @@ h2 {
   gap: 14px 32px;
   margin-top: 8px;
 }
+/* The top keeps its own, bigger buttons. */
+.hero-action .download {
+  padding: 16px 30px;
+  font-size: 17px;
+}
+.hero-action .demo-button {
+  font-size: 17px;
+}
 .hero .download-note {
   margin-top: -6px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .stage {
   position: relative;
@@ -279,400 +290,102 @@ h2 {
   pointer-events: none;
 }
 
-/* The app drawn as it ships: same layout, same neutrals */
-.appwin {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  grid-template-rows: 34px minmax(0, 1fr);
-  height: 640px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  /* The app's default look: the green nebula behind a night teal. */
-  background:
-    radial-gradient(
-      60% 55% at 82% 12%,
-      rgba(47, 201, 176, 0.2),
-      transparent 70%
-    ),
-    radial-gradient(
-      55% 50% at 18% 92%,
-      rgba(61, 220, 151, 0.12),
-      transparent 70%
-    ),
-    #060d0f;
-  box-shadow:
-    0 0 0 6px rgba(255, 255, 255, 0.03),
-    0 -20px 90px -30px rgba(79, 227, 160, 0.16),
-    0 30px 80px -20px rgba(0, 0, 0, 0.8);
-  color: var(--night-muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-  overflow: hidden;
-  user-select: none;
-}
-.appwin-bar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--night-line);
-  background: #040a0b;
-}
-.appwin-controls {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  color: #8a8a8a;
-}
-.appwin {
-  --night-line: #173130;
-}
-.appwin ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.appwin-side {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 8px 12px;
-  border-right: 1px solid var(--night-line);
-  background: #060d0f;
-}
-.appwin-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 58px;
-  margin: 0 -8px 10px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--night-line);
-}
-.appwin-profile i {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #3a3a3a;
-}
-.appwin-profile span {
-  display: grid;
-}
-.appwin-profile b {
-  color: #c0c1c7;
-  font-size: 13px;
-  font-weight: 600;
-}
-.appwin-profile small {
-  font-size: 11px;
-}
-.appwin-nav li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-}
-.appwin-nav li.active {
-  background: rgba(233, 234, 238, 0.12);
-  color: var(--night-text);
-  font-weight: 600;
-}
-.appwin-group {
-  margin: 12px 10px 4px;
-  color: #6f727b;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.appwin-games li {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 30px;
-  padding: 0 10px;
-  white-space: nowrap;
-}
-.appwin-games img {
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  object-fit: cover;
-}
-.appwin-main {
-  display: grid;
-  align-content: start;
-  gap: 18px;
-  min-width: 0;
-  padding: 0 22px 22px;
-}
-.appwin-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 58px;
-  margin: 0 -22px;
-  padding: 0 22px;
-  border-bottom: 1px solid var(--night-line);
-}
-.appwin-top b {
-  margin-right: auto;
-  color: var(--night-text);
-  font-size: 14px;
-}
-.appwin-pill,
-.appwin-search {
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 8px;
-  color: var(--night-text);
-}
-.appwin-search {
-  width: 190px;
-  border-color: var(--night-line);
-  color: #6f727b;
-}
-/* The 1.6 banner, and the two "play together" cards under it. */
-.appwin-banner {
-  width: 100%;
-  aspect-ratio: 2400 / 560;
-  object-fit: cover;
-  border: 1px solid var(--night-line);
-  border-radius: 12px;
-}
-.appwin-together {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: -4px;
-}
-.appwin-together > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--night-line);
-  border-radius: 10px;
-  background: rgba(12, 28, 28, 0.72);
-}
-.appwin-together i {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--night-text);
-}
-.appwin-together span {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-.appwin-together b {
-  color: var(--night-text);
-  font-size: 12.5px;
-}
-.appwin-together small {
-  overflow: hidden;
-  font-size: 11px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.appwin-together em {
-  padding: 5px 10px;
-  border: 1px solid var(--night-line);
-  border-radius: 7px;
-  color: var(--night-text);
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.appwin-title {
-  color: var(--night-text);
-  font-size: 16px;
-  font-weight: 700;
-}
-.appwin-cards {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: -6px;
-}
-.appwin-cards figure {
-  position: relative;
-  aspect-ratio: 4 / 3.3;
-  border: 1px solid var(--night-line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.appwin-cards img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.appwin-cards figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 22px 9px 7px;
-  background: linear-gradient(0deg, #0c0c0c 40%, transparent);
-  font-size: 11px;
-}
-.appwin-cards figcaption b {
-  overflow: hidden;
-  color: #c0c1c7;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Friends: a dark panel set into the page */
-.friends {
-  margin-top: clamp(72px, 9vw, 120px);
-}
-.friends-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: 56px;
-  padding: clamp(32px, 5vw, 64px);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--night);
-  color: var(--night-text);
-}
-.friends-copy {
-  display: grid;
-  gap: 16px;
-}
-.friends-copy h2 {
-  color: #fff;
-}
-.friends-copy p {
-  max-width: 30em;
-  color: var(--night-muted);
-  font-size: 17px;
-}
-.party {
-  display: grid;
-  gap: 14px;
-}
-.party-screen {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.party-screen img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.party-chat {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  font-size: 13.5px;
-}
-.party-chat span {
-  padding: 5px 11px;
-  border-radius: 6px;
-  background: rgba(12, 12, 12, 0.82);
-}
-.party-chat b {
-  margin-right: 4px;
-}
-.party-players {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.party-players li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 8px;
-  border: 1px solid var(--night-line);
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.party-players i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #4fe3a0;
-}
-.party-players .p2 {
-  background: var(--p2);
-}
-.party-players .p3 {
-  background: var(--p3);
-}
-.party-players .open {
-  color: #8d9099;
-}
-.party-players .open i {
-  border: 2px dashed #8d9099;
-  background: none;
-}
-
-/* Arcade: the same dark panel, with the kiosks open right now. */
+/* Arcade: calm like the sections around it. Words on the left, the games on
+   the right, and a quiet button that leaves Download the loudest thing. */
 .arcade {
-  margin-top: clamp(32px, 4vw, 48px);
+  margin-top: clamp(72px, 9vw, 120px);
 }
 .arcade-panel {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 56px;
-  padding: clamp(32px, 5vw, 64px);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--night);
-  color: var(--night-text);
+  gap: clamp(40px, 6vw, 88px);
 }
 .arcade-copy {
   display: grid;
+  justify-items: start;
   gap: 16px;
 }
+.arcade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cyan);
+  font:
+    600 13px/1.4 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.arcade-badge i,
+.arcade-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 0 rgba(79, 227, 160, 0.6);
+  animation: arcade-pulse 2s ease-out infinite;
+}
+@keyframes arcade-pulse {
+  to {
+    box-shadow: 0 0 0 8px rgba(79, 227, 160, 0);
+  }
+}
 .arcade-copy h2 {
-  color: #fff;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 .arcade-copy p {
   max-width: 30em;
-  color: var(--night-muted);
-  font-size: 17px;
+  color: var(--slate);
+  font-size: 16px;
+}
+/* No account · Nothing to install · Free, as one quiet line. */
+.arcade-perks {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.arcade-perks li + li::before {
+  content: "·";
+  margin: 0 10px;
+  color: var(--cyan);
 }
 .arcade-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 20px;
-  margin-top: 8px;
+  margin-top: 6px;
+}
+.arcade-action .download {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: var(--ink);
+}
+.arcade-action .download:hover {
+  border-color: var(--cyan);
+  background: rgba(79, 227, 160, 0.08);
 }
 .arcade-live {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--night-muted);
+  color: var(--slate);
   font-size: 14.5px;
 }
-.arcade-live i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cyan);
+.arcade-note {
+  color: var(--slate);
+  font-size: 14.5px;
 }
 /* Up to three kiosks: the first wide, the others beside each other. */
 .arcade-kiosks {
@@ -756,21 +469,37 @@ h2 {
   color: #c0c1c7;
   font-size: 13px;
 }
-.arcade-empty-art {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 10px;
-  opacity: 0.55;
+/* With no kiosk open: three covers side by side, flat and still. */
+.arcade-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.arcade-empty-art img {
+.arcade-wall li {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.arcade-wall img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-badge i,
+  .arcade-live i {
+    animation: none;
+  }
 }
 
 /* FAQ */
 .faq {
   padding-top: clamp(96px, 12vw, 160px);
+  padding-bottom: clamp(48px, 6vw, 80px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 48px;
@@ -786,7 +515,7 @@ h2 {
   justify-content: space-between;
   gap: 20px;
   padding: 18px 0;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -937,16 +666,9 @@ h2 {
   }
 }
 @media (max-width: 960px) {
-  .friends-panel,
   .arcade-panel {
     grid-template-columns: 1fr;
     gap: 36px;
-  }
-  .appwin {
-    grid-template-columns: 1fr;
-  }
-  .appwin-side {
-    display: none;
   }
   .faq {
     grid-template-columns: 1fr;
@@ -974,15 +696,6 @@ h2 {
   .hero-action .download {
     width: 100%;
   }
-  .appwin-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .appwin-cards figure:nth-child(n + 4) {
-    display: none;
-  }
-  .appwin-search {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .arcade-kiosks img {
@@ -999,142 +712,178 @@ h2 {
   }
 }
 
-/* The dive: the lynx waits in the dark; scrolling flies through its left eye
-   into the app. --dive is the zoom, --words, --veil and --arrive fade the
-   heading, the dark around the lynx and the app (set from the scroll). */
-.portal {
-  --head: min(58vmin, 520px);
-  /* The left eye's center, as a share of the lynx's box. */
-  --eye-x: 0.361;
-  --eye-y: 0.582;
-  position: relative;
-  height: 340vh;
+/* Below the hero: a friendlier gray than the black above it. */
+.site {
+  --gray: #0c0c0c;
+  background: var(--gray);
 }
-.portal-view {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-}
-.portal-app {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  /* Hidden until the eye is wide open, so the eyes start empty. */
-  opacity: var(--arrive, 0);
-  transform: scale(calc(1.5 - 0.5 * var(--arrive, 0)));
-  will-change: transform;
-}
-/* On the far side of the eye: the app's window, whole and centered, over
-   a soft aurora light that fades into the black around it. */
-.portal-light {
-  position: absolute;
-  inset: 0;
-  /* One soft light behind the window, centered, gone well before the edges. */
-  background: radial-gradient(
-    46% 42% at 50% 52%,
-    rgba(31, 181, 160, 0.2),
-    rgba(31, 181, 160, 0.06) 55%,
-    transparent 80%
-  );
-  opacity: var(--arrive, 0);
-}
-.portal-window {
-  width: min(1180px, 100% - 48px);
-  margin: 0 auto;
-}
-.portal-window .appwin {
-  height: min(640px, 100vh - 150px);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 40px 100px -20px rgba(0, 0, 0, 0.95);
-}
-.portal-veil {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+.hero {
   background: var(--paper);
-  /* Faded, never hidden: hiding it would make the browser redraw the lynx at
-     full zoom on the way back, which stalls the page. */
-  opacity: var(--veil, 1);
-  /* Everything but the eyes, which show the app behind. */
-  -webkit-mask:
-    linear-gradient(#000 0 0),
-    var(--eyes) center / var(--head) var(--head) no-repeat;
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0),
-    var(--eyes) center / var(--head) var(--head) no-repeat;
-  mask-composite: exclude;
-  /* Zoom around the eye while gliding it to the middle of the screen. */
-  transform: translate(
-      calc((0.5 - var(--eye-x)) * var(--head) * var(--glide, 0)),
-      calc((0.5 - var(--eye-y)) * var(--head) * var(--glide, 0))
-    )
-    scale(var(--dive, 1));
-  transform-origin: calc(50% + (var(--eye-x) - 0.5) * var(--head))
-    calc(50% + (var(--eye-y) - 0.5) * var(--head));
-  will-change: transform;
 }
-.portal-head {
+.rest {
+  overflow-x: clip;
+  --paper: var(--gray);
+  --surface: #151515;
+  --night: #121212;
+  --night-raised: #1d1d1d;
+  --line: rgba(255, 255, 255, 0.11);
+  background: var(--gray);
+}
+
+/* What is Lince: the lynx in characters, then what it is and does. */
+.what {
   position: relative;
-  width: var(--head);
-  height: var(--head);
-  background: #071621;
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-}
-.portal-head canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.portal-words {
-  position: absolute;
-  inset: auto 0 calc(50% + var(--head) / 2 + 28px);
-  margin: 0;
-  color: var(--ink, #f2efe9);
-  font-size: clamp(2rem, 5vw, 3.6rem);
-  letter-spacing: -0.03em;
-  line-height: 1;
-  text-align: center;
-  font-family: inherit;
-  font-weight: 500;
-  opacity: var(--words, 1);
-  transform: translateY(calc((1 - var(--words, 1)) * -24px));
-  pointer-events: none;
-}
-/* Without motion: the words, the lynx, then the app, one under the other. */
-.portal.still {
-  height: auto;
-}
-.portal.still .portal-view {
-  position: relative;
-  height: auto;
+  isolation: isolate;
   display: grid;
-  gap: 48px;
-  padding: 96px 0 0;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 88px);
+  padding-block: clamp(72px, 9vw, 120px) clamp(24px, 3vw, 40px);
 }
-.portal.still .portal-words {
-  position: static;
-  order: -2;
+/* The lynx in characters on the left, the answer on the right. */
+.ascii-lynx {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
-.portal.still .portal-veil {
-  position: static;
-  order: -1;
-  mask: none;
-  -webkit-mask: none;
-  transform: none;
+.what-body {
+  display: grid;
+  gap: 36px;
 }
-.portal.still .portal-light {
-  display: none;
+.what-copy {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
 }
-.portal.still .portal-app {
-  position: static;
-  opacity: 1;
-  transform: none;
+.what h2 {
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+/* The same green as the lynx in characters beside it. */
+.what-name {
+  background: linear-gradient(180deg, #e8fff4 10%, #7dffc4 45%, #25bf9a 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.what-copy p {
+  max-width: 28em;
+  color: var(--slate);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.6;
+}
+.what-action {
+  margin-top: 8px;
+}
+/* What sets it apart: a numbered list in the lynx's monospace, no boxes. */
+.what-pillars {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.what-pillars li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.what-pillars i {
+  color: var(--cyan);
+  font:
+    600 13px/1.5 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+  font-style: normal;
+}
+.what-pillars span {
+  display: grid;
+  gap: 3px;
+  color: var(--slate);
+  font-size: 15px;
+}
+.what-pillars b {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .what {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Proof: what people already did, then the download again. */
+.proof {
+  display: grid;
+  gap: clamp(32px, 4vw, 48px);
+  margin-top: clamp(64px, 8vw, 112px);
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.proof-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proof-stats li {
+  display: grid;
+  gap: 4px;
+}
+.proof-stats b {
+  color: var(--cyan);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.proof-stats span {
+  color: var(--slate);
+  font-size: 15px;
+}
+.proof-cta {
+  display: grid;
+  gap: 14px;
+  padding-top: clamp(28px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+}
+.proof-cta p {
+  max-width: 40em;
+  color: var(--slate);
+}
+.proof-cta p a {
+  color: var(--link);
+}
+.proof-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 8px;
+}
+.final-proof {
+  margin-top: 10px;
+  color: #7dffc4;
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .proof-stats {
+    grid-template-columns: 1fr;
+  }
 }

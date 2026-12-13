@@ -1,4 +1,4 @@
-/* The sections under the dive. Aurora greens on true black; motion runs
+/* The sections under the dive. Aurora greens on a soft gray; motion runs
    only while a section is on screen (.on) and never for reduced motion. */
 .sr-only {
   position: absolute;
@@ -8,91 +8,28 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.mq h2,
 .sl h2,
-.pg h2,
-.fb h2,
 .final h2 {
-  font-size: clamp(34px, 4.4vw, 60px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-}
-
-/* Systems marquee */
-.mq {
-  --m: 0.5;
-  padding: clamp(96px, 12vw, 160px) 0 clamp(40px, 6vw, 80px);
-  overflow: hidden;
-}
-.mq-title {
-  max-width: 15em;
-  margin-bottom: clamp(40px, 5vw, 64px);
-  text-align: center;
-}
-.mq-more {
-  margin-top: calc(-1 * clamp(24px, 3vw, 40px));
-  margin-bottom: clamp(40px, 5vw, 64px);
-  text-align: center;
-}
-.mq-more a {
-  color: var(--link);
+  font-size: clamp(30px, 3.4vw, 46px);
   font-weight: 500;
-}
-.mq-rows {
-  display: grid;
-  gap: clamp(8px, 1.4vw, 18px);
-}
-.mq-row {
-  display: flex;
-  gap: clamp(28px, 4vw, 64px);
-  width: max-content;
-  white-space: nowrap;
-  will-change: transform;
-}
-.mq-row-0 {
-  transform: translateX(calc(-8% - var(--m) * 22%));
-}
-.mq-row-1 {
-  transform: translateX(calc(-30% + var(--m) * 22%));
-}
-.mq-row-2 {
-  transform: translateX(calc(-12% - var(--m) * 16%));
-}
-.mq-name {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: #2b2b2b;
-  font-size: clamp(44px, 8.4vw, 128px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  transition: color 300ms ease;
-}
-.mq-row-1 .mq-name:nth-child(odd),
-.mq-row-0 .mq-name:nth-child(3n + 2),
-.mq-row-2 .mq-name:nth-child(even) {
-  color: var(--ink);
-}
-.mq-name small {
-  margin-top: 0.5em;
-  color: var(--cyan);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.mq-name:hover {
-  color: var(--cyan);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
 }
 
 /* Steps, live */
 .sl {
-  padding-top: clamp(96px, 12vw, 160px);
+  padding-top: clamp(48px, 5vw, 80px);
 }
 .sl h2 {
+  font-size: clamp(30px, 3vw, 44px);
   text-align: center;
+}
+/* The same green as the lynx and its name above. */
+.sl-accent {
+  background: linear-gradient(180deg, #e8fff4 10%, #7dffc4 45%, #25bf9a 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .sl ol {
   display: grid;
@@ -109,8 +46,6 @@
 }
 .sl-scene {
   position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 4 / 3;
   margin-bottom: 14px;
   overflow: hidden;
@@ -118,25 +53,91 @@
   border-radius: 18px;
   background:
     radial-gradient(
-      120% 90% at 50% 110%,
-      rgba(79, 227, 160, 0.16),
-      transparent 60%
+      90% 80% at 100% 100%,
+      rgba(79, 227, 160, 0.14),
+      transparent 70%
     ),
-    #0a0c0c;
+    #0f1111;
 }
-.sl-num {
+/* The window: tucked into the bottom right corner, cut off by the card. */
+.sl-win {
+  position: absolute;
+  inset: 28px -1px -1px 28px;
   display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--cyan);
-  color: #04130d;
-  font-size: 14px;
-  font-weight: 700;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px 0 0 0;
+  background: #161818;
+  box-shadow: -20px -10px 50px -20px rgba(0, 0, 0, 0.8);
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sl li:hover .sl-win {
+  transform: translate(-4px, -4px);
+}
+.sl-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--slate);
+  font-size: 12px;
+}
+.sl-bar-top img {
+  width: 14px;
+  height: 14px;
+}
+/* 01, 02, 03 in monospace, joined by a line that fills in as you scroll. */
+.sl-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: -8px;
+}
+.sl-num b {
+  color: var(--cyan);
+  font:
+    600 14px/1 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+.sl-num i {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.sl-num i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #7dffc4, #25bf9a);
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sl-num i::after {
+      animation: sl-line linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 50%;
+    }
+    .sl li:nth-child(2) .sl-num i::after {
+      animation-range: cover 45% cover 62%;
+    }
+  }
+}
+@keyframes sl-line {
+  from {
+    transform: scaleX(0);
+  }
 }
 .sl h3 {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
@@ -144,16 +145,32 @@
   max-width: 26em;
   color: var(--slate);
 }
+/* Step one: the installer, with the lynx, the bar and how far along it is. */
+@property --sl-p {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
 .sl-install {
   display: grid;
+  align-content: center;
+  justify-items: start;
   gap: 10px;
-  width: 70%;
+  padding: 0 28px;
   font-size: 14px;
 }
-.sl-file {
-  font-weight: 600;
+.sl-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  padding: 9px;
+  border: 1px solid rgba(79, 227, 160, 0.3);
+  border-radius: 12px;
+  background: rgba(79, 227, 160, 0.08);
+  box-shadow: 0 0 30px -6px rgba(79, 227, 160, 0.45);
 }
 .sl-bar {
+  justify-self: stretch;
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
@@ -171,9 +188,38 @@
 .sl.on .sl-bar i {
   animation: sl-fill 3.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
 }
-.sl-done {
+.sl-status {
+  display: flex;
+  justify-content: space-between;
+  justify-self: stretch;
   color: var(--slate);
   font-size: 13px;
+}
+/* The percentage counts up with the bar, on the same clock. */
+.sl-percent {
+  --sl-p: 8;
+  counter-reset: sl-p var(--sl-p);
+  color: var(--cyan);
+  font:
+    600 13px/1.4 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
+}
+.sl-percent::after {
+  content: counter(sl-p) "%";
+}
+.sl.on .sl-percent {
+  animation: sl-count 3.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes sl-count {
+  0% {
+    --sl-p: 4;
+  }
+  75%,
+  100% {
+    --sl-p: 100;
+  }
 }
 @keyframes sl-fill {
   0% {
@@ -186,16 +232,29 @@
 }
 .sl-folder {
   display: grid;
-  justify-items: center;
+  align-content: start;
   gap: 12px;
-  width: 78%;
+  padding: 14px 16px;
+}
+.sl-path {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(79, 227, 160, 0.1);
   color: var(--cyan);
+  font:
+    500 12px/1.4 ui-monospace,
+    "Cascadia Mono",
+    Consolas,
+    monospace;
 }
 .sl-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  width: 100%;
 }
 .sl-grid img {
   aspect-ratio: 3 / 4;
@@ -225,10 +284,8 @@
   }
 }
 .sl-play {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  position: relative;
+  overflow: hidden;
 }
 .sl-play img {
   position: absolute;
@@ -236,17 +293,47 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.42;
-  filter: saturate(1.1);
+  object-position: 50% 20%;
+}
+/* The game page: the art fading into the window, its name and Play. */
+.sl-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 24, 24, 0.05) 10%,
+    rgba(22, 24, 24, 0.75) 45%,
+    rgba(22, 24, 24, 0.98) 75%
+  );
+}
+.sl-game {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.sl-game small {
+  color: var(--slate);
+  font-size: 11.5px;
+}
+.sl-game > b {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
 }
 .sl-button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 26px;
-  border-radius: 99px;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 8px;
   background: var(--cyan);
+  font-size: 13.5px;
   color: #04130d;
   font-weight: 700;
   box-shadow: 0 0 0 0 rgba(79, 227, 160, 0.6);
@@ -267,514 +354,98 @@
     transform: none;
   }
   100% {
-    box-shadow: 0 0 0 26px rgba(79, 227, 160, 0);
+    box-shadow: 0 0 0 16px rgba(79, 227, 160, 0);
   }
 }
 .sl-pad {
   position: absolute;
-  right: 18px;
-  bottom: 16px;
-  color: var(--ink);
+  right: 16px;
+  bottom: 18px;
+  z-index: 1;
+  color: var(--slate);
 }
 
-/* Theme playground */
-.pg {
-  padding-top: clamp(96px, 12vw, 160px);
+/* The close: the aurora from the top of the page, framed in a panel, with
+   the download in the middle of it. */
+.final {
+  margin-top: clamp(72px, 9vw, 120px);
 }
-.pg-copy {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
+.final-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(56px, 8vw, 104px) 24px;
+  border: 1px solid rgba(79, 227, 160, 0.22);
+  border-radius: 24px;
+  background: #071621;
+  box-shadow: 0 40px 120px -50px rgba(31, 181, 160, 0.55);
   text-align: center;
 }
-.pg-copy p {
-  max-width: 36em;
-  color: var(--slate);
-  font-size: 18px;
+.final-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.pg-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 32px;
-}
-.pg-chips button {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 14px 7px 8px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: #0b0b0b;
-  color: var(--slate);
-  font-size: 14.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    color 200ms,
-    border-color 200ms,
-    background 200ms;
-}
-.pg-chips button:hover {
-  color: var(--ink);
-}
-.pg-chips button[aria-pressed="true"] {
-  border-color: var(--cyan);
-  background: rgba(79, 227, 160, 0.1);
-  color: var(--ink);
-}
-.pg-chips i {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-}
-.pg-stage {
-  position: relative;
-  margin-top: 36px;
-}
-.pg-stage::before {
+/* A soft dark pool under the words, so they read over the light. */
+.final-panel::after {
   content: "";
   position: absolute;
-  inset: 10% 8% -6%;
+  inset: 0;
   z-index: -1;
   background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--t-accent) 30%, transparent),
+    55% 60% at 50% 55%,
+    rgba(7, 14, 14, 0.7),
+    rgba(7, 14, 14, 0.25) 70%,
     transparent
   );
-  filter: blur(40px);
-  transition: background 600ms ease;
-}
-/* The app replica, recolored by the chosen look. */
-.pg-stage .appwin {
-  border-radius: calc(14px * var(--t-r));
-  border-color: color-mix(in srgb, var(--t-text) 16%, transparent);
-  background: var(--t-backdrop);
-  color: color-mix(in srgb, var(--t-text) 70%, transparent);
-  transition:
-    background 600ms ease,
-    color 600ms ease,
-    border-radius 600ms ease;
-}
-.pg-stage .appwin,
-.pg-stage .appwin * {
-  transition-property: background, color, border-color, border-radius;
-  transition-duration: 600ms;
-}
-.pg-stage .appwin-side {
-  border-color: color-mix(in srgb, var(--t-text) 12%, transparent);
-  background: color-mix(in srgb, var(--t-panel) var(--t-solid), transparent);
-}
-.pg-stage .appwin-main {
-  background: color-mix(in srgb, var(--t-bg) var(--t-solid), transparent);
-}
-.pg-stage .appwin-profile,
-.pg-stage .appwin-top,
-.pg-stage .appwin-banner,
-.pg-stage .appwin-together > div,
-.pg-stage .appwin-cards figure,
-.pg-stage .appwin-search,
-.pg-stage .appwin-pill {
-  border-color: color-mix(in srgb, var(--t-text) 14%, transparent);
-}
-.pg-stage .appwin-profile b,
-.pg-stage .appwin-top b,
-.pg-stage .appwin-title,
-.pg-stage .appwin-nav li.active,
-.pg-stage .appwin-pill {
-  color: var(--t-text);
-}
-.pg-stage .appwin-nav li {
-  border-radius: calc(8px * var(--t-r));
-}
-.pg-stage .appwin-nav li.active {
-  background: color-mix(in srgb, var(--t-accent) 22%, transparent);
-}
-.pg-stage .appwin-banner,
-.pg-stage .appwin-together > div,
-.pg-stage .appwin-cards figure {
-  border-radius: calc(12px * var(--t-r));
-}
-.pg-stage .appwin-together > div {
-  background: color-mix(in srgb, var(--t-panel) 70%, transparent);
-}
-.pg-stage .appwin-together b,
-.pg-stage .appwin-together em {
-  color: var(--t-text);
-}
-
-/* Feature bento */
-.fb {
-  padding-top: clamp(96px, 12vw, 160px);
-}
-.fb h2 {
-  text-align: center;
-}
-.fb-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-areas:
-    "tv tv ach disc"
-    "tv tv chat sw"
-    "cov cov res res";
-  gap: 14px;
-  margin-top: clamp(40px, 5vw, 64px);
-}
-.fb-tile {
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 6px;
-  min-height: 230px;
-  padding: 18px 20px 20px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #0a0b0b;
-}
-.fb-tile h3 {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.fb-tile p {
-  color: var(--slate);
-  font-size: 15px;
-  line-height: 1.5;
-}
-.fb-demo {
-  display: grid;
-  place-items: center;
-  min-height: 120px;
-  margin-bottom: 10px;
-}
-.fb-tv {
-  grid-area: tv;
-  background:
-    radial-gradient(
-      90% 70% at 50% 0%,
-      rgba(31, 181, 160, 0.18),
-      transparent 70%
-    ),
-    #0a0b0b;
-}
-.fb-ach {
-  grid-area: ach;
-}
-.fb-disc {
-  grid-area: disc;
-}
-.fb-chat {
-  grid-area: chat;
-}
-.fb-cov {
-  grid-area: cov;
-}
-.fb-res {
-  grid-area: res;
-}
-.fb-sw {
-  grid-area: sw;
-}
-/* TV mode: a focus ring hopping along a row, like a controller would. */
-.fb-tvset {
-  width: 100%;
-  padding: 14px;
-  border: 6px solid #1a1a1a;
-  border-radius: 14px;
-  background: #050505;
-  box-shadow: 0 22px 40px -24px rgba(79, 227, 160, 0.5);
-}
-.fb-tvrow {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-}
-.fb-tvrow img {
-  aspect-ratio: 3 / 4;
-  width: 100%;
-  object-fit: cover;
-  border-radius: 6px;
-}
-.fb-focus {
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  width: calc((100% - 40px) / 5 + 8px);
-  height: calc(100% + 8px);
-  border: 3px solid var(--cyan);
-  border-radius: 9px;
-  box-shadow: 0 0 22px rgba(79, 227, 160, 0.55);
-}
-.fb.on .fb-focus {
-  animation: fb-hop 6s steps(1) infinite;
-}
-@keyframes fb-hop {
-  0% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(calc(100% + 2px));
-  }
-  40% {
-    transform: translateX(calc(200% + 4px));
-  }
-  60% {
-    transform: translateX(calc(300% + 6px));
-  }
-  80% {
-    transform: translateX(calc(200% + 4px));
-  }
-}
-/* Achievement: a toast sliding in, again and again. */
-.fb-toast {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 1px solid rgba(79, 227, 160, 0.35);
-  border-radius: 14px;
-  background: #0d1a15;
-  color: var(--cyan);
-  font-size: 14px;
-  font-weight: 600;
-}
-.fb-toast span {
-  display: grid;
-  color: var(--ink);
-}
-.fb-toast small {
-  color: var(--cyan);
-  font-size: 12px;
-}
-.fb.on .fb-toast {
-  animation: fb-toast 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-@keyframes fb-toast {
-  0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.96);
-  }
-  14%,
-  80% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-/* Discord: a status card with the clock running. */
-.fb-discord {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  background: #1e1f22;
-}
-.fb-discord img {
-  width: 52px;
-  height: 52px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-.fb-discord span {
-  display: grid;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.35;
-}
-.fb-discord small {
-  color: #b5bac1;
-  font-size: 11.5px;
-}
-.fb-discord b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.fb-discord em {
-  color: #b5bac1;
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-}
-/* Chat: messages arriving. */
-.fb-chat {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  width: 100%;
-  font-size: 13.5px;
-}
-.fb-chat span {
-  padding: 6px 12px;
-  border-radius: 12px 12px 12px 4px;
-  background: #171a1a;
-}
-.fb-chat .me {
-  justify-self: end;
-  border-radius: 12px 12px 4px 12px;
-  background: var(--cyan);
-  color: #04130d;
-  font-weight: 600;
-}
-.fb-chat b {
-  margin-right: 4px;
-  color: var(--cyan);
-}
-.fb.on .fb-chat span {
-  animation: fb-msg 5s ease infinite both;
-}
-.fb.on .fb-chat span:nth-child(2) {
-  animation-delay: 0.6s;
-}
-.fb.on .fb-chat span:nth-child(3) {
-  animation-delay: 1.2s;
-}
-@keyframes fb-msg {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  10%,
-  85% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-/* Covers: blank cards turning into art. */
-.fb-covers {
-  display: flex;
-  gap: 8px;
-}
-.fb-covers span {
-  width: 52px;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #1f2323;
-}
-.fb-covers img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.fb.on .fb-covers img {
-  animation: fb-cover 4s ease infinite both;
-  animation-delay: calc(var(--i) * 250ms);
-}
-@keyframes fb-cover {
-  0%,
-  15% {
-    opacity: 0;
-    filter: blur(6px);
-  }
-  35%,
-  90% {
-    opacity: 1;
-    filter: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-/* Resume: the last session with its progress. */
-.fb-resume {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-}
-.fb-resume img {
-  width: 44%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 10px;
-}
-.fb-resume span {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  font-size: 14px;
-}
-.fb-resume small {
-  color: var(--cyan);
-  font-size: 12px;
-  font-weight: 600;
-}
-.fb-resume > span > i {
-  height: 5px;
-  margin-top: 4px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #1f2323;
-}
-.fb-resume > span > i > i {
-  display: block;
-  width: 64%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--cyan);
-}
-.fb-switch {
-  color: var(--cyan);
-}
-
-/* The close: the name, huge, lit like the aurora. */
-.final {
-  position: relative;
-  margin-top: clamp(96px, 12vw, 160px);
-  padding: 0 0 clamp(56px, 7vw, 96px);
-  overflow: hidden;
-  text-align: center;
-}
-.final-word {
-  margin: 0 0 0.12em;
-  font-size: clamp(120px, 27vw, 420px);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.07em;
-  color: transparent;
-  background:
-    radial-gradient(40% 70% at 20% 60%, #7dffc4, transparent 70%),
-    radial-gradient(35% 60% at 70% 40%, #2fc9b0, transparent 70%),
-    radial-gradient(50% 80% at 50% 100%, #0f7a52, transparent 70%),
-    linear-gradient(180deg, #0b3f4a, #071621);
-  background-size: 180% 180%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: final-aurora 14s ease-in-out infinite alternate;
-  user-select: none;
-}
-@keyframes final-aurora {
-  0% {
-    background-position: 0% 30%;
-  }
-  100% {
-    background-position: 100% 70%;
-  }
+  pointer-events: none;
 }
 .final-inner {
   display: grid;
   justify-items: center;
   gap: 14px;
 }
-.final-inner > p {
-  color: var(--slate);
-  font-size: 18px;
+.final-mark {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+}
+.final h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+.final-inner > p:not(.final-proof) {
+  max-width: 30em;
+  color: rgba(242, 239, 233, 0.86);
+  font-size: 17px;
 }
 .final-action {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 28px;
   margin-top: 14px;
+}
+.final-action .download {
+  padding: 15px 30px;
+  font-size: 16px;
+  box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.6);
+}
+.final .download-note {
+  color: rgba(242, 239, 233, 0.7);
+  font-size: 14px;
 }
 
 @media (max-width: 960px) {
@@ -782,23 +453,5 @@
     grid-template-columns: 1fr;
     max-width: 520px;
     margin-inline: auto;
-  }
-  .fb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "tv tv"
-      "ach disc"
-      "chat sw"
-      "cov cov"
-      "res res";
-  }
-}
-@media (max-width: 560px) {
-  .fb-grid {
-    grid-template-columns: 1fr;
-    grid-template-areas: "tv" "ach" "disc" "chat" "res" "cov" "sw";
-  }
-  .pg-stage .appwin-side {
-    display: none;
   }
 }

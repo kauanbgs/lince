@@ -1,36 +1,11 @@
 import { language, languageFolders, ROOT, t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import {
-  Compass,
-  Download,
-  Github,
-  Home,
-  Library,
-  Link2,
-  Minus,
-  Square,
-  Settings,
-  Share2,
-  Smartphone,
-  Users,
-  X,
-} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Download, Github, Share2, X } from "lucide-react";
 import { AuroraCanvas } from "../../shared/AuroraCanvas";
 import { ArcadeSection, ARCADE_URL } from "./ArcadeSection";
-import { LYNX } from "../../src/components/Brand";
-import {
-  FeatureBento,
-  StepsLive,
-  SystemsMarquee,
-  ThemePlayground,
-} from "./Showcase";
+import { AsciiLynx } from "./AsciiLynx";
+import { StepsLive } from "./Showcase";
 const REPO = "https://github.com/kauanbgs/lince";
 // Stable asset name published with every release; used until the API answers.
 const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/Lince-Setup.exe`;
@@ -110,26 +85,6 @@ declare global {
 function track(name: string, params: Record<string, unknown> = {}) {
   window.gtag?.("event", name, params);
 }
-const systemGroups = [
-  {
-    maker: "Nintendo",
-    names: [
-      "NES",
-      "Super Nintendo",
-      "Nintendo 64",
-      "Game Boy",
-      "Game Boy Advance",
-      "Nintendo DS",
-      "Nintendo Switch",
-    ],
-  },
-  { maker: "Sega", names: ["Master System", "Mega Drive"] },
-  {
-    maker: "Sony",
-    names: ["PlayStation", "PlayStation 2", "PlayStation 3", "PSP"],
-  },
-  { maker: t("Other"), names: ["Arcade", "MS-DOS"] },
-];
 const steps = [
   {
     title: t("Install Lince"),
@@ -144,124 +99,6 @@ const steps = [
     text: t(
       "The right emulator downloads and configures itself. Plug in a controller and go.",
     ),
-  },
-];
-// The looks that ship in Settings > Appearance, drawn at thumbnail size.
-const themes: {
-  name: string;
-  bg: string;
-  panel: string;
-  text: string;
-  accent: string;
-  radius: number;
-  backdrop?: string;
-}[] = [
-  {
-    name: t("Default"),
-    bg: "#060d0f",
-    panel: "#060d0f",
-    text: "#e9eaee",
-    accent: "#4fe3a0",
-    radius: 1,
-    backdrop:
-      "radial-gradient(60% 55% at 82% 12%, #1c5f55, transparent 70%), radial-gradient(55% 50% at 18% 92%, #154c3a, transparent 70%), #060d0f",
-  },
-  {
-    name: t("Charcoal"),
-    bg: "#000000",
-    panel: "#0a0a0a",
-    text: "#ededed",
-    accent: "#ededed",
-    radius: 0.5,
-  },
-  {
-    name: t("Cartridge"),
-    bg: "#17140f",
-    panel: "#201c15",
-    text: "#efe6d2",
-    accent: "#e0a43a",
-    radius: 0.75,
-  },
-  {
-    name: t("Brick"),
-    bg: "#0f380f",
-    panel: "#306230",
-    text: "#cadc9f",
-    accent: "#9bbc0f",
-    radius: 0,
-  },
-  {
-    name: t("Classic gray"),
-    bg: "#d6d3cc",
-    panel: "#c4c0b8",
-    text: "#26252d",
-    accent: "#5b4b8a",
-    radius: 1.25,
-  },
-  {
-    name: t("Glass"),
-    bg: "#0c1020",
-    panel: "#ffffff22",
-    text: "#f4f6ff",
-    accent: "#9fc3ff",
-    radius: 1,
-    backdrop: "linear-gradient(140deg, #3a1c71, #0f6a8c)",
-  },
-  {
-    name: t("Midnight"),
-    bg: "#0c1020",
-    panel: "#141a30",
-    text: "#e4e8f7",
-    accent: "#7aa2ff",
-    radius: 1.5,
-    backdrop: "linear-gradient(160deg, #0c1020, #241338)",
-  },
-  {
-    name: t("Your picture"),
-    bg: "#0c0c0c",
-    panel: "#0c0c0caa",
-    text: "#f2f2f2",
-    accent: "#f2f2f2",
-    radius: 1,
-    backdrop: "url(./art/mario-world.jpg) center / cover",
-  },
-];
-const features = [
-  {
-    title: t("Covers and details, filled in"),
-    text: t("Add a game and it shows up with its cover, year and description."),
-  },
-  {
-    title: t("Make it look like yours"),
-    text: t(
-      "Pick colors, corners and a font, or put a picture or video behind everything.",
-    ),
-  },
-  {
-    title: t("Controller-first TV mode"),
-    text: t("Switch to full screen and browse your library from the couch."),
-  },
-  {
-    title: t("Resume where you stopped"),
-    text: t("Jump back into your last session and keep save states."),
-  },
-  {
-    title: "Nintendo Switch",
-    text: t(
-      "Add Switch games and play them with the emulator you already use.",
-    ),
-  },
-  {
-    title: t("Achievements"),
-    text: t("Earn RetroAchievements in games you already know by heart."),
-  },
-  {
-    title: t("Friends and chat"),
-    text: t("Add friends, send messages and see what they're playing."),
-  },
-  {
-    title: t("Discord status"),
-    text: t("Your Discord profile shows the game you're playing."),
   },
 ];
 const faqs: {
@@ -334,91 +171,90 @@ function WindowsMark({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
-const VIEWBOX = "-10.5 -52.5 880 880";
-const lynxMask = (eyesOnly: boolean) => {
-  // The head with its eyes cut out, or only the eyes.
-  const parts = LYNX.split(/(?=M)/);
-  const d = eyesOnly ? parts.slice(1).join("") : LYNX;
-  return `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}"><path fill-rule="evenodd" d="${d}"/></svg>`,
-  )}")`;
-};
-const HEAD = lynxMask(false);
-const EYES = lynxMask(true);
-/** How far the page dives into the eye at the end of the scroll. */
-const DIVE = 22;
-
-/**
- * The lynx, lit by the aurora, waits after the hero. Scrolling dives through
- * its left eye, and the app's window waits on the other side, lit by the
- * aurora. Without motion it
- * is the words, the lynx, then the app, one under the other.
- */
-function Portal() {
-  const root = useRef<HTMLElement>(null);
-  const [still] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  useEffect(() => {
-    const el = root.current;
-    if (!el || still) return;
-    let frame = 0;
-    const smooth = (a: number, b: number, x: number) => {
-      const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-      return k * k * (3 - 2 * k);
-    };
-    const update = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      const run = box.height - window.innerHeight;
-      const p = run > 0 ? Math.min(1, Math.max(0, -box.top / run)) : 0;
-      const dive = smooth(0.12, 0.78, p);
-      el.style.setProperty("--dive", String(Math.pow(DIVE, dive)));
-      el.style.setProperty("--glide", String(smooth(0.12, 0.5, p)));
-      el.style.setProperty("--words", String(1 - smooth(0.02, 0.22, p)));
-      el.style.setProperty("--veil", String(1 - smooth(0.7, 0.8, p)));
-      el.style.setProperty("--arrive", String(smooth(0.3, 0.7, p)));
-    };
-    const ask = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-    };
-  }, [still]);
-
+/** The three things Lince does that a folder of ROMs doesn't. */
+const pillars = [
+  {
+    title: t("No emulator to set up"),
+    text: t(
+      "The first time you play a system, Lince downloads and configures the right one.",
+    ),
+  },
+  {
+    title: t("A library that looks the part"),
+    text: t("Covers, years and descriptions fill in on their own."),
+  },
+  {
+    title: t("Friends join from a link"),
+    text: t("They play along in their browser, with nothing to install."),
+  },
+];
+/** What Lince is, said plainly, with the download right beside it. */
+function WhatIs({ children }: { children: ReactNode }) {
   return (
-    <section
-      ref={root}
-      className={still ? "portal still" : "portal"}
-      aria-label={t("Look closer.")}
-    >
-      <div className="portal-view">
-        {/* Inside the eye: the app's window, lit by the aurora. */}
-        <div className="portal-light" />
-        <div className="portal-app">
-          <div className="portal-window">
-            <AppWindow />
-          </div>
+    <section className="what wrap" aria-labelledby="what-title">
+      <AsciiLynx />
+      <div className="what-body">
+        <div className="what-copy">
+          <h2 id="what-title">
+            {/* The name in the lynx's own green gradient, in every language. */}
+            {t("What is Lince?")
+              .split("Lince")
+              .map((part, index) => (
+                <span key={index}>
+                  {index > 0 && <span className="what-name">{"Lince"}</span>}
+                  {part}
+                </span>
+              ))}
+          </h2>
+          <p>
+            {t(
+              "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.",
+            )}
+          </p>
+          <div className="what-action">{children}</div>
         </div>
-        <div
-          className="portal-veil"
-          aria-hidden="true"
-          style={{ "--eyes": EYES } as CSSProperties}
-        >
-          <div
-            className="portal-head"
-            style={{ maskImage: HEAD, WebkitMaskImage: HEAD }}
-          >
-            <AuroraCanvas offset={40} focus={0.5} />
-          </div>
-        </div>
-        <p className="portal-words">{t("Look closer.")}</p>
+        <ul className="what-pillars">
+          {pillars.map(({ title, text }, index) => (
+            <li key={title}>
+              <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
+              <span>
+                <b>{title}</b>
+                {text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** What people already did with Lince, then a way to join them. */
+const stats = [
+  { value: t("100k+"), label: t("people know the project") },
+  { value: t("2,500+"), label: t("downloads") },
+  { value: t("$0"), label: t("no ads, no subscription") },
+];
+function Proof({ children }: { children: ReactNode }) {
+  return (
+    <section className="proof wrap" aria-labelledby="proof-title">
+      <ul className="proof-stats">
+        {stats.map((stat) => (
+          <li key={stat.label}>
+            <b>{stat.value}</b>
+            <span>{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="proof-cta">
+        <h2 id="proof-title">{t("Your first game runs in two minutes")}</h2>
+        <p>
+          {t(
+            "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.",
+          )}{" "}
+          <a href={CONSOLES}>{t("See how to play each console on PC")}</a>
+        </p>
+        <div className="proof-action">{children}</div>
       </div>
     </section>
   );
@@ -613,121 +449,6 @@ function AfterDownload({ onClose, url }: { onClose: () => void; url: string }) {
     </div>
   );
 }
-const libraryCovers = [
-  { id: "mario-world", name: "Super Mario World", system: "SNES" },
-  { id: "sonic", name: "Sonic the Hedgehog", system: "MD" },
-  { id: "chrono-trigger", name: "Chrono Trigger", system: "SNES" },
-  { id: "metroid", name: "Super Metroid", system: "SNES" },
-  { id: "crash", name: "Crash Bandicoot", system: "PS1" },
-];
-// The app itself, drawn with the same layout and colors it ships with.
-function AppWindow() {
-  const nav = [
-    { icon: Home, label: t("Home"), active: true },
-    { icon: Library, label: t("Library") },
-    { icon: Compass, label: t("Catalog") },
-    { icon: Download, label: t("Downloads") },
-    { icon: Link2, label: t("Sources") },
-    { icon: Settings, label: t("Settings") },
-  ];
-  return (
-    <div className="appwin" aria-hidden="true">
-      {/* The title bar as it ships: the mark alone, then the window buttons. */}
-      <div className="appwin-bar">
-        <img src={`${ROOT}lince.svg`} alt="" width="16" height="16" />
-        <span className="appwin-controls">
-          <Minus size={14} strokeWidth={1.6} />
-          <Square size={11} strokeWidth={1.8} />
-          <X size={14} strokeWidth={1.6} />
-        </span>
-      </div>
-      <aside className="appwin-side">
-        <div className="appwin-profile">
-          <i />
-          <span>
-            <b>{t("Player one")}</b>
-            <small>{t("Friends and account")}</small>
-          </span>
-        </div>
-        <ul className="appwin-nav">
-          {nav.map(({ icon: Icon, label, active }) => (
-            <li key={label} className={active ? "active" : undefined}>
-              <Icon size={16} strokeWidth={1.8} />
-              {label}
-            </li>
-          ))}
-        </ul>
-        <p className="appwin-group">{t("Play together")}</p>
-        <ul className="appwin-nav">
-          <li>
-            <Smartphone size={16} strokeWidth={1.8} />
-            {t("Play on your phone")}
-          </li>
-          <li>
-            <Users size={16} strokeWidth={1.8} />
-            {t("Play with friends")}
-          </li>
-        </ul>
-        <p className="appwin-group">{t("My library")}</p>
-        <ul className="appwin-games">
-          {libraryCovers.slice(0, 4).map((game) => (
-            <li key={game.id}>
-              <img src={`${ROOT}art/${game.id}.jpg`} alt="" />
-              {game.name}
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <div className="appwin-main">
-        <div className="appwin-top">
-          <b>{t("Home")}</b>
-          <span className="appwin-pill">{"Big Picture"}</span>
-          <span className="appwin-search">{t("Search games")}</span>
-        </div>
-        {/* The home as it ships now: the 1.6 banner, then playing together. */}
-        <img
-          className="appwin-banner"
-          src={`${ROOT}art/lince-1-6-banner.webp`}
-          alt=""
-        />
-        <div className="appwin-together">
-          <div>
-            <i>
-              <Smartphone size={16} strokeWidth={1.8} />
-            </i>
-            <span>
-              <b>{t("Play on your phone")}</b>
-              <small>{t("Take your games to another screen.")}</small>
-            </span>
-            <em>{t("Connect phone")}</em>
-          </div>
-          <div>
-            <i>
-              <Users size={16} strokeWidth={1.8} />
-            </i>
-            <span>
-              <b>{t("Play with friends")}</b>
-              <small>{t("Open a match and invite your friends.")}</small>
-            </span>
-            <em>{t("Start a Party")}</em>
-          </div>
-        </div>
-        <p className="appwin-title">{t("My library")}</p>
-        <div className="appwin-cards">
-          {libraryCovers.map((game) => (
-            <figure key={game.id}>
-              <img src={`${ROOT}art/${game.id}.jpg`} alt="" />
-              <figcaption>
-                <b>{game.name}</b>
-                <span>{game.system}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 export function Website() {
   const installer = useInstaller();
   const [platform] = useState(detectPlatform);
@@ -751,8 +472,6 @@ export function Website() {
           <Brand />
           <nav aria-label={t("Main")}>
             <a href="#how">{t("How it works")}</a>
-            <a href="#look">{t("Your look")}</a>
-            <a href="#friends">{t("Play with friends")}</a>
             <a
               href={ARCADE_URL}
               onClick={() => track("arcade_open", { where: "header" })}
@@ -808,112 +527,86 @@ export function Website() {
           </div>
         </section>
 
-        <Portal />
+        {/* Below the hero the black turns into a softer gray. */}
+        <div className="rest">
+          <WhatIs>{button("what")}</WhatIs>
 
-        <SystemsMarquee
-          groups={systemGroups}
-          more={{
-            href: CONSOLES,
-            label: t("See how to play each console on PC"),
-          }}
-        />
+          <StepsLive
+            steps={steps}
+            covers={[
+              "mario-world",
+              "sonic",
+              "chrono-trigger",
+              "metroid",
+              "crash",
+              "donkey-kong",
+              "castlevania",
+              "mario-kart",
+            ]}
+          />
 
-        <StepsLive
-          steps={steps}
-          covers={[
-            "mario-world",
-            "sonic",
-            "chrono-trigger",
-            "metroid",
-            "crash",
-            "donkey-kong",
-          ]}
-        />
+          <Proof>
+            {button("proof")}
+            <a
+              className="demo-button"
+              href={DEMO}
+              onClick={() => track("demo_open", { where: "proof" })}
+            >
+              {t("Play in your browser, no account")}
+            </a>
+          </Proof>
 
-        <ThemePlayground themes={themes}>
-          <AppWindow />
-        </ThemePlayground>
+          <ArcadeSection onOpen={(where) => track("arcade_open", { where })} />
 
-        <section className="friends wrap" id="friends">
-          <div className="friends-panel">
-            <div className="friends-copy">
-              <h2>{t("Your friends join from a link")}</h2>
-              <p>
-                {t(
-                  "The game runs on your PC. Start a Party and send the link: up to three friends play along from their browser, with a keyboard or a controller, and you can chat while you play.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Your phone works the same way. Scan a code and it becomes a second screen with touch controls.",
-                )}
-              </p>
-            </div>
-            <div className="party" aria-hidden="true">
-              <div className="party-screen">
-                <img src={`${ROOT}art/mario-kart.jpg`} alt="" loading="lazy" />
-                <div className="party-chat">
-                  <span>
-                    <b>{"Ana"}</b>
-                    {t(" rematch?")}
-                  </span>
-                  <span>
-                    <b>{"Leo"}</b>
-                    {t(" one more cup")}
-                  </span>
+          {/* The last call: the aurora from the top again, framed, with the
+              download and what people already did with Lince. */}
+          <section className="final wrap" aria-labelledby="final-title">
+            <div className="final-panel">
+              <AuroraCanvas className="final-aurora" focus={0.55} offset={30} />
+              <div className="final-inner">
+                <img
+                  className="final-mark"
+                  src={`${ROOT}lince.svg`}
+                  alt=""
+                  width="56"
+                  height="56"
+                />
+                <h2 id="final-title">{t("Your classics are waiting")}</h2>
+                <p>
+                  {t(
+                    "Free, with no ads, and ready in two minutes. Add your games and press play.",
+                  )}
+                </p>
+                <div className="final-action">
+                  {button("footer")}
+                  <a
+                    className="demo-button"
+                    href={DEMO}
+                    onClick={() => track("demo_open", { where: "footer" })}
+                  >
+                    {t("Play in your browser, no account")}
+                  </a>
                 </div>
+                <DownloadNote installer={installer} platform={platform} />
+                <p className="final-proof">
+                  {t("Over 2,500 downloads and 100k people who know Lince.")}
+                </p>
               </div>
-              <ul className="party-players">
-                <li>
-                  <i className="p1" />
-                  {t("You")}
-                </li>
-                <li>
-                  <i className="p2" />
-                  {"Ana"}
-                </li>
-                <li>
-                  <i className="p3" />
-                  {"Leo"}
-                </li>
-                <li className="open">
-                  <i />
-                  {t("Open seat")}
-                </li>
-              </ul>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <ArcadeSection onOpen={(where) => track("arcade_open", { where })} />
-
-        <FeatureBento features={features} />
-
-        <section className="faq wrap" id="faq">
-          <h2>{t("Questions")}</h2>
-          <div>
-            {faqs.map((item, index) => (
-              <details key={item.q} open={index === 0}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="final">
-          <p className="final-word" aria-hidden="true">
-            {"Lince"}
-          </p>
-          <div className="wrap final-inner">
-            <h2>{t("Ready when you are")}</h2>
-            <p>{t("Free, open source and set up in a couple of minutes.")}</p>
-            <div className="final-action">
-              {button("footer")}
-              <DownloadNote installer={installer} platform={platform} />
+          <section className="faq wrap" id="faq">
+            <h2>{t("Questions")}</h2>
+            <div>
+              {faqs.map((item, index) => (
+                <details key={item.q} open={index === 0}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <footer className="footer wrap">
