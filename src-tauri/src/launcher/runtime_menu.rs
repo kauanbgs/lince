@@ -187,12 +187,12 @@ fn screen_config(stretch: bool) -> &'static str {
     }
 }
 
-/// N64 renderer for the runtime's video driver. GLideN64 needs OpenGL; where
-/// OpenGL failed and the runtime uses Direct3D 11, Angrylion draws on the CPU
-/// and hands over plain frames, which any driver shows. It is heavier on the
+/// N64 renderer. GLideN64 needs a full OpenGL context; where it failed, or
+/// the runtime uses Direct3D 11, Angrylion draws on the CPU (`software`) and
+/// hands over plain frames, which any driver shows. It is heavier on the
 /// processor, so it uses every thread, and needs a low-level RSP.
-pub fn n64_options(direct3d: bool) -> [(&'static str, &'static str); 3] {
-    if direct3d {
+pub fn n64_options(software: bool) -> [(&'static str, &'static str); 3] {
+    if software {
         [
             ("mupen64plus-rdp-plugin", "angrylion"),
             ("mupen64plus-rsp-plugin", "parallel"),
