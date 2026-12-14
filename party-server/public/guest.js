@@ -613,7 +613,7 @@ function kioskStep(step) {
 function showTurnLength(minutes) {
   if (!minutes) return;
   $("kiosk-step-play").textContent =
-    `O jogo abre sozinho e você joga por ${minutes} min, com controle, teclado ou os botões na tela.`;
+    `O jogo abre sozinho e você joga por ${minutes} min. Geralmente o Z acelera e as setas mexem.`;
   $("turn-intro-time").textContent =
     `Você tem ${minutes} min. O tempo que falta aparece no topo.`;
 }

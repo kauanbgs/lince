@@ -73,8 +73,8 @@
             <li>
               <b>Jogue</b
               ><span id="kiosk-step-play"
-                >O jogo abre sozinho e aparece aqui. Jogue com controle, teclado
-                ou os botões na tela.</span
+                >O jogo abre sozinho e aparece aqui. Geralmente o Z acelera e as
+                setas mexem.</span
               >
             </li>
           </ol>
@@ -108,7 +108,7 @@
         <div class="stage-bar">
           <span id="player">Seu controle</span
           ><span id="input-hint"
-            >Setas para mover · Z / X para jogar · Enter para iniciar</span
+            >Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem</span
           ><button id="chat-open" type="button">Chat (T)</button
           ><button id="react" type="button" hidden>Reagir</button
           ><button id="mic" type="button" hidden>Ligar microfone</button
@@ -129,14 +129,21 @@
           >
             <h2 id="turn-intro-title">Sua vez começou</h2>
             <p id="turn-intro-time">O tempo que falta aparece no topo.</p>
+            <p class="controls-tip">
+              Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem.
+            </p>
             <dl>
               <div>
                 <dt>Mover</dt>
                 <dd>Setas</dd>
               </div>
               <div>
-                <dt>Botões</dt>
-                <dd>Z, X, A e S</dd>
+                <dt>Acelerar</dt>
+                <dd>Z</dd>
+              </div>
+              <div>
+                <dt>Outros botões</dt>
+                <dd>X, A e S</dd>
               </div>
               <div>
                 <dt>Start</dt>
@@ -211,10 +218,61 @@
             ><button data-bit="8" class="right">A</button>
           </div>
         </div>
-        <p class="stage-note" id="pad-note">
-          Controle USB ou Bluetooth também funciona em navegadores compatíveis.
-          Conecte e pressione um botão.
-        </p>
+        <!-- Every control, under everything else on the stage. -->
+        <section class="controls-legend" aria-labelledby="controls-title">
+          <div class="controls-head">
+            <h2 id="controls-title">Controles</h2>
+            <p class="controls-tip">
+              Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem.
+            </p>
+          </div>
+          <dl>
+            <div class="main">
+              <dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt>
+              <dd>Mover</dd>
+            </div>
+            <div class="main">
+              <dt><kbd>Z</kbd></dt>
+              <dd>Acelerar · botão B</dd>
+            </div>
+            <div>
+              <dt><kbd>X</kbd></dt>
+              <dd>Botão A</dd>
+            </div>
+            <div>
+              <dt><kbd>A</kbd></dt>
+              <dd>Botão Y</dd>
+            </div>
+            <div>
+              <dt><kbd>S</kbd></dt>
+              <dd>Botão X</dd>
+            </div>
+            <div>
+              <dt><kbd>Q</kbd><kbd>W</kbd></dt>
+              <dd>L e R</dd>
+            </div>
+            <div>
+              <dt><kbd>Enter</kbd></dt>
+              <dd>Start</dd>
+            </div>
+            <div>
+              <dt><kbd>Shift direito</kbd></dt>
+              <dd>Select</dd>
+            </div>
+            <div class="party-only">
+              <dt><kbd>T</kbd></dt>
+              <dd>Chat</dd>
+            </div>
+            <div class="party-only">
+              <dt><kbd>1</kbd>–<kbd>6</kbd></dt>
+              <dd>Reações</dd>
+            </div>
+          </dl>
+          <p class="stage-note" id="pad-note">
+            Controle USB ou Bluetooth também funciona em navegadores
+            compatíveis. Conecte e pressione um botão.
+          </p>
+        </section>
       </section>
       <aside id="get-app" class="get-app" hidden>
         <p>

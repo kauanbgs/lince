@@ -185,6 +185,60 @@ $("arcade-intro").addEventListener("close", () => {
 try {
   if (!localStorage.getItem(introKey)) $("arcade-intro").showModal();
 } catch {}
+// Entering a kiosk first invites the visitor to an account. Agora não goes
+// on and is not asked again in this tab; Criar conta opens the account in a
+// new tab, goes on here too, and is never asked again.
+const accountKey = "lince-arcade-account";
+const asked = () => {
+  try {
+    return (
+      localStorage.getItem(accountKey) === "created" ||
+      sessionStorage.getItem(accountKey) === "skipped"
+    );
+  } catch {
+    return false;
+  }
+};
+let pendingKiosk = "";
+const enterKiosk = () => {
+  const href = pendingKiosk;
+  pendingKiosk = "";
+  $("arcade-account").close();
+  if (href) window.location.assign(href);
+};
+document.querySelector("main").addEventListener("click", (event) => {
+  const link = event.target.closest?.('a[href^="/arcade/"]');
+  if (
+    !link ||
+    asked() ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  event.preventDefault();
+  pendingKiosk = link.getAttribute("href");
+  $("arcade-account").showModal();
+});
+$("arcade-account-skip").addEventListener("click", () => {
+  try {
+    sessionStorage.setItem(accountKey, "skipped");
+  } catch {}
+  enterKiosk();
+});
+$("arcade-account-create").addEventListener("click", () => {
+  try {
+    localStorage.setItem(accountKey, "created");
+  } catch {}
+  // The new tab opens first; this one goes on to the kiosk.
+  setTimeout(enterKiosk, 0);
+});
+// Esc closes the invitation and leaves the visitor on the arcade.
+$("arcade-account").addEventListener("close", () => {
+  pendingKiosk = "";
+});
 void load();
 setInterval(() => {
   if (!document.hidden) void load();
