@@ -148,8 +148,8 @@ try {
       body: renderToString(createElement(Website)),
       alternates: homes,
     });
-    written.push(homes);
   }
+  written.push(homes);
 
   const { consoles } = await vite.ssrLoadModule("/src/consoles/data.ts");
   const { ConsolePage, ConsolesIndex, copy, consolePath, indexPath } =
@@ -205,7 +205,8 @@ try {
   await vite.close();
 }
 
-// The sitemap lists every page with its translations, plus the demo.
+// The sitemap lists every page with its translations. The demo (/play/) is
+// left out: it has no text to index (scripts/build-play.mjs marks it noindex).
 const entry = (path, alternates) =>
   `  <url>\n    <loc>${SITE + path}</loc>\n` +
   Object.entries(alternates)
@@ -217,7 +218,6 @@ writeFileSync(
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
     written.flatMap((alternates) => Object.values(alternates).map((path) => entry(path, alternates))).join("") +
-    `  <url>\n    <loc>${SITE}play/</loc>\n  </url>\n` +
     "</urlset>\n",
 );
 console.log(`Prerendered ${written.length * pages.length} pages and wrote sitemap.xml`);
