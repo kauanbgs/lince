@@ -73,8 +73,8 @@
             <li>
               <b>Jogue</b
               ><span id="kiosk-step-play"
-                >O jogo abre sozinho e aparece aqui. Geralmente o Z acelera e as
-                setas mexem.</span
+                >O jogo abre sozinho e aparece aqui. Jogue com controle, teclado
+                ou os botões na tela.</span
               >
             </li>
           </ol>
@@ -108,7 +108,7 @@
         <div class="stage-bar">
           <span id="player">Seu controle</span
           ><span id="input-hint"
-            >Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem</span
+            >Setas para mover · Z / X para jogar · Enter para iniciar</span
           ><button id="chat-open" type="button">Chat (T)</button
           ><button id="react" type="button" hidden>Reagir</button
           ><button id="mic" type="button" hidden>Ligar microfone</button
@@ -129,21 +129,14 @@
           >
             <h2 id="turn-intro-title">Sua vez começou</h2>
             <p id="turn-intro-time">O tempo que falta aparece no topo.</p>
-            <p class="controls-tip">
-              Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem.
-            </p>
             <dl>
               <div>
                 <dt>Mover</dt>
                 <dd>Setas</dd>
               </div>
               <div>
-                <dt>Acelerar</dt>
-                <dd>Z</dd>
-              </div>
-              <div>
-                <dt>Outros botões</dt>
-                <dd>X, A e S</dd>
+                <dt>Botões</dt>
+                <dd>Z, X, A e S</dd>
               </div>
               <div>
                 <dt>Start</dt>
@@ -220,20 +213,15 @@
         </div>
         <!-- Every control, under everything else on the stage. -->
         <section class="controls-legend" aria-labelledby="controls-title">
-          <div class="controls-head">
-            <h2 id="controls-title">Controles</h2>
-            <p class="controls-tip">
-              Geralmente o <kbd>Z</kbd> acelera e as <kbd>setas</kbd> mexem.
-            </p>
-          </div>
+          <h2 id="controls-title">Controles</h2>
           <dl>
-            <div class="main">
+            <div>
               <dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt>
               <dd>Mover</dd>
             </div>
-            <div class="main">
+            <div>
               <dt><kbd>Z</kbd></dt>
-              <dd>Acelerar · botão B</dd>
+              <dd>Botão B</dd>
             </div>
             <div>
               <dt><kbd>X</kbd></dt>
