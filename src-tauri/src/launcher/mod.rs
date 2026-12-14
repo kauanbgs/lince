@@ -358,10 +358,11 @@ pub async fn launch_game(
        if base.is_file() { args.splice(0..0,["--config".into(),base.to_string_lossy().into_owned()]); }
     }
     // OpenGL by default; Direct3D 11 once OpenGL failed on this PC.
-    let video=diagnosis::video_driver(&*db.read()?);
+    let (video,n64_software)={ let conn=db.read()?; (diagnosis::video_driver(&conn),diagnosis::n64_software(&conn)) };
     std::fs::OpenOptions::new().append(true).open(&config).map_err(error)?.write_all(format!("video_driver = \"{video}\"\n").as_bytes()).map_err(error)?;
+    // N64 draws on the CPU where GLideN64 failed or the runtime uses Direct3D 11.
     if entry.item.platform_id=="n64" {
-       runtime_menu::set_core_options(executable.parent().ok_or("Invalid RetroArch directory.")?, "Mupen64Plus-Next", &runtime_menu::n64_options(video==diagnosis::DIRECT3D11))?;
+       runtime_menu::set_core_options(executable.parent().ok_or("Invalid RetroArch directory.")?, "Mupen64Plus-Next", &runtime_menu::n64_options(n64_software))?;
     }
     // Each kiosk keeps a log of its own: runtimes running side by side would write over one log.
     let log=match kiosk { Some(place)=>crate::kiosk::log(&data,place)?, None=>diagnosis::session_log(&data)? };
@@ -454,7 +455,7 @@ pub async fn launch_game(
       let code=match child.try_wait() { Ok(Some(status))=>status.code(), _=>{ let _=child.kill(); child.wait().ok().and_then(|status|status.code()) } };
       let conn=db.0.lock().map_err(error)?;
       conn.execute("DELETE FROM play_sessions WHERE id=?1",[&session]).map_err(error)?;
-      return Err(match &runtime_log { Some(log)=>diagnosis::explain(&conn,log,code,message), None=>message });
+      return Err(match &runtime_log { Some(log)=>diagnosis::explain(&conn,&entry.item.platform_id,log,code,message), None=>message });
     }
  }
  if let Some(claim)=&kiosk_claim { claim.started(child.id(), child.stdin.take()); }
@@ -561,7 +562,7 @@ pub async fn launch_game(
  // RPCS3 and Switch emulators can report an error code while shutting down after a normal exit.
  if !status.success() && !hosted {
     let message=format!("The emulator exited with code {}. Your session was saved. Check that the game format, core, and any required BIOS are supported.",status.code().map(|code| code.to_string()).unwrap_or_else(|| "an unknown status".into()));
-    return Err(match &runtime_log { Some(log)=>diagnosis::explain(&*db.0.lock().map_err(error)?,log,status.code(),message), None=>message });
+    return Err(match &runtime_log { Some(log)=>diagnosis::explain(&*db.0.lock().map_err(error)?,&entry.item.platform_id,log,status.code(),message), None=>message });
  }
  Ok(elapsed)
  }).await.map_err(error)?

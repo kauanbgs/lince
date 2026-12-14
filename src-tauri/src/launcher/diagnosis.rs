@@ -6,6 +6,11 @@
 //! usable OpenGL, like Windows' basic display driver with its software
 //! OpenGL 1.1 ("GDI Generic"), switches to Direct3D 11 for good, and the
 //! interface launches the game again on its own.
+//!
+//! Nintendo 64 games draw with GLideN64, which asks OpenGL for more than the
+//! runtime itself does. When the video fails in one of them, N64 switches to
+//! drawing on the CPU (Angrylion) for good, before anything else is blamed,
+//! and the interface launches the game again.
 use crate::database::{error, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
@@ -13,6 +18,7 @@ use std::path::{Path, PathBuf};
 /// Starts an error the interface answers by launching the game again.
 pub const VIDEO_FALLBACK: &str = "VIDEO_FALLBACK";
 const DRIVER_KEY: &str = "runtime_video_driver";
+const N64_SOFTWARE_KEY: &str = "runtime_n64_software";
 pub const OPENGL: &str = "gl";
 pub const DIRECT3D11: &str = "d3d11";
 
@@ -22,25 +28,45 @@ pub fn video_driver(conn: &Connection) -> String {
     if !cfg!(windows) {
         return OPENGL.into();
     }
-    conn.query_row(
-        "SELECT value FROM settings WHERE key=?1",
-        [DRIVER_KEY],
-        |r| r.get::<_, String>(0),
-    )
-    .optional()
-    .ok()
-    .flatten()
-    .filter(|driver| driver == DIRECT3D11)
-    .unwrap_or_else(|| OPENGL.into())
+    setting(conn, DRIVER_KEY)
+        .filter(|driver| driver == DIRECT3D11)
+        .unwrap_or_else(|| OPENGL.into())
 }
 
-fn set_video_driver(conn: &Connection, driver: &str) -> Result<()> {
+/// Whether N64 games draw on the CPU on this PC: once GLideN64 failed, or
+/// whenever the runtime uses Direct3D 11, which GLideN64 cannot draw with.
+pub fn n64_software(conn: &Connection) -> bool {
+    video_driver(conn) == DIRECT3D11 || setting(conn, N64_SOFTWARE_KEY).as_deref() == Some("1")
+}
+
+fn setting(conn: &Connection, key: &str) -> Option<String> {
+    conn.query_row("SELECT value FROM settings WHERE key=?1", [key], |r| r.get(0))
+        .optional()
+        .ok()
+        .flatten()
+}
+
+fn set_setting(conn: &Connection, key: &str, value: &str) -> Result<()> {
     conn.execute(
         "INSERT INTO settings(key,value) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-        params![DRIVER_KEY, driver],
+        params![key, value],
     )
     .map_err(error)?;
     Ok(())
+}
+
+fn set_video_driver(conn: &Connection, driver: &str) -> Result<()> {
+    set_setting(conn, DRIVER_KEY, driver)
+}
+
+/// The runtime created an OpenGL 3 or newer context, so the graphics driver
+/// works: what failed asked OpenGL for something it refused.
+fn opengl_started(log: &str) -> bool {
+    log.lines().any(|line| {
+        line.split_once("[GL] Version: ")
+            .and_then(|(_, version)| version.split('.').next()?.trim().parse::<u32>().ok())
+            .is_some_and(|major| major >= 3)
+    })
 }
 
 /// The log file for a new session, keeping the previous session's beside it.
@@ -116,12 +142,32 @@ fn read_log(log: &Path) -> String {
 }
 
 /// The message for a failed session. `fallback` is the plain message used
-/// when the log shows nothing specific. A video failure on OpenGL switches
-/// this PC to Direct3D 11 and asks the interface to try again.
-pub fn explain(conn: &Connection, log: &Path, code: Option<i32>, fallback: String) -> String {
+/// when the log shows nothing specific. A video failure in an N64 game first
+/// switches N64 to drawing on the CPU; one on OpenGL otherwise switches this
+/// Windows PC to Direct3D 11. Both ask the interface to try again.
+pub fn explain(
+    conn: &Connection,
+    platform: &str,
+    log: &Path,
+    code: Option<i32>,
+    fallback: String,
+) -> String {
     let driver = video_driver(conn);
     let details = log.display();
-    match classify(&read_log(log), code) {
+    let text = read_log(log);
+    match classify(&text, code) {
+        Failure::Video if platform == "n64" && !n64_software(conn) => {
+            match set_setting(conn, N64_SOFTWARE_KEY, "1") {
+                Ok(()) => {
+                    log::warn!("GLideN64 failed in the runtime; N64 now draws with Angrylion");
+                    format!("{VIDEO_FALLBACK}: O vídeo acelerado do Nintendo 64 não abriu neste PC. O Lince vai desenhar os jogos de N64 pelo processador a partir de agora.")
+                }
+                Err(_) => fallback,
+            }
+        }
+        Failure::Video if !cfg!(windows) && opengl_started(&text) => format!(
+            "O OpenGL deste PC abriu, mas o emulador não conseguiu desenhar o jogo com ele. Os drivers de vídeo parecem estar em ordem: envie este log ao suporte do Lince. Detalhes em {details}"
+        ),
         Failure::Video if !cfg!(windows) => format!(
             "O driver de vídeo deste PC não conseguiu abrir o jogo com OpenGL. Instale os drivers de vídeo da sua distribuição (Mesa, ou o driver da NVIDIA) e tente de novo. Detalhes em {details}"
         ),
@@ -216,11 +262,11 @@ mod tests {
         let log = session_log(&dir).unwrap();
         std::fs::write(&log, "[Video] Cannot open video driver. Exiting...\n").unwrap();
         assert_eq!(video_driver(&conn), OPENGL);
-        let first = explain(&conn, &log, Some(1), "falhou".into());
+        let first = explain(&conn, "snes", &log, Some(1), "falhou".into());
         assert!(first.starts_with(VIDEO_FALLBACK), "{first}");
         assert_eq!(video_driver(&conn), DIRECT3D11);
         // Direct3D 11 failing too ends with advice, not another retry.
-        let second = explain(&conn, &log, Some(1), "falhou".into());
+        let second = explain(&conn, "snes", &log, Some(1), "falhou".into());
         assert!(
             !second.starts_with(VIDEO_FALLBACK) && second.contains("driver"),
             "{second}"
@@ -238,9 +284,51 @@ mod tests {
             std::env::temp_dir().join(format!("lince-diagnosis-{}", uuid::Uuid::new_v4()));
         let log = session_log(&dir).unwrap();
         std::fs::write(&log, "[Video] Cannot open video driver. Exiting...\n").unwrap();
-        let message = explain(&conn, &log, Some(1), "falhou".into());
+        let message = explain(&conn, "snes", &log, Some(1), "falhou".into());
         assert!(!message.starts_with(VIDEO_FALLBACK) && message.contains("Mesa"), "{message}");
         assert_eq!(video_driver(&conn), OPENGL);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn opengl_started_reads_the_context_version() {
+        assert!(opengl_started(
+            "[INFO] [GL] Version: 4.6 (Core Profile) Mesa 26.0.8-1ubuntu0.3.\n"
+        ));
+        assert!(!opengl_started("[GL] Version: 1.1.0.\n"));
+        assert!(!opengl_started("[Video] Cannot open video driver. Exiting...\n"));
+    }
+
+    #[test]
+    fn n64_video_failure_switches_n64_to_software_once() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            .unwrap();
+        let dir =
+            std::env::temp_dir().join(format!("lince-diagnosis-{}", uuid::Uuid::new_v4()));
+        let log = session_log(&dir).unwrap();
+        std::fs::write(
+            &log,
+            "[INFO] [GL] Version: 4.6 (Core Profile) Mesa 26.0.8.\n[ERROR] [GL] GL: Invalid enum.\n[ERROR] [Video] Cannot open video driver. Exiting...\n",
+        )
+        .unwrap();
+        assert!(!n64_software(&conn));
+        let first = explain(&conn, "n64", &log, Some(1), "falhou".into());
+        assert!(first.starts_with(VIDEO_FALLBACK), "{first}");
+        assert!(n64_software(&conn));
+        assert_eq!(video_driver(&conn), OPENGL);
+        // Failing on the CPU too goes on to the system's own answer.
+        let second = explain(&conn, "n64", &log, Some(1), "falhou".into());
+        if cfg!(windows) {
+            assert!(second.starts_with(VIDEO_FALLBACK), "{second}");
+            assert_eq!(video_driver(&conn), DIRECT3D11);
+        } else {
+            // OpenGL 4.6 started, so the drivers are not to blame.
+            assert!(
+                !second.starts_with(VIDEO_FALLBACK) && !second.contains("Mesa,"),
+                "{second}"
+            );
+        }
         let _ = std::fs::remove_dir_all(dir);
     }
 }

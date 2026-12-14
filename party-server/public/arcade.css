@@ -774,3 +774,28 @@
     transform: none;
   }
 }
+/* Before a kiosk: create an account, or go on with a small Agora não. */
+.arcade-account-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 4px;
+}
+.arcade-account-actions .button {
+  justify-content: center;
+  text-align: center;
+}
+.arcade-account-skip {
+  align-self: center;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--body);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.arcade-account-skip:hover {
+  color: var(--text);
+}
