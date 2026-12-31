@@ -11,6 +11,7 @@ export function enrichGameMetadata(
         id: local.id,
         platformId: local.platformId,
         coverUrl: remote.coverUrl ?? local.coverUrl,
+        steamCoverUrl: remote.steamCoverUrl ?? local.steamCoverUrl,
         backgroundUrl: remote.backgroundUrl ?? local.backgroundUrl,
       }
     : local;

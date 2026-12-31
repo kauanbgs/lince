@@ -18,6 +18,9 @@ pub struct GameMetadata {
     pub external_id: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover_url: Option<String>,
+    /// Steam's own artwork for a PC game; the cover above where it is missing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steam_cover_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

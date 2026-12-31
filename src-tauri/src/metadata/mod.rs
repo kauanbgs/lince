@@ -23,6 +23,10 @@ use tauri::Manager;
 
 const DUMP_URL: &str = "https://gamesdb.launchbox-app.com/Metadata.zip";
 const IMAGE_BASE: &str = "https://images.launchbox-app.com/";
+/// Steam's own upright artwork: every one is 600x900, with no box around it.
+const STEAM_COVERS: &str = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
+/// The image type that holds a PC game's Steam number instead of a file.
+const STEAM: &str = "Steam";
 const DETAILS_BASE: &str = "https://gamesdb.launchbox-app.com/games/details/";
 const USER_AGENT: &str = concat!(
     "Lince/",
@@ -160,7 +164,11 @@ pub fn start(app: &tauri::AppHandle) {
     };
     let mut stale = true;
     if let Some((conn, built, updated, games)) = open_index(&dir.join("launchbox.sqlite")) {
-        stale = chrono::Utc::now().timestamp() - built > REFRESH_AFTER_SECONDS;
+        // Built before Steam's covers: it still works, so it is only refreshed.
+        let covers = conn
+            .query_row("SELECT 1 FROM meta WHERE key='steam_covers'", [], |_| Ok(()))
+            .is_ok();
+        stale = !covers || chrono::Utc::now().timestamp() - built > REFRESH_AFTER_SECONDS;
         if let Ok(mut slot) = app.state::<LaunchboxCatalog>().conn.lock() {
             *slot = Some(conn);
         }
@@ -356,6 +364,7 @@ fn build(app: &tauri::AppHandle) -> Result<()> {
         for (key, value) in [
             ("schema", Some(SCHEMA_VERSION.to_string())),
             ("built_at", Some(now)),
+            ("steam_covers", Some("1".into())),
             ("updated_at", updated_at.clone()),
         ] {
             if let Some(value) = value {
@@ -538,6 +547,16 @@ fn parse(
                                         };
                                         game_genre.execute(params![id, genre_id]).map_err(error)?;
                                     }
+                                    if let Some(app) = values
+                                        .get("SteamAppId")
+                                        .filter(|_| platform == "pc")
+                                        .and_then(|app| app.parse::<u32>().ok())
+                                        .filter(|app| *app > 0)
+                                    {
+                                        image
+                                            .execute(params![id, STEAM, None::<String>, app.to_string()])
+                                            .map_err(error)?;
+                                    }
                                     kept.insert(id, platform);
                                 }
                                 Record::AlternateName => {
@@ -713,6 +732,54 @@ fn background_sql() -> String {
         .into()
 }
 
+fn steam_sql() -> String {
+    format!("(SELECT i.file FROM images i WHERE i.id=g.id AND i.type='{STEAM}' LIMIT 1)")
+}
+fn steam_cover(app: &str) -> String {
+    format!("{STEAM_COVERS}{app}/library_600x900.jpg")
+}
+/// Gives the library's PC games their Steam covers: they were saved with the
+/// box only. Without a catalog they keep it.
+pub fn add_steam_covers(app: &tauri::AppHandle, library: &mut [crate::models::LibraryGame]) {
+    let ids: Vec<i64> = library.iter().filter_map(|entry| steam_candidate(&entry.game)).collect();
+    if ids.is_empty() {
+        return;
+    }
+    let Ok(covers) = with_index(app, |conn| steam_covers(conn, &ids)) else {
+        return;
+    };
+    for entry in library {
+        if let Some(cover) = steam_candidate(&entry.game).and_then(|id| covers.get(&id)) {
+            entry.game.steam_cover_url = Some(cover.clone());
+        }
+    }
+}
+fn steam_candidate(game: &crate::models::GameMetadata) -> Option<i64> {
+    (game.platform_id == "pc" && game.metadata_provider.as_deref() == Some("launchbox"))
+        .then(|| game.external_id.and_then(|id| i64::try_from(id).ok()))
+        .flatten()
+}
+fn steam_covers(conn: &Connection, ids: &[i64]) -> Result<HashMap<i64, String>> {
+    let mut covers = HashMap::new();
+    for chunk in ids.chunks(500) {
+        let sql = format!(
+            "SELECT id, file FROM images WHERE type='{STEAM}' AND id IN ({})",
+            vec!["?"; chunk.len()].join(",")
+        );
+        let mut stmt = conn.prepare(&sql).map_err(error)?;
+        let rows = stmt
+            .query_map(params_from_iter(chunk), |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+            })
+            .map_err(error)?;
+        for row in rows {
+            let (id, app) = row.map_err(error)?;
+            covers.insert(id, steam_cover(&app));
+        }
+    }
+    Ok(covers)
+}
+
 fn youtube_id(url: &str) -> Option<String> {
     let id = url
         .split_once("v=")
@@ -742,6 +809,7 @@ fn game_json(row: &rusqlite::Row) -> rusqlite::Result<Value> {
     let video: Option<String> = row.get(12)?;
     let cover: Option<String> = row.get(13)?;
     let background: Option<String> = row.get(14)?;
+    let steam: Option<String> = row.get(15)?;
     let genres: Vec<String> = genres
         .unwrap_or_default()
         .split(';')
@@ -775,6 +843,7 @@ fn game_json(row: &rusqlite::Row) -> rusqlite::Result<Value> {
         "artwork": "neutral",
         "color": "#cced94",
         "coverUrl": url(cover),
+        "steamCoverUrl": steam.as_deref().map(steam_cover),
         "backgroundUrl": url(background),
         "sourceUrl": format!("{DETAILS_BASE}{id}"),
         "rating": rating.filter(|_| rating_count > 0).map(|r| (r * 20.0).round()),
@@ -827,12 +896,13 @@ fn suggest(conn: &Connection, scope: &str, query: &str) -> Result<Vec<Value>> {
         return Ok(vec![]);
     }
     let sql = format!(
-        "SELECT g.id, g.platform, g.name, g.year, {} FROM games g JOIN \
+        "SELECT g.id, g.platform, g.name, g.year, {}, {} FROM games g JOIN \
            (SELECT id, MIN(CASE WHEN norm=?1 THEN 0 WHEN norm LIKE ?2 THEN 1 ELSE 2 END) AS rank \
             FROM names WHERE norm LIKE ?2 OR norm LIKE ?3 GROUP BY id) n ON n.id=g.id \
          WHERE IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES} AND {scope} \
          ORDER BY n.rank, g.rating_count DESC LIMIT 8",
-        cover_sql()
+        cover_sql(),
+        steam_sql()
     );
     let mut stmt = conn.prepare(&sql).map_err(error)?;
     let rows = stmt
@@ -841,12 +911,14 @@ fn suggest(conn: &Connection, scope: &str, query: &str) -> Result<Vec<Value>> {
             |r| {
                 let id: i64 = r.get(0)?;
                 let cover: Option<String> = r.get(4)?;
+                let steam: Option<String> = r.get(5)?;
                 Ok(json!({
                     "id": format!("lb-{id}"),
                     "platformId": r.get::<_, String>(1)?,
                     "title": r.get::<_, String>(2)?,
                     "year": r.get::<_, Option<i64>>(3)?,
                     "coverUrl": cover.map(|f| format!("{IMAGE_BASE}{f}")),
+                    "steamCoverUrl": steam.as_deref().map(steam_cover),
                 }))
             },
         )
@@ -953,9 +1025,10 @@ pub async fn catalog_browse(
         values.push((PAGE_SIZE + 1).into());
         values.push(((page - 1) * PAGE_SIZE).into());
         let sql = format!(
-            "SELECT {GAME_COLUMNS}, {}, {} FROM {from} WHERE {} ORDER BY {order} LIMIT ? OFFSET ?",
+            "SELECT {GAME_COLUMNS}, {}, {}, {} FROM {from} WHERE {} ORDER BY {order} LIMIT ? OFFSET ?",
             cover_sql(),
             background_sql(),
+            steam_sql(),
             conditions.join(" AND ")
         );
         with_index(&app, |conn| {
@@ -1059,9 +1132,10 @@ pub async fn catalog_game(app: tauri::AppHandle, id: i64) -> Result<Value> {
     tauri::async_runtime::spawn_blocking(move || {
         with_index(&app, |conn| {
             let sql = format!(
-                "SELECT {GAME_COLUMNS}, {}, {} FROM games g WHERE g.id=?1",
+                "SELECT {GAME_COLUMNS}, {}, {}, {} FROM games g WHERE g.id=?1",
                 cover_sql(),
-                background_sql()
+                background_sql(),
+                steam_sql()
             );
             let mut game = conn
                 .query_row(&sql, [id], game_json)
@@ -1094,9 +1168,10 @@ pub(crate) fn games_by_ids(conn: &Connection, ids: &[i64]) -> Result<HashMap<i64
     let mut games = HashMap::with_capacity(ids.len());
     for chunk in ids.chunks(500) {
         let sql = format!(
-            "SELECT {GAME_COLUMNS}, {}, {} FROM games g WHERE g.id IN ({})",
+            "SELECT {GAME_COLUMNS}, {}, {}, {} FROM games g WHERE g.id IN ({})",
             cover_sql(),
             background_sql(),
+            steam_sql(),
             vec!["?"; chunk.len()].join(",")
         );
         let mut stmt = conn.prepare(&sql).map_err(error)?;
@@ -1131,12 +1206,13 @@ pub fn best_match(conn: &Connection, platform: &str, name: &str) -> Result<Optio
         return Ok(None);
     }
     let sql = format!(
-        "SELECT {GAME_COLUMNS}, {}, {} FROM games g JOIN names n ON n.id=g.id \
+        "SELECT {GAME_COLUMNS}, {}, {}, {} FROM games g JOIN names n ON n.id=g.id \
          WHERE n.platform=?1 AND n.norm=?2 \
          ORDER BY IFNULL(g.release_type,'') IN ('ROM Hack','Homebrew','DLC'), n.canonical DESC, g.rating_count DESC, g.id \
          LIMIT 1",
         cover_sql(),
-        background_sql()
+        background_sql(),
+        steam_sql()
     );
     conn.query_row(&sql, params![platform, norm], game_json)
         .optional()
@@ -1449,6 +1525,7 @@ mod tests {
             <Developer><![CDATA[Nintendo & R&D]]></Developer><Overview>Samus &amp; the Space Pirates.</Overview></Game>
           <Game><Name>Super Metroid</Name><DatabaseID>143241</DatabaseID><Platform>Super Nintendo Entertainment System</Platform>
             <ReleaseType>ROM Hack</ReleaseType><Genres>Platform</Genres><CommunityRatingCount>5000</CommunityRatingCount></Game>
+          <Game><Name>Hades</Name><DatabaseID>50</DatabaseID><Platform>Windows</Platform><SteamAppId>1145360</SteamAppId></Game>
           <Game><Name>Halo</Name><DatabaseID>7</DatabaseID><Platform>Microsoft Xbox</Platform><Genres>Shooter</Genres></Game>
           <GameAlternateName><AlternateName>Metroid Bros. 3</AlternateName><DatabaseID>299</DatabaseID></GameAlternateName>
           <GameAlternateName><AlternateName>Metroid 3</AlternateName><DatabaseID>299</DatabaseID></GameAlternateName>
@@ -1460,12 +1537,17 @@ mod tests {
         let mut conn = Connection::open_in_memory().unwrap();
         conn.execute_batch(INDEX_SCHEMA).unwrap();
         let tx = conn.transaction().unwrap();
-        assert_eq!(parse(xml.as_bytes(), &tx, || {}).unwrap(), 2);
+        assert_eq!(parse(xml.as_bytes(), &tx, || {}).unwrap(), 3);
         tx.commit().unwrap();
         let images: i64 = conn
             .query_row("SELECT COUNT(*) FROM images", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(images, 2, "only kept games and wanted image types");
+        assert_eq!(images, 3, "only kept games and wanted image types");
+        let cover = format!("{STEAM_COVERS}1145360/library_600x900.jpg");
+        let hades = best_match(&conn, "pc", "Hades").unwrap().unwrap();
+        assert_eq!(hades["steamCoverUrl"], cover);
+        assert_eq!(hades["coverUrl"], Value::Null, "the number is not a box");
+        assert_eq!(steam_covers(&conn, &[50, 299]).unwrap(), HashMap::from([(50, cover)]));
         let found = best_match(&conn, "snes", "Super Metroid (Japan, USA) (En,Ja).sfc")
             .unwrap()
             .unwrap();
@@ -1478,6 +1560,7 @@ mod tests {
         assert_eq!(found["rating"], 94.0);
         assert_eq!(found["description"], "Samus & the Space Pirates.");
         assert_eq!(found["coverUrl"], format!("{IMAGE_BASE}b.jpg"));
+        assert_eq!(found["steamCoverUrl"], Value::Null);
         assert_eq!(found["trailers"][0]["id"], "gTFyGshP_DA");
         assert_eq!(found["genres"], json!(["Adventure", "Platform"]));
         let alias = best_match(&conn, "snes", "Metroid 3").unwrap().unwrap();

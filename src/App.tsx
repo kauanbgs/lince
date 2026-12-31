@@ -39,6 +39,7 @@ import { BrandMark } from "./components/Brand";
 import { TitleBar } from "./components/TitleBar";
 import { PhonePlayDialog } from "./components/PhonePlayDialog";
 import { PartyDialog } from "./features/party/PartyDialog";
+import { CoverThumb } from "./components/CoverThumb";
 import { GameSetup, useGameSetup } from "./features/in-game/GameSetup";
 import { skipNews, WhatsNew } from "./features/whats-new/WhatsNew";
 import {
@@ -772,16 +773,9 @@ export function App() {
                         }}
                         title={game.title}
                       >
-                        {game.coverUrl ? (
-                          <img
-                            src={game.coverUrl}
-                            alt=""
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
+                        <CoverThumb game={game}>
                           <Gamepad2 size={16} />
-                        )}
+                        </CoverThumb>
                         <span>{game.title}</span>
                         {playing?.item.id === item.id && (
                           <small className="sidebar-playing">

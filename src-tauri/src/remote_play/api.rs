@@ -63,7 +63,7 @@ pub async fn invoke(app: &tauri::AppHandle, command: &str, args: Value) -> Resul
         "recommendation_opened" => {
             to_json(crate::recommendations::recommendation_opened(take(&args, "id")?, db())?)
         }
-        "list_library" => to_json(crate::commands::list_library(db())?),
+        "list_library" => to_json(crate::commands::list_library(app.clone(), db())?),
         "list_emulators" => to_json(crate::commands::list_emulators(db())?),
         "get_settings" => to_json(crate::commands::get_settings(db())?),
         "file_exists" => to_json(crate::commands::file_exists(take(&args, "path")?)),

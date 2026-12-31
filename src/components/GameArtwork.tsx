@@ -4,6 +4,7 @@ import type { GameMetadata } from "../types";
 import { Artwork } from "./Artwork";
 import { ImageOff } from "lucide-react";
 import { t } from "../i18n";
+import { useCover } from "../utils/cover";
 export const GameArtwork = memo(
   function GameArtwork({
     game,
@@ -18,7 +19,8 @@ export const GameArtwork = memo(
     loading?: "lazy" | "eager";
   }) {
     const [failedUrl, setFailedUrl] = useState<string | null>(null);
-    const url = hero ? (game.backgroundUrl ?? game.coverUrl) : game.coverUrl;
+    const cover = useCover(game);
+    const url = hero ? (game.backgroundUrl ?? cover.url) : cover.url;
     if (url && failedUrl !== url)
       return (
         <div
@@ -43,7 +45,9 @@ export const GameArtwork = memo(
             referrerPolicy="no-referrer"
             fetchPriority={hero && loading !== "lazy" ? "high" : "auto"}
             draggable={false}
-            onError={() => setFailedUrl(url)}
+            onError={() => {
+              if (url !== cover.url || !cover.failed()) setFailedUrl(url);
+            }}
           />
         </div>
       );
@@ -64,6 +68,7 @@ export const GameArtwork = memo(
     a.game.title === b.game.title &&
     a.game.artwork === b.game.artwork &&
     a.game.metadataProvider === b.game.metadataProvider &&
-    (a.hero ? (a.game.backgroundUrl ?? a.game.coverUrl) : a.game.coverUrl) ===
-      (b.hero ? (b.game.backgroundUrl ?? b.game.coverUrl) : b.game.coverUrl),
+    a.game.coverUrl === b.game.coverUrl &&
+    a.game.steamCoverUrl === b.game.steamCoverUrl &&
+    (!a.hero || a.game.backgroundUrl === b.game.backgroundUrl),
 );

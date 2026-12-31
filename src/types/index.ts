@@ -19,6 +19,8 @@ export interface GameMetadata {
   metadataProvider?: "launchbox" | "igdb" | "mock";
   externalId?: number;
   coverUrl?: string;
+  /** Steam's own artwork for a PC game; not every game has it. */
+  steamCoverUrl?: string | null;
   backgroundUrl?: string;
   screenshots?: string[];
   genreIds?: number[];

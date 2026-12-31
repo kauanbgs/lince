@@ -71,9 +71,10 @@ const INSTALLERS: &[InstallerSpec] = &[
 ];
 
 #[tauri::command(async)]
-pub fn list_library(db: State<Database>) -> Result<Vec<LibraryGame>> {
-    let conn = db.read()?;
-    database::library(&conn)
+pub fn list_library(app: tauri::AppHandle, db: State<Database>) -> Result<Vec<LibraryGame>> {
+    let mut library = database::library(&*db.read()?)?;
+    crate::metadata::add_steam_covers(&app, &mut library);
+    Ok(library)
 }
 #[tauri::command(async)]
 pub fn list_emulators(db: State<Database>) -> Result<Vec<Emulator>> {
