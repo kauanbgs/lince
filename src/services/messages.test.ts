@@ -25,9 +25,13 @@ vi.mock("./transport", () => ({
   isTauri: true,
   isRemote: false,
 }));
-vi.mock("./social", () => ({ socialStore: social.socialStore }));
+vi.mock("./social", () => ({
+  socialStore: social.socialStore,
+  LINCE_ID: "lince",
+}));
 import {
   cleanDraft,
+  currentNotices,
   draftProblem,
   mergeMessages,
   messageArrived,
@@ -98,6 +102,18 @@ describe("conversation helpers", () => {
     expect(mergeMessages(merged, [sent]).map((m) => m.id)).toEqual([
       1, 2, 3, 4,
     ]);
+  });
+  it("drops deleted notices but keeps older pages already loaded", () => {
+    const old = [message(1), message(5), message(6), message(7)];
+    const page = (more: boolean, ...ids: number[]) => ({
+      peer,
+      canSend: false,
+      messages: ids.map((id) => message(id)),
+      more,
+    });
+    expect(currentNotices(old, page(true, 5, 7)).map((m) => m.id)).toEqual([1]);
+    expect(currentNotices(old, page(false, 5, 7))).toEqual([]);
+    expect(currentNotices(old, page(false))).toEqual([]);
   });
   it("counts unread messages and finds the newest one from the peer", () => {
     expect(unreadTotal([conversation(2), conversation(5)])).toBe(7);
@@ -203,9 +219,7 @@ describe("messages store", () => {
     expect(notify).not.toHaveBeenCalled();
     unwatch();
     unread = 1;
-    window.dispatchEvent(
-      new CustomEvent("lince-message", { detail: "ana" }),
-    );
+    window.dispatchEvent(new CustomEvent("lince-message", { detail: "ana" }));
     await flush();
     expect(notify).toHaveBeenCalledWith("Nova mensagem de Ana");
     expect(messagesStore.snapshot().conversations[0].unread).toBe(1);

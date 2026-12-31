@@ -25,6 +25,7 @@ import {
 import { accountApi, accountFailure } from "../../services/account";
 import { AccountSettings } from "../account/AccountSettings";
 import { AccountAvatar, type PresenceStatus } from "./accountAvatars";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { t } from "../../i18n";
 import "./SocialPanel.css";
 import { SocialActivity } from "./SocialActivity";
@@ -397,6 +398,7 @@ function Friends({
             onClick={() => onProfile(friend.id)}
           >
             {name}
+            <VerifiedBadge verified={friend.verified} />
           </button>
           <span>{detail(friend, kind)}</span>
         </span>
@@ -524,6 +526,7 @@ function Friends({
             onClick={() => user && onProfile(user.id)}
           >
             {user?.displayName}
+            <VerifiedBadge verified={user?.verified} />
             <span className="social-own-profile-label">
               {t("Ver meu perfil")}
             </span>

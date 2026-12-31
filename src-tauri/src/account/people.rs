@@ -10,6 +10,9 @@ pub struct Person {
     avatar: u8,
     #[serde(default)]
     avatar_image: Option<String>,
+    /// Confirmed by the Lince team; older servers send none.
+    #[serde(default)]
+    verified: bool,
     relationship: String,
 }
 impl Person {
@@ -178,7 +181,7 @@ mod tests {
     #[test]
     fn only_public_fields_are_serialized() {
         let serialized = serde_json::to_value(Person::parse(row()).unwrap()).unwrap();
-        assert_eq!(serialized.as_object().unwrap().len(), 6);
+        assert_eq!(serialized.as_object().unwrap().len(), 7);
         assert!(serialized.get("avatarImage").is_some());
         assert!(serialized.get("email").is_none());
         assert!(serialized.get("token").is_none());

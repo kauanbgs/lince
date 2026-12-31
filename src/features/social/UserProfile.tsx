@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import {
+  LINCE_ID,
   publicProfile,
   socialStore,
   friendAction,
@@ -24,6 +25,7 @@ import {
 } from "../../services/social";
 import { accountApi, accountFailure } from "../../services/account";
 import { AccountAvatar } from "./accountAvatars";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { AccountSettings } from "../account/AccountSettings";
 import {
   ProfileCustomization,
@@ -67,6 +69,8 @@ export function UserProfile({
   const back = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const self = social.session.user?.id === userId;
+  // The official account has no games, status or friends to show.
+  const official = userId === LINCE_ID;
   const friend = social.friends.find((f) => f.id === userId);
   const relationship = friend
     ? "friend"
@@ -271,6 +275,7 @@ export function UserProfile({
               <div>
                 <h2>
                   {self ? (social.session.user?.displayName ?? name) : name}
+                  <VerifiedBadge verified={profile.verified} size={24} />
                 </h2>
                 <button
                   className="profile-code"
@@ -304,117 +309,119 @@ export function UserProfile({
                 )}
               </div>
             </div>
-            <div className="profile-actions">
-              {joinable && (
-                <button
-                  className="button primary"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      const revision = version.current;
-                      await checkPartyAvailable(friend!);
-                      if (revision === version.current) onJoinParty(friend!);
-                    })
-                  }
-                >
-                  <Users size={17} />
-                  {t("Entrar no Party")}
-                </button>
-              )}
-
-              {self ? (
-                <>
+            {!official && (
+              <div className="profile-actions">
+                {joinable && (
                   <button
                     className="button primary"
-                    onClick={() => setParty(true)}
+                    disabled={busy}
+                    onClick={() =>
+                      void run(async () => {
+                        const revision = version.current;
+                        await checkPartyAvailable(friend!);
+                        if (revision === version.current) onJoinParty(friend!);
+                      })
+                    }
                   >
                     <Users size={17} />
-                    {t("Meu Party")}
+                    {t("Entrar no Party")}
                   </button>
-                  <button
-                    className="button secondary"
-                    onClick={() => {
-                      const open = !editing;
-                      setEditing(open);
-                      setDraft(open && me ? draftFrom(me) : null);
-                    }}
-                    aria-expanded={editing}
-                  >
-                    <Settings size={16} />
-                    {t("Editar perfil")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  {relationship === "none" && (
+                )}
+
+                {self ? (
+                  <>
                     <button
                       className="button primary"
-                      disabled={busy}
-                      onClick={() => void act("request")}
+                      onClick={() => setParty(true)}
                     >
-                      <UserPlus size={17} />
-                      {t("Enviar pedido de amizade")}
+                      <Users size={17} />
+                      {t("Meu Party")}
                     </button>
-                  )}
-                  {relationship === "outgoing" && (
-                    <>
-                      <span className="profile-relationship">
-                        <Check size={16} />
-                        {t("Pedido de amizade enviado")}
-                      </span>
-                      <button
-                        className="button secondary"
-                        disabled={busy}
-                        onClick={() => void act("cancel")}
-                      >
-                        {t("Cancelar pedido")}
-                      </button>
-                    </>
-                  )}
-                  {relationship === "incoming" && (
-                    <>
+                    <button
+                      className="button secondary"
+                      onClick={() => {
+                        const open = !editing;
+                        setEditing(open);
+                        setDraft(open && me ? draftFrom(me) : null);
+                      }}
+                      aria-expanded={editing}
+                    >
+                      <Settings size={16} />
+                      {t("Editar perfil")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {relationship === "none" && (
                       <button
                         className="button primary"
                         disabled={busy}
-                        onClick={() => void act("accept")}
+                        onClick={() => void act("request")}
                       >
-                        <Check size={17} />
-                        {t("Aceitar pedido")}
+                        <UserPlus size={17} />
+                        {t("Enviar pedido de amizade")}
                       </button>
-                      <button
-                        className="button secondary"
-                        disabled={busy}
-                        onClick={() => void act("decline")}
-                      >
-                        {t("Recusar pedido")}
-                      </button>
-                    </>
-                  )}
-                  {relationship === "friend" && (
-                    <>
-                      <span className="profile-relationship">
-                        <Check size={16} />
-                        {t("Vocês são amigos")}
-                      </span>
-                      <button
-                        className="button secondary"
-                        disabled={busy}
-                        onClick={() => setConfirm("remove")}
-                      >
-                        {t("Desfazer amizade")}
-                      </button>
-                    </>
-                  )}
-                  <button
-                    className="button secondary"
-                    disabled={busy}
-                    onClick={() => setConfirm("block")}
-                  >
-                    {t("Bloquear")}
-                  </button>
-                </>
-              )}
-            </div>
+                    )}
+                    {relationship === "outgoing" && (
+                      <>
+                        <span className="profile-relationship">
+                          <Check size={16} />
+                          {t("Pedido de amizade enviado")}
+                        </span>
+                        <button
+                          className="button secondary"
+                          disabled={busy}
+                          onClick={() => void act("cancel")}
+                        >
+                          {t("Cancelar pedido")}
+                        </button>
+                      </>
+                    )}
+                    {relationship === "incoming" && (
+                      <>
+                        <button
+                          className="button primary"
+                          disabled={busy}
+                          onClick={() => void act("accept")}
+                        >
+                          <Check size={17} />
+                          {t("Aceitar pedido")}
+                        </button>
+                        <button
+                          className="button secondary"
+                          disabled={busy}
+                          onClick={() => void act("decline")}
+                        >
+                          {t("Recusar pedido")}
+                        </button>
+                      </>
+                    )}
+                    {relationship === "friend" && (
+                      <>
+                        <span className="profile-relationship">
+                          <Check size={16} />
+                          {t("Vocês são amigos")}
+                        </span>
+                        <button
+                          className="button secondary"
+                          disabled={busy}
+                          onClick={() => setConfirm("remove")}
+                        >
+                          {t("Desfazer amizade")}
+                        </button>
+                      </>
+                    )}
+                    <button
+                      className="button secondary"
+                      disabled={busy}
+                      onClick={() => setConfirm("block")}
+                    >
+                      {t("Bloquear")}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             {confirm && (
               <div
                 className="profile-confirm"
@@ -460,170 +467,172 @@ export function UserProfile({
               <AccountSettings notify={notify} />
             </div>
           )}
-          <div className="profile-body">
-            <section className="profile-now">
-              <div className="profile-section-title">
-                <Gamepad2 size={20} />
-                <h3>{t("Atividade")}</h3>
-              </div>
-              <span
-                className={`profile-status ${presence?.status !== "offline" && (self || relationship === "friend") ? "is-online" : ""}`}
-              >
-                {self || relationship === "friend"
-                  ? presence?.status === "offline"
-                    ? t("Offline")
-                    : presence?.status === "idle"
-                      ? t("Ausente")
-                      : t("Online")
-                  : t("Status disponível para amigos")}
-              </span>
-              {playing && (
-                <>
-                  <h4>{playing.title}</h4>
-                  <p>{playing.console}</p>
-                </>
-              )}
-              <p>
-                {self
-                  ? t("Abra seu Party para jogar junto com amigos.")
-                  : joinable
-                    ? t("Tem um lugar para você no Party.")
-                    : relationship === "friend"
-                      ? t("Nenhum Party disponível no momento.")
-                      : t(
-                          "Adicione este jogador para acompanhar seu status e jogar junto.",
+          {!official && (
+            <div className="profile-body">
+              <section className="profile-now">
+                <div className="profile-section-title">
+                  <Gamepad2 size={20} />
+                  <h3>{t("Atividade")}</h3>
+                </div>
+                <span
+                  className={`profile-status ${presence?.status !== "offline" && (self || relationship === "friend") ? "is-online" : ""}`}
+                >
+                  {self || relationship === "friend"
+                    ? presence?.status === "offline"
+                      ? t("Offline")
+                      : presence?.status === "idle"
+                        ? t("Ausente")
+                        : t("Online")
+                    : t("Status disponível para amigos")}
+                </span>
+                {playing && (
+                  <>
+                    <h4>{playing.title}</h4>
+                    <p>{playing.console}</p>
+                  </>
+                )}
+                <p>
+                  {self
+                    ? t("Abra seu Party para jogar junto com amigos.")
+                    : joinable
+                      ? t("Tem um lugar para você no Party.")
+                      : relationship === "friend"
+                        ? t("Nenhum Party disponível no momento.")
+                        : t(
+                            "Adicione este jogador para acompanhar seu status e jogar junto.",
+                          )}
+                </p>
+                {self && (
+                  <div className="profile-history-privacy">
+                    <div>
+                      <strong>{t("Compartilhar histórico com amigos")}</strong>
+                      <p>
+                        {t(
+                          "Só você e seus amigos podem ver estes jogos. Você pode ocultá-los.",
                         )}
-              </p>
-              {self && (
-                <div className="profile-history-privacy">
-                  <div>
-                    <strong>{t("Compartilhar histórico com amigos")}</strong>
+                      </p>
+                    </div>
+                    <button
+                      className={`switch ${social.session.user?.shareHistory !== false ? "on" : ""}`}
+                      role="switch"
+                      aria-label={t("Compartilhar histórico com amigos")}
+                      aria-checked={social.session.user?.shareHistory !== false}
+                      disabled={busy || !social.session.online}
+                      onClick={() =>
+                        void run(async () => {
+                          await accountApi.profile({
+                            shareHistory:
+                              social.session.user?.shareHistory === false,
+                          });
+                        })
+                      }
+                    >
+                      <span />
+                    </button>
+                  </div>
+                )}
+              </section>
+              <section className="profile-history">
+                <div className="profile-section-title">
+                  <h3>{t("Últimos jogos jogados")}</h3>
+                  <span className="profile-game-count">
+                    {canSeeHistory ? (
+                      profile.recentGames.length
+                    ) : (
+                      <LockKeyhole size={14} />
+                    )}
+                  </span>
+                </div>
+                {!canSeeHistory ? (
+                  <div className="profile-empty">
+                    <LockKeyhole size={25} />
                     <p>
                       {t(
-                        "Só você e seus amigos podem ver estes jogos. Você pode ocultá-los.",
+                        "Este histórico é privado ou está disponível apenas para amigos.",
                       )}
                     </p>
                   </div>
-                  <button
-                    className={`switch ${social.session.user?.shareHistory !== false ? "on" : ""}`}
-                    role="switch"
-                    aria-label={t("Compartilhar histórico com amigos")}
-                    aria-checked={social.session.user?.shareHistory !== false}
-                    disabled={busy || !social.session.online}
-                    onClick={() =>
-                      void run(async () => {
-                        await accountApi.profile({
-                          shareHistory:
-                            social.session.user?.shareHistory === false,
-                        });
-                      })
-                    }
-                  >
-                    <span />
-                  </button>
-                </div>
-              )}
-            </section>
-            <section className="profile-history">
-              <div className="profile-section-title">
-                <h3>{t("Últimos jogos jogados")}</h3>
-                <span className="profile-game-count">
-                  {canSeeHistory ? (
-                    profile.recentGames.length
-                  ) : (
-                    <LockKeyhole size={14} />
-                  )}
-                </span>
-              </div>
-              {!canSeeHistory ? (
-                <div className="profile-empty">
-                  <LockKeyhole size={25} />
-                  <p>
-                    {t(
-                      "Este histórico é privado ou está disponível apenas para amigos.",
-                    )}
-                  </p>
-                </div>
-              ) : profile.recentGames.length ? (
-                <>
-                  <dl className="profile-stats">
-                    <div>
-                      <dt>{t("Tempo de jogo")}</dt>
-                      <dd>{duration(totalSeconds)}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("Jogos")}</dt>
-                      <dd>{profile.recentGames.length}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("Consoles")}</dt>
-                      <dd>{consoles}</dd>
-                    </div>
-                  </dl>
-                  <ol className="profile-games">
-                    {profile.recentGames.map((game) => (
-                      <li
-                        key={JSON.stringify([game.title, game.console])}
-                        className={game === featured ? "is-featured" : ""}
-                      >
-                        <div className="profile-game-cover">
-                          <span
-                            className="profile-game-fallback"
-                            aria-hidden="true"
-                          >
-                            <Gamepad2 size={36} />
-                            <span>{game.title}</span>
-                          </span>
-                          {game.cover ? (
-                            <img
-                              src={game.cover}
-                              alt={game.title}
-                              loading="lazy"
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                            />
-                          ) : null}
-                        </div>
-                        <div className="profile-game-info">
-                          {game === featured && (
-                            <span className="profile-game-badge">
-                              <Trophy size={13} />
-                              {t("Mais jogado")}
+                ) : profile.recentGames.length ? (
+                  <>
+                    <dl className="profile-stats">
+                      <div>
+                        <dt>{t("Tempo de jogo")}</dt>
+                        <dd>{duration(totalSeconds)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Jogos")}</dt>
+                        <dd>{profile.recentGames.length}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Consoles")}</dt>
+                        <dd>{consoles}</dd>
+                      </div>
+                    </dl>
+                    <ol className="profile-games">
+                      {profile.recentGames.map((game) => (
+                        <li
+                          key={JSON.stringify([game.title, game.console])}
+                          className={game === featured ? "is-featured" : ""}
+                        >
+                          <div className="profile-game-cover">
+                            <span
+                              className="profile-game-fallback"
+                              aria-hidden="true"
+                            >
+                              <Gamepad2 size={36} />
+                              <span>{game.title}</span>
                             </span>
-                          )}
-                          <h4>{game.title}</h4>
-                          <p>{game.console}</p>
-                          <small>
-                            {game.playSeconds >= 60 && (
-                              <>
-                                <Clock3 size={11} />
-                                {duration(game.playSeconds)}
-                                {" · "}
-                              </>
+                            {game.cover ? (
+                              <img
+                                src={game.cover}
+                                alt={game.title}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
+                            ) : null}
+                          </div>
+                          <div className="profile-game-info">
+                            {game === featured && (
+                              <span className="profile-game-badge">
+                                <Trophy size={13} />
+                                {t("Mais jogado")}
+                              </span>
                             )}
-                            {date(game.lastPlayedAt)}
-                          </small>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              ) : (
-                <div className="profile-empty">
-                  <Gamepad2 size={28} />
-                  <p>
-                    {self
-                      ? t(
-                          "Seus próximos jogos aparecerão aqui. Hora de começar uma partida!",
-                        )
-                      : t("Este jogador ainda não tem jogos recentes.")}
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
+                            <h4>{game.title}</h4>
+                            <p>{game.console}</p>
+                            <small>
+                              {game.playSeconds >= 60 && (
+                                <>
+                                  <Clock3 size={11} />
+                                  {duration(game.playSeconds)}
+                                  {" · "}
+                                </>
+                              )}
+                              {date(game.lastPlayedAt)}
+                            </small>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <div className="profile-empty">
+                    <Gamepad2 size={28} />
+                    <p>
+                      {self
+                        ? t(
+                            "Seus próximos jogos aparecerão aqui. Hora de começar uma partida!",
+                          )
+                        : t("Este jogador ainda não tem jogos recentes.")}
+                    </p>
+                  </div>
+                )}
+              </section>
+            </div>
+          )}
         </>
       )}
       {party && (

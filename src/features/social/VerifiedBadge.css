@@ -1,0 +1,14 @@
+.verified-badge {
+  display: inline-flex;
+  flex: none;
+  margin-left: 0.3em;
+  vertical-align: -0.14em;
+}
+/* A filled seal with the tick cut out of it. */
+.verified-badge svg {
+  fill: var(--accent);
+  stroke: var(--accentText);
+}
+.verified-badge svg path:first-child {
+  stroke: var(--accent);
+}

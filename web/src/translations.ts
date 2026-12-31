@@ -250,6 +250,7 @@ export const pt: Record<string, string> = {
     "Este jogador mantém os jogos recentes privados.",
   "{time} played recently": "{time} jogados recentemente",
   "No recent games yet.": "Nenhum jogo recente ainda.",
+  "Verified account": "Conta verificada",
   "Play with {name}": "Jogue com {name}",
   "In Lince, open Friends and add this friend code:":
     "No Lince, abra Amigos e adicione este código de amigo:",
@@ -515,6 +516,7 @@ export const es: Record<string, string> = {
     "Este jugador mantiene sus juegos recientes en privado.",
   "{time} played recently": "{time} jugados recientemente",
   "No recent games yet.": "Aún no hay juegos recientes.",
+  "Verified account": "Cuenta verificada",
   "Play with {name}": "Juega con {name}",
   "In Lince, open Friends and add this friend code:":
     "En Lince, abre Amigos y agrega este código de amigo:",

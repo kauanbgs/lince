@@ -20,8 +20,9 @@ import {
   type DirectMessage,
   type MessagePeer,
 } from "../../services/messages";
-import { socialStore, sortFriends } from "../../services/social";
+import { LINCE_ID, socialStore, sortFriends } from "../../services/social";
 import { AccountAvatar } from "./accountAvatars";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { t, locale } from "../../i18n";
 import "./Messages.css";
 
@@ -96,7 +97,10 @@ function ConversationList({ onPeer }: { onPeer: (id: string) => void }) {
                     size={40}
                   />
                   <span className="social-row-text">
-                    <strong>{nameOf(row.peer)}</strong>
+                    <strong>
+                      {nameOf(row.peer)}
+                      <VerifiedBadge verified={row.peer.verified} />
+                    </strong>
                     <span className="chat-preview">
                       {row.last.senderId === me && `${t("Você")}: `}
                       {row.last.body}
@@ -136,7 +140,10 @@ function ConversationList({ onPeer }: { onPeer: (id: string) => void }) {
                     size={40}
                   />
                   <span className="social-row-text">
-                    <strong>{friend.displayName ?? friend.friendCode}</strong>
+                    <strong>
+                      {friend.displayName ?? friend.friendCode}
+                      <VerifiedBadge verified={friend.verified} />
+                    </strong>
                     <span>{friend.friendCode}</span>
                   </span>
                   <MessageCircle size={17} aria-hidden="true" />
@@ -251,7 +258,10 @@ function ChatThread({
               image={peer.avatarImage}
               size={32}
             />
-            <strong>{title}</strong>
+            <strong>
+              {title}
+              <VerifiedBadge verified={peer.verified} size={16} />
+            </strong>
           </button>
         )}
       </div>
@@ -283,7 +293,9 @@ function ChatThread({
         )}
         {!messages.length && !thread?.loading && !thread?.error && (
           <li className="chat-empty">
-            {t("Diga oi para {name}!", { name: title })}
+            {peerId === LINCE_ID
+              ? t("Nenhum aviso no momento.")
+              : t("Diga oi para {name}!", { name: title })}
           </li>
         )}
         {messages.map((message, index) => {
@@ -370,9 +382,11 @@ function ChatThread({
         thread &&
         !thread.loading && (
           <p className="chat-readonly">
-            {t(
-              "Vocês não são mais amigos. A conversa fica disponível só para leitura.",
-            )}
+            {peerId === LINCE_ID
+              ? t("Avisos oficiais do Lince. Esta conta não recebe respostas.")
+              : t(
+                  "Vocês não são mais amigos. A conversa fica disponível só para leitura.",
+                )}
           </p>
         )
       )}

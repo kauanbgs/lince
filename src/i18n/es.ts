@@ -1258,6 +1258,13 @@ export const es: Record<string, string> = {
     "Tu progreso en todos los juegos de tu biblioteca.",
   "Não foi possível buscar as conquistas na Steam. Confira sua conexão.":
     "No se pudieron obtener los logros de Steam. Revisa tu conexión.",
+  "Conta verificada": "Cuenta verificada",
+  "Avisos oficiais do Lince. Esta conta não recebe respostas.": "Avisos oficiales de Lince. Esta cuenta no recibe respuestas.",
+  "Nenhum aviso no momento.": "No hay avisos por ahora.",
+  "A conta oficial do Lince só envia avisos.": "La cuenta oficial de Lince solo envía avisos.",
+  "Sua conta foi suspensa.": "Tu cuenta ha sido suspendida.",
+  "Sua conta foi suspensa. Motivo: {reason}": "Tu cuenta ha sido suspendida. Motivo: {reason}",
+  "Esse nome é reservado.": "Ese nombre está reservado.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
   "O Windows está bloqueando os celulares":

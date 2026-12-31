@@ -14,6 +14,7 @@ import { authenticate, database } from "./social/auth.mjs";
 import { AccountError } from "./social/http.mjs";
 import { webOrigin } from "./social/web-session.mjs";
 import { recordActivity, sampleActivity } from "./social/activity.mjs";
+import { announceDue } from "./social/notices.mjs";
 import { cloudflareTurn } from "./turn.mjs";
 import { DurableObject } from "cloudflare:workers";
 
@@ -159,14 +160,16 @@ function limit(value, fallback) {
 }
 
 export default {
-  async scheduled(_controller, env, ctx) {
-    if (env.SOCIAL_DB)
-      ctx.waitUntil(
-        Promise.all([
-          cleanupSocial(env.SOCIAL_DB),
-          sampleActivity(env.SOCIAL_DB).catch(() => {}),
-        ]),
-      );
+  async scheduled(controller, env, ctx) {
+    if (!env.SOCIAL_DB) return;
+    ctx.waitUntil(
+      controller.cron === "* * * * *"
+        ? announceDue(env, env.SOCIAL_DB)
+        : Promise.all([
+            cleanupSocial(env.SOCIAL_DB),
+            sampleActivity(env.SOCIAL_DB).catch(() => {}),
+          ]),
+    );
   },
   async fetch(request, env) {
     const url = new URL(request.url);

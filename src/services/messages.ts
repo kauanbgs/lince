@@ -2,7 +2,7 @@
 // socket only says which conversation changed, and this store fetches it.
 import { invoke } from "./transport";
 import { accountFailure } from "./account";
-import { socialStore } from "./social";
+import { LINCE_ID, socialStore } from "./social";
 import { t } from "../i18n";
 
 export const MAX_MESSAGE = 400;
@@ -12,6 +12,7 @@ export interface MessagePeer {
   friendCode: string;
   avatar: number;
   avatarImage?: string | null;
+  verified?: boolean;
 }
 export interface DirectMessage {
   id: number;
@@ -206,6 +207,13 @@ async function markRead(peer: string) {
     marked.delete(peer);
   });
 }
+/** Notices can be deleted, so a fresh page replaces what it covers. */
+export function currentNotices(old: DirectMessage[], thread: Thread) {
+  const oldest = thread.messages[0]?.id;
+  return thread.more && oldest !== undefined
+    ? old.filter((message) => message.id < oldest)
+    : [];
+}
 /** Loads the newest page and merges it into what is on screen. */
 export async function loadThread(peer: string) {
   if (!signedIn()) return;
@@ -219,7 +227,12 @@ export async function loadThread(peer: string) {
       ...thread,
       // Older pages already loaded stay; "more" belongs to the oldest page.
       more: old?.messages?.length ? old.more : thread.more,
-      messages: mergeMessages(old?.messages ?? [], thread.messages),
+      messages: mergeMessages(
+        peer === LINCE_ID
+          ? currentNotices(old?.messages ?? [], thread)
+          : (old?.messages ?? []),
+        thread.messages,
+      ),
       loading: false,
     });
     if (visible.has(peer)) await markRead(peer);

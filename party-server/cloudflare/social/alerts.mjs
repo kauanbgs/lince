@@ -30,7 +30,9 @@ export async function emailAlert(
   try {
     if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return;
     const target = await db
-      .prepare("SELECT email,email_alerts,locale FROM users WHERE id=?")
+      .prepare(
+        "SELECT email,email_alerts,locale FROM users WHERE id=? AND suspended_at IS NULL",
+      )
       .bind(receiver)
       .first();
     // Players with the app open already see it there.

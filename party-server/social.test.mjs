@@ -210,6 +210,7 @@ test("public profiles get a username from the name, a chosen look and opt-in pub
         theme: "synthwave",
         avatarImage: null,
         backgroundImage: null,
+        verified: false,
         historyVisible: false,
         recentGames: [],
         achievements: null,
@@ -449,6 +450,7 @@ test("people discovery is authenticated, paginated, minimal and respects hiding 
         "friendCode",
         "id",
         "relationship",
+        "verified",
       ]);
     assert.ok(!JSON.stringify(page).includes("example.test"));
     assert.equal(
@@ -3825,3 +3827,192 @@ test("a kiosk refuses an invalid setup", () =>
     },
     { PARTY_TICKET_SECRET: INVITE_SECRET },
   ));
+
+const LINCE = "00000000-0000-4000-8000-00006c696e63";
+const adminCall = (f, who) => (path, data, method) =>
+  f.call(`/api/admin/${path}`, data, { token: who.token, method });
+const ADMIN = { ADMIN_EMAILS: "boss@example.test" };
+test("notices arrive as read-only messages from the official Lince account", () =>
+  using(async (f) => {
+    const boss = await f.login("boss@example.test"),
+      a = await f.login("alice@example.test"),
+      b = await f.login("bob@example.test");
+    const admin = adminCall(f, boss);
+    assert.equal(
+      (await adminCall(f, a)("notices", { body: "Oi" })).status,
+      404,
+    );
+    assert.equal((await inbox(f, a)).conversations.length, 0);
+    const socket = await socialSocket(f, a);
+    try {
+      const created = await admin("notices", { body: "Servidor novo no ar!" });
+      assert.equal(created.status, 200, await created.clone().text());
+      const [notice] = (await created.json()).notices;
+      assert.equal(notice.published, true);
+      assert.deepEqual([notice.audience, notice.readers], [3, 0]);
+      assert.deepEqual(
+        await eventually(() =>
+          socket.messages.find((m) => m.type === "message"),
+        ),
+        { type: "message", peer: LINCE },
+      );
+      const [row] = (await inbox(f, a)).conversations;
+      assert.equal(row.peer.id, LINCE);
+      assert.equal(row.peer.verified, true);
+      assert.equal(row.canSend, false);
+      assert.equal(row.unread, 1);
+      assert.equal(row.last.body, "Servidor novo no ar!");
+      const open = await (await thread(f, a, LINCE)).json();
+      assert.equal(open.canSend, false);
+      assert.equal(open.messages.length, 1);
+      assert.equal(
+        (await markRead(f, a, LINCE, Number.MAX_SAFE_INTEGER)).status,
+        204,
+      );
+      assert.equal((await inbox(f, a)).conversations[0].unread, 0);
+      assert.equal((await inbox(f, b)).conversations[0].unread, 1);
+      // Nobody answers, befriends or blocks it.
+      assert.equal((await say(f, a, LINCE, "Oi")).status, 403);
+      assert.equal((await action(f, a, "request", "lince#0000")).status, 403);
+      assert.equal((await action(f, a, "block", LINCE)).status, 403);
+      const profile = await (
+        await f.call(`/api/friends/people/${LINCE}`, undefined, {
+          token: a.token,
+        })
+      ).json();
+      assert.equal(profile.displayName, "Lince");
+      const picture = await f.call(profile.avatarImage);
+      assert.equal(picture.status, 200);
+      assert.equal(picture.headers.get("Content-Type"), "image/webp");
+      assert.equal((await f.call("/api/profile/lince")).status, 200);
+
+      // An edit keeps the time and what was read; the next one is unread.
+      const edited = await admin(
+        `notices/${notice.id}`,
+        { body: "Servidor novo no ar." },
+        "PATCH",
+      );
+      assert.equal((await edited.json()).notices[0].readers, 1);
+      const late = Date.now() + 3600000;
+      assert.equal(
+        (
+          await admin(
+            `notices/${notice.id}`,
+            { body: "x", publishAt: late },
+            "PATCH",
+          )
+        ).status,
+        409,
+      );
+      assert.equal(
+        (await admin("notices", { body: "Manutenção", publishAt: late }))
+          .status,
+        200,
+      );
+      let rows = (await inbox(f, a)).conversations;
+      assert.equal(rows[0].last.body, "Servidor novo no ar.");
+      assert.equal(rows[0].unread, 0);
+      // Its time comes: the minute cron wakes the open apps.
+      await f.db
+        .prepare("UPDATE notices SET publish_at=? WHERE announced_at IS NULL")
+        .bind(Date.now() - 1)
+        .run();
+      socket.messages.length = 0;
+      const worker = await f.mf.getWorker();
+      await worker.scheduled({ cron: "* * * * *", scheduledTime: Date.now() });
+      await eventually(() => socket.messages.some((m) => m.peer === LINCE));
+      rows = (await inbox(f, a)).conversations;
+      assert.equal(rows[0].last.body, "Manutenção");
+      assert.equal(rows[0].unread, 1);
+      // Someone who arrives now does not get what came before.
+      const late2 = await f.login("late@example.test");
+      assert.equal((await inbox(f, late2)).conversations.length, 0);
+      const left = await admin(`notices/${notice.id}`, undefined, "DELETE");
+      assert.equal((await left.json()).notices.length, 1);
+      assert.equal(
+        (await (await thread(f, a, LINCE)).json()).messages.length,
+        1,
+      );
+      for (const bad of [
+        { body: "" },
+        { body: "x".repeat(401) },
+        { body: "x", publishAt: 1 },
+        { body: "x", publishAt: "amanhã" },
+      ])
+        assert.equal((await admin("notices", bad)).status, 400);
+    } finally {
+      socket.ws.close();
+    }
+    const named = await f.call(
+      "/api/account/profile",
+      { displayName: "Lince Oficial" },
+      { token: a.token, method: "PATCH" },
+    );
+    assert.equal(named.status, 400);
+  }, ADMIN));
+
+test("admins give the verified badge and suspend accounts with a reason, and undo both", () =>
+  using(async (f) => {
+    const boss = await f.login("boss@example.test"),
+      a = await f.login("alice@example.test"),
+      b = await f.login("bob@example.test");
+    const admin = adminCall(f, boss);
+    await pair(f, a, b);
+    const verified = (value) =>
+      admin(`users/${a.user.id}/verified`, { verified: value });
+    assert.equal((await verified("yes")).status, 400);
+    assert.equal((await (await verified(true)).json()).user.verified, true);
+    assert.equal((await list(f, b)).friends[0].verified, true);
+    await verified(false);
+    assert.equal((await list(f, b)).friends[0].verified, false);
+
+    const suspend = (id, data) => admin(`users/${id}/suspension`, data);
+    assert.equal(
+      (await adminCall(f, b)(`users/${a.user.id}/suspension`, {})).status,
+      404,
+    );
+    assert.equal(
+      (await suspend(a.user.id, { suspended: true, reason: " " })).status,
+      400,
+    );
+    assert.equal(
+      (await suspend(boss.user.id, { suspended: true, reason: "Teste" }))
+        .status,
+      400,
+    );
+    const done = await suspend(a.user.id, {
+      suspended: true,
+      reason: "Spam para outros jogadores",
+    });
+    assert.equal(done.status, 200, await done.clone().text());
+    assert.equal(
+      (await f.call("/api/auth/session", undefined, { token: a.token })).status,
+      401,
+    );
+    assert.equal(
+      (
+        await f.call(`/api/friends/people/${a.user.id}`, undefined, {
+          token: b.token,
+        })
+      ).status,
+      404,
+    );
+    const signIn = async () => {
+      await f.db.prepare("DELETE FROM login_codes").run();
+      await f.start("alice@example.test");
+      return f.verify(f.code(), "alice@example.test");
+    };
+    const refused = await signIn();
+    assert.equal(refused.status, 403);
+    assert.equal(
+      (await refused.json()).error,
+      "Sua conta foi suspensa. Motivo: Spam para outros jogadores",
+    );
+    assert.equal((await suspend(a.user.id, { suspended: false })).status, 200);
+    assert.equal((await signIn()).status, 200);
+    const kinds = (await (await admin("activity")).json()).events.map(
+      (event) => event.kind,
+    );
+    for (const kind of ["admin-verify", "admin-suspend", "admin-unsuspend"])
+      assert.ok(kinds.includes(kind), kind);
+  }, ADMIN));

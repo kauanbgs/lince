@@ -17,6 +17,10 @@ import {
 const activityTracker = new SocialActivityTracker();
 let presenceReady = false;
 
+/** The official account: it sends the team's notices and takes no replies,
+ * friend requests or blocks (party-server/cloudflare/social/lince.mjs). */
+export const LINCE_ID = "00000000-0000-4000-8000-00006c696e63";
+
 export interface Playing {
   title: string;
   console: string;
@@ -34,6 +38,7 @@ export interface Friend {
   friendCode: string;
   avatar?: number;
   avatarImage?: string | null;
+  verified?: boolean;
   presence?: Presence;
 }
 export interface FriendList {
@@ -48,6 +53,7 @@ export interface PublicPerson {
   friendCode: string;
   avatar: number;
   avatarImage?: string | null;
+  verified?: boolean;
   relationship: "none" | "friend" | "incoming" | "outgoing";
 }
 export interface UserProfileData extends PublicPerson {

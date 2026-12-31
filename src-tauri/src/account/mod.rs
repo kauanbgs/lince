@@ -75,6 +75,9 @@ pub struct User {
     /// The player's own picture for the icon, if any (/media/<key>).
     #[serde(default)]
     avatar_image: Option<String>,
+    /// Confirmed by the Lince team; older servers send none.
+    #[serde(default)]
+    verified: bool,
     show_playing: bool,
     appear_offline: bool,
     #[serde(default = "default_discoverable")]

@@ -3,6 +3,7 @@ import { quota } from "./limits.mjs";
 import { presenceFor, offline } from "./hub.mjs";
 import { profileLook } from "./profile.mjs";
 import { mediaPath } from "./media.mjs";
+import { LINCE_ID, linceProfile } from "./lince.mjs";
 
 const uuid = (value) =>
   typeof value === "string" &&
@@ -13,6 +14,7 @@ const view = (row) => ({
   friendCode: row.friend_code,
   avatar: row.avatar,
   avatarImage: mediaPath(row.avatar_image),
+  verified: Boolean(row.verified),
   relationship: row.relationship,
 });
 export async function peopleRoute(request, env, url, { db, user, now }) {
@@ -28,13 +30,15 @@ export async function peopleRoute(request, env, url, { db, user, now }) {
     (!detail && cursor !== null && !uuid(cursor))
   )
     throw new AccountError(400, "Consulta de pessoas inválida.");
+  if (id === LINCE_ID) return { data: linceProfile() };
   // Discovery lists identity only; the detail response adds authorized activity.
-  const sql = `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,
+  const sql = `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,u.verified,
     CASE WHEN EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=? AND f.friend_id=u.id) THEN 'friend'
     WHEN EXISTS (SELECT 1 FROM friend_requests r WHERE r.sender_id=? AND r.receiver_id=u.id) THEN 'outgoing'
     WHEN EXISTS (SELECT 1 FROM friend_requests r WHERE r.receiver_id=? AND r.sender_id=u.id) THEN 'incoming'
     ELSE 'none' END AS relationship
     FROM users u WHERE ${detail ? "(u.discoverable=1 OR u.id=? OR EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=? AND f.friend_id=u.id))" : "u.discoverable=1 AND u.id<>?"}
+    AND u.suspended_at IS NULL
     AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id=? AND b.blocked_id=u.id) OR (b.user_id=u.id AND b.blocked_id=?))
     AND u.id ${detail ? "=" : ">"} ? ORDER BY u.id ASC LIMIT ${detail ? 1 : 25}`;
   const result = await db

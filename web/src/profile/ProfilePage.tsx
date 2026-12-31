@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
+  BadgeCheck,
   Check,
   Copy,
   Download,
@@ -46,6 +47,7 @@ interface PublicProfile {
   theme: string;
   /** The player's own pictures (/media/<key>). */
   avatarImage: string | null;
+  verified?: boolean;
   backgroundImage: string | null;
   createdAt: number;
   historyVisible: boolean;
@@ -392,7 +394,19 @@ export function ProfilePage() {
                   size={152}
                 />
                 <div className="pp-name">
-                  <h1>{profile.displayName}</h1>
+                  <h1>
+                    {profile.displayName}
+                    {profile.verified && (
+                      <span
+                        className="pp-verified"
+                        role="img"
+                        aria-label={t("Verified account")}
+                        title={t("Verified account")}
+                      >
+                        <BadgeCheck size={30} aria-hidden="true" />
+                      </span>
+                    )}
+                  </h1>
                   <p className="pp-handle">@{profile.username}</p>
                   {profile.bio && <p className="pp-bio">{profile.bio}</p>}
                   <p className="pp-member">
