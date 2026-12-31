@@ -311,9 +311,11 @@ mod folder {
             .then(|| (String::from_utf16_lossy(&name[..size as usize]).into(), times[0].value()))
     }
 
-    /// Paths as Windows compares them.
+    /// Paths as Windows compares them, with short names ("RUNNER~1") in full:
+    /// Windows names a program the way it was opened.
     fn plain(path: &Path) -> PathBuf {
-        super::plain_path(path).to_lowercase().into()
+        let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+        super::plain_path(&full).to_lowercase().into()
     }
 
     pub fn pids(folder: &Path, since: u64) -> Vec<u32> {
@@ -415,10 +417,10 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("lince-game-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&folder).unwrap();
         let program = folder.join("Game.exe");
-        let ping = std::path::PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32/ping.exe");
-        std::fs::copy(ping, &program).unwrap();
+        // A copy of cmd, which stays open waiting for its input.
+        std::fs::copy(std::env::var("ComSpec").unwrap(), &program).unwrap();
         let since = folder::now();
-        let mut game = Command::new(&program).args(["-n", "20", "127.0.0.1"]).spawn().unwrap();
+        let mut game = Command::new(&program).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::null()).spawn().unwrap();
         // The long form is how the library keeps paths.
         let kept = std::fs::canonicalize(&folder).unwrap();
         assert_eq!(folder::pids(&kept, since), [game.id()]);
