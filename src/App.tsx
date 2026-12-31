@@ -175,8 +175,9 @@ const SettingsPage = lazy(() =>
     default: module.SettingsPage,
   })),
 );
+const loadBigPicture = () => import("./features/big-picture/BigPicture");
 const BigPicture = lazy(() =>
-  import("./features/big-picture/BigPicture").then((module) => ({
+  loadBigPicture().then((module) => ({
     default: module.BigPicture,
   })),
 );
@@ -937,6 +938,8 @@ export function App() {
                     <button
                       className="button big-picture-button"
                       onClick={() => setBigPicture(true)}
+                      onPointerEnter={() => void loadBigPicture()}
+                      onFocus={() => void loadBigPicture()}
                       title={t("Abrir Big Picture")}
                       aria-label={t("Abrir Big Picture")}
                     >

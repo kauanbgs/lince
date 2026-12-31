@@ -188,11 +188,7 @@
   background: transparent;
 }
 .console-mode .tv-workspace {
-  background: linear-gradient(
-    180deg,
-    rgba(7, 7, 7, 0.78),
-    rgba(7, 7, 7, 0.9)
-  );
+  background: linear-gradient(180deg, rgba(7, 7, 7, 0.78), rgba(7, 7, 7, 0.9));
 }
 .console-mode .tv-workspace-header {
   border-bottom-color: var(--fx-line);
@@ -201,98 +197,48 @@
 }
 
 /* ---------- Boot splash ---------- */
+/* The dark with a lynx cut out of it (a canvas, see BootSplash) and the aurora
+   behind the cut. Nothing here is blurred or shadowed: only one shape is
+   drawn per frame. */
+.fx-boot,
+.fx-boot-inside,
+.fx-boot > canvas {
+  position: absolute;
+  inset: 0;
+}
 .fx-boot {
-  --brand-cutout: #090909;
-  position: absolute;
   z-index: 300;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 30px;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 46%,
-    #1d1d1d 0%,
-    #090909 45%,
-    #030205 80%
-  );
-}
-.fx-boot.leaving {
-  animation: fx-boot-out 600ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-.fx-boot-rings {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-}
-.fx-boot-rings i {
-  grid-area: 1 / 1;
-  width: 160px;
-  height: 160px;
-  margin-top: -90px;
-  border-radius: 50%;
-  border: 2px solid var(--fx-a);
-  box-shadow:
-    0 0 30px var(--fx-a),
-    inset 0 0 30px var(--fx-b);
-  opacity: 0;
-  animation: fx-boot-ring 1.7s var(--fx-out) infinite;
-}
-.fx-boot-rings i:nth-child(2) {
-  border-color: var(--fx-b);
-  animation-delay: 0.28s;
-}
-.fx-boot-rings i:nth-child(3) {
-  border-color: var(--fx-c);
-  animation-delay: 0.56s;
-}
-.fx-boot-logo {
-  position: relative;
-  color: var(--fx-a);
-  animation: fx-boot-logo 1s var(--fx-spring) both;
-}
-.fx-boot-logo .brand-mark {
-  width: 104px;
-  height: 104px;
-  filter: drop-shadow(0 0 24px var(--fx-a))
-    drop-shadow(0 0 60px var(--fx-a-hot));
-  animation: fx-breathe 1.6s ease-in-out 0.9s infinite;
-}
-.fx-boot-word {
-  display: flex;
-  gap: 0.32em;
-  font-size: 34px;
-  font-weight: 900;
-  letter-spacing: 0;
-  perspective: 600px;
-}
-.fx-boot-word span {
-  display: inline-block;
-  background: linear-gradient(180deg, #fff 20%, var(--fx-a-soft));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: fx-letter 700ms var(--fx-out) both;
-  animation-delay: calc(380ms + var(--i) * 55ms);
-}
-.fx-boot-bar {
-  width: 240px;
-  height: 3px;
   overflow: hidden;
-  border-radius: calc(3px * var(--rs));
-  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
 }
-.fx-boot-bar i {
-  display: block;
+.fx-boot > canvas {
+  width: 100%;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--fx-a), var(--fx-c), var(--fx-b));
-  box-shadow: 0 0 16px var(--fx-a);
-  transform-origin: left;
-  animation: fx-fill 1.45s cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+}
+.fx-boot-inside {
+  display: grid;
+  place-items: center;
+  background: #000;
+  will-change: opacity;
+}
+.fx-boot-aurora {
+  width: clamp(200px, 34vmin, 420px);
+  aspect-ratio: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fx-boot-aurora > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.2) saturate(1.1);
+}
+/* The console waits, painted but still, and comes in as the lynx opens. */
+.console-mode[data-booting] > :not(.fx-boot),
+.console-mode[data-booting] > :not(.fx-boot) *,
+.console-mode[data-booting] > :not(.fx-boot) *::before,
+.console-mode[data-booting] > :not(.fx-boot) *::after {
+  animation-play-state: paused !important;
 }
 
 /* ---------- Page transitions ---------- */
@@ -416,11 +362,7 @@
 
 /* ---------- Top bar and footer ---------- */
 .console-mode .tv-topbar {
-  background: linear-gradient(
-    180deg,
-    rgba(7, 7, 7, 0.82),
-    rgba(7, 7, 7, 0.35)
-  );
+  background: linear-gradient(180deg, rgba(7, 7, 7, 0.82), rgba(7, 7, 7, 0.35));
   backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid var(--fx-line);
 }
@@ -1425,47 +1367,6 @@
     transform: translate(var(--drift), -105vh) scale(1.1);
   }
 }
-@keyframes fx-boot-ring {
-  0% {
-    opacity: 0.95;
-    transform: scale(0.2);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(4.2);
-  }
-}
-@keyframes fx-boot-logo {
-  from {
-    opacity: 0;
-    transform: scale(0.2) rotate(-200deg);
-    filter: blur(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes fx-letter {
-  from {
-    opacity: 0;
-    transform: translateY(34px) rotateX(90deg);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes fx-boot-out {
-  to {
-    opacity: 0;
-    transform: scale(1.18);
-    filter: blur(14px);
-  }
-}
 @keyframes fx-fill {
   from {
     transform: scaleX(0);
@@ -1484,14 +1385,9 @@
 }
 @keyframes fx-page-in {
   from {
-    opacity: 0;
+    /* Not 0: it is painted ahead, instead of on the frame it appears. */
+    opacity: 0.001;
     transform: translateY(26px) scale(0.985);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 }
 @keyframes fx-nav-in {

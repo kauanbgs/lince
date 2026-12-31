@@ -8,6 +8,13 @@
   place-items: center;
   background: #000;
   color: #ccc;
+  /* Loading is usually instant: the words only show if it is not. */
+  animation: console-loading 0.3s ease-out 0.7s backwards;
+}
+@keyframes console-loading {
+  from {
+    color: transparent;
+  }
 }
 
 .transfer-section {
