@@ -36,7 +36,7 @@ writeFileSync(
     "</head>",
     () =>
       '  <meta name="robots" content="noindex" />\n' +
-      '    <meta name="description" content="Try Lince in the browser: a demo of the free retro game launcher." />\n' +
+      '    <meta name="description" content="Try Lince in the browser: a demo of the free game launcher." />\n' +
       "  </head>",
   ),
 );

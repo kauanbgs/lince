@@ -68,7 +68,7 @@ export function StepsLive({
       <div className="sl-folder">
         <span className="sl-path">
           <FolderOpen size={14} strokeWidth={1.8} />
-          D:\ROMs
+          D:\Games
         </span>
         <div className="sl-grid">
           {covers.slice(0, 8).map((id, i) => (

@@ -56,6 +56,30 @@
     {
       "file": "art/mario-kart-scene.png",
       "source": "https://images.launchbox-app.com/24d7d56e-d48d-49aa-8155-1ba9f892975c.png"
+    },
+    {
+      "file": "art/celeste.jpg",
+      "source": "https://images.launchbox-app.com/r2_f33e35c4-125e-4d7e-91cb-786c8ffab02b.png"
+    },
+    {
+      "file": "art/cuphead.jpg",
+      "source": "https://images.launchbox-app.com/daddf38d-fc4b-4ece-8cc0-84b1126695ca.jpg"
+    },
+    {
+      "file": "art/hades.jpg",
+      "source": "https://images.launchbox-app.com/e47fbdac-3c40-4717-a7a9-025b775e4988.jpg"
+    },
+    {
+      "file": "art/hollow-knight.jpg",
+      "source": "https://images.launchbox-app.com/e8ee1d4e-8784-4844-8ed5-278a2527cbce.jpg"
+    },
+    {
+      "file": "art/portal-2.jpg",
+      "source": "https://images.launchbox-app.com/2482b61d-9706-419d-bb71-72aabf5bca59.jpg"
+    },
+    {
+      "file": "art/stardew-valley.jpg",
+      "source": "https://images.launchbox-app.com/1f51c08a-3c0c-48ea-82a5-810454b95c87.jpg"
     }
   ]
 }

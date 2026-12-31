@@ -74,12 +74,12 @@ export function setLanguage(next: Language | "system") {
 }
 
 document.documentElement.lang = language;
-document.title = t("Lince: free retro game launcher for Windows and Linux");
+document.title = t("Lince: free game launcher for Windows and Linux");
 document
   .querySelector('meta[name="description"]')
   ?.setAttribute(
     "content",
     t(
-      "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.",
+      "Lince is a free, open-source game launcher for Windows and Linux. PC games and consoles from NES to PlayStation 3 in one library, emulators set up for you, and online Parties your friends join from the browser.",
     ),
   );

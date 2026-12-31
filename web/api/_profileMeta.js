@@ -37,7 +37,7 @@ export function profileHtml(html, username, profile, api) {
   const title = `${profile.displayName} (@${username}) on Lince`;
   const description =
     profile.bio?.trim() ||
-    `See ${profile.displayName}'s games and achievements, and add them as a friend on Lince, the free retro game launcher.`;
+    `See ${profile.displayName}'s games and achievements, and add them as a friend on Lince, the free game launcher.`;
   const picture =
     profile.avatarImage && /^\/media\/[0-9a-f]{32}$/.test(profile.avatarImage)
       ? api + profile.avatarImage
