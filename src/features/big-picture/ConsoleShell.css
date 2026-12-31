@@ -363,11 +363,7 @@
   inset: 0 0 var(--ps-footer) 0;
 }
 .ps-console .tv-workspace-themes {
-  background: linear-gradient(
-    90deg,
-    rgba(6, 6, 6, 0.85),
-    rgba(6, 6, 6, 0.35)
-  );
+  background: linear-gradient(90deg, rgba(6, 6, 6, 0.85), rgba(6, 6, 6, 0.35));
 }
 .ps-console .tv-workspace-themes .tv-workspace-header {
   background: rgba(6, 6, 6, 0.4);
@@ -936,13 +932,13 @@
 }
 @keyframes ps-tile-in {
   from {
-    opacity: 0;
+    opacity: 0.001;
     transform: translateY(16px);
   }
 }
 @keyframes ps-hub-in {
   from {
-    opacity: 0;
+    opacity: 0.001;
     transform: translateY(10px);
   }
 }

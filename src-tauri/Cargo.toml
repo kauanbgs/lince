@@ -1,6 +1,6 @@
 [package]
 name = "lince"
-version = "1.8.4"
+version = "1.8.5"
 description = "An open home for all your games"
 authors = ["Lince contributors"]
 edition = "2021"
@@ -71,7 +71,8 @@ windows-capture = "2"
 # players become virtual Xbox 360 pads through the ViGEmBus driver.
 vigem-client = "0.1"
 # PS3 games share no audio: RPCS3's own process sound, by process loopback.
-windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+# Graphics: desktop duplication, for PCs whose screen capture gives nothing.
+windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi"] }
 # The completion handler process loopback calls back is a COM object.
 windows-core = "0.62"
 # Account sessions stay in the current Windows user's credential vault.

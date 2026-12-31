@@ -120,6 +120,8 @@ pub struct Video {
     joined: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// Why the PC has no picture to send, and what Windows said about it.
     trouble: std::sync::Arc<std::sync::Mutex<(&'static str, String)>>,
+    /// The stand-in the picture comes from, and how long each frame takes.
+    source: std::sync::Arc<std::sync::Mutex<String>>,
 }
 
 impl Default for Video {
@@ -142,6 +144,7 @@ impl Default for Video {
             ),
             joined: Default::default(),
             trouble: Default::default(),
+            source: Default::default(),
         }
     }
 }
@@ -162,6 +165,18 @@ impl Video {
         if let Ok(mut trouble) = self.trouble.lock() {
             *trouble = (reason, detail.into());
         }
+    }
+
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub fn set_source(&self, source: String) {
+        if let Ok(mut now) = self.source.lock() {
+            *now = source;
+        }
+    }
+
+    /// Empty for the usual capture.
+    pub fn source(&self) -> String {
+        self.source.lock().map(|source| source.clone()).unwrap_or_default()
     }
 
     /// Empty while there is a picture, or none is missing yet.

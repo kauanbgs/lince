@@ -342,6 +342,7 @@ export function ParallaxBackdrop({
   useEffect(() => {
     if (!motionEnabled()) return;
     let frame = 0;
+    let written = "";
     const position = { x: 0, y: 0 };
     const pointer = { x: 0, y: 0 };
     const move = (event: PointerEvent) => {
@@ -353,8 +354,13 @@ export function ParallaxBackdrop({
       const y = Math.max(-1, Math.min(1, pointer.y * 0.6));
       position.x += (x - position.x) * 0.06;
       position.y += (y - position.y) * 0.06;
-      scene.current?.style.setProperty("--px", position.x.toFixed(4));
-      scene.current?.style.setProperty("--py", position.y.toFixed(4));
+      // At rest nothing is written: each write restyles the whole scene.
+      const now = `${position.x.toFixed(4)} ${position.y.toFixed(4)}`;
+      if (now !== written) {
+        written = now;
+        scene.current?.style.setProperty("--px", position.x.toFixed(4));
+        scene.current?.style.setProperty("--py", position.y.toFixed(4));
+      }
       frame = requestAnimationFrame(step);
     };
     window.addEventListener("pointermove", move);

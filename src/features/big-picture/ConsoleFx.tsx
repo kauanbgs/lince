@@ -1,5 +1,12 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { BrandMark } from "../../components/Brand";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { AuroraCanvas } from "../../../shared/AuroraCanvas";
+import { BrandMark, LYNX } from "../../components/Brand";
 import { GameArtwork } from "../../components/GameArtwork";
 import type { GameMetadata } from "../../types";
 import { locale, t } from "../../i18n";
@@ -11,54 +18,175 @@ export const motionEnabled = () =>
 
 const cardSelector = ".tv-game-grid > button, .tv-catalog-grid > button";
 
-/** Plays once when the console opens; any input or 2.2s dismisses it. */
+/** The zoom goes in between the lynx's eyes, at this point of its drawing. */
+const ENTRY = { x: 470, y: 440 };
+/** Middle of the drawing, and its side, in the same units. */
+const HEAD = { x: 429.5, y: 387.5, side: 880 };
+/** The lynx comes in, stays for a moment, and the console opens through it. */
+const ARRIVE = 520;
+const HOLD = 380;
+const ZOOM = 920;
+/** How long it waits for the aurora's first draw before going without it. */
+const WAIT_MAX = 450;
+/** A stalled frame counts as this much, so the animation never jumps. */
+const STEP_MAX = 34;
+/** Sharp enough for a shape in motion; 4K would only cost more. */
+const MASK_MAX = 2560;
+
+/**
+ * Plays once when the console opens: the lynx is a window cut in the dark,
+ * first with the aurora in it, then with the console, and the camera goes
+ * through. Any key, click or controller button goes straight in. The page
+ * underneath holds its own entrance (data-booting) until it can be seen.
+ */
 export function BootSplash() {
-  const [phase, setPhase] = useState<"on" | "out" | "done">(() =>
-    motionEnabled() ? "on" : "done",
-  );
-  useEffect(() => {
-    if (!motionEnabled()) return;
-    const leave = () => setPhase((value) => (value === "on" ? "out" : value));
-    const out = window.setTimeout(leave, 1700);
-    const done = window.setTimeout(() => setPhase("done"), 2300);
-    window.addEventListener("keydown", leave);
-    window.addEventListener("pointerdown", leave);
-    return () => {
-      window.clearTimeout(out);
-      window.clearTimeout(done);
-      window.removeEventListener("keydown", leave);
-      window.removeEventListener("pointerdown", leave);
+  const [done, setDone] = useState(() => !motionEnabled());
+  const box = useRef<HTMLDivElement>(null);
+  const mask = useRef<HTMLCanvasElement>(null);
+  const inside = useRef<HTMLDivElement>(null);
+  const aurora = useRef<HTMLDivElement>(null);
+  const ready = useRef(false);
+
+  useLayoutEffect(() => {
+    const consoleRoot = box.current?.parentElement;
+    const canvas = mask.current;
+    const pen = canvas?.getContext("2d");
+    if (done || !consoleRoot || !canvas) return;
+    if (!pen) {
+      setDone(true);
+      return;
+    }
+    consoleRoot.setAttribute("data-booting", "");
+    const open = () => consoleRoot.removeAttribute("data-booting");
+
+    const lynx = new Path2D(LYNX);
+    let width = 0;
+    let height = 0;
+    let base = 1; // Pixels per unit of the drawing, before the zoom.
+    let deepest = 1;
+    let drawn = -1;
+    const fit = () => {
+      width = consoleRoot.clientWidth;
+      height = consoleRoot.clientHeight;
+      const density = Math.min(devicePixelRatio, MASK_MAX / Math.max(1, width));
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      base = (aurora.current?.offsetWidth || 260) / HEAD.side;
+      // Far enough in that both eyes and the outline are off the screen.
+      deepest = Math.max(width / 2 / 74, height / 2 / 230) / base;
+      drawn = -1;
     };
-  }, []);
-  useEffect(() => {
-    if (phase !== "out") return;
-    const timer = window.setTimeout(() => setPhase("done"), 600);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
-  if (phase === "done") return null;
+    const draw = (zoom: number, travel: number) => {
+      if (zoom === drawn) return;
+      drawn = zoom;
+      // Slides from the lynx centred to the entry point centred.
+      const x = HEAD.x + (ENTRY.x - HEAD.x) * travel;
+      const y = HEAD.y + (ENTRY.y - HEAD.y) * travel;
+      const unit = base * zoom;
+      const density = canvas.width / Math.max(1, width);
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      pen.globalCompositeOperation = "copy";
+      pen.fillStyle = "#000";
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.globalCompositeOperation = "destination-out";
+      pen.setTransform(
+        unit * density,
+        0,
+        0,
+        unit * density,
+        (width / 2 - x * unit) * density,
+        (height / 2 - y * unit) * density,
+      );
+      pen.fill(lynx, "evenodd");
+      // The aurora is stuck to the lynx, so it only has to be its size.
+      if (aurora.current)
+        aurora.current.style.transform = `translate(${(HEAD.x - x) * unit}px, ${(HEAD.y - y) * unit}px) scale(${zoom})`;
+    };
+    fit();
+
+    let frame = 0;
+    let previous = 0;
+    let waited = 0;
+    let clock = 0;
+    let rate = 1;
+    let going = false;
+    const held = new Set<string>();
+    const pads = (first: boolean) => {
+      for (const pad of navigator.getGamepads?.() ?? [])
+        pad?.buttons.forEach((button, index) => {
+          const key = `${pad.index}-${index}`;
+          if (!button.pressed) held.delete(key);
+          else if (first) held.add(key);
+          else if (!held.has(key)) skip();
+        });
+    };
+    const skip = () => {
+      if (going) return;
+      ready.current = true;
+      rate = 2;
+      clock = Math.max(clock, ARRIVE + HOLD);
+    };
+    const step = (now: number) => {
+      const passed = previous ? Math.min(STEP_MAX, now - previous) : 0;
+      pads(!previous);
+      previous = now;
+      if (!ready.current) {
+        waited += passed;
+        if (waited > WAIT_MAX) ready.current = true;
+      } else clock += passed * rate;
+
+      const arrive = 1 - (1 - Math.min(1, clock / ARRIVE)) ** 3;
+      const t = Math.min(1, Math.max(0, (clock - ARRIVE - HOLD) / ZOOM));
+      // A steady dive (each instant multiplies the size) that eases in.
+      const dive = t ** 1.9;
+      draw(
+        (0.86 + 0.14 * arrive) * deepest ** dive,
+        1 - (1 - Math.min(1, t * 1.6)) ** 2,
+      );
+      if (aurora.current) aurora.current.style.opacity = String(arrive);
+      if (inside.current)
+        inside.current.style.opacity = String(
+          1 - Math.min(1, Math.max(0, (t - 0.12) / 0.5)),
+        );
+      // The dark thins out as it goes by, so the eyes don't cover the page.
+      canvas.style.opacity = String(
+        1 - Math.min(1, Math.max(0, (t - 0.62) / 0.3)),
+      );
+      if (t > 0.3 && !going) {
+        going = true;
+        open();
+      }
+      if (t >= 1) {
+        setDone(true);
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    // Frames stop in a hidden window; the console must not stay covered.
+    const cap = window.setTimeout(() => setDone(true), 6000);
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
+    window.addEventListener("resize", fit);
+    return () => {
+      open();
+      cancelAnimationFrame(frame);
+      window.clearTimeout(cap);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("resize", fit);
+    };
+  }, [done]);
+
+  if (done) return null;
   return (
-    <div
-      className={`fx-boot ${phase === "out" ? "leaving" : ""}`}
-      aria-hidden="true"
-    >
-      <div className="fx-boot-rings">
-        <i />
-        <i />
-        <i />
+    <div ref={box} className="fx-boot" aria-hidden="true">
+      <div ref={inside} className="fx-boot-inside">
+        <div ref={aurora} className="fx-boot-aurora">
+          <AuroraCanvas offset={40} onReady={() => (ready.current = true)} />
+        </div>
       </div>
-      <div className="fx-boot-logo">
-        <BrandMark />
-      </div>
-      <div className="fx-boot-word">
-        {"LINCE".split("").map((letter, index) => (
-          <span key={index} style={{ "--i": index } as CSSProperties}>
-            {letter}
-          </span>
-        ))}
-      </div>
-      <div className="fx-boot-bar">
-        <i />
-      </div>
+      <canvas ref={mask} />
     </div>
   );
 }
