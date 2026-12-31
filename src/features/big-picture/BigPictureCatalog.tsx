@@ -439,7 +439,7 @@ export function BigPictureCatalog({
                 value={platform}
                 onChange={setPlatform}
                 options={[
-                  { value: "all", label: t("Todos os consoles") },
+                  { value: "all", label: t("Todas as plataformas") },
                   ...(taxonomy.data?.platforms ?? []).map((item) => ({
                     value: item.localId,
                     label: platformById(item.localId)?.name ?? item.name,

@@ -37,6 +37,28 @@ describe("platform detection", () => {
   it("does not infer support from a name with an executable suffix", () =>
     expect(detectPlatforms("game.gba.bat")).toEqual([]));
 });
+describe("PC games", () => {
+  const pc = { ...catalog[0], platformId: "pc" };
+  const program = {
+    ...item,
+    platformId: "pc",
+    sourcePath: "C:\\Hades\\Hades.exe",
+  };
+  it("play without any emulator, as long as the program is there", async () => {
+    const ready = await new GameResolver(async () => true).resolve(
+      pc,
+      program,
+      [],
+    );
+    expect(ready).toMatchObject({ state: "READY", file: program.sourcePath });
+    const gone = await new GameResolver(async () => false).resolve(
+      pc,
+      program,
+      [],
+    );
+    expect(gone.state).toBe("MISSING_GAME");
+  });
+});
 describe("GameResolver with the managed runtime", () => {
   const runtime: Emulator = {
     id: "openretro-retroarch",

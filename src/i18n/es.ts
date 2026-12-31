@@ -2579,8 +2579,8 @@ export const es: Record<string, string> = {
   "Reading and hashing…": "Leyendo y calculando el hash…",
   "Choose game file": "Elegir archivo del juego",
   "Import a folder": "Importar una carpeta",
-  "NES, SNES, Game Boy, PlayStation, and more":
-    "NES, SNES, Game Boy, PlayStation y más",
+  "PC, NES, SNES, Game Boy, PlayStation, and more":
+    "PC, NES, SNES, Game Boy, PlayStation y más",
   "SHA-256 calculated · Original file preserved":
     "SHA-256 calculado · Archivo original conservado",
   "more games in this folder": "juegos más en esta carpeta",
@@ -3217,4 +3217,24 @@ export const es: Record<string, string> = {
     "Cada quiosco tiene su propio juego y su propia fila. Los juegos se ejecutan en ventanas propias, detrás de las tuyas, y no usan tu teclado ni tus controles.",
   "Abrir outro quiosque": "Abrir otro quiosco",
   "Feche um quiosque para abrir outro.": "Cierra un quiosco para abrir otro.",
+  "Desinstale este jogo pelo Windows para apagar os arquivos.":
+    "Desinstala este juego desde Windows para borrar sus archivos.",
+  "Falta um componente do Windows para este jogo, como o Visual C++ ou o DirectX. Instale-o e tente de novo.":
+    "A este juego le falta un componente de Windows, como Visual C++ o DirectX. Instálalo e inténtalo de nuevo.",
+  "Instale o Wine para abrir jogos de PC no Linux.":
+    "Instala Wine para abrir juegos de PC en Linux.",
+  "Não foi possível abrir o jogo: {message}":
+    "No se pudo abrir el juego: {message}",
+  "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.":
+    "Este juego viene con instalador. Elige Instalar y, cuando termine, usa Añadir a la biblioteca para señalar el juego instalado.",
+  "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.":
+    "No se encontró ningún programa de PC en la descarga. Si vino comprimida, extráela y usa Añadir a la biblioteca.",
+  "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":
+    "La descarga tiene {v1} programas. Usa Añadir a la biblioteca para elegir el que abre el juego.",
+  "O jogo foi aberto no computador.":
+    "El juego se abrió en el ordenador.",
+  "Todas as plataformas":
+    "Todas las plataformas",
+  "Plataformas": "Plataformas",
+  "Plataforma não informada": "Plataforma no indicada",
 };

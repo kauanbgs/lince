@@ -139,7 +139,7 @@ export function CollectionPage({
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
           >
-            <option value="all">{t("Todos os consoles")}</option>
+            <option value="all">{t("Todas as plataformas")}</option>
             {platforms.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}

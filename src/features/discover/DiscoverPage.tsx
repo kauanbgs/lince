@@ -163,7 +163,7 @@ export function DiscoverPage({
                   : debounced
                     ? t("Resultados para “{query}”", { query: debounced })
                     : platform === "all"
-                      ? t("Todos os consoles")
+                      ? t("Todas as plataformas")
                       : platforms.find((p) => p.id === platform)?.name}
                 {selectedGenre && `, ${selectedGenre}`}
                 {selectedPlayers && `, ${selectedPlayers}`}
@@ -312,12 +312,12 @@ export function DiscoverPage({
               </div>
             </section>
             <FilterGroup
-              title={t("Consoles")}
+              title={t("Plataformas")}
               name="catalogue-console"
               options={[
                 {
                   id: "all",
-                  name: t("Todos os consoles"),
+                  name: t("Todas as plataformas"),
                   icon: <Gamepad2 size={13} />,
                 },
                 ...consoles.map((p) => ({ ...p, badge: p.shortName })),

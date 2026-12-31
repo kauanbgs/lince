@@ -39,7 +39,7 @@ import {
   isCatalogGame,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import { Modal } from "../../components/Modal";
-import { platformById } from "../../db/platforms";
+import { isNative, platformById } from "../../db/platforms";
 import { GameResolver, MANAGED_RUNTIME_ID } from "../../services/GameResolver";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
 import { releasesFor } from "../../services/downloadPlatform";
@@ -98,7 +98,9 @@ export function GamePage({
 }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(initialTab);
-  const achievementsAvailable = Boolean(entry) && isDesktop && !isRemote;
+  const native = isNative(initialGame.platformId);
+  const achievementsAvailable =
+    Boolean(entry) && isDesktop && !isRemote && !native;
   const achievements = useGameAchievements(
     entry?.item.id,
     achievementsAvailable,
@@ -251,6 +253,9 @@ export function GamePage({
       }
       const seconds = await bridge.launch(entry.item.id, slot, session, file);
       // On a phone the game runs on the PC; switch to its game screen.
+      // A PC game has a window of its own there, which phones do not see.
+      if (isRemote && native)
+        return notify(t("O jogo foi aberto no computador."));
       if (isRemote) return void window.location.assign("/play");
       notify(
         t("Session saved · {minutes} min played", {
@@ -545,8 +550,8 @@ export function GamePage({
         <nav className="tabs" aria-label={t("Seções do jogo")}>
           {[
             "Overview",
-            ...(entry ? ["Saves"] : []),
-            ...(isRemote ? [] : ["Mods"]),
+            ...(entry && !native ? ["Saves"] : []),
+            ...(isRemote || native ? [] : ["Mods"]),
             ...(achievementsAvailable ? ["Achievements"] : []),
             "Screenshots",
             "Details",
@@ -649,7 +654,8 @@ export function GamePage({
                           ? t("{count} capturas suas", {
                               count: captures.data.length,
                             })
-                          : t("Capture momentos no menu do jogo (F8)")}
+                          : !native &&
+                            t("Capture momentos no menu do jogo (F8)")}
                       </span>
                       {isDesktop && (
                         <button
@@ -713,31 +719,35 @@ export function GamePage({
                 </p>
                 {entry && !isRemote && (
                   <>
-                    <p>
-                      <strong>{t("SHA-256")}</strong>
-                      <code className="hash">{entry.item.sha256}</code>
-                    </p>
+                    {!native && (
+                      <p>
+                        <strong>{t("SHA-256")}</strong>
+                        <code className="hash">{entry.item.sha256}</code>
+                      </p>
+                    )}
                     <div className="hero-actions">
-                      <button
-                        disabled={busy}
-                        className="button secondary"
-                        onClick={() =>
-                          void action(async () => {
-                            const valid = await bridge.verify(entry.item.id);
-                            notify(
-                              valid
-                                ? t(
-                                    "Checksum matches. Your game file is unchanged.",
-                                  )
-                                : t(
-                                    "The checksum changed. Locate the file again if you replaced it intentionally.",
-                                  ),
-                            );
-                          })
-                        }
-                      >
-                        <ShieldCheck size={16} /> {t("Verificar arquivo")}
-                      </button>
+                      {!native && (
+                        <button
+                          disabled={busy}
+                          className="button secondary"
+                          onClick={() =>
+                            void action(async () => {
+                              const valid = await bridge.verify(entry.item.id);
+                              notify(
+                                valid
+                                  ? t(
+                                      "Checksum matches. Your game file is unchanged.",
+                                    )
+                                  : t(
+                                      "The checksum changed. Locate the file again if you replaced it intentionally.",
+                                    ),
+                              );
+                            })
+                          }
+                        >
+                          <ShieldCheck size={16} /> {t("Verificar arquivo")}
+                        </button>
+                      )}
                       <button
                         disabled={busy}
                         className="button secondary"
@@ -957,7 +967,7 @@ export function GamePage({
                       <small>
                         {match.confirmed
                           ? platform?.shortName
-                          : t("Console não informado")}{" "}
+                          : t("Plataforma não informada")}{" "}
                         · {match.fileSize || t("Tamanho não informado")} ·{" "}
                         {match.sourceName}
                       </small>

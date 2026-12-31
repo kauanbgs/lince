@@ -42,6 +42,7 @@ fn console(platform: &str) -> &str {
         "ps3" => "PlayStation 3",
         "arcade" => "Arcade",
         "dos" => "DOS",
+        "pc" => "PC",
         other => other,
     }
 }

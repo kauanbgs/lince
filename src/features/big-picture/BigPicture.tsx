@@ -1177,7 +1177,7 @@ export function BigPicture({
                     setSelected(0);
                   }}
                   options={[
-                    { value: "all", label: t("Todos os consoles") },
+                    { value: "all", label: t("Todas as plataformas") },
                     ...[
                       ...new Set(library.map((entry) => entry.game.platformId)),
                     ].map((id) => ({

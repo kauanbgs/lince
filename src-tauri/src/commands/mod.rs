@@ -755,8 +755,8 @@ struct Removal {
 }
 
 fn removal(conn: &rusqlite::Connection, id: &str) -> Result<Removal> {
-    let source: String = conn
-        .query_row("SELECT source_path FROM library_items WHERE id=?1", [id], |r| r.get(0))
+    let (source, platform): (String, String) = conn
+        .query_row("SELECT source_path,platform_id FROM library_items WHERE id=?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))
         .map_err(|_| "This game is no longer in your library.".to_string())?;
     let file = std::fs::canonicalize(&source)
         .map_err(|_| "The game file could not be found to delete it.".to_string())?;
@@ -789,6 +789,11 @@ fn removal(conn: &rusqlite::Connection, id: &str) -> Result<Removal> {
             }
             return Ok(Removal { path: directory, job: Some(job) });
         }
+    }
+    // Taking only the program out of an installed PC game would break it and
+    // leave the rest behind: Windows' own uninstaller is the way.
+    if platform == "pc" {
+        return Err("Desinstale este jogo pelo Windows para apagar os arquivos.".into());
     }
     Ok(Removal { path: file, job: None })
 }
@@ -1294,6 +1299,9 @@ mod tests {
         assert_eq!(disk_size(&whole.path), 4);
         let loose = removal(&conn, "loose").unwrap();
         assert!(loose.path.ends_with("Loose.sfc") && loose.job.is_none());
+        // An installed PC game never loses just its program.
+        conn.execute("UPDATE library_items SET platform_id='pc' WHERE id='loose'", []).unwrap();
+        assert!(removal(&conn, "loose").is_err());
         // A second game from the same download keeps the folder for it.
         add("b", &extracted.join("B.sfc"));
         let shared = removal(&conn, "a").unwrap();

@@ -2799,4 +2799,24 @@ export const en: Record<string, string> = {
     "Each kiosk has its own game and its own line. The games run in windows of their own, behind yours, and never use your keyboard or controllers.",
   "Abrir outro quiosque": "Open another kiosk",
   "Feche um quiosque para abrir outro.": "Close a kiosk to open another.",
+  "Desinstale este jogo pelo Windows para apagar os arquivos.":
+    "Uninstall this game from Windows to delete its files.",
+  "Falta um componente do Windows para este jogo, como o Visual C++ ou o DirectX. Instale-o e tente de novo.":
+    "This game needs a missing Windows component, such as Visual C++ or DirectX. Install it and try again.",
+  "Instale o Wine para abrir jogos de PC no Linux.":
+    "Install Wine to open PC games on Linux.",
+  "Não foi possível abrir o jogo: {message}":
+    "Couldn't open the game: {message}",
+  "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.":
+    "This game comes with an installer. Choose Install and, when it finishes, use Add to library to point to the installed game.",
+  "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.":
+    "No PC program was found in the download. If it came compressed, extract it and use Add to library.",
+  "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":
+    "The download has {v1} programs. Use Add to library to choose the one that opens the game.",
+  "O jogo foi aberto no computador.":
+    "The game opened on the computer.",
+  "Todas as plataformas":
+    "All platforms",
+  "Plataformas": "Platforms",
+  "Plataforma não informada": "Platform not specified",
 };

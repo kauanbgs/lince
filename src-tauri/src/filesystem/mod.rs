@@ -144,6 +144,33 @@ fn installed_title(path: &Path) -> Option<String> {
     let (first, second) = (names.next()?, names.next());
     second.is_none().then_some(first)
 }
+/// Whether a program is a Windows one ("PE" behind its DOS header) or, when
+/// not, a DOS one. None for a file that is not a program.
+fn is_windows_program(path: &Path) -> Option<bool> {
+    let mut file = File::open(path).ok()?;
+    let mut header = [0u8; 0x40];
+    file.read_exact(&mut header).ok()?;
+    if &header[..2] != b"MZ" {
+        return None;
+    }
+    let offset = u32::from_le_bytes(header[0x3c..0x40].try_into().ok()?);
+    let mut signature = [0u8; 4];
+    Some(
+        file.seek(SeekFrom::Start(offset.into())).is_ok()
+            && file.read_exact(&mut signature).is_ok()
+            && &signature == b"PE\0\0",
+    )
+}
+/// What tells a PC game apart in the library: where its program is. Engines
+/// ship the same .exe in many games, and updates change it, so its content
+/// says nothing.
+pub fn program_identity(path: &Path) -> String {
+    let path = path.to_string_lossy();
+    let path = path.trim_start_matches(r"\\?\");
+    // Windows paths ignore letter case.
+    let path = if cfg!(windows) { path.to_lowercase() } else { path.to_string() };
+    format!("{:x}", Sha256::digest(format!("pc:{path}").as_bytes()))
+}
 pub fn platform_ids_for_file(path: &Path) -> Vec<String> {
     if is_installed_switch_game(path) {
         return vec!["switch".into()];
@@ -159,6 +186,13 @@ pub fn platform_ids_for_file(path: &Path) -> Vec<String> {
         .and_then(|s| s.to_str())
         .unwrap_or("")
         .to_lowercase();
+    if extension == "exe" {
+        match is_windows_program(path) {
+            Some(true) => return vec!["pc".into()],
+            Some(false) => return vec!["dos".into()],
+            None => {}
+        }
+    }
     platform_ids_for_extension(&extension)
 }
 #[derive(Clone)]
@@ -264,7 +298,11 @@ fn inspect_hashed(
     }
     let before = std::fs::metadata(&path).map_err(error)?;
     let candidate = ImportCandidate {
-        sha256: digest(&path)?,
+        sha256: if ids.first().is_some_and(|id| id == "pc") {
+            program_identity(&path)
+        } else {
+            digest(&path)?
+        },
         filename: path
             .file_name()
             .unwrap_or_default()
@@ -302,9 +340,9 @@ fn is_support_folder(name: &str) -> bool {
         .contains(&name.as_str())
 }
 /// Programs that install or run next to a game without being one.
-fn is_support_program(name: &str) -> bool {
+pub fn is_support_program(name: &str) -> bool {
     let name = name.to_lowercase();
-    ["unins", "dxwebsetup", "dxsetup", "vcredist", "vc_redist", "ryujinx", "yuzu", "eden", "citron", "suyu", "sudachi", "torzu", "qtwebengine", "crashpad", "updater", "setup"]
+    ["unins", "dxwebsetup", "dxsetup", "vcredist", "vc_redist", "ryujinx", "yuzu", "eden", "citron", "suyu", "sudachi", "torzu", "qtwebengine", "crashpad", "updater", "setup", "unitycrashhandler", "crashreport", "ueprereq", "ue4prereq", "cefprocess", "notification_helper", "dotnetfx", "oalinst"]
         .iter()
         .any(|prefix| name.starts_with(prefix))
 }
@@ -472,6 +510,33 @@ mod tests {
         let names: Vec<_> = found.iter().map(|c| c.filename.as_str()).collect();
         assert!(names.contains(&"450a70dabf2a93d9486661a0ed383da9.nca"), "found {names:?}");
         assert!(!found.iter().any(|c| c.path.to_lowercase().contains("shader")));
+        std::fs::remove_dir_all(&root).ok();
+    }
+    #[test]
+    fn programs_are_told_apart_by_their_header_and_place() {
+        let root = std::env::temp_dir().join(format!("lince-pc-{}", uuid::Uuid::new_v4()));
+        let mut windows = vec![0u8; 0x84];
+        windows[..2].copy_from_slice(b"MZ");
+        windows[0x3c] = 0x80;
+        windows[0x80..].copy_from_slice(b"PE\0\0");
+        let mut dos = vec![0u8; 0x84];
+        dos[..2].copy_from_slice(b"MZ");
+        for folder in ["Hades", "Celeste"] {
+            std::fs::create_dir_all(root.join(folder)).unwrap();
+            std::fs::write(root.join(folder).join("Game.exe"), &windows).unwrap();
+        }
+        std::fs::write(root.join("Hades/UnityCrashHandler64.exe"), &windows).unwrap();
+        std::fs::write(root.join("DOOM.EXE"), &dos).unwrap();
+        let found = inspect_folder(&root.to_string_lossy()).unwrap();
+        let of = |id: &str| found.iter().filter(|c| c.platform_ids == [id]).collect::<Vec<_>>();
+        assert_eq!((found.len(), of("dos").len()), (3, 1));
+        // The same engine program in two folders is two games.
+        let games = of("pc");
+        assert_ne!(games[0].sha256, games[1].sha256);
+        // An update changes the program, not which game it is.
+        windows.push(1);
+        std::fs::write(&games[0].path, &windows).unwrap();
+        assert_eq!(inspect(&games[0].path).unwrap().sha256, games[0].sha256);
         std::fs::remove_dir_all(&root).ok();
     }
     #[test]

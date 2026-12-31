@@ -1,6 +1,13 @@
 import type { Platform } from "../types";
 export const platforms: Platform[] = [
   {
+    // A Windows program; its header tells it from a DOS one.
+    id: "pc",
+    name: "PC",
+    shortName: "PC",
+    extensions: ["exe"],
+  },
+  {
     id: "nes",
     name: "Nintendo Entertainment System",
     shortName: "NES",
@@ -116,6 +123,8 @@ export const platforms: Platform[] = [
     extensions: ["exe", "com", "conf"],
   },
 ];
+/** Runs as a program of its own: no emulator, states, patches or netplay. */
+export const isNative = (platformId: string) => platformId === "pc";
 export const platformById = (id: string) => platforms.find((p) => p.id === id);
 export const detectPlatforms = (filename: string): string[] =>
   platforms

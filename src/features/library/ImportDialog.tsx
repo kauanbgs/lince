@@ -16,7 +16,7 @@ import {
 } from "../../services/importTitle";
 import { bridge, isDesktop } from "../../services/bridge";
 import { LibraryManager } from "../../services/LibraryManager";
-import { platforms } from "../../db/platforms";
+import { isNative, platforms } from "../../db/platforms";
 import { metadataProvider } from "../../providers/metadata/LaunchboxMetadataProvider";
 import type { GameMetadata, ImportCandidate } from "../../types";
 import { t } from "../../i18n";
@@ -63,10 +63,11 @@ export function ImportDialog({
     setMetadataSearch(stem);
     void Promise.all(
       candidate.platformIds.map(async (id) => {
-        // A Switch file is named by title ID; its folder is the real name.
+        // A Switch file is named by title ID, a PC one by its program; the
+        // folder is the real name.
         const exact = await metadataProvider.match(
           id,
-          id === "switch" ? stem : candidate.filename,
+          id === "switch" || isNative(id) ? stem : candidate.filename,
         );
         return exact ? [exact] : metadataProvider.search(stem, id);
       }),
@@ -280,7 +281,7 @@ export function ImportDialog({
               <FolderTree size={17} /> {t("Import a folder")}
             </button>
           </div>
-          <small>{t("NES, SNES, Game Boy, PlayStation, and more")}</small>
+          <small>{t("PC, NES, SNES, Game Boy, PlayStation, and more")}</small>
         </div>
       ) : (
         <div className="form-stack">
