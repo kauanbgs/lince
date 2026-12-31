@@ -2828,6 +2828,8 @@ test("the host moves guests between seats and reactions reach seated players", (
             .map((m) => m.player),
           [4, 3],
         );
+        // The host hears of both seats, maybe after the guests do.
+        await eventually(() => seats().length === 3);
         // Out-of-range seats and the host's seat are refused silently.
         const before = seats().length;
         room.host.send({ type: "move", id: idOf("Convidado"), player: 1 });
