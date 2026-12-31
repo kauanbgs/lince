@@ -402,6 +402,11 @@ fn switch_rank(filename: &str) -> u8 {
     let packed = name.ends_with(".nsp") || name.ends_with(".nsz");
     u8::from(packed) + if later { 10 } else { 0 }
 }
+/// The files a download may bring. PC games have thousands of small ones.
+const MAX_FILES: usize = 200_000;
+fn is_pc(job: &DownloadJob) -> bool {
+    job.game.as_ref().is_some_and(|game| game.platform_id == "pc")
+}
 fn playable_extension(path: &Path) -> bool {
     matches!(
         path.extension()
@@ -460,13 +465,15 @@ fn read_error(e: std::io::Error) -> ExtractError {
         _ => ExtractError::Other(e.to_string()),
     }
 }
-/// Extracts the playable files and hashes them while writing, so the import
+/// Extracts the playable files (or, for a PC game, `whole`: every file, since
+/// its program needs the rest of its folder) and hashes them while writing, so the import
 /// does not read multi-gigabyte games a second time. Each file is written
 /// under a `.partial` name and renamed only once complete, so an extraction
 /// cut short by closing the app never leaves a half game to be added.
 fn extract_playable_zip(
     archive_path: &Path,
     directory: &Path,
+    whole: bool,
     mut progress: impl FnMut(u64, u64),
 ) -> std::result::Result<ExtractedHashes, ExtractError> {
     let mut hashes = ExtractedHashes::new();
@@ -479,7 +486,7 @@ fn extract_playable_zip(
     }
     let mut archive = zip::ZipArchive::new(File::open(archive_path).map_err(error)?)
         .map_err(|_| ExtractError::Corrupt("Downloaded ZIP is invalid.".into()))?;
-    if archive.len() > 10_000 {
+    if archive.len() > if whole { MAX_FILES } else { 10_000 } {
         return Err("Downloaded ZIP has too many entries.".into());
     }
     // The game goes straight into its folder, beside the archive.
@@ -491,7 +498,7 @@ fn extract_playable_zip(
         let enclosed = entry
             .enclosed_name()
             .ok_or("Downloaded ZIP contains an unsafe path.")?;
-        if !entry.is_dir() && playable_extension(&enclosed) {
+        if !entry.is_dir() && (whole || playable_extension(&enclosed)) {
             total = total
                 .checked_add(entry.size())
                 .ok_or("Downloaded ZIP declares an invalid total size.")?;
@@ -506,7 +513,7 @@ fn extract_playable_zip(
         let enclosed = entry
             .enclosed_name()
             .ok_or("Downloaded ZIP contains an unsafe path.")?;
-        if entry.is_dir() || !playable_extension(&enclosed) {
+        if entry.is_dir() || !(whole || playable_extension(&enclosed)) {
             continue;
         }
         let destination = output_root.join(enclosed);
@@ -650,7 +657,7 @@ fn finish_download(app: &tauri::AppHandle, job: &mut DownloadJob, archive: Optio
         {
             reporter.begin(job, "Extraindo arquivos");
             let directory = PathBuf::from(&job.directory);
-            extracted = extract_playable_zip(archive, &directory, |done, total| {
+            extracted = extract_playable_zip(archive, &directory, is_pc(job), |done, total| {
                 reporter.report(job, done, total)
             });
         }
@@ -767,10 +774,23 @@ fn add_to_library(
     };
     let file = match matches.as_slice() {
         [file] => file,
+        [] if game.platform_id == "pc" => {
+            return manual(if find_installer(&root).is_some() {
+                "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.".into()
+            } else {
+                "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.".into()
+            })
+        }
         [] => {
             return manual(unsupported_console(&root).map_or_else(
                 || "Nenhum arquivo deste console foi encontrado no download. Use Adicionar à biblioteca para escolher o arquivo.".into(),
                 unsupported_message,
+            ))
+        }
+        several if game.platform_id == "pc" => {
+            return manual(format!(
+                "O download tem {} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.",
+                several.len()
             ))
         }
         several => {
@@ -1183,7 +1203,7 @@ fn collect_files(
     for entry in std::fs::read_dir(dir).map_err(error)? {
         let entry = entry.map_err(error)?;
         *visited += 1;
-        if *visited > 10_000 {
+        if *visited > MAX_FILES {
             return Err(
                 "Too many files to inspect automatically. Use Add game to choose the game file."
                     .into(),
@@ -1230,6 +1250,15 @@ fn collect_files(
                     filename: entry.file_name().to_string_lossy().into_owned(),
                     platform_ids: ids,
                 });
+            } else if extension == "exe" && !crate::filesystem::is_support_program(&name) {
+                let ids = crate::filesystem::platform_ids_for_file(&path);
+                if ids == ["pc"] {
+                    files.push(DownloadedFile {
+                        path: path.to_string_lossy().into_owned(),
+                        filename: entry.file_name().to_string_lossy().into_owned(),
+                        platform_ids: ids,
+                    });
+                }
             }
         }
     }
@@ -1332,7 +1361,7 @@ mod tests {
         }
         let mut reports = Vec::new();
         let hashes =
-            extract_playable_zip(&archive, &root, |done, total| reports.push((done, total))).unwrap();
+            extract_playable_zip(&archive, &root, false, |done, total| reports.push((done, total))).unwrap();
         let extracted = root.join("Game (USA).sfc");
         assert_eq!(std::fs::read(&extracted).unwrap(), game);
         let path = extracted.canonicalize().unwrap();
@@ -1342,6 +1371,10 @@ mod tests {
         );
         assert_eq!(hashes.len(), 1);
         assert!(!root.join("readme.txt").exists());
+        // A PC game needs every file of its folder.
+        let whole = extract_playable_zip(&archive, &root.join("pc"), true, |_, _| {}).unwrap();
+        assert_eq!(whole.len(), 2);
+        assert!(root.join("pc/readme.txt").exists());
         assert!(reports.len() > 1);
         assert_eq!(*reports.last().unwrap(), (game.len() as u64, game.len() as u64));
         std::fs::remove_dir_all(root).unwrap();
@@ -1364,7 +1397,7 @@ mod tests {
         let mut bytes = std::fs::read(&archive).unwrap();
         bytes[1000] ^= 0xff;
         std::fs::write(&archive, bytes).unwrap();
-        let result = extract_playable_zip(&archive, &root, |_, _| {});
+        let result = extract_playable_zip(&archive, &root, false, |_, _| {});
         assert!(matches!(result, Err(ExtractError::Corrupt(_))), "{result:?}");
         // Only the archive is left: no game and no partial file.
         let left: Vec<_> = std::fs::read_dir(&root).unwrap().flatten().map(|e| e.file_name()).collect();
@@ -1507,6 +1540,10 @@ pub async fn download_files(app: tauri::AppHandle, id: String) -> Result<Vec<Dow
         let root = PathBuf::from(job.directory).canonicalize().map_err(error)?;
         let mut files = Vec::new();
         collect_files(&root, &root, &mut files, &mut 0)?;
+        // Another console's game never starts from a Windows program, nor the reverse.
+        if let Some(game) = &job.game {
+            files.retain(|file| (game.platform_id == "pc") == (file.platform_ids == ["pc"]));
+        }
         if files.is_empty() {
             if let Some(console) = unsupported_console(&root) {
                 return Err(unsupported_message(console));

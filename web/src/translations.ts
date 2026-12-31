@@ -1,14 +1,14 @@
 /** English source text → Portuguese and Spanish. */
 export const pt: Record<string, string> = {
   "What is Lince?": "O que é o Lince?",
-  "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.":
-    "O Lince reúne todos os seus jogos clássicos em um lugar só, do NES ao PlayStation 3, e configura sozinho o emulador certo pra cada um. Você adiciona seus jogos, aperta Jogar e pronto. Gratuito e de código aberto.",
+  "Lince brings all your games together in one place: PC games and consoles from NES to PlayStation 3. PC games open directly, and the right emulator for each console sets itself up. Free and open source.":
+    "O Lince reúne todos os seus jogos em um lugar só: os de PC e os de console, do NES ao PlayStation 3. Os de PC abrem direto, e o emulador certo de cada console se configura sozinho. Gratuito e de código aberto.",
   "No emulator to set up": "Nenhum emulador pra configurar",
   "Covers, years and descriptions fill in on their own.":
     "Capas, anos e descrições aparecem sozinhos.",
   "Friends join from a link": "Amigos entram por um link",
-  "The first time you play a system, Lince downloads and configures the right one.":
-    "Na primeira vez que você joga um sistema, o Lince baixa e configura o emulador certo.",
+  "PC games need none. The first time you play a console, Lince downloads and configures the right one.":
+    "Jogos de PC não precisam. Na primeira vez que você joga em um console, o Lince baixa e configura o certo.",
   "A library that looks the part": "Uma biblioteca à altura dos seus jogos",
   "They play along in their browser, with nothing to install.":
     "Eles jogam junto pelo navegador, sem instalar nada.",
@@ -24,8 +24,8 @@ export const pt: Record<string, string> = {
   "no ads, no subscription": "sem anúncios, sem assinatura",
   "Your first game runs in two minutes":
     "Seu primeiro jogo roda em dois minutos",
-  "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
-    "Instale, escolha a pasta dos seus jogos e aperte Jogar. Funciona com NES, SNES, Nintendo 64, PlayStation 1, 2 e 3, PSP, Game Boy, DS, Switch e mais.",
+  "Install it, pick your games folder and press play. Works with PC games, NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
+    "Instale, escolha a pasta dos seus jogos e aperte Jogar. Funciona com jogos de PC, NES, SNES, Nintendo 64, PlayStation 1, 2 e 3, PSP, Game Boy, DS, Switch e mais.",
   "Over 2,500 downloads and 100k people who know Lince.":
     "Mais de 2.500 downloads e 100 mil pessoas que conhecem o Lince.",
   Demo: "Demo",
@@ -38,8 +38,8 @@ export const pt: Record<string, string> = {
   "Your games appear with covers, years and descriptions.":
     "Seus jogos aparecem com capas, anos e descrições.",
   "Press play": "Aperte Jogar",
-  "The right emulator downloads and configures itself. Plug in a controller and go.":
-    "O emulador certo é baixado e configurado automaticamente. Conecte um controle e jogue.",
+  "PC games open directly. For consoles, the right emulator downloads and configures itself.":
+    "Jogos de PC abrem direto. Nos de console, o emulador certo é baixado e configurado automaticamente.",
   Default: "Padrão",
   Charcoal: "Carvão",
   Cartridge: "Cartucho",
@@ -90,8 +90,8 @@ export const pt: Record<string, string> = {
   "No. Lince is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
     "Não. O Lince é um launcher. Você adiciona seus jogos de uma pasta no PC ou de fontes de download que você mesmo adicionar.",
   "Do I have to set up emulators?": "Preciso configurar emuladores?",
-  "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
-    "Não. Na primeira vez que você joga em um sistema, o Lince baixa e configura o emulador. O Nintendo Switch é a exceção: você usa seu próprio emulador.",
+  "No. PC games don't need one, and the first time you play a console, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
+    "Não. Jogos de PC não precisam de emulador e, na primeira vez que você joga em um console, o Lince baixa e configura o dele. O Nintendo Switch é a exceção: você usa seu próprio emulador.",
   "Do my friends need to install anything?":
     "Meus amigos precisam instalar algo?",
   "No. Friends join your Party from a link in their browser. Your phone connects the same way.":
@@ -160,10 +160,10 @@ export const pt: Record<string, string> = {
   "Your look": "Seu visual",
   FAQ: "Dúvidas",
   "Lince on GitHub": "Lince no GitHub",
-  "All your retro games in one place, ready to play.":
-    "Todos os seus jogos retrô em um só lugar, prontos para jogar.",
-  "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "O Lince é um launcher gratuito para Windows e Linux. Adicione seus jogos, aperte Jogar e ele configura o emulador para você. Seus amigos podem até entrar pelo navegador.",
+  "All your games in one place, ready to play.":
+    "Todos os seus jogos em um só lugar, prontos para jogar.",
+  "Lince is a free launcher for Windows and Linux. Your PC and console games share one library: just press play, and it sets up any emulator for you. Friends can even join from their browser.":
+    "O Lince é um launcher gratuito para Windows e Linux. Seus jogos de PC e de console ficam na mesma biblioteca: é só apertar Jogar, e ele configura o emulador quando precisar. Seus amigos podem até entrar pelo navegador.",
   "Playing in three steps": "Jogue em três passos",
   "three steps": "três passos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
@@ -199,7 +199,8 @@ export const pt: Record<string, string> = {
   "Open seat": "Lugar livre",
   "Everything else you'd expect": "Tudo mais que você espera",
   Questions: "Dúvidas",
-  "Your classics are waiting": "Seus clássicos estão esperando",
+  "Your games are waiting":
+    "Seus jogos estão esperando",
   "Free, with no ads, and ready in two minutes. Add your games and press play.":
     "Grátis, sem anúncios e pronto em dois minutos. Adicione seus jogos e aperte Jogar.",
   Footer: "Rodapé",
@@ -208,10 +209,10 @@ export const pt: Record<string, string> = {
   "Credits and licenses": "Créditos e licenças",
   "Lince doesn't include or distribute games. Game artwork belongs to its respective owners.":
     "O Lince não inclui nem distribui jogos. As imagens dos jogos pertencem aos seus respectivos donos.",
-  "Lince: free retro game launcher for Windows and Linux":
-    "Lince: launcher gratuito de jogos retrô para Windows e Linux",
-  "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "O Lince é um launcher gratuito e de código aberto para jogos retrô no Windows e no Linux. Uma biblioteca do NES ao PlayStation 3, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
+  "Lince: free game launcher for Windows and Linux":
+    "Lince: launcher gratuito de jogos para Windows e Linux",
+  "Lince is a free, open-source game launcher for Windows and Linux. PC games and consoles from NES to PlayStation 3 in one library, emulators set up for you, and online Parties your friends join from the browser.":
+    "O Lince é um launcher de jogos gratuito e de código aberto para Windows e Linux. Jogos de PC e consoles do NES ao PlayStation 3 em uma biblioteca só, emuladores configurados para você e Parties online para seus amigos entrarem pelo navegador.",
   "Automatic (system language)": "Automático (idioma do sistema)",
   Language: "Idioma",
   "Page not found · Lince": "Página não encontrada · Lince",
@@ -265,14 +266,14 @@ export const pt: Record<string, string> = {
 };
 export const es: Record<string, string> = {
   "What is Lince?": "¿Qué es Lince?",
-  "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.":
-    "Lince reúne todos tus juegos clásicos en un solo lugar, de la NES a la PlayStation 3, y configura por sí solo el emulador adecuado para cada uno. Añades tus juegos, pulsas Jugar y listo. Gratis y de código abierto.",
+  "Lince brings all your games together in one place: PC games and consoles from NES to PlayStation 3. PC games open directly, and the right emulator for each console sets itself up. Free and open source.":
+    "Lince reúne todos tus juegos en un solo lugar: los de PC y los de consola, de la NES a la PlayStation 3. Los de PC se abren directamente y el emulador adecuado de cada consola se configura solo. Gratis y de código abierto.",
   "No emulator to set up": "Ningún emulador que configurar",
   "Covers, years and descriptions fill in on their own.":
     "Portadas, años y descripciones aparecen solos.",
   "Friends join from a link": "Tus amigos entran con un enlace",
-  "The first time you play a system, Lince downloads and configures the right one.":
-    "La primera vez que juegas a un sistema, Lince descarga y configura el emulador adecuado.",
+  "PC games need none. The first time you play a console, Lince downloads and configures the right one.":
+    "Los juegos de PC no lo necesitan. La primera vez que juegas en una consola, Lince descarga y configura el adecuado.",
   "A library that looks the part": "Una biblioteca a la altura de tus juegos",
   "They play along in their browser, with nothing to install.":
     "Juegan contigo desde el navegador, sin instalar nada.",
@@ -288,8 +289,8 @@ export const es: Record<string, string> = {
   "no ads, no subscription": "sin anuncios ni suscripción",
   "Your first game runs in two minutes":
     "Tu primer juego funciona en dos minutos",
-  "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
-    "Instálalo, elige la carpeta de tus juegos y pulsa Jugar. Funciona con NES, SNES, Nintendo 64, PlayStation 1, 2 y 3, PSP, Game Boy, DS, Switch y más.",
+  "Install it, pick your games folder and press play. Works with PC games, NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.":
+    "Instálalo, elige la carpeta de tus juegos y pulsa Jugar. Funciona con juegos de PC, NES, SNES, Nintendo 64, PlayStation 1, 2 y 3, PSP, Game Boy, DS, Switch y más.",
   "Over 2,500 downloads and 100k people who know Lince.":
     "Más de 2500 descargas y 100 mil personas que conocen Lince.",
   Demo: "Demo",
@@ -302,8 +303,8 @@ export const es: Record<string, string> = {
   "Your games appear with covers, years and descriptions.":
     "Tus juegos aparecen con portadas, años y descripciones.",
   "Press play": "Pulsa Jugar",
-  "The right emulator downloads and configures itself. Plug in a controller and go.":
-    "El emulador adecuado se descarga y configura automáticamente. Conecta un mando y juega.",
+  "PC games open directly. For consoles, the right emulator downloads and configures itself.":
+    "Los juegos de PC se abren directamente. En los de consola, el emulador adecuado se descarga y configura automáticamente.",
   Default: "Predeterminado",
   Charcoal: "Carbón",
   Cartridge: "Cartucho",
@@ -354,8 +355,8 @@ export const es: Record<string, string> = {
   "No. Lince is a launcher. You add games you own from a folder on your PC, or from download sources you add yourself.":
     "No. Lince es un lanzador. Añade tus juegos desde una carpeta de tu PC o desde fuentes de descarga que tú mismo añadas.",
   "Do I have to set up emulators?": "¿Tengo que configurar emuladores?",
-  "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
-    "No. La primera vez que juegas en un sistema, Lince descarga y configura su emulador. Nintendo Switch es la excepción: usa tu propio emulador.",
+  "No. PC games don't need one, and the first time you play a console, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.":
+    "No. Los juegos de PC no necesitan emulador y, la primera vez que juegas en una consola, Lince descarga y configura el suyo. Nintendo Switch es la excepción: usa tu propio emulador.",
   "Do my friends need to install anything?":
     "¿Mis amigos necesitan instalar algo?",
   "No. Friends join your Party from a link in their browser. Your phone connects the same way.":
@@ -424,10 +425,10 @@ export const es: Record<string, string> = {
   "Your look": "Tu aspecto",
   FAQ: "Preguntas frecuentes",
   "Lince on GitHub": "Lince en GitHub",
-  "All your retro games in one place, ready to play.":
-    "Todos tus juegos retro en un solo lugar, listos para jugar.",
-  "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.":
-    "Lince es un lanzador gratuito para Windows y Linux. Añade tus juegos, pulsa Jugar y configura el emulador por ti. Tus amigos pueden unirse desde el navegador.",
+  "All your games in one place, ready to play.":
+    "Todos tus juegos en un solo lugar, listos para jugar.",
+  "Lince is a free launcher for Windows and Linux. Your PC and console games share one library: just press play, and it sets up any emulator for you. Friends can even join from their browser.":
+    "Lince es un lanzador gratuito para Windows y Linux. Tus juegos de PC y de consola comparten una biblioteca: solo pulsa Jugar, y él configura el emulador cuando haga falta. Tus amigos pueden unirse desde el navegador.",
   "Playing in three steps": "Juega en tres pasos",
   "three steps": "tres pasos",
   "Pick the colors, how round the corners are and the font. Put a gradient, a picture or a video behind everything, and share your look with a friend as a line of text.":
@@ -463,7 +464,8 @@ export const es: Record<string, string> = {
   "Open seat": "Plaza libre",
   "Everything else you'd expect": "Todo lo demás que esperas",
   Questions: "Preguntas",
-  "Your classics are waiting": "Tus clásicos te están esperando",
+  "Your games are waiting":
+    "Tus juegos te están esperando",
   "Free, with no ads, and ready in two minutes. Add your games and press play.":
     "Gratis, sin anuncios y listo en dos minutos. Añade tus juegos y pulsa Jugar.",
   Footer: "Pie de página",
@@ -472,10 +474,10 @@ export const es: Record<string, string> = {
   "Credits and licenses": "Créditos y licencias",
   "Lince doesn't include or distribute games. Game artwork belongs to its respective owners.":
     "Lince no incluye ni distribuye juegos. Las imágenes de los juegos pertenecen a sus respectivos propietarios.",
-  "Lince: free retro game launcher for Windows and Linux":
-    "Lince: lanzador gratuito de juegos retro para Windows y Linux",
-  "Lince is a free, open-source launcher for retro games on Windows and Linux. One library from NES to PlayStation 3, emulators set up for you, and online Parties your friends join from the browser.":
-    "Lince es un lanzador gratuito y de código abierto para juegos retro en Windows y Linux. Una biblioteca desde NES hasta PlayStation 3, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
+  "Lince: free game launcher for Windows and Linux":
+    "Lince: lanzador gratuito de juegos para Windows y Linux",
+  "Lince is a free, open-source game launcher for Windows and Linux. PC games and consoles from NES to PlayStation 3 in one library, emulators set up for you, and online Parties your friends join from the browser.":
+    "Lince es un lanzador de juegos gratuito y de código abierto para Windows y Linux. Juegos de PC y consolas de NES a PlayStation 3 en una sola biblioteca, emuladores configurados para ti y Parties en línea a las que tus amigos se unen desde el navegador.",
   "Automatic (system language)": "Automático (idioma del sistema)",
   Language: "Idioma",
   "Page not found · Lince": "Página no encontrada · Lince",

@@ -559,7 +559,10 @@ export function PartyDialog({
                 ? t("Durante o jogo, aperte T para escrever por cima da tela.")
                 : t(
                     "Ninguém escreveu ainda. Durante o jogo, aperte T para escrever por cima da tela. Nada fica salvo.",
-                  )}
+                  )}{" "}
+              {t(
+                "Em jogos de PC, use Ctrl+Alt+T para escrever e Ctrl+Alt+M para o microfone.",
+              )}
             </p>
             {room.live && <PartyReactionTray onPick={sendPartyReaction} />}
             <PartyChat

@@ -97,7 +97,7 @@ const steps = [
   {
     title: t("Press play"),
     text: t(
-      "The right emulator downloads and configures itself. Plug in a controller and go.",
+      "PC games open directly. For consoles, the right emulator downloads and configures itself.",
     ),
   },
 ];
@@ -120,7 +120,7 @@ const faqs: {
   {
     q: t("Do I have to set up emulators?"),
     a: t(
-      "No. The first time you play a system, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.",
+      "No. PC games don't need one, and the first time you play a console, Lince downloads and configures its emulator. Nintendo Switch is the exception: you bring your own emulator.",
     ),
   },
   {
@@ -171,12 +171,12 @@ function WindowsMark({ size = 18 }: { size?: number }) {
     </svg>
   );
 }
-/** The three things Lince does that a folder of ROMs doesn't. */
+/** The three things Lince does that a folder of games doesn't. */
 const pillars = [
   {
     title: t("No emulator to set up"),
     text: t(
-      "The first time you play a system, Lince downloads and configures the right one.",
+      "PC games need none. The first time you play a console, Lince downloads and configures the right one.",
     ),
   },
   {
@@ -208,7 +208,7 @@ function WhatIs({ children }: { children: ReactNode }) {
           </h2>
           <p>
             {t(
-              "Lince brings all your classic games together in one place, from NES to PlayStation 3, and sets up the right emulator for each one on its own. Add your games, press play and that's it. Free and open source.",
+              "Lince brings all your games together in one place: PC games and consoles from NES to PlayStation 3. PC games open directly, and the right emulator for each console sets itself up. Free and open source.",
             )}
           </p>
           <div className="what-action">{children}</div>
@@ -250,7 +250,7 @@ function Proof({ children }: { children: ReactNode }) {
         <h2 id="proof-title">{t("Your first game runs in two minutes")}</h2>
         <p>
           {t(
-            "Install it, pick your games folder and press play. Works with NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.",
+            "Install it, pick your games folder and press play. Works with PC games, NES, SNES, Nintendo 64, PlayStation 1, 2 and 3, PSP, Game Boy, DS, Switch and more.",
           )}{" "}
           <a href={CONSOLES}>{t("See how to play each console on PC")}</a>
         </p>
@@ -507,10 +507,10 @@ export function Website() {
           {/* The same aurora as the app's intro, drawn on the GPU. */}
           <AuroraCanvas className="aurora" focus={0.45} />
           <div className="wrap hero-copy">
-            <h1>{t("All your retro games in one place, ready to play.")}</h1>
+            <h1>{t("All your games in one place, ready to play.")}</h1>
             <p className="lede">
               {t(
-                "Lince is a free launcher for Windows and Linux. Add your games, press play, and it sets up the emulator for you. Friends can even join from their browser.",
+                "Lince is a free launcher for Windows and Linux. Your PC and console games share one library: just press play, and it sets up any emulator for you. Friends can even join from their browser.",
               )}
             </p>
             <div className="hero-action">
@@ -534,14 +534,14 @@ export function Website() {
           <StepsLive
             steps={steps}
             covers={[
+              "hades",
               "mario-world",
+              "celeste",
               "sonic",
-              "chrono-trigger",
-              "metroid",
-              "crash",
-              "donkey-kong",
-              "castlevania",
-              "mario-kart",
+              "cuphead",
+              "hollow-knight",
+              "portal-2",
+              "stardew-valley",
             ]}
           />
 
@@ -571,7 +571,7 @@ export function Website() {
                   width="56"
                   height="56"
                 />
-                <h2 id="final-title">{t("Your classics are waiting")}</h2>
+                <h2 id="final-title">{t("Your games are waiting")}</h2>
                 <p>
                   {t(
                     "Free, with no ads, and ready in two minutes. Add your games and press play.",

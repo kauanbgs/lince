@@ -118,6 +118,11 @@ pub fn party_chat_release(app: tauri::AppHandle) -> Result<()> {
     let window = window(&app)?;
     window.set_focusable(false).map_err(error)?;
     window.set_ignore_cursor_events(true).map_err(error)?;
+    #[cfg(windows)]
+    if let Some(window) = super::native_window(&app) {
+        super::host::raise(window);
+        return Ok(());
+    }
     #[cfg(any(windows, target_os = "linux"))]
     if !super::embedded_window(&app).is_some_and(super::host::focus) {
         if let Some(pid) = super::runtime_pid(&app) {

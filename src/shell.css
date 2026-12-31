@@ -30,6 +30,8 @@
   --bottom-height: 30px;
   --titlebar-height: 0px;
   --page-gutter: 24px;
+  /* Side of a square game box; other shapes cover the same area. */
+  --box: 176px;
   /* Corner scale: 0 is square. The stock look is half the radii written in the
      stylesheets (CORNER_BASE in appearance.ts); Appearance settings move it. */
   --rs: 0.5;
@@ -42,6 +44,7 @@
 html[data-theme="light"] {
   --bg: #f2f2f3;
   --sidebar: #e7e7e9;
+  --titlebar: #e7e7e9;
   --panel: #e7e7e9;
   --panel2: #dcdcdf;
   --border: #0000001f;
@@ -345,11 +348,48 @@ html.custom-titlebar {
   padding: 0 10px;
   font-size: 13px;
 }
-.sidebar-library ul {
+.sidebar-games {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sidebar-games section {
+  display: contents;
+}
+.sidebar-games section:not(:last-child) ul {
+  margin-bottom: 10px;
+}
+/* PC and Consoles: each name opens its half of the library, and both stay in
+   sight however long the lists are. */
+.sidebar-space {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  background: var(--sidebar);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.sidebar-space:hover {
+  color: var(--text);
+}
+.sidebar-space small {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sidebar-library ul {
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 .sidebar-library li button {
@@ -653,7 +693,8 @@ html.custom-titlebar {
 /* Home */
 .home {
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
 }
 .home > .play-together {
   margin: 0;
@@ -669,20 +710,6 @@ html.custom-titlebar {
   border-radius: calc(16px * var(--rs));
   background: var(--panel);
   text-align: left;
-}
-/* The 1.6 launch banner: as tall as its art at this width, so nothing in
-   it is cropped. */
-.hero.hero-launch {
-  height: auto;
-  aspect-ratio: 2400 / 560;
-  background: #050607;
-  cursor: pointer;
-}
-.hero-launch video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .hero > .artwork {
   position: absolute;
@@ -818,18 +845,38 @@ html.custom-titlebar {
   color: var(--text);
 }
 .library-shelf {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
   min-width: 0;
+  max-width: 100%;
 }
-.home .cards-grid {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+/* Small collections share a line: names on top, boxes standing on one base. */
+.library-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px 48px;
 }
-.app .home .game-card {
-  height: 220px;
+.library-shelves.list {
+  display: grid;
 }
-.app .home .game-card-title p {
+.library-shelf > h2 {
   font-size: 16px;
 }
-
+.library-shelf > h2 button {
+  color: inherit;
+  font: inherit;
+}
+.library-shelf > h2 button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.library-shelf > h2 small {
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 500;
+}
 /* Recommendations */
 .recommendations {
   display: grid;
@@ -861,8 +908,8 @@ html.custom-titlebar {
 }
 .game-card-note {
   overflow: hidden;
-  color: #8e919b;
-  font-size: 11px;
+  color: var(--body);
+  font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1165,111 +1212,92 @@ html.custom-titlebar {
   overflow-wrap: anywhere;
 }
 
-/* Game cards */
+/* Games: the box in its real shape, the title under it. */
 .cards-grid,
-.app .games-grid,
-.similar-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
+.app .games-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 28px 24px;
 }
 .app .game-card {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 180px;
-  overflow: hidden;
+  display: grid;
+  flex: none;
+  gap: 10px;
+  width: calc(var(--box) * var(--box-w, 1));
+  height: auto;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: calc(12px * var(--rs));
-  background: var(--panel);
+  border-radius: calc(6px * var(--rs));
+  background: none;
   text-align: left;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
-}
-.app .game-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: 0 10px 28px #00000066;
-  transform: translateY(-3px);
-}
-.app .game-card:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
 }
 .app .game-card > .artwork {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--box-ratio, 1);
+  overflow: hidden;
+  border-radius: calc(6px * var(--rs));
+  background: var(--panel);
 }
 .app .game-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
 }
-.app .game-card:hover img {
-  transform: scale(1.04);
+/* A ring instead of a lift: the box stays on its shelf. */
+.app .game-card > .artwork::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff1a;
+  content: "";
 }
-.app .game-card .missing-artwork span {
+.app .game-card:hover > .artwork::after,
+.app .game-card:focus-visible > .artwork::after {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.app .game-card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.app .game-card .missing-artwork {
+  padding: 12px;
+  color: var(--body);
+}
+.app .game-card .missing-artwork span,
+.app .game-card .missing-artwork small {
   display: none;
 }
 .game-card-content {
-  position: absolute;
-  inset: auto 0 0 0;
   display: grid;
-  gap: 4px;
-  padding: 28px 12px 10px;
-  background: linear-gradient(0deg, #0c0c0c 45%, #0c0c0c00);
+  gap: 1px;
+  min-width: 0;
 }
 .game-card-title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.game-card-title p {
   overflow: hidden;
-  color: #f1f1f3;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* Console and favorite sit on the art, which is dark whatever the theme. */
-.game-card-platform,
-.game-card-favorite {
-  position: absolute;
-  top: 10px;
-  display: grid;
-  place-items: center;
-  height: 22px;
-  border-radius: calc(6px * var(--rs));
-  background: #000000a6;
-  backdrop-filter: blur(6px);
-}
-.game-card-platform {
-  left: 10px;
-  padding: 0 8px;
-  color: #e9eaee;
-  font-size: 11px;
-  font-weight: 700;
-}
-.game-card-favorite {
-  right: 10px;
-  width: 22px;
-  color: #ff6b81;
-}
 .game-card-specifics {
   display: flex;
-  gap: 12px;
-  color: #a9acb5;
-  font-size: 12px;
+  align-items: center;
+  gap: 8px;
+  min-height: 19px;
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .game-card-specifics span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.game-card-specifics svg {
+  flex-shrink: 0;
 }
 .game-card.skeleton {
   pointer-events: none;
@@ -1289,6 +1317,14 @@ html.custom-titlebar {
 }
 
 /* Catalogue */
+.catalogue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
 .catalogue-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -1864,6 +1900,11 @@ html.custom-titlebar {
 }
 
 /* Library page */
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .app .library-toolbar {
   flex-wrap: wrap;
   gap: 12px 20px;
@@ -1897,11 +1938,32 @@ html.custom-titlebar {
 }
 .app .games-list {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 0;
 }
 .app .games-list .game-card {
-  height: 110px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 72px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.app .games-list .game-card:hover {
+  background: var(--hover-soft);
+}
+.app .games-list .game-card > .artwork {
+  justify-self: center;
+  width: auto;
+  max-width: 56px;
+  max-height: 58px;
+}
+.app .games-list .game-card-content {
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 16px;
 }
 
 /* Modals and toast */
@@ -2401,33 +2463,27 @@ html.remote .home-categories .button {
   height: 34px;
   padding: 0 12px;
 }
+html.remote {
+  /* Three square boxes across a phone. */
+  --box: calc((100vw - 2 * var(--page-gutter) - 30px) / 3);
+}
 html.remote .cards-grid,
-html.remote .app .games-grid,
-html.remote .similar-row {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
-html.remote .app .game-card {
-  height: 128px;
-}
-html.remote .app .game-card:hover {
-  transform: none;
-}
-html.remote .game-card-content {
-  padding: 22px 8px 8px;
-}
-html.remote .game-card-title p {
-  font-size: 13px;
-}
-html.remote .game-card-specifics {
-  gap: 8px;
-  font-size: 11px;
+html.remote .app .games-grid {
+  gap: 18px 14px;
 }
 
 /* Catalogue: filters become scrolling rows of chips above the list. */
 html.remote .catalogue-layout {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+/* PC or Consoles comes first, then the filters, then the games. */
+html.remote .catalogue-results {
+  display: contents;
+}
+html.remote .catalogue-head {
+  order: -2;
+  margin-bottom: 0;
 }
 html.remote .catalogue-filters {
   position: static;
@@ -2584,14 +2640,6 @@ html.remote .toast {
 }
 html.remote .sidebar-nav span {
   display: block;
-}
-html.remote .game-card-specifics {
-  overflow: hidden;
-  white-space: nowrap;
-}
-/* Only the icon for "in library" or "download available". */
-html.remote .game-card-specifics span + span {
-  font-size: 0;
 }
 html.remote .home-categories > .button {
   flex-shrink: 0;
@@ -2892,6 +2940,7 @@ html.remote .mobile-home {
     --header-height: 56px;
     --tabs-height: calc(60px + env(safe-area-inset-bottom));
     --page-gutter: 14px;
+    --box: calc((100vw - 2 * var(--page-gutter) - 30px) / 3);
     --sidebar-width: 0px;
     -webkit-text-size-adjust: 100%;
   }
@@ -3041,26 +3090,7 @@ html.remote .mobile-home {
   }
   html.web-play .cards-grid,
   html.web-play .app .games-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-  }
-  html.web-play .app .game-card {
-    height: 128px;
-  }
-  html.web-play .app .game-card:hover {
-    transform: none;
-  }
-  html.web-play .game-card-content {
-    padding: 22px 8px 8px;
-  }
-  html.web-play .game-card-title p {
-    font-size: 13px;
-  }
-  html.web-play .game-card-specifics {
-    gap: 8px;
-    overflow: hidden;
-    font-size: 11px;
-    white-space: nowrap;
+    gap: 18px 14px;
   }
   /* Library */
   html.web-play .catalogue-layout {

@@ -75,6 +75,13 @@ import {
   type LibraryGame,
   type DownloadImported,
 } from "./types";
+import {
+  isNative,
+  lastSpace,
+  rememberSpace,
+  spaceOf,
+  type Space,
+} from "./db/platforms";
 import { AppBackdrop } from "./components/AppBackdrop";
 import { t } from "./i18n";
 import { version as appVersion } from "../package.json";
@@ -206,6 +213,8 @@ export function App() {
   const [importGame, setImportGame] = useState<GameMetadata>();
   const [importCandidate, setImportCandidate] = useState<ImportCandidate>();
   const [playing, setPlaying] = useState<LibraryGame>();
+  /** The game "Continuar" on the home page asked to start on its own page. */
+  const [playNow, setPlayNow] = useState<string>();
   /** The web build's game, running in the browser over the app. */
   const [webGame, setWebGame] = useState<LibraryGame>();
   /** The web build's tour, from "Como jogar". The first visit opens on the
@@ -221,7 +230,11 @@ export function App() {
   const jobs = downloads.data ?? [];
   const activeDownloads = jobs.filter((j) => activeTransferStates.has(j.state));
   const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState("all");
+  const [platform, setPlatformState] = useState("all");
+  const setPlatform = (value: string) => {
+    setPlatformState(value);
+    if (value !== "all") rememberSpace(spaceOf(value));
+  };
   const [toast, setToast] = useState("");
   const [help, setHelp] = useState(false);
   const [changelog, setChangelog] = useState(false);
@@ -393,11 +406,19 @@ export function App() {
       );
       void refresh();
     });
+    const watching = listen("guest-pads-unavailable", () =>
+      notify(
+        t(
+          "O driver dos controles (ViGEmBus) não foi instalado: os convidados veem o jogo, mas não jogam. Para tentar de novo, reabra o jogo.",
+        ),
+      ),
+    );
     return () => {
       void started.then((unlisten) => unlisten());
       void finished.then((unlisten) => unlisten());
+      void watching.then((unlisten) => unlisten());
     };
-  }, [refresh]);
+  }, [refresh, notify]);
   useEffect(() => {
     if (!isRemote) return;
     void invoke<{ id: string } | null>("in_game_status")
@@ -433,14 +454,32 @@ export function App() {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   }, []);
-  const navigate = (p: Page) => {
+  /** The space the player was last in, unless only the other has games. */
+  const homeSpace = (p: Page): string => {
+    if (isWebPlay) return "all";
+    const last = lastSpace();
+    const has = (space: Space) =>
+      library.some((x) => spaceOf(x.game.platformId) === space);
+    const other: Space = last === "pc" ? "consoles" : "pc";
+    return p === "Library" && !has(last) && has(other) ? other : last;
+  };
+  /** A search starts in both spaces and goes back to one when it ends. */
+  const search = (value: string, target = page) => {
+    setQuery(value);
+    if (isWebPlay) return;
+    if (value && !query && ["all", "pc", "consoles"].includes(platform))
+      setPlatform("all");
+    else if (!value && platform === "all") setPlatform(homeSpace(target));
+  };
+  const navigate = (p: Page, filter?: string) => {
     setProfileId(undefined);
     setSearchOpen(false);
     setPage(p);
     setSelected(undefined);
     setSettingsSection("General");
     setQuery("");
-    setPlatform("all");
+    if (p === "Library" || p === "Discover")
+      setPlatform(filter ?? homeSpace(p));
   };
   const openImport = (g?: GameMetadata) => {
     if (isWebPlay) {
@@ -551,6 +590,18 @@ export function App() {
   const shownLibrary = library.filter((x) =>
     x.game.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
   );
+  const sidebarGroups = [
+    {
+      id: "pc",
+      name: t("PC"),
+      games: shownLibrary.filter((x) => isNative(x.game.platformId)),
+    },
+    {
+      id: isWebPlay ? "all" : "consoles",
+      name: t("Consoles"),
+      games: shownLibrary.filter((x) => !isNative(x.game.platformId)),
+    },
+  ].filter((group) => group.games.length);
   const downloading = activeDownloads[0];
   return (
     <div className={`app density-${settings.density}`}>
@@ -675,35 +726,49 @@ export function App() {
               onChange={(e) => setLibraryFilter(e.target.value)}
             />
           )}
-          <ul>
-            {shownLibrary.map(({ game, item }) => (
-              <li key={item.id}>
+          <div className="sidebar-games">
+            {sidebarGroups.map((group) => (
+              <section key={group.id} aria-label={group.name}>
                 <button
-                  className={selected?.id === game.id ? "active" : ""}
-                  onClick={() => {
-                    setProfileId(undefined);
-                    setSelected(game);
-                  }}
-                  title={game.title}
+                  className="sidebar-space"
+                  onClick={() => navigate("Library", group.id)}
                 >
-                  {game.coverUrl ? (
-                    <img
-                      src={game.coverUrl}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <Gamepad2 size={16} />
-                  )}
-                  <span>{game.title}</span>
-                  {playing?.item.id === item.id && (
-                    <small className="sidebar-playing">{t("jogando")}</small>
-                  )}
+                  {group.name} <small>{group.games.length}</small>
                 </button>
-              </li>
+                <ul>
+                  {group.games.map(({ game, item }) => (
+                    <li key={item.id}>
+                      <button
+                        className={selected?.id === game.id ? "active" : ""}
+                        onClick={() => {
+                          setProfileId(undefined);
+                          setSelected(game);
+                        }}
+                        title={game.title}
+                      >
+                        {game.coverUrl ? (
+                          <img
+                            src={game.coverUrl}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <Gamepad2 size={16} />
+                        )}
+                        <span>{game.title}</span>
+                        {playing?.item.id === item.id && (
+                          <small className="sidebar-playing">
+                            {t("jogando")}
+                          </small>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
           {library.length === 0 && (
             <p className="sidebar-empty">
               {t("Os jogos que você adicionar aparecem aqui.")}
@@ -805,7 +870,7 @@ export function App() {
                   }
                   value={query}
                   onChange={(e) => {
-                    setQuery(e.target.value);
+                    search(e.target.value);
                     if (isWebPlay) setPage("Library");
                     else if (page !== "Library") setPage("Discover");
                     setSelected(undefined);
@@ -815,7 +880,7 @@ export function App() {
                   <button
                     className="icon-button"
                     aria-label={t("Limpar busca")}
-                    onClick={() => setQuery("")}
+                    onClick={() => search("")}
                   >
                     <X size={14} />
                   </button>
@@ -847,7 +912,7 @@ export function App() {
                 className="text-button"
                 onClick={() => {
                   setSearchOpen(false);
-                  setQuery("");
+                  search("");
                 }}
               >
                 {t("Cancelar")}
@@ -906,6 +971,8 @@ export function App() {
               game={selected}
               entry={activeEntry}
               emulators={emulators}
+              autoPlay={playNow === selected.id}
+              onAutoPlay={() => setPlayNow(undefined)}
               initialTab={gameTab?.id === selected.id ? gameTab.tab : undefined}
               onBack={() => {
                 setSelected(undefined);
@@ -924,11 +991,10 @@ export function App() {
               library={library}
               onSelect={setSelected}
               onLibrary={() => navigate("Library")}
-              onDiscover={() => navigate("Discover")}
+              onDiscover={(space) => navigate("Discover", space)}
             />
           ) : page === "Home" ? (
             <HomePage
-              onNews={() => setChangelog(true)}
               onFriends={() => {
                 setSocialView("friends");
                 setSocialOpen(true);
@@ -938,16 +1004,18 @@ export function App() {
               library={library}
               onSelect={setSelected}
               onImport={() => openImport()}
-              onLibrary={() => navigate("Library")}
-              onDiscover={() => navigate("Discover")}
-              onDownloads={() => {
-                navigate("Downloads");
+              playing={Boolean(playing)}
+              onPlay={(game) => {
+                setPlayNow(game.id);
+                setSelected(game);
               }}
+              onLibrary={(space) => navigate("Library", space)}
+              onDiscover={(space) => navigate("Discover", space)}
             />
           ) : page === "Discover" ? (
             <DiscoverPage
               query={query}
-              setQuery={setQuery}
+              setQuery={search}
               platform={platform}
               setPlatform={setPlatform}
               onSelect={setSelected}
@@ -958,11 +1026,12 @@ export function App() {
               library={library}
               isPending={isPending}
               query={query}
-              setQuery={setQuery}
+              setQuery={search}
               platform={platform}
               setPlatform={setPlatform}
               onSelect={setSelected}
               onImport={() => openImport()}
+              onDiscover={() => navigate("Discover")}
             />
           ) : page === "Achievements" ? (
             <AchievementsPage

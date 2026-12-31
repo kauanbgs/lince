@@ -66,7 +66,7 @@ export const pt: Record<string, string> = {
   "Reading and hashing…": "Lendo e calculando o hash…",
   "Choose game file": "Escolher arquivo do jogo",
   "Import a folder": "Importar uma pasta",
-  "NES, SNES, Game Boy, PlayStation, and more": "NES, SNES, Game Boy, PlayStation e mais",
+  "PC, NES, SNES, Game Boy, PlayStation, and more": "PC, NES, SNES, Game Boy, PlayStation e mais",
   "SHA-256 calculated · Original file preserved": "SHA-256 calculado · arquivo original preservado",
   "more games in this folder": "jogos a mais nesta pasta",
   "Change": "Trocar",

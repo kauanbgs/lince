@@ -314,11 +314,13 @@ fn authorized(shared: &Shared, headers: &HeaderMap, auth: &Auth, peer: SocketAdd
 }
 
 /// The library entries another PC can download: installed, and a single file.
+/// A PC game is a whole folder, so its program alone is of no use elsewhere.
 fn shareable(conn: &rusqlite::Connection) -> Result<Vec<crate::models::LibraryGame>> {
     Ok(crate::database::library(conn)?
         .into_iter()
         .filter(|entry| {
             entry.item.installed
+                && entry.item.platform_id != "pc"
                 && std::path::Path::new(&entry.item.source_path).is_file()
         })
         .collect())

@@ -21,7 +21,7 @@ export type BackgroundKind = "none" | "gradient" | "media" | "nebula";
  * nebula. Set to false when the event ends; players who picked their own
  * background keep it either way.
  */
-export const AURORA_EVENT = true;
+export const AURORA_EVENT = false;
 
 export interface Appearance {
   /** Only the colors the player changed; the rest follow dark or light. */

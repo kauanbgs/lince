@@ -13,6 +13,7 @@ pub mod bios;
 mod diagnosis;
 pub mod netplay;
 mod managed_process;
+mod native;
 #[cfg(any(windows, target_os = "linux"))]
 pub mod rpcs3;
 #[cfg(target_os = "linux")]
@@ -212,6 +213,14 @@ pub async fn launch_game(
     }
     tauri::async_runtime::spawn_blocking(move || {
  let db=app.state::<Database>();
+ // A PC game is its own program: no emulator, no states and no window of Lince's.
+ let native={ let conn=db.read()?; conn.query_row("SELECT platform_id='pc' FROM library_items WHERE id=?1",[&id],|r|r.get(0)).unwrap_or(false) };
+ if native {
+    if kiosk.is_some() { return Err("O quiosque só abre jogos que rodam no Lince Runtime.".into()); }
+    if netplay.is_some() { return Err("O jogo online só funciona no Lince Runtime.".into()); }
+    if slot.is_some() { return Err("Estados salvos só podem ser abertos pelo Lince Runtime.".into()); }
+    return native::play(&app,&id);
+ }
  let (entry,emulator,auto_resume,ps2_resolution,stretch,keys,sdl_library,hardcore_wanted,chosen,autosave_minutes) = {
   let conn=db.0.lock().map_err(error)?;
   let entry = database::library(&conn)?.into_iter().find(|g| g.item.id == id).ok_or("This game is no longer in your library.")?;

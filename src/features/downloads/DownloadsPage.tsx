@@ -22,6 +22,7 @@ import type {
   ImportCandidate,
 } from "../../types";
 import { t } from "../../i18n";
+import { isNative } from "../../db/platforms";
 const active = (state: string) =>
   ["RESOLVING", "QUEUED", "DOWNLOADING", "VERIFYING"].includes(state);
 const labels: Record<string, string> = {
@@ -281,6 +282,17 @@ export function DownloadsPage({
                         className="button primary"
                         onClick={() =>
                           void run(async () => {
+                            // An installer puts the game outside the
+                            // download: the player shows where it went.
+                            if (
+                              j.game &&
+                              isNative(j.game.platformId) &&
+                              j.hasInstaller
+                            ) {
+                              const installed = await bridge.pickGame();
+                              if (installed) onDownloaded(installed, j.game);
+                              return;
+                            }
                             // With game data the backend imports in the
                             // background and the job shows each step.
                             if (j.game && j.libraryStatus !== "manual") {

@@ -1,4 +1,4 @@
-import { platformById } from "../db/platforms";
+import { isNative, platformById } from "../db/platforms";
 import type {
   Emulator,
   GameMetadata,
@@ -34,6 +34,13 @@ export class GameResolver {
     const source = await new LocalFileProvider(item, this.exists).resolve();
     if (!source.available)
       return { state: "MISSING_GAME", message: source.reason! };
+    if (isNative(platform.id))
+      return {
+        state: "READY",
+        message: t("Everything is ready. Let’s play."),
+        file: source.localPath,
+        args: item?.runtimeArgs ?? [],
+      };
     const emulator = new EmulatorManager(emulators).resolve(
       platform.id,
       item?.emulatorId ?? null,

@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Dices, Flame, Gamepad2, Library } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { FolderOpen, Play } from "lucide-react";
+import { GameArtwork } from "../../components/GameArtwork";
 import { GameCard } from "../../components/GameCard";
 import { PlayTogether } from "../../components/PlayTogether";
 import { RecommendationRows } from "../../components/RecommendationRows";
@@ -11,65 +11,57 @@ import {
   metadataProvider,
   catalogStatus,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
-import type { PlayersFilter } from "../../providers/metadata/types";
+import { platformById, spaceOf, type Space } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
+import { formatPlaytime, formatRelative } from "../../utils/format";
 import { t } from "../../i18n";
-import launchBanner from "../../assets/lince-1-6-banner.webp";
-import launchVideo from "../../assets/lince-1-6-banner.mp4";
+import "./HomePage.css";
 
 interface Props {
   library: LibraryGame[];
+  /** A game is open right now, so no other can start. */
+  playing: boolean;
   onSelect: (game: GameMetadata) => void;
+  /** Opens the game's page and starts it. */
+  onPlay: (game: GameMetadata) => void;
   onImport: () => void;
-  onLibrary: () => void;
-  onDiscover: () => void;
-  onDownloads: () => void;
+  onLibrary: (space: Space) => void;
+  onDiscover: (space: Space) => void;
   onPhone: () => void;
   onParty: () => void;
   onFriends: () => void;
-  /** Opens this version's news. */
-  onNews?: () => void;
 }
-type Category = "popular" | "multiplayer";
-const categories: {
-  id: Category;
-  label: string;
-  icon: LucideIcon;
-  players?: PlayersFilter;
-}[] = [
-  { id: "popular", label: t("Em alta"), icon: Flame },
+const spaces: { id: Space; library: string; trending: string }[] = [
   {
-    id: "multiplayer",
-    label: t("Multiplayer"),
-    icon: Gamepad2,
-    players: "multi",
+    id: "pc",
+    library: t("Seus jogos de PC"),
+    trending: t("Populares no PC"),
+  },
+  {
+    id: "consoles",
+    library: t("Seus jogos de console"),
+    trending: t("Populares nos consoles"),
   },
 ];
+
 export function HomePage({
   library,
+  playing,
   onSelect,
-  onDiscover,
+  onPlay,
+  onImport,
   onLibrary,
+  onDiscover,
   onPhone,
   onParty,
   onFriends,
-  onNews,
 }: Props) {
-  // The banner plays as a video; the still frame stands in when motion is
-  // reduced or the video can't play (Linux without the H.264 codec).
-  const [still, setStill] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [category, setCategory] = useState<Category>("popular");
-  const current = categories.find((c) => c.id === category)!;
-  const [surprising, setSurprising] = useState(false);
-  const played = useMemo(
+  // Last played first, then the games still waiting for a first session.
+  const recent = useMemo(
     () =>
-      [...library]
-        .filter((x) => x.item.lastPlayedAt)
-        .sort((a, b) =>
-          (b.item.lastPlayedAt ?? "").localeCompare(a.item.lastPlayedAt ?? ""),
-        ),
+      [...library].sort((a, b) =>
+        (b.item.lastPlayedAt ?? "").localeCompare(a.item.lastPlayedAt ?? ""),
+      ),
     [library],
   );
   const status = useQuery({
@@ -82,138 +74,190 @@ export function HomePage({
     retry: false,
   });
   const ready = status.data?.configured === true;
-  const shelf = useQuery({
-    queryKey: ["catalog-home", "popular", current.players ?? null],
-    queryFn: () =>
-      metadataProvider.browse(
-        "",
-        "all",
-        1,
-        undefined,
-        "popular",
-        current.players,
-      ),
-    enabled: ready,
-    retry: false,
-    staleTime: 86400000,
-  });
-  const games = shelf.data?.games ?? [];
-  const grid = games.slice(0, 12);
-  const downloads = useDownloadAvailability(grid);
-  const owned = new Map(library.map((x) => [x.game.id, x.item]));
-  async function surprise() {
-    setSurprising(true);
-    try {
-      const page = 1 + Math.floor(Math.random() * 40);
-      const result = await metadataProvider.browse("", "all", page);
-      const pick =
-        result.games[Math.floor(Math.random() * result.games.length)];
-      if (pick) onSelect(pick);
-    } finally {
-      setSurprising(false);
-    }
-  }
   return (
     <div className="page-content home">
-      {/* The Lince 1.6 banner, always on top of the home page. */}
-      <button
-        className="hero hero-launch"
-        onClick={() => onNews?.()}
-        aria-label={t("Novo sistema: Lince 1.6. Ver as novidades")}
-      >
-        {still ? (
-          <img src={launchBanner} alt="" />
-        ) : (
-          <video
-            src={launchVideo}
-            poster={launchBanner}
-            autoPlay
-            muted
-            loop
-            playsInline
-            onError={() => setStill(true)}
-          />
-        )}
-      </button>
-      {library.length > 0 && (
-        <section className="library-shelf" aria-label={t("Minha biblioteca")}>
-          <div className="section-head">
-            <h2 className="home-section-title">
-              <Library size={20} aria-hidden="true" /> {t("Minha biblioteca")}
-              <small>{library.length}</small>
-            </h2>
-            <button className="section-link" onClick={onLibrary}>
-              {t("Ver tudo")}
-              <ChevronRight size={16} aria-hidden="true" />
+      {recent[0] ? (
+        <Continue
+          entry={recent[0]}
+          playing={playing}
+          onPlay={onPlay}
+          onSelect={onSelect}
+        />
+      ) : (
+        <section className="home-start">
+          <h1>{t("Adicione seu primeiro jogo")}</h1>
+          <p>
+            {t(
+              "Escolha um jogo instalado neste computador, a ROM de um console, ou procure um no catálogo.",
+            )}
+          </p>
+          <div>
+            <button className="button primary" onClick={onImport}>
+              <FolderOpen size={16} /> {t("Adicionar jogo")}
+            </button>
+            <button className="button outline" onClick={() => onDiscover("pc")}>
+              {t("Abrir catálogo")}
             </button>
           </div>
-          <Shelf>
-            {[...played, ...library.filter((x) => !x.item.lastPlayedAt)]
-              .slice(0, 16)
-              .map(({ game, item }) => (
-                <GameCard
-                  key={item.id}
-                  game={game}
-                  item={item}
-                  onClick={() => onSelect(game)}
-                />
-              ))}
-          </Shelf>
         </section>
       )}
+      {spaces.map((space) => {
+        const games = recent.filter(
+          (x) => spaceOf(x.game.platformId) === space.id,
+        );
+        return (
+          games.length > 0 && (
+            <section className="home-shelf" key={space.id}>
+              <div className="section-head">
+                <h2 className="home-section-title">
+                  {space.library} <small>{games.length}</small>
+                </h2>
+                <button
+                  className="section-link"
+                  onClick={() => onLibrary(space.id)}
+                >
+                  {t("Ver todos")}
+                </button>
+              </div>
+              <Shelf>
+                {games.slice(0, 16).map(({ game, item }) => (
+                  <GameCard
+                    key={item.id}
+                    game={game}
+                    item={item}
+                    platform={space.id === "consoles"}
+                    onClick={() => onSelect(game)}
+                  />
+                ))}
+              </Shelf>
+            </section>
+          )
+        );
+      })}
       <PlayTogether onPhone={onPhone} onParty={onParty} onFriends={onFriends} />
       <RecommendationRows ready={ready} limit={3} onSelect={onSelect} />
-      <div className="home-categories">
-        <div role="tablist" aria-label={t("Categorias")}>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              role="tab"
-              aria-selected={category === c.id}
-              className={`button ${category === c.id ? "primary" : "outline"}`}
-              onClick={() => setCategory(c.id)}
-            >
-              <c.icon size={16} aria-hidden="true" /> {c.label}
-            </button>
-          ))}
-        </div>
-        <button
-          className="button outline"
-          disabled={!ready || surprising}
-          onClick={() => void surprise()}
-        >
-          <Dices size={15} /> {t("Me surpreenda")}
-        </button>
-      </div>
-      {ready && (
-        <h2 className="home-section-title">
-          <current.icon size={20} aria-hidden="true" /> {current.label}
-        </h2>
-      )}
       {ready ? (
-        <div className="cards-grid">
-          {shelf.isPending
-            ? Array.from({ length: 8 }, (_, i) => (
-                <div className="game-card skeleton" key={i} />
-              ))
-            : grid.map((game) => (
-                <GameCard
-                  key={game.id}
-                  game={game}
-                  item={owned.get(game.id)}
-                  downloadAvailable={downloads.has(game.title)}
-                  onClick={() => onSelect(game)}
-                />
-              ))}
-        </div>
+        spaces.map((space) => (
+          <Trending
+            key={space.id}
+            space={space.id}
+            title={space.trending}
+            library={library}
+            onSelect={onSelect}
+            onDiscover={onDiscover}
+          />
+        ))
       ) : (
         <div className="empty-panel">
           <p>{t("O catálogo aparece aqui quando estiver pronto.")}</p>
-          <button className="button outline" onClick={onDiscover}>
+          <button className="button outline" onClick={() => onDiscover("pc")}>
             {t("Abrir catálogo")}
           </button>
         </div>
       )}
     </div>
+  );
+}
+
+/** The game the player was last in, one click from starting again. */
+function Continue({
+  entry: { game, item },
+  playing,
+  onPlay,
+  onSelect,
+}: {
+  entry: LibraryGame;
+  playing: boolean;
+  onPlay: (game: GameMetadata) => void;
+  onSelect: (game: GameMetadata) => void;
+}) {
+  return (
+    <section className="home-continue">
+      {game.backgroundUrl && (
+        <div className="home-continue-art" aria-hidden="true">
+          <GameArtwork game={game} hero loading="eager" />
+        </div>
+      )}
+      <div className="home-continue-text">
+        <h1>{game.title}</h1>
+        <p>
+          {platformById(game.platformId)?.name}
+          {item.lastPlayedAt
+            ? `, ${t("jogado {when}", { when: formatRelative(new Date(item.lastPlayedAt)) })}`
+            : ""}
+          {item.playtime
+            ? `, ${t("{time} no total", { time: formatPlaytime(item.playtime) })}`
+            : ""}
+        </p>
+        <div>
+          <button
+            className="button primary play-button"
+            disabled={playing}
+            onClick={() => onPlay(game)}
+          >
+            <Play size={17} fill="currentColor" />
+            {item.lastPlayedAt ? t("Continuar") : t("Jogar")}
+          </button>
+          <button className="button on-art" onClick={() => onSelect(game)}>
+            {t("Ver jogo")}
+          </button>
+        </div>
+      </div>
+      {!game.backgroundUrl && (
+        <div className="home-continue-box" aria-hidden="true">
+          <GameArtwork game={game} loading="eager" />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Trending({
+  space,
+  title,
+  library,
+  onSelect,
+  onDiscover,
+}: {
+  space: Space;
+  title: string;
+  library: LibraryGame[];
+  onSelect: (game: GameMetadata) => void;
+  onDiscover: (space: Space) => void;
+}) {
+  const popular = useQuery({
+    queryKey: ["catalog-home", "popular", space],
+    queryFn: () => metadataProvider.browse("", space),
+    retry: false,
+    staleTime: 86400000,
+  });
+  const games = useMemo(
+    () => popular.data?.games.slice(0, 16) ?? [],
+    [popular.data],
+  );
+  const downloads = useDownloadAvailability(games);
+  if (!games.length) return null;
+  const owned = new Map(library.map((x) => [x.game.id, x.item]));
+  return (
+    <section className="home-shelf">
+      <div className="section-head">
+        <h2 className="home-section-title">{title}</h2>
+        <button className="section-link" onClick={() => onDiscover(space)}>
+          {t("Ver catálogo")}
+        </button>
+      </div>
+      <Shelf>
+        {games.map((game) => (
+          <GameCard
+            key={game.id}
+            game={game}
+            item={owned.get(game.id)}
+            platform={space === "consoles"}
+            downloadAvailable={downloads.has(game.title)}
+            onClick={() => onSelect(game)}
+          />
+        ))}
+      </Shelf>
+    </section>
   );
 }

@@ -20,6 +20,21 @@ describe("import titles", () => {
       importTitle(file("C:/Jogos/Mario Party Superstars/data/games/MPS.nsp")),
     ).toBe("Mario Party Superstars");
   });
+  it("names a PC game by its folder, past the engine's own", () => {
+    expect(
+      importTitle(
+        file("C:/Jogos/Hollow Knight/Binaries/Win64/game.exe", ["pc"]),
+      ),
+    ).toBe("Hollow Knight");
+    expect(
+      importTitle({
+        path: String.raw`\\?\D:\Jogos\Celeste.exe`,
+        filename: "Celeste.exe",
+        sha256: "x",
+        platformIds: ["pc"],
+      }),
+    ).toBe("Celeste");
+  });
   it("reads Windows paths with backslashes", () => {
     expect(
       importTitle({

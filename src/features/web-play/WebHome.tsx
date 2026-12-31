@@ -94,7 +94,7 @@ export function WebHome({
               <h2>
                 {isPending
                   ? t("Carregando jogos…")
-                  : t("Seus clássicos começam aqui")}
+                  : t("Seus jogos começam aqui")}
               </h2>
               <p>
                 {t("Jogos que rodam direto no navegador, sem instalar nada.")}

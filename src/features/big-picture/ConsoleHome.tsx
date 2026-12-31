@@ -25,7 +25,7 @@ import { NETPLAY_PLATFORMS } from "../../types";
 import { GameArtwork } from "../../components/GameArtwork";
 import { PlayTogether, usePlayTogether } from "../../components/PlayTogether";
 import { hasRuntimeMenu } from "../../components/InGameMenuHelp";
-import { platformById } from "../../db/platforms";
+import { isNative, platformById } from "../../db/platforms";
 import { isDesktop, isRemote } from "../../services/bridge";
 import {
   achievementsProgress,
@@ -231,6 +231,9 @@ export function ConsoleHome({
   );
   const progress = achievementsProgress(achievements.data);
   const favorites = library.filter((entry) => entry.item.favorite).length;
+  const onPc = library.filter((entry) =>
+    isNative(entry.game.platformId),
+  ).length;
   const playTogether = usePlayTogether();
   // Everything on the row that is not a game: what it is and what it does.
   const places: Record<
@@ -280,8 +283,9 @@ export function ConsoleHome({
     library: {
       label: t("Biblioteca de jogos"),
       icon: Library,
-      meta: t("{count} jogos · {favorites} favoritos", {
-        count: library.length,
+      meta: t("{pc} de PC · {consoles} de console · {favorites} favoritos", {
+        pc: onPc,
+        consoles: library.length - onPc,
         favorites,
       }),
       open: onLibrary,
@@ -294,7 +298,7 @@ export function ConsoleHome({
     explore: {
       label: t("Explorar"),
       icon: Compass,
-      meta: t("Encontre clássicos no catálogo do LaunchBox."),
+      meta: t("Encontre jogos de PC e de console no catálogo."),
       open: onExplore,
       actions: (
         <>

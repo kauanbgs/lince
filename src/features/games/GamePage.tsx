@@ -1,7 +1,13 @@
 import { CatalogScreenshot } from "../../components/CatalogScreenshot";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { enrichGameMetadata } from "../../utils/metadata";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Download,
   Play,
@@ -39,7 +45,7 @@ import {
   isCatalogGame,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import { Modal } from "../../components/Modal";
-import { platformById } from "../../db/platforms";
+import { boxRatio, isNative, platformById } from "../../db/platforms";
 import { GameResolver, MANAGED_RUNTIME_ID } from "../../services/GameResolver";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
 import { releasesFor } from "../../services/downloadPlatform";
@@ -82,6 +88,8 @@ export function GamePage({
   notify,
   startOnline = false,
   initialTab = "Overview",
+  autoPlay = false,
+  onAutoPlay,
 }: {
   game: GameMetadata;
   entry?: LibraryGame;
@@ -95,10 +103,15 @@ export function GamePage({
   startOnline?: boolean;
   /** The tab to open on, such as "Achievements" from the Achievements page. */
   initialTab?: string;
+  /** Start the game as soon as the page opens; `onAutoPlay` consumes it. */
+  autoPlay?: boolean;
+  onAutoPlay?: () => void;
 }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(initialTab);
-  const achievementsAvailable = Boolean(entry) && isDesktop && !isRemote;
+  const native = isNative(initialGame.platformId);
+  const achievementsAvailable =
+    Boolean(entry) && isDesktop && !isRemote && !native;
   const achievements = useGameAchievements(
     entry?.item.id,
     achievementsAvailable,
@@ -231,6 +244,17 @@ export function GamePage({
       setChooseFile(true);
     }
   }
+  const started = useRef(false);
+  // The page refreshes the emulators as it opens; starting in the middle of
+  // that would cancel the launch.
+  const settling = useIsFetching({ queryKey: ["emulators"] }) > 0;
+  useEffect(() => {
+    if (!autoPlay || !entry || !resolution || settling || started.current)
+      return;
+    started.current = true;
+    onAutoPlay?.();
+    void startPlay();
+  });
   async function play(slot?: number, session?: NetplaySession, file?: string) {
     if (!entry) return;
     setRunning(true);
@@ -301,7 +325,12 @@ export function GamePage({
           <GameArtwork game={game} hero loading="eager" />
         </div>
         <div className="gp-hero-inner">
-          <div className="gp-sleeve">
+          <div
+            className="gp-sleeve"
+            style={
+              { "--box-ratio": boxRatio(game.platformId) } as CSSProperties
+            }
+          >
             <GameArtwork game={game} loading="eager" />
           </div>
           <div className="gp-heading">
@@ -545,8 +574,8 @@ export function GamePage({
         <nav className="tabs" aria-label={t("Seções do jogo")}>
           {[
             "Overview",
-            ...(entry ? ["Saves"] : []),
-            ...(isRemote ? [] : ["Mods"]),
+            ...(entry && !native ? ["Saves"] : []),
+            ...(isRemote || native ? [] : ["Mods"]),
             ...(achievementsAvailable ? ["Achievements"] : []),
             "Screenshots",
             "Details",
@@ -649,7 +678,8 @@ export function GamePage({
                           ? t("{count} capturas suas", {
                               count: captures.data.length,
                             })
-                          : t("Capture momentos no menu do jogo (F8)")}
+                          : !native &&
+                            t("Capture momentos no menu do jogo (F8)")}
                       </span>
                       {isDesktop && (
                         <button
@@ -713,31 +743,35 @@ export function GamePage({
                 </p>
                 {entry && !isRemote && (
                   <>
-                    <p>
-                      <strong>{t("SHA-256")}</strong>
-                      <code className="hash">{entry.item.sha256}</code>
-                    </p>
+                    {!native && (
+                      <p>
+                        <strong>{t("SHA-256")}</strong>
+                        <code className="hash">{entry.item.sha256}</code>
+                      </p>
+                    )}
                     <div className="hero-actions">
-                      <button
-                        disabled={busy}
-                        className="button secondary"
-                        onClick={() =>
-                          void action(async () => {
-                            const valid = await bridge.verify(entry.item.id);
-                            notify(
-                              valid
-                                ? t(
-                                    "Checksum matches. Your game file is unchanged.",
-                                  )
-                                : t(
-                                    "The checksum changed. Locate the file again if you replaced it intentionally.",
-                                  ),
-                            );
-                          })
-                        }
-                      >
-                        <ShieldCheck size={16} /> {t("Verificar arquivo")}
-                      </button>
+                      {!native && (
+                        <button
+                          disabled={busy}
+                          className="button secondary"
+                          onClick={() =>
+                            void action(async () => {
+                              const valid = await bridge.verify(entry.item.id);
+                              notify(
+                                valid
+                                  ? t(
+                                      "Checksum matches. Your game file is unchanged.",
+                                    )
+                                  : t(
+                                      "The checksum changed. Locate the file again if you replaced it intentionally.",
+                                    ),
+                              );
+                            })
+                          }
+                        >
+                          <ShieldCheck size={16} /> {t("Verificar arquivo")}
+                        </button>
+                      )}
                       <button
                         disabled={busy}
                         className="button secondary"
@@ -957,7 +991,7 @@ export function GamePage({
                       <small>
                         {match.confirmed
                           ? platform?.shortName
-                          : t("Console não informado")}{" "}
+                          : t("Plataforma não informada")}{" "}
                         · {match.fileSize || t("Tamanho não informado")} ·{" "}
                         {match.sourceName}
                       </small>

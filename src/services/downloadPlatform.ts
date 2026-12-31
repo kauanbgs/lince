@@ -33,6 +33,7 @@ const consoles: [string, RegExp][] = [
   ["genesis", /\b(genesis|mega ?drive)\b/],
   ["sms", /\bmaster system\b/],
   ["gg", /\bgame ?gear\b/],
+  ["pc", /\b(pc(?! ?engine\b)|windows|win ?(32|64))\b/],
   ["dos", /\bms-?dos\b/],
 ];
 

@@ -1,5 +1,5 @@
 //! Phone and Party players as virtual Xbox 360 pads, for emulators that read
-//! SDL (yuzu and its forks). SDL only lists devices Windows knows about, so
+//! SDL (yuzu and its forks) and for PC games. SDL only lists devices Windows knows about, so
 //! the XInput shim that serves RPCS3 never reaches them; the ViGEmBus driver
 //! makes real ones. A pad is plugged in when its player first sends input
 //! and unplugged when that player leaves, so an emulator sees them come and
@@ -55,7 +55,7 @@ impl Session {
     /// Fails when the ViGEmBus driver is not installed.
     pub fn start() -> Result<Self, String> {
         let client = Client::connect().map_err(|_| {
-            "Para controlar o Switch pelo celular, instale o driver ViGEmBus (github.com/nefarius/ViGEmBus/releases) e reinicie o jogo."
+            "Para jogar pelo celular ou pela Party, instale o driver ViGEmBus (github.com/nefarius/ViGEmBus/releases) e reinicie o jogo."
                 .to_string()
         })?;
         *ACTIVE.lock().map_err(|e| e.to_string())? = Some(Held(Pads {
@@ -108,7 +108,7 @@ pub fn set(player: u8, state: Option<PadState>) {
             log::warn!("Could not plug in a virtual pad for player {player}: {message:?}");
             return;
         }
-        log::info!("Switch pad: player {player} is a virtual Xbox 360 pad");
+        log::info!("Virtual pad: player {player} is a virtual Xbox 360 pad");
         *slot = Some(target);
     }
     let fields = xinput::fields(state);

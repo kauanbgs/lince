@@ -88,7 +88,7 @@ export function WebOnboarding({
           </div>
         </div>
       ),
-      heading: t("Seus clássicos, direto no navegador"),
+      heading: t("Seus jogos, direto no navegador"),
       text: t(
         "Esta é a versão web do Lince, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.",
       ),

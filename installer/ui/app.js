@@ -4,7 +4,7 @@ const appWindow = window.__TAURI__.window.getCurrentWindow();
 
 const TEXT = {
   en: {
-    headline: "Your classic games, at home.",
+    headline: "All your games, at home.",
     welcomeLead: "We'll fetch the latest version and check it before installing. No administrator needed.",
     install: "Install",
     prepare: "Getting ready",
@@ -30,7 +30,7 @@ const TEXT = {
     mb: (n) => `${n.toFixed(1)} MB`,
   },
   pt: {
-    headline: "Seus jogos clássicos, em casa.",
+    headline: "Todos os seus jogos, em casa.",
     welcomeLead: "Vamos buscar a versão mais recente e conferir tudo antes de instalar. Não precisa de administrador.",
     install: "Instalar",
     prepare: "Preparando",

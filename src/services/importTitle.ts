@@ -1,3 +1,4 @@
+import { isNative } from "../db/platforms";
 import type { ImportCandidate } from "../types";
 
 const stem = (name: string) => name.replace(/\.[^.]+$/, "");
@@ -18,6 +19,10 @@ const isSwitch = (candidate: ImportCandidate) =>
 const GENERIC_FOLDERS =
   /^(games?|roms?|data|switch|nsp|xci|base|update|dlc|user|nand|contents|registered)$/i;
 
+/** The same for PC games, whose program sits in folders of the engine's. */
+const GENERIC_PC_FOLDERS =
+  /^(\?|\.|[a-z]:|games?|jogos|bin(aries)?|build|release|retail|shipping|x64|x86|win(dows|32|64)?|program files( \(x86\))?|downloads|desktop|common|steamapps)$/i;
+
 /**
  * The name to look the game up by. A Switch game's files are named after
  * title IDs or just "base" and "update", so its folder says what it is.
@@ -25,8 +30,13 @@ const GENERIC_FOLDERS =
 export function importTitle(candidate: ImportCandidate): string {
   if (candidate.titleHint) return candidate.titleHint;
   const file = clean(stem(candidate.filename));
-  if (!isSwitch(candidate)) return file;
   const folders = parts(candidate.path).slice(0, -1).reverse();
+  if (candidate.platformIds.some(isNative)) {
+    // "eldenring.exe" or "Game.exe": the folder has the title in full.
+    const folder = folders.find((name) => !GENERIC_PC_FOLDERS.test(name));
+    return (folder && clean(folder)) || file;
+  }
+  if (!isSwitch(candidate)) return file;
   const folder = folders.find((name) => !GENERIC_FOLDERS.test(name));
   return (folder && clean(folder)) || file;
 }
@@ -90,8 +100,8 @@ export function groupSwitchFiles(candidates: ImportCandidate[]): ImportGroup[] {
     });
   // Outside an emulator's own folder only programs are dropped; other
   // consoles' games next to a Switch game stay.
-  const isDosOnly = (candidate: ImportCandidate) =>
-    candidate.platformIds.every((id) => id === "dos");
+  const isProgram = (candidate: ImportCandidate) =>
+    candidate.platformIds.every((id) => id === "dos" || isNative(id));
   const groups: ImportGroup[] = [];
   const byFolder = new Map<string, ImportCandidate[]>();
   for (const candidate of candidates) {
@@ -100,7 +110,7 @@ export function groupSwitchFiles(candidates: ImportCandidate[]): ImportGroup[] {
       byFolder.set(folder, [...(byFolder.get(folder) ?? []), candidate]);
     } else if (
       !underEmulator(candidate) &&
-      (!isDosOnly(candidate) || !inSwitchFolder(candidate))
+      (!isProgram(candidate) || !inSwitchFolder(candidate))
     ) {
       groups.push({ main: candidate, extra: [] });
     }

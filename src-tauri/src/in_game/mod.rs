@@ -35,6 +35,8 @@ struct Session {
     pid: u32,
     sdl_library: Option<std::path::PathBuf>,
     embedded_window: Option<isize>,
+    /// A PC game's window: its own, never placed inside Lince.
+    native_window: Option<isize>,
     /// Launcher views hidden so they cannot paint over the embedded game.
     covered_views: Vec<isize>,
     main_was_fullscreen: bool,
@@ -50,7 +52,7 @@ pub struct SessionInfo {
     view_available: bool,
     /// RetroAchievements hardcore: states can be saved but never loaded.
     hardcore: bool,
-    /// Shown inside Lince, where Party and phones can capture it.
+    /// Its window is known, so Party and phones can capture it.
     #[serde(skip)]
     hosted: bool,
 }
@@ -194,6 +196,18 @@ impl SessionGuard {
         }
         Ok(())
     }
+    /// The window a PC game shows now, with its process, or None while it has
+    /// none: a launcher closes its own before the game opens another.
+    #[cfg(windows)]
+    pub fn follow(&self, shown: Option<(isize, u32)>) {
+        let service = self.app.state::<InGameService>();
+        let Ok(mut guard) = service.0.lock() else { return };
+        if let Some(session) = guard.as_mut().filter(|session| session.info.id == self.id) {
+            session.native_window = shown.map(|(window, _)| window);
+            session.pid = shown.map_or(0, |(_, pid)| pid);
+            session.info.hosted = shown.is_some();
+        }
+    }
 }
 impl Drop for SessionGuard {
     fn drop(&mut self) {
@@ -248,6 +262,7 @@ pub fn reserve(app: &tauri::AppHandle, id: &str, title: &str, slot: i32) -> Resu
         pid: 0,
         sdl_library: None,
         embedded_window: None,
+        native_window: None,
         covered_views: Vec::new(),
         main_was_fullscreen,
     });
@@ -460,6 +475,12 @@ pub fn embedded_window(app: &tauri::AppHandle) -> Option<isize> {
         .embedded_window
 }
 
+/// A running PC game's own window, while it shows one.
+#[cfg(windows)]
+pub fn native_window(app: &tauri::AppHandle) -> Option<isize> {
+    app.state::<InGameService>().0.lock().ok()?.as_ref()?.native_window
+}
+
 /// Save, load, reset or quit without the PC's in-game menu, for a player on
 /// another device. The PC overlay stays as it is.
 pub fn remote_action(app: &tauri::AppHandle, action: &str) -> Result<()> {
@@ -473,7 +494,12 @@ pub fn remote_action(app: &tauri::AppHandle, action: &str) -> Result<()> {
     // stops the process once it has had time to save.
     if session.stdin.is_none() && session.info.hosted {
         #[cfg(any(windows, target_os = "linux"))]
-        if action == "quit" && session.embedded_window.is_some_and(host::close) {
+        if action == "quit"
+            && session
+                .embedded_window
+                .or(session.native_window)
+                .is_some_and(host::close)
+        {
             return Ok(());
         }
         return Err("Este console não tem estados salvos pelo Lince.".into());
@@ -641,6 +667,7 @@ mod tests {
             pid: 0,
             sdl_library: None,
             embedded_window: None,
+            native_window: None,
             covered_views: Vec::new(),
             main_was_fullscreen: false,
         };

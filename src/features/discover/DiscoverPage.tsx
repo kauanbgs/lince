@@ -10,6 +10,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Dices,
   Download,
   Gamepad2,
   Handshake,
@@ -26,11 +27,16 @@ import {
   catalogRefresh,
   playersFilters,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
-import { platformById, platforms } from "../../db/platforms";
+import {
+  platformById,
+  platforms,
+  spaceOf,
+  type Space,
+} from "../../db/platforms";
+import { SpaceSwitch } from "../../components/SpaceSwitch";
 import { GameArtwork } from "../../components/GameArtwork";
 import { PageLoading } from "../../components/PageLoading";
 import { CatalogConnection } from "./CatalogConnection";
-import { RecommendationRows } from "../../components/RecommendationRows";
 import type {
   CatalogRequest,
   PlayersFilter,
@@ -118,14 +124,36 @@ export function DiscoverPage({
     Boolean(browse.hasNextPage && !browse.isFetching && !browse.error),
     browse.fetchNextPage,
   );
-  const consoles = platforms.filter((p) =>
-    available.some((r) => r.localId === p.id),
+  const space: Space | "all" = platform === "all" ? "all" : spaceOf(platform);
+  /** What the space shows before a console is picked. */
+  const whole = space === "consoles" ? "consoles" : platform;
+  const consoles = platforms.filter(
+    (p) =>
+      spaceOf(p.id) === "consoles" && available.some((r) => r.localId === p.id),
   );
   const selectedGenre = taxonomy.data?.genres.find((g) => g.id === genre)?.name;
   const selectedPlayers = playersFilters.find((p) => p.id === players)?.name;
   const activeFilters =
-    Number(platform !== "all") + Number(genre !== null) + Number(players !== null);
+    Number(platform !== whole) +
+    Number(genre !== null) +
+    Number(players !== null);
   const availableDownloads = useDownloadAvailability(games);
+  const [surprising, setSurprising] = useState(false);
+  /** Opens a random game of the space the player is in. */
+  async function surprise() {
+    setSurprising(true);
+    try {
+      const page = 1 + Math.floor(Math.random() * 40);
+      const found = (await metadataProvider.browse("", platform, page)).games;
+      const list = found.length ? found : games;
+      const pick = list[Math.floor(Math.random() * list.length)];
+      if (pick) onSelect(pick);
+    } catch {
+      // The list already reports a catalog that can't be read.
+    } finally {
+      setSurprising(false);
+    }
+  }
   async function retry() {
     try {
       await catalogRefresh();
@@ -149,42 +177,50 @@ export function DiscoverPage({
       ) : (
         <div className="catalogue-layout">
           <div className="catalogue-results">
-            {/* Suggestions sit above the plain catalog, not above a search or filter. */}
-            {!debounced &&
-              genre === null &&
-              players === null &&
-              platform === "all" && (
-                <RecommendationRows ready onSelect={onSelect} />
-              )}
-            <div className="catalogue-summary">
-              <p>
-                {browse.isFetching && !games.length
-                  ? t("Carregando jogos…")
-                  : debounced
-                    ? t("Resultados para “{query}”", { query: debounced })
-                    : platform === "all"
-                      ? t("Todos os consoles")
-                      : platforms.find((p) => p.id === platform)?.name}
-                {selectedGenre && `, ${selectedGenre}`}
-                {selectedPlayers && `, ${selectedPlayers}`}
-              </p>
-              {(debounced ||
-                genre !== null ||
-                players !== null ||
-                platform !== "all") && (
+            <div className="catalogue-head">
+              <SpaceSwitch
+                value={space}
+                searching={Boolean(query)}
+                onChange={setPlatform}
+              />
+              <button
+                className="button outline"
+                disabled={surprising}
+                onClick={() => void surprise()}
+              >
+                <Dices size={15} /> {t("Me surpreenda")}
+              </button>
+            </div>
+            {/* The switch already names a space shown whole. */}
+            {(debounced ||
+              genre !== null ||
+              players !== null ||
+              platform !== whole) && (
+              <div className="catalogue-summary">
+                <p>
+                  {browse.isFetching && !games.length
+                    ? t("Carregando jogos…")
+                    : debounced
+                      ? t("Resultados para “{query}”", { query: debounced })
+                      : platform === "all"
+                        ? t("Todas as plataformas")
+                        : platforms.find((p) => p.id === platform)?.name}
+                  {selectedGenre && `, ${selectedGenre}`}
+                  {selectedPlayers && `, ${selectedPlayers}`}
+                </p>
                 <button
                   className="text-button"
                   onClick={() => {
                     setGenre(null);
                     setPlayers(null);
                     setQuery("");
-                    setPlatform("all");
+                    setPlatform(whole);
                   }}
                 >
                   {t("Limpar filtros")}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
             {taxonomy.error && (
               <p className="error-message" role="alert">
                 {String(taxonomy.error)}
@@ -280,7 +316,7 @@ export function DiscoverPage({
                   onClick={() => {
                     setGenre(null);
                     setPlayers(null);
-                    setPlatform("all");
+                    setPlatform(whole);
                   }}
                 >
                   {t("Limpar tudo")}
@@ -311,21 +347,26 @@ export function DiscoverPage({
                 </select>
               </div>
             </section>
-            <FilterGroup
-              title={t("Consoles")}
-              name="catalogue-console"
-              options={[
-                {
-                  id: "all",
-                  name: t("Todos os consoles"),
-                  icon: <Gamepad2 size={13} />,
-                },
-                ...consoles.map((p) => ({ ...p, badge: p.shortName })),
-              ]}
-              value={platform}
-              onChange={setPlatform}
-              limit={8}
-            />
+            {space !== "pc" && (
+              <FilterGroup
+                title={t("Consoles")}
+                name="catalogue-console"
+                options={[
+                  {
+                    id: whole === "consoles" ? "consoles" : "all",
+                    name:
+                      whole === "consoles"
+                        ? t("Todos os consoles")
+                        : t("Todas as plataformas"),
+                    icon: <Gamepad2 size={13} />,
+                  },
+                  ...consoles.map((p) => ({ ...p, badge: p.shortName })),
+                ]}
+                value={platform}
+                onChange={setPlatform}
+                limit={8}
+              />
+            )}
             <FilterGroup
               title={t("Jogadores")}
               name="catalogue-players"
@@ -423,9 +464,7 @@ function FilterGroup<T extends string | number | null>({
                 checked={value === o.id}
                 onChange={() => onChange(o.id)}
               />
-              {!chips && (
-                <i className="filter-badge">{o.badge ?? o.icon}</i>
-              )}
+              {!chips && <i className="filter-badge">{o.badge ?? o.icon}</i>}
               {chips && o.icon}
               <span>{o.name}</span>
               {!chips && value === o.id && <Check size={14} />}

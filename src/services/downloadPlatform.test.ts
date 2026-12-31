@@ -34,6 +34,22 @@ describe("download releases per console", () => {
     "unknown",
   );
 
+  it("tells PC releases from consoles'", () => {
+    const pc = release("Hades (PC) v1.38", "magnet:?xt=urn:btih:1", "pc");
+    const nsw = release("Hades [NSW]", "magnet:?xt=urn:btih:2", "nsw");
+    const plain = release("Hades v1.38", "magnet:?xt=urn:btih:3", "plain");
+    expect(namedConsoles(release("PC Engine CD", "x"))).toEqual([]);
+    expect(
+      releasesFor([plain, nsw, pc], { title: "Hades", platformId: "pc" }).map(
+        (r) => r.id,
+      ),
+    ).toEqual(["pc", "plain"]);
+    expect(
+      releasesFor([pc, nsw], { title: "Hades", platformId: "switch" }).map(
+        (r) => r.id,
+      ),
+    ).toEqual(["nsw"]);
+  });
   it("reads the console from links and titles", () => {
     expect(namedConsoles(ps2)).toEqual(["ps2"]);
     expect(namedConsoles(ps3)).toEqual(["ps3"]);
