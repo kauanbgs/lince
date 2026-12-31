@@ -202,6 +202,7 @@ pub fn run() {
             remote_play::invite_qr,
             remote_play::party_configuration,
             remote_play::remote_play_start,
+            remote_play::party_capture_start,
             remote_play::remote_play_stop,
             remote_play::remote_play_network_settings,
             library_server::library_server_status,

@@ -7,9 +7,10 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useLibrary } from "../../hooks/useLibrary";
+import { useEmulators, useLibrary } from "../../hooks/useLibrary";
 import { isTauri } from "../../services/transport";
 import { GameArtwork } from "../../components/GameArtwork";
+import { hasRuntimeMenu } from "../../components/InGameMenuHelp";
 import { t } from "../../i18n";
 import type { PartySession, PartyState } from "./partySession";
 import {
@@ -42,6 +43,7 @@ export function KioskSetupForm({
   onCancel: () => void;
 }) {
   const library = useLibrary();
+  const emulators = useEmulators();
   const saved = useMemo(loadKioskSetup, []);
   const [name, setName] = useState(defaultName);
   const [minutes, setMinutes] = useState(saved?.minutes || 15);
@@ -53,7 +55,11 @@ export function KioskSetupForm({
     () =>
       (library.data ?? [])
         .filter(
-          (entry) => entry.item.installed && KIOSK_GAME_ID.test(entry.item.id),
+          (entry) =>
+            entry.item.installed &&
+            KIOSK_GAME_ID.test(entry.item.id) &&
+            // A kiosk opens only what runs in the Lince Runtime (kiosk.rs).
+            hasRuntimeMenu(entry, emulators.data ?? []),
         )
         .map((entry) => ({
           id: entry.item.id,
@@ -61,7 +67,7 @@ export function KioskSetupForm({
           game: entry.game,
         }))
         .sort((a, b) => a.title.localeCompare(b.title)),
-    [library.data],
+    [library.data, emulators.data],
   );
   const query = filter.trim().toLowerCase();
   const shown = games.filter((game) =>
@@ -132,10 +138,14 @@ export function KioskSetupForm({
             />
           </span>
         </div>
-        {library.isLoading ? (
+        {library.isLoading || emulators.isLoading ? (
           <p>{t("Carregando a biblioteca…")}</p>
         ) : !games.length ? (
-          <p>{t("Nenhum jogo instalado na biblioteca.")}</p>
+          <p>
+            {t(
+              "Você ainda não tem um jogo que o quiosque abra. Ele funciona com jogos de console que rodam no próprio Lince; PC, PS3 e Switch ficam de fora.",
+            )}
+          </p>
         ) : !shown.length ? (
           <p>{t("Nenhum jogo com esse nome.")}</p>
         ) : (
@@ -160,6 +170,11 @@ export function KioskSetupForm({
           </ul>
         )}
       </fieldset>
+      {games.length > 0 && (
+        <p className="party-note">
+          {t("Jogos de PC, PS3 e Switch não abrem no quiosque.")}
+        </p>
+      )}
       <p className="party-note">
         {t(
           "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Quem entrar joga com o controle J1 e só vê a janela do jogo, que abre sozinha quando chega a vez.",

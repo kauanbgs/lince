@@ -1,0 +1,97 @@
+.game-setup {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 32px;
+  overflow: hidden;
+  background: rgb(4, 14, 22);
+  color: #f7f6f3;
+  text-align: center;
+  user-select: none;
+  animation: game-setup-in 0.4s ease-out both;
+}
+.game-setup-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+/* Keeps the words readable wherever the aurora passes. */
+.game-setup::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    60% 62% at 50% 56%,
+    rgb(4 14 22 / 0.86) 30%,
+    transparent
+  );
+}
+.game-setup .brand-mark {
+  width: clamp(72px, 15vmin, 128px);
+  height: auto;
+}
+.game-setup h1 {
+  max-width: 22ch;
+  margin: 28px 0 12px;
+  color: inherit;
+  font-family: "Bricolage Grotesque Variable", "Noto Sans Variable", sans-serif;
+  font-size: clamp(24px, 4vmin, 38px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.game-setup p {
+  max-width: 48ch;
+  min-height: 3em;
+  margin: 0;
+  color: #f7f6f3d9;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.game-setup-bar {
+  width: min(280px, 60vw);
+  height: 4px;
+  margin: 20px 0 18px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff26;
+}
+.game-setup-bar i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #5dffb4;
+  animation: game-setup-bar 1.8s ease-in-out infinite alternate;
+}
+.game-setup small {
+  color: #f7f6f3a6;
+  font-size: 13px;
+}
+@keyframes game-setup-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes game-setup-bar {
+  to {
+    transform: translateX(150%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-setup,
+  .game-setup-bar i {
+    animation: none;
+  }
+  .game-setup-bar i {
+    width: 100%;
+  }
+}

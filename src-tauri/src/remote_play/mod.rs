@@ -90,13 +90,14 @@ pub fn invite_qr(url: String) -> Result<String> {
 }
 
 fn status_of(running: Option<&server::Running>) -> RemotePlayStatus {
-    let Some(running) = running else {
+    let Some((running, url)) = running.and_then(|running| Some((running, running.phone_url()?)))
+    else {
         return RemotePlayStatus { running: false, url: None, qr: None, devices: 0, players: vec![], network: None };
     };
-    let qr = qr_svg(&running.url);
+    let qr = qr_svg(&url);
     RemotePlayStatus {
         running: true,
-        url: Some(running.url.clone()),
+        url: Some(url),
         qr,
         devices: running.devices(),
         players: running.players(),
@@ -130,7 +131,30 @@ pub fn running(app: &tauri::AppHandle) -> bool {
     app.state::<RemotePlay>()
         .0
         .lock()
-        .is_ok_and(|running| running.is_some())
+        .is_ok_and(|running| running.as_ref().is_some_and(|running| running.phone_url().is_some()))
+}
+
+/// Starts the server when it is not running, and reads something from it.
+async fn with_server<T>(app: &tauri::AppHandle, read: impl FnOnce(&server::Running) -> T) -> Result<T> {
+    // Several kiosks open at once: only one of them starts it.
+    static STARTING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _starting = STARTING.lock().await;
+    let state = app.state::<RemotePlay>();
+    if state.0.lock().map_err(error)?.is_none() {
+        let address = crate::launcher::netplay::netplay_local_address()
+            .ok_or("Conecte o computador a uma rede para jogar no celular.")?;
+        let running = server::start(app.clone(), &address).await?;
+        *state.0.lock().map_err(error)? = Some(running);
+    }
+    let guard = state.0.lock().map_err(error)?;
+    guard.as_ref().map(read).ok_or_else(|| "Não foi possível iniciar a captura do PC.".into())
+}
+
+/// The capture a Party or a kiosk sends its guests, on this PC only: phone
+/// play stays as the player left it.
+#[tauri::command]
+pub async fn party_capture_start(app: tauri::AppHandle) -> Result<String> {
+    with_server(&app, server::Running::local_url).await
 }
 
 #[tauri::command]
@@ -142,22 +166,25 @@ pub fn remote_play_status(app: tauri::AppHandle) -> Result<RemotePlayStatus> {
 
 #[tauri::command]
 pub async fn remote_play_start(app: tauri::AppHandle) -> Result<RemotePlayStatus> {
-    if app.state::<RemotePlay>().0.lock().map_err(error)?.is_none() {
-        let address = crate::launcher::netplay::netplay_local_address()
-            .ok_or("Conecte o computador a uma rede para jogar no celular.")?;
-        let running = server::start(app.clone(), &address).await?;
-        *app.state::<RemotePlay>().0.lock().map_err(error)? = Some(running);
-        // The webview's phone video encoder connects while phone play runs.
-        let _ = app.emit("remote-play-changed", true);
-    }
+    with_server(&app, |running| running.set_phones(true)).await?;
+    // The webview's phone video encoder connects while phone play runs.
+    let _ = app.emit("remote-play-changed", true);
     remote_play_status(app)
 }
 
 #[tauri::command]
 pub fn remote_play_stop(app: tauri::AppHandle) -> Result<()> {
-    let running = app.state::<RemotePlay>().0.lock().map_err(error)?.take();
-    if let Some(running) = running {
-        running.stop();
+    let state = app.state::<RemotePlay>();
+    let mut guard = state.0.lock().map_err(error)?;
+    if let Some(running) = guard.as_ref() {
+        running.set_phones(false);
+        // An open Party or kiosk still needs the capture.
+        if !running.bridged() {
+            if let Some(running) = guard.take() {
+                running.stop();
+            }
+        }
+        drop(guard);
         let _ = app.emit("remote-play-changed", false);
     }
     Ok(())

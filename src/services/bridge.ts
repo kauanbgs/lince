@@ -517,6 +517,10 @@ export const bridge = {
       throw new Error(t("Abra o aplicativo desktop para jogar no celular."));
     return invoke("remote_play_start");
   },
+  /** The PC's capture for a Party or a kiosk; phone play stays as it is. */
+  async partyCaptureStart(): Promise<string> {
+    return invoke("party_capture_start");
+  },
   async remotePlayStop(): Promise<void> {
     if (isDesktop) return invoke("remote_play_stop");
   },

@@ -29,7 +29,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::{
     atomic::{AtomicU64, AtomicUsize, Ordering},
@@ -43,13 +43,59 @@ const COOKIE: &str = "lince";
 /// App events a phone's interface reacts to.
 const EVENTS: &[&str] = &["download-imported", "game-started", "game-finished"];
 
+/// Who may use the server from the network. A Party or a kiosk only needs it on
+/// this PC, so it can run with phone play off; no phone gets in then.
+#[derive(Default)]
+struct Phones {
+    /// The pairing token of the QR code while phone play is on.
+    token: Mutex<Option<String>>,
+    /// The phones watching now, by connection.
+    connected: Mutex<HashSet<u64>>,
+}
+
+impl Phones {
+    fn token(&self) -> Option<String> {
+        self.token.lock().ok()?.clone()
+    }
+    /// Lets phones in with a new code, or shuts out the ones paired so far.
+    fn set(&self, on: bool) {
+        if let Ok(mut token) = self.token.lock() {
+            if on != token.is_some() {
+                *token = on.then(super::new_token);
+            }
+        }
+    }
+    fn admits(&self, given: &str) -> bool {
+        self.token().is_some_and(|token| token_matches(&token, given))
+    }
+}
+
+/// Counts one connection while it lives.
+struct Counted(Arc<AtomicUsize>);
+impl Counted {
+    fn new(count: &Arc<AtomicUsize>) -> Self {
+        count.fetch_add(1, Ordering::AcqRel);
+        Self(count.clone())
+    }
+}
+impl Drop for Counted {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 struct Shared {
     app: tauri::AppHandle,
+    /// Pairs this PC's own Party and kiosks; it never leaves the PC.
     token: String,
+    phones: Arc<Phones>,
+    /// Open Party and kiosk connections.
+    bridges: Arc<AtomicUsize>,
     video: video::Video,
     audio: broadcast::Sender<Bytes>,
     events: broadcast::Sender<String>,
-    devices: Arc<AtomicUsize>,
+    /// Everyone watching the PC's game: phones and the Party.
+    devices: AtomicUsize,
     /// The player each connected phone controls, by connection.
     players: Arc<Mutex<HashMap<u64, u8>>>,
     next_connection: AtomicU64,
@@ -124,10 +170,12 @@ struct Media {
 }
 
 pub struct Running {
-    pub url: String,
+    address: String,
+    token: String,
+    phones: Arc<Phones>,
+    bridges: Arc<AtomicUsize>,
     /// The network phones reach this server on, for the public-network warning.
     pub network: super::network::Watch,
-    devices: Arc<AtomicUsize>,
     players: Arc<Mutex<HashMap<u64, u8>>>,
     shutdown: oneshot::Sender<()>,
     app: tauri::AppHandle,
@@ -135,15 +183,42 @@ pub struct Running {
 }
 
 impl Running {
+    /// The QR code's address, while phone play is on.
+    pub fn phone_url(&self) -> Option<String> {
+        self.phones.token().map(|token| self.url(&token))
+    }
+    /// The address this PC's own Party and kiosks use.
+    pub fn local_url(&self) -> String {
+        self.url(&self.token)
+    }
+    fn url(&self, token: &str) -> String {
+        format!("http://{}:{SERVER_PORT}/?t={token}", self.address)
+    }
+    pub fn set_phones(&self, on: bool) {
+        self.phones.set(on);
+    }
+    /// Whether a Party or a kiosk still needs the server.
+    pub fn bridged(&self) -> bool {
+        self.bridges.load(Ordering::Acquire) > 0
+    }
     pub fn devices(&self) -> usize {
-        self.devices.load(Ordering::Acquire)
+        self.phones.connected.lock().map_or(0, |phones| phones.len())
     }
     /// The players phones control, in order, one entry per phone.
     pub fn players(&self) -> Vec<u8> {
+        let Ok(phones) = self.phones.connected.lock().map(|phones| phones.clone()) else {
+            return vec![];
+        };
         let mut players: Vec<u8> = self
             .players
             .lock()
-            .map(|players| players.values().copied().collect())
+            .map(|players| {
+                players
+                    .iter()
+                    .filter(|(id, _)| phones.contains(id))
+                    .map(|(_, player)| *player)
+                    .collect()
+            })
             .unwrap_or_default();
         players.sort_unstable();
         players
@@ -163,7 +238,8 @@ struct Pairing {
 
 pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
     let token = super::new_token();
-    let devices = Arc::new(AtomicUsize::new(0));
+    let phones = Arc::new(Phones::default());
+    let bridges = Arc::new(AtomicUsize::new(0));
     let players = Arc::new(Mutex::new(HashMap::new()));
     let events = broadcast::channel(64).0;
     let listeners = EVENTS
@@ -179,11 +255,13 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
     let shared = Arc::new(Shared {
         app: app.clone(),
         token: token.clone(),
+        phones: phones.clone(),
+        bridges: bridges.clone(),
         // Two frames at most: a slow phone drops old frames instead of lagging.
         video: video::Video::default(),
         audio: broadcast::channel(64).0,
         events,
-        devices: devices.clone(),
+        devices: AtomicUsize::new(0),
         players: players.clone(),
         next_connection: AtomicU64::new(0),
         party_devices: Mutex::new(0),
@@ -231,9 +309,11 @@ pub async fn start(app: tauri::AppHandle, address: &str) -> Result<Running> {
         }
     });
     Ok(Running {
-        url: format!("http://{address}:{SERVER_PORT}/?t={token}"),
+        address: address.into(),
+        token,
+        phones,
+        bridges,
         network: super::network::Watch::new(address),
-        devices,
         players,
         shutdown,
         app,
@@ -272,7 +352,7 @@ fn paired(shared: &Shared, pairing: &Pairing, headers: &HeaderMap) -> bool {
         .as_deref()
         .filter(|given| !given.is_empty())
         .or_else(|| cookie_token(headers))
-        .is_some_and(|given| token_matches(&shared.token, given))
+        .is_some_and(|given| token_matches(&shared.token, given) || shared.phones.admits(given))
 }
 
 fn forbidden() -> Response {
@@ -286,7 +366,7 @@ fn forbidden() -> Response {
 /// The QR code's URL: store the token in a cookie, then drop it from the address.
 fn pair_then(shared: &Shared, pairing: &Pairing, to: &str) -> Option<Response> {
     let given = pairing.t.as_deref()?;
-    if !token_matches(&shared.token, given) {
+    if !shared.phones.admits(given) {
         return Some(forbidden());
     }
     // QR scanners can open this as a cross-site navigation. Lax lets the
@@ -435,10 +515,12 @@ async fn event_socket(
         return StatusCode::FORBIDDEN.into_response();
     }
     let mut events = shared.events.subscribe();
+    let pass = shared.phones.token();
     upgrade.on_upgrade(move |mut socket| async move {
         loop {
             tokio::select! {
                 event = events.recv() => match event {
+                    Ok(_) if shared.phones.token() != pass => break,
                     Ok(text) => if socket.send(Message::Text(text.into())).await.is_err() { break },
                     Err(broadcast::error::RecvError::Lagged(_)) => {}
                     Err(_) => break,
@@ -652,21 +734,14 @@ fn connected(shared: &Shared, joined: bool) {
             // The runtime's own frames come first; screen capture shows the
             // launcher. Sound comes only from the running game.
             let last_shared = Arc::new(std::sync::atomic::AtomicU64::new(0));
-            let screen = match hwnd.map(|hwnd| {
+            let screen = hwnd.map(|hwnd| {
                 super::capture::VideoCapture::start(
                     shared.app.clone(),
                     hwnd,
                     shared.video.clone(),
                     last_shared.clone(),
                 )
-            }) {
-                Some(Ok(screen)) => Some(screen),
-                Some(Err(e)) => {
-                    log::warn!("Phone play screen capture unavailable: {e}");
-                    None
-                }
-                None => None,
-            };
+            });
             *media = Some(Media {
                 shared: super::frames::SharedFrames::start(
                     runtime_pid(&shared.app),
@@ -709,7 +784,7 @@ fn status(app: &tauri::AppHandle) -> Value {
         && session
             .as_ref()
             .is_some_and(|session| session.remote_available());
-    json!({ "type": "status", "game": game, "gameId": game_id, "layout": layout, "library": library, "partyAvailable": party_available, "states": crate::in_game::states_available(app) })
+    json!({ "type": "status", "game": game, "gameId": game_id, "layout": layout, "library": library, "partyAvailable": party_available, "setup": crate::launcher::setup::current(), "states": crate::in_game::states_available(app) })
 }
 
 fn current_layout(app: &tauri::AppHandle) -> Layout {
@@ -868,11 +943,16 @@ fn party_connected(shared: &Shared, joined: bool) {
 }
 
 async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media: bool) {
+    let connection = shared.next_connection.fetch_add(1, Ordering::Relaxed);
+    let _bridge = party.then(|| Counted::new(&shared.bridges));
+    // A phone leaves when phone play is turned off, even with a Party open.
+    let pass = shared.phones.token();
     if party {
         party_connected(&shared, true);
+    } else if let Ok(mut phones) = shared.phones.connected.lock() {
+        phones.insert(connection);
     }
     connected(&shared, true);
-    let connection = shared.next_connection.fetch_add(1, Ordering::Relaxed);
     let mut choice = ScreenChoice::default();
     let mut active_layout = Layout::Full;
     let mut phone = PhoneVideo {
@@ -916,6 +996,7 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
                 Err(_) => break,
             },
             _ = tick.tick() => {
+                if !party && shared.phones.token() != pass { break; }
                 if last_pad.elapsed() > std::time::Duration::from_millis(750) {
                     if let Some(relay) = relay.as_mut() { relay.release(); }
                 }
@@ -1003,6 +1084,9 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
     phone.leave(&shared);
     if let Ok(mut players) = shared.players.lock() {
         players.remove(&connection);
+    }
+    if let Ok(mut phones) = shared.phones.connected.lock() {
+        phones.remove(&connection);
     }
     if party {
         party_connected(&shared, false);
@@ -1109,6 +1193,7 @@ fn kiosk_upgrade(
 }
 
 async fn kiosk_session(shared: Arc<Shared>, mut socket: WebSocket, slot: u8, media: bool) {
+    let _bridge = Counted::new(&shared.bridges);
     #[cfg(any(windows, target_os = "linux"))]
     let feed = if media { kiosk_feed(&shared, slot) } else { None };
     #[cfg(any(windows, target_os = "linux"))]
@@ -1259,6 +1344,26 @@ mod tests {
         choice.full = false;
         choice.region = None;
         assert_eq!(choice.view(Layout::Grid), View::new(Layout::Grid, 4));
+    }
+
+    #[test]
+    fn a_party_lets_no_phone_in_until_phone_play_is_on() {
+        let phones = Phones::default();
+        let old = super::super::new_token();
+        // Opened by a Party or a kiosk: no code exists, so none works.
+        assert!(!phones.admits(&old));
+        assert!(!phones.admits(""));
+        phones.set(true);
+        let code = phones.token().unwrap();
+        assert!(phones.admits(&code) && !phones.admits(&old));
+        // Turning it on again keeps the phones already paired.
+        phones.set(true);
+        assert!(phones.admits(&code));
+        // Off and on again needs the new code.
+        phones.set(false);
+        assert!(!phones.admits(&code));
+        phones.set(true);
+        assert!(!phones.admits(&code));
     }
 
     #[test]

@@ -7,7 +7,9 @@
 //! sends nothing while another app is in front, which the crop would show.
 //!
 //! A PC game has a window of its own, on any monitor, so that window is
-//! captured instead while there is one: whatever covers it stays private.
+//! captured instead while there is one: whatever covers it stays private. Some
+//! games in exclusive full screen give that capture nothing or only black;
+//! then the monitor shows the game, while it is the window in front.
 use std::{
     ffi::c_void,
     sync::{
@@ -68,6 +70,10 @@ extern "system" {
     fn GetForegroundWindow() -> *mut c_void;
     fn GetWindowThreadProcessId(window: *mut c_void, pid: *mut u32) -> u32;
 }
+#[link(name = "shell32")]
+extern "system" {
+    fn SHQueryUserNotificationState(state: *mut i32) -> i32;
+}
 const MONITOR_DEFAULTTONEAREST: u32 = 2;
 #[link(name = "dwmapi")]
 extern "system" {
@@ -88,6 +94,58 @@ fn window_on_screen(window: isize) -> Option<Rect> {
         )
     };
     (read == 0).then_some(rect)
+}
+
+/// Where a monitor is, or None once it is gone. Asked for each frame: a game
+/// can change its resolution.
+fn monitor_on_screen(monitor: isize) -> Option<Rect> {
+    let mut info = MonitorInfo {
+        size: std::mem::size_of::<MonitorInfo>() as u32,
+        monitor: Rect::default(),
+        work: Rect::default(),
+        flags: 0,
+    };
+    (unsafe { GetMonitorInfoW(monitor as *mut c_void, &mut info) } != 0).then_some(info.monitor)
+}
+
+/// Whether a game has the screen to itself. Windows shows no notifications then.
+fn exclusive_full_screen() -> bool {
+    const RUNNING_D3D_FULL_SCREEN: i32 = 3;
+    let mut state = 0;
+    unsafe { SHQueryUserNotificationState(&mut state) == 0 && state == RUNNING_D3D_FULL_SCREEN }
+}
+
+/// How long a game's window may show nothing before the monitor stands in.
+const UNSEEN: u64 = 2000;
+
+/// What the capture of the game's window has given.
+#[derive(Default)]
+struct Sight {
+    /// When it last had a picture, or when it started (see `now_ms`).
+    at: AtomicU64,
+    /// Whether its last frame had a picture.
+    lit: AtomicBool,
+}
+impl Sight {
+    fn lost(&self) -> bool {
+        let unseen = super::frames::now_ms().saturating_sub(self.at.load(Ordering::Acquire));
+        blind(unseen, self.lit.load(Ordering::Acquire), exclusive_full_screen)
+    }
+}
+/// A paused game sends no new frames, and its last one is still right, unless
+/// the game took the screen to itself.
+fn blind(unseen: u64, lit: bool, exclusive: impl Fn() -> bool) -> bool {
+    unseen > UNSEEN && (!lit || exclusive())
+}
+
+/// Whether a frame shows anything but black, from about a thousand samples.
+fn has_picture(rgba: &[u8], pitch: usize, width: u32, height: u32) -> bool {
+    let (across, down) = ((width as usize / 32).max(1), (height as usize / 32).max(1));
+    (0..height as usize).step_by(down).any(|y| {
+        (0..width as usize)
+            .step_by(across)
+            .any(|x| rgba[y * pitch + x * 4..][..3].iter().any(|&value| value > 12))
+    })
 }
 
 /// Whether Lince or the game is the window in front. The monitor shows
@@ -162,16 +220,40 @@ fn crop_window(client: Rect, window: Rect, width: u32, height: u32) -> Option<(u
 /// What a capture shows.
 #[derive(Clone, Copy)]
 enum Source {
-    /// Lince's window, or the game inside it, cut from its monitor.
-    Lince { main: isize, monitor: Rect },
+    /// Lince's window, the game inside it or a PC game its own window gives
+    /// no picture of, cut from the monitor.
+    Screen { main: isize, monitor: isize },
     /// A PC game's own window.
     Game(isize),
 }
 
+/// What a capture asks about the app.
+pub trait Scene: Send + Sync {
+    /// A PC game's own window.
+    fn playing(&self) -> Option<isize>;
+    /// The game inside Lince's window.
+    fn embedded(&self) -> Option<isize>;
+    fn runtime(&self) -> Option<u32>;
+}
+impl Scene for tauri::AppHandle {
+    fn playing(&self) -> Option<isize> {
+        crate::in_game::native_window(self)
+    }
+    fn embedded(&self) -> Option<isize> {
+        crate::in_game::embedded_window(self)
+    }
+    fn runtime(&self) -> Option<u32> {
+        crate::in_game::runtime_pid(self)
+    }
+}
+
 #[derive(Clone)]
 struct Target {
-    app: tauri::AppHandle,
+    scene: Arc<dyn Scene>,
     frames: super::video::Video,
+    sight: Arc<Sight>,
+    /// Who was watching at the last frame sent (see `Video::joined`).
+    served: Arc<AtomicU64>,
     /// When the runtime last shared a frame itself; those take precedence.
     shared: Arc<AtomicU64>,
     source: Source,
@@ -253,14 +335,19 @@ impl GraphicsCaptureApiHandler for Handler {
             return Ok(());
         }
         let (width, height) = (frame.width(), frame.height());
-        let playing = crate::in_game::native_window(&self.target.app);
+        let scene = &self.target.scene;
+        let playing = scene.playing();
+        let front = |window: isize| unsafe { GetForegroundWindow() } as isize == window;
         let area = match self.target.source {
-            Source::Lince { main, monitor } => {
-                if playing.is_some() || !in_front(crate::in_game::runtime_pid(&self.target.app)) {
-                    return Ok(());
-                }
-                let shown = crate::in_game::embedded_window(&self.target.app).unwrap_or(main);
-                client_on_screen(shown).and_then(|area| crop(area, monitor, width, height))
+            Source::Screen { main, monitor } => {
+                let shown = match playing {
+                    Some(game) if front(game) && self.target.sight.lost() => game,
+                    None if in_front(scene.runtime()) => scene.embedded().unwrap_or(main),
+                    _ => return Ok(()),
+                };
+                client_on_screen(shown)
+                    .zip(monitor_on_screen(monitor))
+                    .and_then(|(area, monitor)| crop(area, monitor, width, height))
             }
             Source::Game(window) => {
                 if playing != Some(window) {
@@ -280,6 +367,21 @@ impl GraphicsCaptureApiHandler for Handler {
         let frames = &self.target.frames;
         let (w, h) = fit(width, height, frames.encoder_active());
         let raw = buffer.as_raw_buffer();
+        if let Source::Game(window) = self.target.source {
+            let sight = &self.target.sight;
+            let lit = has_picture(raw, pitch, width, height);
+            if lit && !sight.lit.load(Ordering::Acquire) {
+                log::info!("The PC game's window gives a picture of {width}x{height}");
+            }
+            sight.lit.store(lit, Ordering::Release);
+            if lit {
+                sight.at.store(super::frames::now_ms(), Ordering::Release);
+            } else if front(window) && sight.lost() {
+                // The monitor shows it instead of this black frame.
+                return Ok(());
+            }
+        }
+        let joined = frames.joined();
         // A lagging phone skips frames instead of falling behind.
         if frames.takes_raw(w, h) {
             let mut packet = super::video::raw_packet(super::video::RGBX, w, h);
@@ -290,6 +392,7 @@ impl GraphicsCaptureApiHandler for Handler {
             downscale(raw, pitch, (width, height), (w, h), 3, &mut self.rgb);
             frames.publish(&self.rgb, w, h, QUALITY)?;
         }
+        self.target.served.store(joined, Ordering::Release);
         Ok(())
     }
 }
@@ -316,87 +419,114 @@ fn capture(
         .map_err(|e| format!("Não foi possível capturar a tela do jogo: {e}"))
 }
 
-/// Captures the running PC game's window, whichever it is by then, until told
-/// to stop.
-fn follow_game(target: Target, stop: Arc<AtomicBool>) {
-    let mut followed: Option<(isize, Option<Control>, Instant)> = None;
-    while !stop.load(Ordering::Acquire) {
-        let playing = crate::in_game::native_window(&target.app);
-        // A capture that failed or ended is tried again, without insisting.
-        let ended = followed.as_ref().is_some_and(|(_, control, since)| {
+/// One capture, started again when what it shows changes, fails or ends.
+#[derive(Default)]
+struct Kept {
+    /// The window or monitor, the capture and when it started.
+    current: Option<(isize, Option<Control>, Instant)>,
+    /// The last problem, so one that repeats is logged once.
+    problem: String,
+}
+impl Kept {
+    fn follow(&mut self, wanted: Option<isize>, start: impl FnOnce(isize) -> crate::database::Result<Control>) {
+        let ended = self.current.as_ref().is_some_and(|(_, control, since)| {
             control.as_ref().is_none_or(|control| control.is_finished())
                 && since.elapsed() > Duration::from_secs(3)
         });
-        if ended || followed.as_ref().map(|(window, ..)| *window) != playing {
-            if let Some((_, Some(control), _)) = followed.take() {
-                let _ = control.stop();
-            }
-            followed = playing.map(|window| {
-                let target = Target {
-                    source: Source::Game(window),
-                    ..target.clone()
-                };
-                let control = capture(Window::from_raw_hwnd(window as *mut c_void), target)
-                    .map_err(|e| log::warn!("PC game window: {e}"))
-                    .ok();
-                (window, control, Instant::now())
-            });
+        if !ended && self.current.as_ref().map(|(shown, ..)| *shown) == wanted {
+            return;
         }
-        std::thread::sleep(Duration::from_millis(200));
+        self.stop();
+        self.current = wanted.map(|shown| {
+            let control = start(shown).map_err(|e| self.report(e)).ok();
+            (shown, control, Instant::now())
+        });
     }
-    if let Some((_, Some(control), _)) = followed {
-        let _ = control.stop();
+    fn stop(&mut self) {
+        if let Some((_, Some(control), _)) = self.current.take() {
+            if let Err(e) = control.stop() {
+                self.report(e.to_string());
+            }
+        }
+    }
+    fn report(&mut self, problem: String) {
+        if self.problem != problem {
+            log::warn!("Phone and Party picture: {problem}");
+            self.problem = problem;
+        }
     }
 }
 
-pub struct VideoCapture {
-    screen: Option<Control>,
-    stop: Arc<AtomicBool>,
+/// Follows the running PC game's window, and the monitor it or Lince is on,
+/// until told to stop.
+fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, shared: Arc<AtomicU64>, stop: Arc<AtomicBool>) {
+    let sight = Arc::new(Sight::default());
+    let served = Arc::new(AtomicU64::new(0));
+    // The newest subscriber seen, and since when.
+    let mut newest = (0, Instant::now());
+    let mut welcomed = 0;
+    let target = |source| Target {
+        scene: scene.clone(),
+        frames: frames.clone(),
+        sight: sight.clone(),
+        served: served.clone(),
+        shared: shared.clone(),
+        source,
+    };
+    let (mut game, mut screen) = (Kept::default(), Kept::default());
+    while !stop.load(Ordering::Acquire) {
+        let playing = scene.playing();
+        let joined = frames.joined();
+        if joined != newest.0 {
+            newest = (joined, Instant::now());
+        }
+        // A capture's first frame comes even from a still screen.
+        if joined != welcomed && newest.1.elapsed() > Duration::from_millis(700) {
+            welcomed = joined;
+            if served.load(Ordering::Acquire) < joined {
+                game.stop();
+                screen.stop();
+            }
+        }
+        game.follow(playing, |window| {
+            sight.lit.store(false, Ordering::Release);
+            sight.at.store(super::frames::now_ms(), Ordering::Release);
+            capture(Window::from_raw_hwnd(window as *mut c_void), target(Source::Game(window)))
+        });
+        let monitor = unsafe {
+            MonitorFromWindow(playing.unwrap_or(main) as *mut c_void, MONITOR_DEFAULTTONEAREST)
+        } as isize;
+        screen.follow((monitor != 0).then_some(monitor), |monitor| {
+            capture(
+                Monitor::from_raw_hmonitor(monitor as *mut c_void),
+                target(Source::Screen { main, monitor }),
+            )
+        });
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    game.stop();
+    screen.stop();
 }
+
+pub struct VideoCapture(Arc<AtomicBool>);
 
 impl VideoCapture {
     pub fn start(
-        app: tauri::AppHandle,
+        scene: impl Scene + 'static,
         main: isize,
         frames: super::video::Video,
         shared: Arc<AtomicU64>,
-    ) -> crate::database::Result<Self> {
-        let handle = unsafe { MonitorFromWindow(main as *mut c_void, MONITOR_DEFAULTTONEAREST) };
-        let mut info = MonitorInfo {
-            size: std::mem::size_of::<MonitorInfo>() as u32,
-            monitor: Rect::default(),
-            work: Rect::default(),
-            flags: 0,
-        };
-        if handle.is_null() || unsafe { GetMonitorInfoW(handle, &mut info) } == 0 {
-            return Err("Não foi possível encontrar a tela do Lince.".into());
-        }
-        let target = Target {
-            app,
-            frames,
-            shared,
-            source: Source::Lince {
-                main,
-                monitor: info.monitor,
-            },
-        };
-        let screen = capture(Monitor::from_raw_hmonitor(handle), target.clone())?;
+    ) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
         let stopping = stop.clone();
-        std::thread::spawn(move || follow_game(target, stopping));
-        Ok(Self {
-            screen: Some(screen),
-            stop,
-        })
+        std::thread::spawn(move || follow(Arc::new(scene), main, frames, shared, stopping));
+        Self(stop)
     }
 }
 
 impl Drop for VideoCapture {
     fn drop(&mut self) {
-        self.stop.store(true, Ordering::Release);
-        if let Some(control) = self.screen.take() {
-            let _ = control.stop();
-        }
+        self.0.store(true, Ordering::Release);
     }
 }
 
@@ -419,6 +549,70 @@ mod tests {
         assert!(!ours(30, 10, Some(20)));
         assert!(!ours(30, 10, None));
         assert!(!ours(0, 10, Some(0)));
+    }
+
+    #[test]
+    fn the_monitor_stands_in_only_for_a_game_without_a_picture() {
+        // Black from the start, or black since it went full screen.
+        assert!(blind(3000, false, || false));
+        assert!(blind(3000, true, || true));
+        // Paused, loading for a moment, or playing.
+        assert!(!blind(60_000, true, || false));
+        assert!(!blind(500, false, || true));
+        let mut frame = vec![0u8; 80 * 4 * 60];
+        assert!(!has_picture(&frame, 80 * 4, 80, 60));
+        frame.iter_mut().skip(20 * 80 * 4).for_each(|value| *value = 90);
+        assert!(has_picture(&frame, 80 * 4, 80, 60));
+    }
+
+    /// A real window, captured as a PC game's is. Needs a desktop.
+    #[test]
+    fn a_pc_game_reaches_the_phone() {
+        struct Playing(isize);
+        impl Scene for Playing {
+            fn playing(&self) -> Option<isize> {
+                Some(self.0)
+            }
+            fn embedded(&self) -> Option<isize> {
+                None
+            }
+            fn runtime(&self) -> Option<u32> {
+                None
+            }
+        }
+        let form = "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object Windows.Forms.Form; \
+            $f.Width = 800; $f.Height = 600; $f.BackColor = 'Red'; \
+            $t = New-Object Windows.Forms.Timer; $t.Interval = 50; \
+            $t.add_Tick({ $f.Text = [string](Get-Date).Ticks; $f.Invalidate() }); $t.Start(); \
+            [void]$f.ShowDialog()";
+        let mut child = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-STA", "-WindowStyle", "Normal", "-Command", form])
+            .spawn()
+            .unwrap();
+        let started = Instant::now();
+        let window = loop {
+            if let Some((window, _)) = crate::in_game::host::game_window(&[child.id()], None) {
+                break window;
+            }
+            assert!(started.elapsed() < Duration::from_secs(40), "the window never opened");
+            std::thread::sleep(Duration::from_millis(200));
+        };
+        let video = super::super::video::Video::default();
+        let mut phone = video.subscribe(Default::default());
+        let capture = VideoCapture::start(Playing(window), window, video.clone(), Arc::default());
+        let started = Instant::now();
+        let mut red = false;
+        while !red && started.elapsed() < Duration::from_secs(20) {
+            if let Ok(packet) = phone.try_recv() {
+                let frame = image::load_from_memory(&packet[1..]).unwrap().to_rgb8();
+                let pixel = frame.get_pixel(frame.width() / 2, frame.height() / 2);
+                red = pixel[0] > 200 && pixel[1] < 60;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        drop(capture);
+        let _ = child.kill();
+        assert!(red, "no picture of the window arrived");
     }
 
     #[test]

@@ -5,7 +5,10 @@
 //! and unplugged when that player leaves, so an emulator sees them come and
 //! go as it would real controllers.
 use super::{input::PadState, xinput};
-use std::sync::{Arc, Mutex};
+use std::{
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
 use vigem_client::{Client, TargetId, XButtons, XGamepad, Xbox360Wired};
 
 struct Pads {
@@ -21,12 +24,14 @@ static ACTIVE: Mutex<Option<Held>> = Mutex::new(None);
 /// Virtual pads for one game; they go away when this drops.
 pub struct Session;
 
+const INSTALL_LIMIT: Duration = Duration::from_secs(180);
+
 /// Installs the ViGEmBus driver from the official winget package. Windows asks
 /// for permission once, as it does for any driver.
 fn install_driver() -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     log::info!("Installing the ViGEmBus driver with winget");
-    let status = std::process::Command::new("winget")
+    let mut child = std::process::Command::new("winget")
         .args([
             "install",
             "--exact",
@@ -38,13 +43,25 @@ fn install_driver() -> Result<(), String> {
             "--disable-interactivity",
         ])
         .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-        .status()
+        .spawn()
         .map_err(|_| {
             "O Lince usa o Windows App Installer (winget) para instalar o driver dos controles, e ele não foi encontrado. Instale-o pela Microsoft Store e tente de novo."
                 .to_string()
         })?;
+    // Nobody may be at the PC to answer Windows: the game opens anyway.
+    let started = Instant::now();
+    let installed = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status.success(),
+            Ok(None) if started.elapsed() < INSTALL_LIMIT => std::thread::sleep(Duration::from_millis(250)),
+            _ => {
+                let _ = child.kill();
+                break false;
+            }
+        }
+    };
     // winget also reports "already installed" with a non-zero code.
-    if status.success() || Client::connect().is_ok() {
+    if installed || Client::connect().is_ok() {
         Ok(())
     } else {
         Err("Não foi possível instalar o driver dos controles (ViGEmBus). Aceite o pedido de permissão do Windows e tente de novo.".into())
@@ -68,11 +85,17 @@ impl Session {
 
 impl Session {
     /// Like `start`, installing the driver first when it is missing.
-    pub fn start_installing() -> Result<Self, String> {
+    pub fn start_installing(app: &tauri::AppHandle) -> Result<Self, String> {
         match Self::start() {
             Ok(session) => Ok(session),
             Err(_) => {
-                install_driver()?;
+                crate::launcher::setup::show(
+                    app,
+                    "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.",
+                );
+                let installed = install_driver();
+                crate::launcher::setup::show(app, "");
+                installed?;
                 Self::start()
             }
         }

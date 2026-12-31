@@ -14,6 +14,16 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: none; }
   html, body { margin: 0; height: 100%; background: #000; color: var(--muted); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
   button { font: inherit; color: inherit; background: none; border: 0; }
+  /* Over the picture while the game has none, and under the controls. */
+  #waiting { position: absolute; inset: 0; z-index: 3; display: none; align-content: center; justify-items: center; gap: calc(var(--h, 100vh) * .025); padding: 0 24%; background: radial-gradient(120% 90% at 50% 0, #0d5c48, #06202a 46%, #040e16 78%); text-align: center; pointer-events: none; }
+  #waiting.on { display: grid; }
+  #waiting svg { width: calc(var(--h, 100vh) * .16); height: auto; }
+  #waiting strong { color: var(--text); font-size: 20px; line-height: 1.2; text-wrap: balance; }
+  #waiting span { color: #eaeaeac0; font-size: 14px; line-height: 1.45; text-wrap: balance; }
+  #waiting i { position: relative; width: 150px; height: 3px; overflow: hidden; border-radius: 2px; background: #ffffff26; }
+  #waiting i::after { content: ""; position: absolute; inset: 0 60% 0 0; border-radius: inherit; background: #5dffb4; animation: waiting 1.8s ease-in-out infinite alternate; }
+  @keyframes waiting { to { transform: translateX(150%); } }
+  @media (prefers-reduced-motion: reduce) { #waiting i::after { right: 0; animation: none; } }
   /* The landscape stage. Held upright, the phone shows it turned sideways,
      like any mobile game; --w and --h are its landscape size in pixels. */
   #app { position: fixed; top: 0; left: 0; width: var(--w, 100vw); height: var(--h, 100vh); overflow: hidden; transform-origin: 0 0; }
@@ -89,6 +99,12 @@
 <div id="app">
 <img id="screen" alt="">
 <video id="rtc-screen" autoplay muted playsinline disablepictureinpicture hidden></video>
+<div id="waiting" role="status">
+  <svg viewBox="-10.5 -52.5 880 880" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M 750,11 L 745,8 L 738,8 L 730,11 L 716,19 L 670,51 L 626,85 L 585,120 L 546,158 L 534,172 L 501,165 L 472,161 L 413,160 L 379,164 L 353,169 L 327,176 L 294,188 L 252,152 L 215,124 L 138,74 L 94,49 L 73,39 L 62,38 L 54,44 L 50,54 L 43,87 L 36,135 L 36,208 L 40,240 L 49,282 L 62,321 L 75,349 L 61,373 L 46,404 L 23,464 L 15,493 L 11,514 L 8,557 L 11,585 L 13,593 L 17,599 L 26,600 L 54,583 L 55,584 L 56,616 L 64,647 L 74,667 L 81,677 L 90,686 L 95,689 L 101,689 L 114,680 L 127,674 L 155,694 L 186,712 L 212,725 L 244,738 L 271,747 L 306,756 L 346,763 L 389,767 L 429,767 L 466,764 L 494,760 L 542,749 L 583,736 L 622,720 L 675,692 L 714,666 L 753,634 L 786,599 L 796,600 L 807,604 L 815,604 L 820,600 L 825,587 L 828,573 L 829,541 L 826,524 L 818,502 L 819,501 L 841,510 L 847,509 L 851,504 L 851,486 L 848,469 L 839,438 L 830,416 L 815,386 L 786,340 L 761,308 L 769,276 L 776,233 L 779,194 L 779,160 L 776,120 L 770,81 L 756,22 Z M 299,382 L 319,382 L 340,387 L 361,399 L 375,413 L 382,424 L 388,440 L 390,452 L 389,471 L 385,485 L 380,496 L 370,510 L 361,519 L 346,529 L 331,535 L 316,538 L 297,538 L 282,535 L 258,523 L 243,509 L 236,499 L 230,486 L 226,471 L 225,457 L 228,439 L 236,421 L 244,410 L 263,394 L 280,386 Z M 628,346 L 642,347 L 657,351 L 670,357 L 681,365 L 692,377 L 701,392 L 706,410 L 707,423 L 704,442 L 700,453 L 692,467 L 678,482 L 658,494 L 640,499 L 625,500 L 605,497 L 587,489 L 576,481 L 565,469 L 557,456 L 553,446 L 550,433 L 550,412 L 555,394 L 565,377 L 579,363 L 588,357 L 604,350 Z"/></svg>
+  <strong>Estamos deixando tudo pronto para você</strong>
+  <span id="waiting-step"></span>
+  <i></i>
+</div>
 <div id="bar">
   <span id="title">Lince</span>
   <small id="stats"></small>
@@ -210,6 +226,10 @@
     "O jogo abre no computador e aparece aqui.": "The game opens on the computer and shows up here.",
     "Quem é você?": "Who are you?",
     "Quem joga no computador usa o controle ou o teclado como Jogador 1.": "Whoever plays on the computer uses the controller or keyboard as Player 1.",
+    "Estamos deixando tudo pronto para você": "We're getting everything ready for you",
+    "O jogo está abrindo no computador.": "The game is opening on the computer.",
+    "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar.": "The picture is taking a while. On the computer, keep the game in front and not minimized.",
+    "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.": "Installing controller support. If Windows asks for permission, click Yes on the computer.",
     "Conectado": "Connected",
     "Reconectando…": "Reconnecting…",
     "Nenhum jogo aberto": "No game open",
@@ -367,6 +387,17 @@
       : wholeScreen ? tr("Tela inteira apenas neste celular. Toque em Ver minha tela para voltar.")
       : selected > count ? tr("Este layout tem duas regiões. Você está vendo a tela inteira; escolha a região 1 ou 2.")
       : tr("Sua imagem: {position}. O áudio é compartilhado. O layout fica salvo para este jogo.", { position });
+  }
+
+  // A game that is opening, or that the PC has no picture of yet.
+  let ready = false, seen = false, setup = "", waitingSince = 0;
+  function updateWaiting() {
+    const on = !!setup || (!!game && (!ready || !seen));
+    if (!on || setup || !waitingSince) waitingSince = on ? Date.now() : 0;
+    $("waiting").classList.toggle("on", on);
+    $("waiting-step").textContent = tr(setup || (Date.now() - waitingSince > 15000
+      ? "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar."
+      : "O jogo está abrindo no computador."));
   }
 
   // Video: show the newest frame; skip frames that arrive while one decodes.
@@ -549,6 +580,9 @@
     if (message.type !== "status") return;
     // When the game closes, return to Lince's interface.
     if (game && !message.game) return void location.assign("/");
+    // Lince's own screen shows until the game's window opens.
+    if (message.partyAvailable !== ready) { ready = !!message.partyAvailable; seen = false; }
+    setup = message.setup || "";
     game = message.game; library = message.library || [];
     // PS3 has no Lince save states.
     document.querySelectorAll('[data-action="save"], [data-action="load"]').forEach((b) => { b.hidden = message.states === false; });
@@ -560,7 +594,8 @@
     updateView();
     title.textContent = game || tr("Nenhum jogo aberto");
     renderLibrary();
-    $("library").classList.toggle("open", !game);
+    updateWaiting();
+    $("library").classList.toggle("open", !game && !setup);
   }
 
   function renderLibrary() {
@@ -769,6 +804,8 @@
     let rtc = null;
     try { rtc = await rtcPoll(); } catch {}
     const webrtc = rtcOn && rtc;
+    if (frames || (webrtc && rtc.frames)) seen = true;
+    updateWaiting();
     const parts = [tr("{frames} quadros/s · {mbits} Mbit/s", {
       frames: webrtc ? rtc.frames : frames,
       mbits: ((bytes + (rtc ? rtc.bytes : 0)) * 8 / 1e6).toFixed(1),
