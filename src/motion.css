@@ -1,0 +1,179 @@
+/* Entrances and exits of the desktop layout. Everything here is short, runs on
+   opacity and small offsets only, and is switched off by the animations
+   setting and by the system's reduced motion (see styles.css).
+   Entrances only name their first frame, so the resting look always comes
+   from the element's own rules. */
+:root {
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes motion-scale {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes motion-scale-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes motion-drop-out {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Pages */
+.app main > :not(.header, .modal-backdrop, .context-menu) {
+  animation: motion-rise 0.2s var(--motion-ease);
+}
+/* A page that loads at once never shows its placeholder. */
+.app main > .page-loading {
+  animation: motion-fade 0.2s ease-out 0.12s backwards;
+}
+
+/* The first covers of a list come in one after the other. The rest are below
+   the fold, and a layer for each of them would cost more than it shows. */
+.app .game-card:not(.skeleton):nth-child(-n + 16),
+.app .capsule:nth-child(-n + 16) {
+  animation: motion-fade 0.24s ease-out backwards;
+  animation-delay: calc(var(--order, 8) * 22ms);
+}
+.app :is(.game-card, .capsule):nth-child(1) {
+  --order: 0;
+}
+.app :is(.game-card, .capsule):nth-child(2) {
+  --order: 1;
+}
+.app :is(.game-card, .capsule):nth-child(3) {
+  --order: 2;
+}
+.app :is(.game-card, .capsule):nth-child(4) {
+  --order: 3;
+}
+.app :is(.game-card, .capsule):nth-child(5) {
+  --order: 4;
+}
+.app :is(.game-card, .capsule):nth-child(6) {
+  --order: 5;
+}
+.app :is(.game-card, .capsule):nth-child(7) {
+  --order: 6;
+}
+.app :is(.game-card, .capsule):nth-child(8) {
+  --order: 7;
+}
+
+/* A cover shows once it is whole, instead of filling in from the top. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-animations="false"])
+    .app
+    :is(.game-card, .capsule)
+    img[data-cover="loading"] {
+    opacity: 0;
+  }
+}
+.app :is(.game-card, .capsule) img[data-cover="shown"] {
+  animation: motion-fade 0.25s ease-out;
+}
+.app .game-card > .artwork::after {
+  transition: box-shadow 0.15s ease;
+}
+
+/* The highlight on its way between two sidebar items (useNavSlide). */
+.sidebar-nav {
+  position: relative;
+  isolation: isolate;
+}
+.nav-slide {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* Windows, menus and notices. `leaving` is set by useLeave. */
+.modal-backdrop {
+  animation: motion-fade 0.16s ease-out;
+}
+.modal-backdrop > .modal {
+  animation: motion-scale 0.2s var(--motion-ease);
+}
+.context-menu {
+  animation: motion-scale 0.12s var(--motion-ease);
+}
+.toast {
+  animation: motion-rise 0.2s var(--motion-ease);
+}
+.leaving {
+  pointer-events: none;
+}
+.leaving * {
+  animation: none !important;
+}
+.modal-backdrop.leaving,
+.context-menu.leaving {
+  animation: motion-fade-out 0.14s ease-in forwards;
+}
+.modal-backdrop.leaving > .modal {
+  animation: motion-scale-out 0.14s ease-in forwards !important;
+}
+.toast.leaving {
+  animation: motion-drop-out 0.14s ease-in forwards;
+}
+
+/* Buttons give a little under the pointer. */
+.app :is(.button, .icon-button) {
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    scale 0.12s ease;
+}
+.app .button:active:not(:disabled) {
+  scale: 0.98;
+}
+.app .icon-button:active:not(:disabled) {
+  scale: 0.92;
+}
+
+/* While a game runs, styles.css pauses every animation. An entrance paused on
+   its first frame would leave its element invisible, so these end at once. */
+html[data-playing="true"]
+  :is(
+    main > *,
+    .game-card:not(.skeleton),
+    .capsule,
+    img[data-cover],
+    .modal-backdrop,
+    .modal,
+    .context-menu,
+    .toast,
+    .settings-panel,
+    .showcase-art,
+    .social-panel,
+    .lightbox
+  ) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}

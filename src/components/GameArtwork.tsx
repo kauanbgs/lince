@@ -1,10 +1,12 @@
 import { isCatalogGame } from "../providers/metadata/LaunchboxMetadataProvider";
-import { memo, useState } from "react";
+import { memo, useState, type SyntheticEvent } from "react";
 import type { GameMetadata } from "../types";
 import { Artwork } from "./Artwork";
 import { ImageOff } from "lucide-react";
 import { t } from "../i18n";
 import { useCover } from "../utils/cover";
+/** Covers already shown once: they are at hand, so they skip the fade. */
+const seen = new Set<string>();
 export const GameArtwork = memo(
   function GameArtwork({
     game,
@@ -21,13 +23,22 @@ export const GameArtwork = memo(
     const [failedUrl, setFailedUrl] = useState<string | null>(null);
     const cover = useCover(game);
     const url = hero ? (game.backgroundUrl ?? cover.url) : cover.url;
-    if (url && failedUrl !== url)
+    if (url && failedUrl !== url) {
+      const fade = {
+        "data-cover": seen.has(url) ? "ready" : "loading",
+        onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
+          const image = event.currentTarget;
+          if (image.dataset.cover === "loading") image.dataset.cover = "shown";
+          seen.add(url);
+        },
+      };
       return (
         <div
           className={`artwork remote-artwork ${hero ? "remote-hero" : ""} ${framed ? "framed-artwork" : ""}`}
         >
           {framed && (
             <img
+              {...fade}
               className="artwork-fill"
               src={url}
               alt=""
@@ -38,6 +49,7 @@ export const GameArtwork = memo(
             />
           )}
           <img
+            {...fade}
             src={url}
             alt={hero ? "" : t("Capa de {title}", { title: game.title })}
             loading={loading ?? (hero ? "eager" : "lazy")}
@@ -51,6 +63,7 @@ export const GameArtwork = memo(
           />
         </div>
       );
+    }
     if (!isCatalogGame(game) && game.artwork !== "neutral")
       return <Artwork kind={game.artwork} title={!hero} />;
     return (
