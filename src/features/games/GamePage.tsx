@@ -45,9 +45,15 @@ import {
   isCatalogGame,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import { Modal } from "../../components/Modal";
-import { boxRatio, isNative, platformById } from "../../db/platforms";
+import {
+  boxRatio,
+  isNative,
+  mixesSystems,
+  platformById,
+} from "../../db/platforms";
 import { GameResolver, MANAGED_RUNTIME_ID } from "../../services/GameResolver";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
+import { DownloadFolder } from "../downloads/DownloadFolder";
 import { bestLink, releasesFor } from "../../services/downloadPlatform";
 import { InGameMenuHelp } from "../../components/InGameMenuHelp";
 import { GameCard } from "../../components/GameCard";
@@ -65,6 +71,7 @@ import { AchievementsSummary } from "../achievements/AchievementsSummary";
 import { RemoveGameDialog } from "../../components/RemoveGameDialog";
 import { playedSha256 } from "../../services/mods";
 import { formatRelative } from "../../utils/format";
+import { genreNames } from "../../utils/genres";
 import { locale, t } from "../../i18n";
 import { failed } from "../../utils/notice";
 
@@ -324,7 +331,7 @@ export function GamePage({
   const facts: [string, string | number | undefined][] = [
     [t("Plataforma"), platform?.name ?? game.platformId],
     [t("Lançamento"), game.year || undefined],
-    [t("Gênero"), game.genre],
+    [t("Gênero"), genreNames(game.genre)],
     [t("Desenvolvedora"), game.developer],
     [t("Publicadora"), game.publisher],
     [t("Franquia"), game.franchise],
@@ -351,7 +358,7 @@ export function GamePage({
             <p className="gp-platform">{platform?.name ?? game.platformId}</p>
             <h2>{game.title}</h2>
             <p className="gp-byline">
-              {[game.year || null, game.developer, game.genre]
+              {[game.year || null, game.developer, genreNames(game.genre)]
                 .filter(Boolean)
                 .join(", ")}
             </p>
@@ -856,6 +863,7 @@ export function GamePage({
                 <GameCard
                   key={similar.id}
                   game={similar}
+                  framed={mixesSystems(game.similar ?? [])}
                   onClick={() => onSelect(similar)}
                 />
               ))}
@@ -945,102 +953,104 @@ export function GamePage({
             <p>
               {t("Escolha uma versão de")} {game.title}
             </p>
-            <div className="download-option-filters">
-              <div className="download-option-search">
-                <Search size={17} />
-                <input
-                  autoFocus
-                  aria-label={t("Filter download releases")}
-                  value={downloadQuery}
-                  onChange={(event) => setDownloadQuery(event.target.value)}
-                  placeholder={t("Filtrar versões")}
-                />
+            <DownloadFolder>
+              <div className="download-option-filters">
+                <div className="download-option-search">
+                  <Search size={17} />
+                  <input
+                    autoFocus
+                    aria-label={t("Filter download releases")}
+                    value={downloadQuery}
+                    onChange={(event) => setDownloadQuery(event.target.value)}
+                    placeholder={t("Filtrar versões")}
+                  />
+                </div>
+                <select
+                  aria-label={t("Filter download source")}
+                  value={downloadSource}
+                  onChange={(event) => setDownloadSource(event.target.value)}
+                >
+                  <option value="all">{t("Todas as fontes")}</option>
+                  {[
+                    ...new Map(
+                      (sourceMatches.data ?? []).map((match) => [
+                        match.sourceId,
+                        match,
+                      ]),
+                    ).values(),
+                  ].map((match) => (
+                    <option value={match.sourceId} key={match.sourceId}>
+                      {match.sourceName}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <select
-                aria-label={t("Filter download source")}
-                value={downloadSource}
-                onChange={(event) => setDownloadSource(event.target.value)}
-              >
-                <option value="all">{t("Todas as fontes")}</option>
-                {[
-                  ...new Map(
-                    (sourceMatches.data ?? []).map((match) => [
-                      match.sourceId,
-                      match,
-                    ]),
-                  ).values(),
-                ].map((match) => (
-                  <option value={match.sourceId} key={match.sourceId}>
-                    {match.sourceName}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {native && (
-              <label className="checkbox-line">
-                <input
-                  type="checkbox"
-                  checked={extracts}
-                  onChange={(event) =>
-                    void chooseExtract(event.target.checked).catch((e) =>
-                      notify(failed(e)),
-                    )
-                  }
-                />
-                {t("Extrair automaticamente quando terminar")}
-              </label>
-            )}
-            {sourceMatches.isFetching ? (
-              <p className="muted">{t("Buscando nas suas fontes…")}</p>
-            ) : sourceMatches.error ? (
-              <p className="error-message">{String(sourceMatches.error)}</p>
-            ) : visibleMatches.length ? (
-              <div className="download-option-list">
-                {visibleMatches.map((match) => (
-                  <button
-                    className="download-option"
-                    disabled={busy}
-                    key={`${match.sourceId}-${match.id}`}
-                    onClick={() =>
-                      void action(async () => {
-                        await bridge.startDownload(
-                          match,
-                          bestLink(match.uris),
-                          game,
-                          null,
-                          extracts,
-                        );
-                        void queryClient.invalidateQueries({
-                          queryKey: ["download-jobs"],
-                        });
-                        setDownloadOptions(false);
-                        notify(
-                          t("Download iniciado. Ele aparecerá em Downloads."),
-                        );
-                      })
+              {native && (
+                <label className="checkbox-line">
+                  <input
+                    type="checkbox"
+                    checked={extracts}
+                    onChange={(event) =>
+                      void chooseExtract(event.target.checked).catch((e) =>
+                        notify(failed(e)),
+                      )
                     }
-                  >
-                    <span>
-                      <strong>{match.title}</strong>
-                      <small>
-                        {match.confirmed
-                          ? platform?.shortName
-                          : t("Plataforma não informada")}{" "}
-                        · {match.fileSize || t("Tamanho não informado")} ·{" "}
-                        {match.sourceName}
-                      </small>
-                    </span>
-                    <Download size={18} />
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="download-options-empty">
-                {t(
-                  "Nenhuma versão deste jogo foi encontrada nas fontes ativas.",
-                )}
-              </p>
-            )}
+                  />
+                  {t("Extrair automaticamente quando terminar")}
+                </label>
+              )}
+              {sourceMatches.isFetching ? (
+                <p className="muted">{t("Buscando nas suas fontes…")}</p>
+              ) : sourceMatches.error ? (
+                <p className="error-message">{String(sourceMatches.error)}</p>
+              ) : visibleMatches.length ? (
+                <div className="download-option-list">
+                  {visibleMatches.map((match) => (
+                    <button
+                      className="download-option"
+                      disabled={busy}
+                      key={`${match.sourceId}-${match.id}`}
+                      onClick={() =>
+                        void action(async () => {
+                          await bridge.startDownload(
+                            match,
+                            bestLink(match.uris),
+                            game,
+                            null,
+                            extracts,
+                          );
+                          void queryClient.invalidateQueries({
+                            queryKey: ["download-jobs"],
+                          });
+                          setDownloadOptions(false);
+                          notify(
+                            t("Download iniciado. Ele aparecerá em Downloads."),
+                          );
+                        })
+                      }
+                    >
+                      <span>
+                        <strong>{match.title}</strong>
+                        <small>
+                          {match.confirmed
+                            ? platform?.shortName
+                            : t("Plataforma não informada")}{" "}
+                          · {match.fileSize || t("Tamanho não informado")} ·{" "}
+                          {match.sourceName}
+                        </small>
+                      </span>
+                      <Download size={18} />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="download-options-empty">
+                  {t(
+                    "Nenhuma versão deste jogo foi encontrada nas fontes ativas.",
+                  )}
+                </p>
+              )}
+            </DownloadFolder>
           </div>
         </Modal>
       )}

@@ -9,7 +9,8 @@ export interface CatalogRequest {
   ids?: number[];
   page?: number;
   genreId?: number;
-  sort?: "popular" | "rating" | "title" | "newest" | "oldest";
+  /** "recent" is the last two years, most rated first. */
+  sort?: "popular" | "rating" | "recent" | "title" | "newest" | "oldest";
   players?: PlayersFilter;
 }
 /** Games played together: 2+ players, co-op, or 3+ at once. */

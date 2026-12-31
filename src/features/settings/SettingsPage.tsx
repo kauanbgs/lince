@@ -611,7 +611,7 @@ export function SettingsPage({
                     <input
                       aria-label={t("Pasta de downloads")}
                       value={settings.downloadDirectory}
-                      placeholder={t("Pasta de dados do Lince")}
+                      placeholder={t("Nenhuma pasta escolhida")}
                       readOnly
                     />
                     <button

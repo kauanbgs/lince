@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { hasBackend, invoke } from "./transport";
 import { platformById } from "../db/platforms";
 import type { GameMetadata } from "../types";
+import { genreName } from "../utils/genres";
 import { t } from "../i18n";
 
 /** Why a game is suggested, kept short on purpose. */
@@ -58,14 +59,14 @@ export function rowTitle(row: RecommendationRow) {
     case "franchise":
       return t("Da franquia {name}", { name: row.name });
     case "genre":
-      return t("Os melhores de {genre}", { genre: row.genre });
+      return t("Os melhores de {genre}", { genre: genreName(row.genre) });
     case "genrePlatform":
       return t("{genre} no {platform}", {
-        genre: row.genre,
+        genre: genreName(row.genre),
         platform: console(row.platform),
       });
     case "hidden":
-      return t("Joias escondidas de {genre}", { genre: row.genre });
+      return t("Joias escondidas de {genre}", { genre: genreName(row.genre) });
     case "platform":
       return t("Clássicos do {platform}", { platform: console(row.platform) });
     case "decade":
@@ -92,7 +93,7 @@ export function reasonLabel(reason: RecommendationReason) {
       return t("Parecido com {title}", { title: reason.title });
     case "genre":
       return reason.genre
-        ? t("Popular em {genre}", { genre: reason.genre })
+        ? t("Popular em {genre}", { genre: genreName(reason.genre) })
         : t("Popular no catálogo");
     case "viewed":
       return t("Você deu uma olhada");

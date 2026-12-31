@@ -385,6 +385,7 @@ fn build(app: &tauri::AppHandle) -> Result<()> {
     }
     *slot = Some(Connection::open(&index).map_err(error)?);
     drop(slot);
+    crate::downloads::sources::forget_titles(app);
     crate::recommendations::Snapshot::warm_up(index, scope(app));
     set_status(app, |s| {
         *s = CatalogStatus {
@@ -863,6 +864,15 @@ pub async fn catalog_suggest(app: tauri::AppHandle, query: String) -> Result<Vec
         .map_err(error)?
 }
 
+/// Ratings pulled towards 3.5 of 5 by 30 votes, so that a handful of perfect
+/// scores doesn't put an unknown game above a widely loved one.
+const BEST_RATED: &str =
+    "(IFNULL(g.rating,0)*g.rating_count + 105.0)/(g.rating_count + 30) DESC, g.rating_count DESC";
+
+fn this_year() -> i32 {
+    chrono::Datelike::year(&chrono::Local::now())
+}
+
 #[tauri::command]
 pub async fn catalog_browse(
     app: tauri::AppHandle,
@@ -905,10 +915,19 @@ pub async fn catalog_browse(
             match sort.as_deref().unwrap_or("popular") {
                 "rating" => {
                     conditions.push("g.rating_count >= 5".into());
-                    "g.rating DESC, g.rating_count DESC"
+                    BEST_RATED
+                }
+                // The last two years, most rated first: what is new and matters.
+                "recent" => {
+                    conditions.push(format!("g.year BETWEEN {} AND {0}+1", this_year() - 1));
+                    "g.rating_count DESC, g.rating DESC"
                 }
                 "title" => "g.name COLLATE NOCASE",
-                "newest" => "g.year DESC NULLS LAST, g.rating_count DESC",
+                // The database also lists games announced for later years.
+                "newest" => {
+                    conditions.push(format!("g.year <= {}", this_year()));
+                    "g.year DESC, g.rating_count DESC"
+                }
                 "oldest" => "g.year ASC NULLS LAST, g.rating_count DESC",
                 "popular" => "g.rating_count DESC, g.rating DESC",
                 _ => return Err("Ordenação inválida para o catálogo.".into()),
@@ -1230,6 +1249,25 @@ pub async fn catalog_thumbnail(app: tauri::AppHandle, url: String) -> Result<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_few_perfect_votes_do_not_beat_a_loved_game() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE games(name TEXT, rating REAL, rating_count INTEGER NOT NULL);
+             INSERT INTO games VALUES('Unknown',5.0,9),('Loved',4.6,500),('Unrated',NULL,0),('Fine',3.8,400);",
+        )
+        .unwrap();
+        let mut stmt = conn
+            .prepare(&format!("SELECT name FROM games g ORDER BY {BEST_RATED}"))
+            .unwrap();
+        let names: Vec<String> = stmt
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|r| r.unwrap())
+            .collect();
+        assert_eq!(names, ["Loved", "Unknown", "Fine", "Unrated"]);
+    }
 
     #[test]
     fn catalog_platform_filter_separates_pc_from_consoles() {

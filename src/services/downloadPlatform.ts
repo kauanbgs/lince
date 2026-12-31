@@ -68,13 +68,33 @@ export function namedConsoles(
 }
 
 /**
+ * Whether a release says it is from another time, as "DOOM (1993)" does for
+ * the game of 2016. Ports come out a year or two after the original.
+ */
+function fromAnotherYear(
+  release: string,
+  game: { title: string; year?: number },
+) {
+  if (!game.year) return false;
+  const years = [
+    ...release.matchAll(/(?<![\d.])(?:19[89]|20[0-3])\d(?![\d.])/g),
+  ]
+    .map(([year]) => year)
+    .filter((year) => !game.title.includes(year));
+  return (
+    years.length > 0 &&
+    years.every((year) => Math.abs(Number(year) - game.year!) > 2)
+  );
+}
+
+/**
  * Drops releases that name only other consoles and lists the ones confirmed
  * for this console first; releases that name no console stay, after those.
  * Consoles in the game's own title, as in "Sonic Genesis", say nothing.
  */
 export function releasesFor(
   matches: SourceMatch[],
-  game: { title: string; platformId: string },
+  game: { title: string; platformId: string; year?: number },
 ) {
   const platformId = game.platformId;
   const inTitle = namedConsoles({ title: game.title, uris: [] });
@@ -86,6 +106,7 @@ export function releasesFor(
     return bySource.get(name)!;
   };
   const ranked = matches.flatMap((match) => {
+    if (fromAnotherYear(match.title, game)) return [];
     let named = namedConsoles(match).filter((id) => !inTitle.includes(id));
     if (!named.length) {
       if (platformId === "pc" && consoleDump.test(text(match))) return [];

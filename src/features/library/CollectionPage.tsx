@@ -287,6 +287,10 @@ export function CollectionPage({
                       game={x.game}
                       item={x.item}
                       platform={platform === "all"}
+                      framed={
+                        layout === "grid" &&
+                        (platform === "all" || platform === "consoles")
+                      }
                       onClick={() => onSelect(x.game)}
                       onMenu={(left, top) =>
                         setMenu({ entry: x, x: left, y: top })

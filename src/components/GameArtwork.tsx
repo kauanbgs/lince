@@ -8,17 +8,33 @@ export const GameArtwork = memo(
   function GameArtwork({
     game,
     hero = false,
+    framed = false,
     loading,
   }: {
     game: GameMetadata;
     hero?: boolean;
+    /** Shows the whole box over a blur of itself instead of cropping it. */
+    framed?: boolean;
     loading?: "lazy" | "eager";
   }) {
     const [failedUrl, setFailedUrl] = useState<string | null>(null);
     const url = hero ? (game.backgroundUrl ?? game.coverUrl) : game.coverUrl;
     if (url && failedUrl !== url)
       return (
-        <div className={`artwork remote-artwork ${hero ? "remote-hero" : ""}`}>
+        <div
+          className={`artwork remote-artwork ${hero ? "remote-hero" : ""} ${framed ? "framed-artwork" : ""}`}
+        >
+          {framed && (
+            <img
+              className="artwork-fill"
+              src={url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              draggable={false}
+            />
+          )}
           <img
             src={url}
             alt={hero ? "" : t("Capa de {title}", { title: game.title })}
@@ -43,6 +59,7 @@ export const GameArtwork = memo(
   },
   (a, b) =>
     a.hero === b.hero &&
+    a.framed === b.framed &&
     a.loading === b.loading &&
     a.game.title === b.game.title &&
     a.game.artwork === b.game.artwork &&

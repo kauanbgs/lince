@@ -747,6 +747,10 @@
   line-height: 1.6;
   font-size: 13px;
 }
+.tv-catalog-releases .download-folder button {
+  width: auto;
+  padding: 14px 22px;
+}
 .tv-catalog-releases button {
   display: flex;
   align-items: center;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
 import { GameCard } from "./GameCard";
+import { mixesSystems } from "../db/platforms";
 import { Shelf } from "./Shelf";
 import { useLibrary } from "../hooks/useLibrary";
 import { useDownloadAvailability } from "../hooks/useDownloadAvailability";
@@ -106,6 +107,7 @@ function RecommendationSection({
           <GameCard
             key={game.id}
             game={game}
+            framed={mixesSystems(row.games.map((x) => x.game))}
             note={reason && reasonLabel(reason)}
             downloadAvailable={available.has(game.title)}
             onClick={() => onOpen(game)}

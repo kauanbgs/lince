@@ -897,9 +897,6 @@ html.custom-titlebar {
   gap: 28px;
   min-width: 0;
 }
-.catalogue-results > .recommendations {
-  margin-bottom: 32px;
-}
 .recommendation-section {
   display: grid;
   gap: 16px;
@@ -916,9 +913,6 @@ html.custom-titlebar {
 .recommendation-section .home-section-title svg {
   flex-shrink: 0;
   color: var(--text);
-}
-.catalogue-results .recommendation-section .home-section-title {
-  font-size: 18px;
 }
 .game-card-note {
   overflow: hidden;
@@ -1259,6 +1253,22 @@ html.custom-titlebar {
   height: 100%;
   object-fit: cover;
 }
+.app .game-card .framed-artwork img {
+  position: absolute;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px #0009);
+}
+/* The box itself, blurred past recognition, fills what its shape leaves. */
+.app .game-card .framed-artwork .artwork-fill {
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.55);
+}
 /* A ring instead of a lift: the box stays on its shelf. */
 .app .game-card > .artwork::after {
   position: absolute;
@@ -1331,358 +1341,6 @@ html.custom-titlebar {
 }
 
 /* Catalogue */
-.catalogue-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.catalogue-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 24px;
-  align-items: start;
-}
-.catalogue-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-.catalogue-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.catalogue-list button {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  height: 100px;
-  overflow: hidden;
-  padding: 0 16px 0 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-small);
-  background: var(--panel);
-  text-align: left;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
-}
-.catalogue-list button:hover {
-  background: var(--panel2);
-  border-color: var(--border-strong);
-}
-.catalogue-list .artwork {
-  flex-shrink: 0;
-  width: 200px;
-  height: 100%;
-}
-.catalogue-list img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.catalogue-list .missing-artwork {
-  display: grid;
-  place-items: center;
-  color: var(--quiet);
-}
-.catalogue-list .missing-artwork span,
-.catalogue-list .missing-artwork small {
-  display: none;
-}
-.catalogue-info {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-  min-width: 0;
-}
-.catalogue-list strong {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.catalogue-list span,
-.catalogue-list small {
-  overflow: hidden;
-  color: var(--body);
-  font-size: 12px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.catalogue-list em {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-small);
-  color: var(--muted);
-  font-size: 12px;
-  font-style: normal;
-}
-.catalogue-filters {
-  --filter-tint: color-mix(in srgb, var(--text) 6%, transparent);
-  --filter-tint-strong: color-mix(in srgb, var(--text) 11%, transparent);
-  position: sticky;
-  top: calc(var(--titlebar-height) + var(--header-height) + var(--page-gutter));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  max-height: calc(
-    100vh - var(--titlebar-height) - var(--header-height) -
-      var(--bottom-height) - 48px
-  );
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 0 14px 6px;
-  border: 1px solid var(--border);
-  border-radius: calc(10px * var(--rs));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--text) 3%, transparent),
-      transparent 160px
-    ),
-    var(--panel);
-}
-/* Slimmer than the app-wide bar, inset from the rounded corners. */
-.catalogue-filters::-webkit-scrollbar {
-  width: 6px;
-}
-.catalogue-filters::-webkit-scrollbar-track {
-  margin: 10px 0;
-}
-.catalogue-filters::-webkit-scrollbar-thumb {
-  background: transparent;
-}
-.catalogue-filters:hover::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-}
-.filters-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 -14px;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
-}
-.filters-head strong {
-  font-size: 14px;
-  font-weight: 700;
-}
-.filters-head em {
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: calc(999px * var(--rs));
-  background: var(--text);
-  color: var(--panel);
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 700;
-}
-.filters-head .filter-clear {
-  margin-left: auto;
-}
-.catalogue-filters > section {
-  padding: 16px 0 14px;
-}
-.catalogue-filters > section + section {
-  border-top: 1px solid var(--border);
-}
-.catalogue-filters section > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 20px;
-  margin-bottom: 10px;
-}
-.catalogue-filters h3 {
-  margin: 0 0 10px;
-  color: var(--quiet);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.catalogue-filters section > header h3 {
-  margin: 0;
-}
-.filter-select {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.filter-select > svg {
-  position: absolute;
-  left: 11px;
-  color: var(--body);
-  pointer-events: none;
-}
-.catalogue-filters .filter-select select {
-  width: 100%;
-  height: 36px;
-  padding-left: 32px;
-  border: 1px solid var(--border);
-  border-radius: calc(8px * var(--rs));
-  background-color: var(--filter-tint);
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
-}
-/* The native popup inherits the light text; give it the panel colors. */
-.catalogue-filters .filter-select option {
-  background: var(--panel);
-  color: var(--text);
-}
-.catalogue-filters .filter-select select:hover:not(:disabled) {
-  border-color: var(--border-strong);
-}
-.filter-clear {
-  padding: 2px 8px;
-  border: 0;
-  border-radius: calc(999px * var(--rs));
-  background: none;
-  color: var(--body);
-  font-size: 12px;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.filter-clear:hover {
-  background: var(--filter-tint);
-  color: var(--text);
-}
-.filter-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 4px 8px 4px 6px;
-  border: 0;
-  border-radius: calc(6px * var(--rs));
-  background: none;
-  color: var(--body);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.filter-more:hover {
-  background: var(--filter-tint);
-  color: var(--text);
-}
-.filter-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.filter-list label {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  min-height: 34px;
-  padding: 0 10px 0 6px;
-  border-radius: calc(8px * var(--rs));
-  color: var(--body);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.filter-list label span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.filter-list label:hover {
-  background: var(--filter-tint);
-  color: var(--text);
-}
-.filter-list label:has(input:checked) {
-  background: var(--filter-tint-strong);
-  color: var(--text);
-  font-weight: 600;
-}
-.filter-list label:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.filter-list label svg {
-  flex: none;
-}
-.filter-badge {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 38px;
-  height: 22px;
-  border-radius: calc(5px * var(--rs));
-  background: var(--filter-tint);
-  color: var(--muted);
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.filter-list label:has(input:checked) .filter-badge {
-  background: var(--text);
-  color: var(--panel);
-}
-.filter-list.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.filter-list.chips label {
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: calc(999px * var(--rs));
-  background: var(--filter-tint);
-  font-size: 12px;
-}
-.filter-list.chips label:hover {
-  border-color: var(--border-strong);
-}
-.filter-list.chips label:has(input:checked) {
-  border-color: transparent;
-  background: var(--text);
-  color: var(--panel);
-}
 .catalogue-credit {
   margin-top: 24px;
   color: var(--quiet);
@@ -2028,13 +1686,8 @@ html.custom-titlebar {
 }
 
 @media (max-width: 1100px) {
-  .catalogue-layout,
   .app .detail-layout {
     grid-template-columns: 1fr;
-  }
-  .catalogue-filters {
-    position: static;
-    max-height: none;
   }
   .header .button.secondary {
     display: none;
@@ -2081,25 +1734,6 @@ html.custom-titlebar {
 }
 .game-card-title p {
   min-width: 0;
-}
-.catalogue-list .artwork {
-  flex: 0 0 200px;
-  max-width: 200px;
-  overflow: hidden;
-}
-.filter-list label {
-  justify-content: flex-start;
-  text-align: left;
-}
-.filter-list input[type="radio"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
 }
 .app .detail-aside,
 .app .overview,
@@ -2484,86 +2118,6 @@ html.remote {
 html.remote .cards-grid,
 html.remote .app .games-grid {
   gap: 18px 14px;
-}
-
-/* Catalogue: filters become scrolling rows of chips above the list. */
-html.remote .catalogue-layout {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-/* PC or Consoles comes first, then the filters, then the games. */
-html.remote .catalogue-results {
-  display: contents;
-}
-html.remote .catalogue-head {
-  order: -2;
-  margin-bottom: 0;
-}
-html.remote .catalogue-filters {
-  position: static;
-  order: -1;
-  max-height: none;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-html.remote .catalogue-filters h3 {
-  display: none;
-}
-html.remote .catalogue-filters select {
-  min-height: 36px;
-}
-html.remote .filter-list {
-  display: flex;
-  gap: 6px;
-  max-height: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-html.remote .filter-list li {
-  flex-shrink: 0;
-}
-html.remote .filter-list label {
-  padding: 6px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: calc(16px * var(--rs));
-  white-space: nowrap;
-}
-html.remote .filter-list label:has(input:checked) {
-  border-color: transparent;
-  background: var(--muted);
-  color: var(--accentText);
-}
-html.remote .filter-list input {
-  display: none;
-}
-html.remote .catalogue-filters > section {
-  padding: 0;
-  border: 0;
-}
-html.remote .catalogue-filters section > header,
-html.remote .filters-head,
-html.remote .filter-badge,
-html.remote .filter-list:not(.chips) svg {
-  display: none;
-}
-html.remote .catalogue-list button {
-  height: 76px;
-  gap: 12px;
-  padding-right: 10px;
-}
-html.remote .catalogue-list .artwork {
-  flex-basis: 112px;
-  max-width: 112px;
-}
-html.remote .catalogue-list strong {
-  font-size: 14px;
-}
-html.remote .catalogue-list em {
-  padding: 3px 6px;
-  font-size: 0;
-  gap: 0;
 }
 
 /* Game page */
@@ -3107,10 +2661,6 @@ html.remote .mobile-home {
     gap: 18px 14px;
   }
   /* Library */
-  html.web-play .catalogue-layout {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
   html.web-play .app .library-toolbar {
     flex-direction: column;
     align-items: stretch;

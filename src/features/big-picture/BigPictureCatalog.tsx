@@ -32,6 +32,7 @@ import {
 import type { CatalogRequest } from "../../providers/metadata/types";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { bridge } from "../../services/bridge";
+import { DownloadFolder } from "../downloads/DownloadFolder";
 import { bestLink, releasesFor } from "../../services/downloadPlatform";
 import {
   isNative,
@@ -407,6 +408,7 @@ export function BigPictureCatalog({
                     popular: t("Popularidade"),
                     rating: t("Melhor avaliação"),
                     title: t("Nome"),
+                    recent: t("Lançamentos"),
                     newest: t("Mais recentes"),
                     oldest: t("Mais antigos"),
                   }[sort],
@@ -442,6 +444,7 @@ export function BigPictureCatalog({
                 },
                 { value: "rating", label: t("Melhor avaliação") },
                 { value: "title", label: t("Nome") },
+                { value: "recent", label: t("Lançamentos") },
                 { value: "newest", label: t("Mais recentes") },
                 { value: "oldest", label: t("Mais antigos") },
               ]}
@@ -712,61 +715,63 @@ export function BigPictureCatalog({
                 {releasesOpen && (
                   <section className="tv-catalog-releases">
                     <h2>{t("Opções de download")}</h2>
-                    {releases.isPending ? (
-                      <p>{t("Buscando nas suas fontes…")}</p>
-                    ) : releases.error ? (
-                      <p role="alert">{String(releases.error)}</p>
-                    ) : releases.data?.length ? (
-                      releases.data.map((match) => (
-                        <button
-                          key={`${match.sourceId}-${match.id}`}
-                          disabled={busy}
-                          onClick={async () => {
-                            setBusy(true);
-                            setDownloadError("");
-                            try {
-                              await bridge.startDownload(
-                                match,
-                                bestLink(match.uris),
-                                game,
-                                null,
-                                !isNative(game.platformId) ||
-                                  (await bridge.settings()).autoExtract !==
-                                    false,
-                              );
-                              void queryClient.invalidateQueries({
-                                queryKey: ["download-jobs"],
-                              });
-                              notify(t("Download iniciado."));
-                              onDownloads();
-                            } catch (error) {
-                              setDownloadError(String(error));
-                            } finally {
-                              setBusy(false);
-                            }
-                          }}
-                        >
-                          <span>
-                            <strong>{match.title}</strong>
-                            <small>
-                              {match.confirmed
-                                ? platformById(game.platformId)?.shortName
-                                : t("Console não informado")}{" "}
-                              · {match.sourceName} ·{" "}
-                              {match.fileSize || t("Tamanho não informado")}
-                            </small>
-                          </span>
-                          <Download size={18} />
-                        </button>
-                      ))
-                    ) : (
-                      <p>
-                        {t(
-                          "Nenhuma versão encontrada nas fontes ativas. Adicione fontes nas configurações.",
-                        )}
-                      </p>
-                    )}
-                    {downloadError && <p role="alert">{downloadError}</p>}
+                    <DownloadFolder>
+                      {releases.isPending ? (
+                        <p>{t("Buscando nas suas fontes…")}</p>
+                      ) : releases.error ? (
+                        <p role="alert">{String(releases.error)}</p>
+                      ) : releases.data?.length ? (
+                        releases.data.map((match) => (
+                          <button
+                            key={`${match.sourceId}-${match.id}`}
+                            disabled={busy}
+                            onClick={async () => {
+                              setBusy(true);
+                              setDownloadError("");
+                              try {
+                                await bridge.startDownload(
+                                  match,
+                                  bestLink(match.uris),
+                                  game,
+                                  null,
+                                  !isNative(game.platformId) ||
+                                    (await bridge.settings()).autoExtract !==
+                                      false,
+                                );
+                                void queryClient.invalidateQueries({
+                                  queryKey: ["download-jobs"],
+                                });
+                                notify(t("Download iniciado."));
+                                onDownloads();
+                              } catch (error) {
+                                setDownloadError(String(error));
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                          >
+                            <span>
+                              <strong>{match.title}</strong>
+                              <small>
+                                {match.confirmed
+                                  ? platformById(game.platformId)?.shortName
+                                  : t("Console não informado")}{" "}
+                                · {match.sourceName} ·{" "}
+                                {match.fileSize || t("Tamanho não informado")}
+                              </small>
+                            </span>
+                            <Download size={18} />
+                          </button>
+                        ))
+                      ) : (
+                        <p>
+                          {t(
+                            "Nenhuma versão encontrada nas fontes ativas. Adicione fontes nas configurações.",
+                          )}
+                        </p>
+                      )}
+                      {downloadError && <p role="alert">{downloadError}</p>}
+                    </DownloadFolder>
                   </section>
                 )}
               </div>

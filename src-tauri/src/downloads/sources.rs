@@ -1,4 +1,4 @@
-use super::matching::{before_subtitle, core, Key};
+use super::matching::{before_subtitle, core, Key, Titles};
 use crate::database::{error, Database, Result};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
@@ -49,7 +49,7 @@ pub struct SourceMatch {
 /// on each catalog page made availability checks take seconds; the index is
 /// rebuilt only after a source is saved, toggled or removed.
 #[derive(Default)]
-pub struct SourceIndex(Mutex<Option<Arc<Index>>>);
+pub struct SourceIndex(Mutex<Option<Arc<Index>>>, Mutex<Option<Arc<Titles>>>);
 pub struct Index {
     entries: Vec<SourceMatch>,
     /// Entry titles, aligned with `entries`.
@@ -63,6 +63,8 @@ struct Wanted {
     title: Key,
     /// A release called exactly this matches.
     names: Vec<String>,
+    /// All of the game's names in full, which are not another game's.
+    own: HashSet<String>,
 }
 impl Wanted {
     fn new(title: &str, aliases: &[String]) -> Self {
@@ -73,7 +75,11 @@ impl Wanted {
             .collect();
         names.sort();
         names.dedup();
-        Self { title: Key::new(title), names }
+        let own = aliases.iter().map(|name| Key::new(name).as_str().to_string()).chain(names.iter().cloned()).collect();
+        Self { title: Key::new(title), names, own }
+    }
+    fn is_another(&self, titles: &Titles, name: &str) -> bool {
+        titles.has(name) && !self.own.contains(name)
     }
 }
 pub fn invalidate(app: &tauri::AppHandle) {
@@ -126,6 +132,45 @@ fn index(app: &tauri::AppHandle) -> Result<Arc<Index>> {
     *cached = Some(index.clone());
     Ok(index)
 }
+/// For a catalog just rebuilt; call it without holding the catalog's lock.
+pub fn forget_titles(app: &tauri::AppHandle) {
+    if let Ok(mut titles) = app.state::<SourceIndex>().1.lock() {
+        *titles = None;
+    }
+}
+/// The catalog's names, read once. Without a catalog there are none, and a
+/// release only has to hold the title.
+fn titles(app: &tauri::AppHandle) -> Arc<Titles> {
+    let state = app.state::<SourceIndex>();
+    let Ok(mut cached) = state.1.lock() else { return Arc::default() };
+    if let Some(titles) = cached.as_ref() {
+        return titles.clone();
+    }
+    match crate::metadata::with_index(app, all_titles) {
+        Ok(titles) => cached.insert(Arc::new(titles)).clone(),
+        Err(_) => Arc::default(),
+    }
+}
+fn all_titles(conn: &rusqlite::Connection) -> Result<Titles> {
+    // An expansion comes with its game: "Elden Ring Shadow of the Erdtree".
+    let mut stmt = conn
+        .prepare("SELECT n.norm, g.name, n.canonical FROM names n JOIN games g ON g.id=n.id WHERE IFNULL(g.release_type,'')<>'DLC'")
+        .map_err(error)?;
+    let mut titles = Titles::default();
+    let mut rows = stmt.query([]).map_err(error)?;
+    while let Some(row) = rows.next().map_err(error)? {
+        titles.add(row.get_ref(0).map_err(error)?.as_str().map_err(error)?);
+        if row.get::<_, bool>(2).map_err(error)? {
+            let name = row.get_ref(1).map_err(error)?.as_str().map_err(error)?;
+            titles.add(name);
+            // "Doom II: Hell on Earth" is released as "Doom II".
+            if let Some(short) = before_subtitle(name) {
+                titles.add(short);
+            }
+        }
+    }
+    Ok(titles)
+}
 impl Index {
     fn new(entries: Vec<SourceMatch>) -> Self {
         let keys = entries.iter().map(|m| Key::new(&m.entry.title)).collect();
@@ -136,18 +181,18 @@ impl Index {
         Self { entries, keys, cores }
     }
     /// Releases of a game, those called exactly like it first, then by language.
-    fn matching(&self, wanted: &Wanted) -> Vec<&SourceMatch> {
+    fn matching(&self, wanted: &Wanted, titles: &Titles) -> Vec<&SourceMatch> {
         let exact: HashSet<usize> =
             wanted.names.iter().filter_map(|name| self.cores.get(name)).flatten().copied().collect();
         let mut found: Vec<usize> = (0..self.entries.len())
-            .filter(|i| exact.contains(i) || self.keys[*i].contains(&wanted.title))
+            .filter(|i| exact.contains(i) || self.keys[*i].names(&wanted.title, |name| wanted.is_another(titles, name)))
             .collect();
         // Portuguese first, then English, Europe and untagged releases.
         found.sort_by_key(|i| (!exact.contains(i), super::region::fit(&self.entries[*i].entry.title)));
         found.into_iter().map(|i| &self.entries[i]).collect()
     }
     /// Which games have at least one release, in one pass over the index.
-    fn available(&self, wanted: &[Wanted]) -> Result<Vec<bool>> {
+    fn available(&self, wanted: &[Wanted], titles: &Titles) -> Result<Vec<bool>> {
         let mut found: Vec<bool> =
             wanted.iter().map(|w| w.names.iter().any(|name| self.cores.contains_key(name))).collect();
         // One or two letters appear in too many names to mean the game.
@@ -162,7 +207,9 @@ impl Index {
         for key in &self.keys {
             for hit in searcher.find_overlapping_iter(key.as_str()) {
                 let game = checked[hit.pattern().as_usize()];
-                if !found[game] && key.whole_words(hit.start(), hit.end()) {
+                if !found[game]
+                    && key.names_at(hit.start(), hit.end(), |name| wanted[game].is_another(titles, name))
+                {
                     found[game] = true;
                     remaining -= 1;
                 }
@@ -472,7 +519,7 @@ pub async fn search_download_sources(
         let wanted = wanted(&app, &[query]).remove(0);
         // The screen drops other consoles' releases afterwards, so a common
         // name needs room for them here.
-        let found = index.matching(&wanted).into_iter().take(MAX_RELEASES).cloned().collect();
+        let found = index.matching(&wanted, &titles(&app)).into_iter().take(MAX_RELEASES).cloned().collect();
         Ok(found)
     })
     .await
@@ -483,16 +530,17 @@ pub async fn available_download_titles(
     app: tauri::AppHandle,
     titles: Vec<String>,
 ) -> Result<Vec<String>> {
+    let names = titles;
     tauri::async_runtime::spawn_blocking(move || {
-        if titles.len() > 200 || titles.iter().any(|title| title.len() > 300) {
+        if names.len() > 200 || names.iter().any(|title| title.len() > 300) {
             return Err("Too many game titles to check.".into());
         }
         let index = index(&app)?;
         if index.entries.is_empty() {
             return Ok(Vec::new());
         }
-        let found = index.available(&wanted(&app, &titles))?;
-        Ok(titles.into_iter().zip(found).filter_map(|(title, found)| found.then_some(title)).collect())
+        let found = index.available(&wanted(&app, &names), &self::titles(&app))?;
+        Ok(names.into_iter().zip(found).filter_map(|(title, found)| found.then_some(title)).collect())
     })
     .await
     .map_err(error)?
@@ -587,12 +635,17 @@ mod tests {
         )
     }
     fn found(index: &Index, title: &str, aliases: &[&str]) -> Vec<String> {
+        found_among(index, title, aliases, &[])
+    }
+    fn found_among(index: &Index, title: &str, aliases: &[&str], catalog: &[&str]) -> Vec<String> {
+        let mut titles = Titles::default();
+        catalog.iter().for_each(|name| titles.add(name));
         let aliases: Vec<String> = aliases.iter().map(|a| a.to_string()).collect();
         let wanted = Wanted::new(title, &aliases);
-        let found: Vec<String> = index.matching(&wanted).iter().map(|m| m.entry.title.clone()).collect();
+        let found: Vec<String> = index.matching(&wanted, &titles).iter().map(|m| m.entry.title.clone()).collect();
         // The catalog badge and the list of releases must agree.
         if title.len() >= 3 {
-            assert_eq!(index.available(&[wanted]).unwrap(), [!found.is_empty()], "{title}");
+            assert_eq!(index.available(&[wanted], &titles).unwrap(), [!found.is_empty()], "{title}");
         }
         found
     }
@@ -624,6 +677,36 @@ mod tests {
             ["Batman Arkham City GOTY"]
         );
         assert_eq!(found(&index, "Tomb Raider (2013)", &[]), ["Tomb Raider"]);
+    }
+    #[test]
+    fn leaves_out_other_games_that_share_the_name() {
+        let index = index_of(&[
+            "DOOM v6.66 + Multiplayer [FitGirl Repack]",
+            "DOOM Eternal Deluxe Edition v6.66 Rev 2.2",
+            "DOOM 3 BFG Edition",
+            "Doom 64",
+            "DOOM II",
+            "The Ultimate Doom",
+            "DOOM Deluxe Edition",
+            "DOOM Community Pack",
+        ]);
+        let catalog = ["DOOM", "DOOM Eternal", "Doom 3", "Doom 64", "Doom II", "The Ultimate Doom", "DOOM Deluxe Edition"];
+        assert_eq!(
+            found_among(&index, "DOOM", &[], &catalog),
+            ["DOOM v6.66 + Multiplayer [FitGirl Repack]", "DOOM Deluxe Edition", "DOOM Community Pack"]
+        );
+        assert_eq!(found_among(&index, "Doom 3", &[], &catalog), ["DOOM 3 BFG Edition"]);
+        assert_eq!(
+            found_among(&index, "DOOM Eternal", &[], &catalog),
+            ["DOOM Eternal Deluxe Edition v6.66 Rev 2.2"]
+        );
+        // Another name of the same game is not another game.
+        let index = index_of(&["Hades 2.0 Update", "Hades II", "Hades Battle Out of Hell"]);
+        let catalog = ["Hades", "Hades II", "Hades: Battle Out of Hell"];
+        assert_eq!(
+            found_among(&index, "Hades", &["hades battle out of hell"], &catalog),
+            ["Hades Battle Out of Hell", "Hades 2.0 Update"]
+        );
     }
     #[test]
     fn lists_the_game_before_its_sequels_and_then_by_language() {

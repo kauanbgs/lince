@@ -889,6 +889,49 @@ main {
   font-size: 13px;
   margin-top: -4px;
 }
+.download-folder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--muted);
+}
+.download-folder > svg {
+  flex: 0 0 auto;
+}
+.download-folder > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.download-folder strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.download-folder span {
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.download-folder.is-empty {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: calc(7px * var(--rs));
+  background: var(--panel);
+}
+.download-folder.is-empty strong {
+  font-size: 16px;
+}
+.download-folder.is-empty span {
+  font-size: 13px;
+}
+.download-options-modal > .download-folder {
+  margin-top: 16px;
+}
 .download-option-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 160px;

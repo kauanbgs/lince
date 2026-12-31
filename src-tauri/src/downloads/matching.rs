@@ -6,6 +6,9 @@
 //! holds the whole title, or when its own name, without version and edition,
 //! is exactly another name of the game.
 
+use std::collections::{hash_map::DefaultHasher, HashSet};
+use std::hash::{Hash, Hasher};
+
 /// Release words that end the game's name: "Hades v1.38", "Hades GOTY".
 const ENDINGS: &[&str] = &[
     "goty", "repack", "build", "update", "dlc", "dlcs", "multi", "pc", "portable", "fitgirl", "dodi", "elamigos",
@@ -22,8 +25,14 @@ const EDITIONS: &[&str] = &[
 /// "the", "and" or "&", and with roman numerals as digits.
 fn words(title: &str) -> Vec<String> {
     let mut plain = String::with_capacity(title.len());
-    for c in title.chars() {
+    let mut chars = title.chars().peekable();
+    let mut digit = false;
+    while let Some(c) = chars.next() {
+        // "Hades 2.0" is a version, not "Hades 2": its digits stay one word.
+        let decimal = digit && c == '.' && chars.peek().is_some_and(char::is_ascii_digit);
+        digit = c.is_ascii_digit() || decimal;
         match c {
+            '.' if decimal => {}
             // "Assassin's" and "Assassins" are one word; "Sekiro™:" has no mark.
             '\'' | '\u{2019}' | '\u{2018}' | '`' | '™' | '®' | '©' => {}
             c if c.is_alphanumeric() => plain.extend(crate::metadata::fold(c).to_lowercase()),
@@ -96,13 +105,50 @@ impl Key {
         };
         edge(start) && edge(end)
     }
-    pub fn contains(&self, other: &Key) -> bool {
-        !other.is_empty()
-            && self
-                .text
-                .match_indices(other.as_str())
-                .any(|(at, found)| self.whole_words(at, at + found.len()))
+    /// Whether the title is in here as itself, and not as part of the longer
+    /// name of `another` game: "DOOM Eternal" holds "DOOM" but isn't it.
+    pub fn names(&self, title: &Key, another: impl Fn(&str) -> bool) -> bool {
+        !title.is_empty()
+            && self.text.match_indices(title.as_str()).any(|(at, found)| self.names_at(at, at + found.len(), &another))
     }
+    pub fn names_at(&self, start: usize, end: usize, another: impl Fn(&str) -> bool) -> bool {
+        self.whole_words(start, end)
+            && !self.edges.iter().filter(|&&from| from <= start).any(|&from| {
+                self.edges.iter().filter(|&&to| to >= end && to - from > end - start).any(|&to| {
+                    // "Hades Deluxe Edition" is still Hades.
+                    let edition = from == start && self.is_edition(end, to);
+                    !edition && another(&self.text[from..to])
+                })
+            })
+    }
+    fn is_edition(&self, start: usize, end: usize) -> bool {
+        self.edges
+            .windows(2)
+            .filter(|word| word[0] >= start && word[1] <= end)
+            .map(|word| &self.text[word[0]..word[1]])
+            .all(|word| word == "edition" || EDITIONS.contains(&word))
+    }
+}
+
+/// Every name in the catalog, to tell a game from others that share words
+/// with it. Kept as hashes: only whether a name exists is ever asked.
+#[derive(Default)]
+pub struct Titles(HashSet<u64>);
+impl Titles {
+    pub fn add(&mut self, name: &str) {
+        let key = Key::new(name);
+        if !key.is_empty() {
+            self.0.insert(hash(key.as_str()));
+        }
+    }
+    pub fn has(&self, name: &str) -> bool {
+        self.0.contains(&hash(name))
+    }
+}
+fn hash(name: &str) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    name.hash(&mut hasher);
+    hasher.finish()
 }
 
 /// The game's own name inside a title: nothing from the first bracket, "+" or
@@ -151,7 +197,7 @@ mod tests {
     use super::*;
 
     fn holds(release: &str, title: &str) -> bool {
-        Key::new(release).contains(&Key::new(title))
+        Key::new(release).names(&Key::new(title), |_| false)
     }
     #[test]
     fn evens_out_spelling() {
@@ -178,6 +224,7 @@ mod tests {
             ("Doomsday Hunters", "Doom"),
             ("Mega Man 10", "Mega Man X"),
             ("Dark Souls 2", "Dark Souls III"),
+            ("Hades 2.0", "Hades II"),
             ("Anything", ""),
         ] {
             assert!(!holds(release, title), "{release} / {title}");
