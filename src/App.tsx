@@ -63,6 +63,7 @@ import { socialStore, startSocialClient } from "./services/social";
 import { startMessages } from "./services/messages";
 import { ChatUnreadBadge } from "./features/social/Messages";
 import { useEmulators, useLibrary, useRefresh } from "./hooks/useLibrary";
+import { useMobileWeb } from "./features/web-play/mobile/useMobileWeb";
 import { bridge, isDesktop, isRemote } from "./services/bridge";
 import { invoke, isTauri } from "./services/transport";
 import { listen } from "./services/transport";
@@ -112,6 +113,11 @@ const WebGamePage = lazy(() =>
 const WebPlayer = lazy(() =>
   import("./features/web-play/WebPlayer").then((module) => ({
     default: module.WebPlayer,
+  })),
+);
+const MobilePlay = lazy(() =>
+  import("./features/web-play/mobile/MobilePlay").then((module) => ({
+    default: module.MobilePlay,
   })),
 );
 const ModeChoice = lazy(() =>
@@ -229,6 +235,9 @@ export function App() {
   const [playNow, setPlayNow] = useState<string>();
   /** The web build's game, running in the browser over the app. */
   const [webGame, setWebGame] = useState<LibraryGame>();
+  /** A phone starts the web game over instead of where it stopped. */
+  const [webFresh, setWebFresh] = useState(false);
+  const mobileWeb = useMobileWeb();
   /** The web build's tour, from "Como jogar". The first visit opens on the
    * games themselves, not on a dialog. */
   const [onboarding, setOnboarding] = useState(false);
@@ -304,7 +313,11 @@ export function App() {
     if (!isWebPlay || !library.length) return;
     const id = new URLSearchParams(location.hash.slice(1)).get("game");
     if (!id) return;
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search,
+    );
     const entry = library.find((x) => x.item.id === id);
     if (entry) setSelected(entry.game);
   }, [library]);
@@ -567,7 +580,7 @@ export function App() {
   if (webGame)
     return (
       <Suspense fallback={<PageLoading />}>
-        <WebPlayer entry={webGame} />
+        <WebPlayer entry={webGame} touch={mobileWeb} fresh={webFresh} />
       </Suspense>
     );
   // Unmount desktop pages while the console owns the screen: no hidden catalog,
@@ -641,488 +654,555 @@ export function App() {
         }}
       />
       {updateOverlay}
-      <aside className="sidebar">
-        {!isRemote && (
-          <button
-            className="sidebar-profile"
-            aria-expanded={socialOpen}
-            onClick={() => setSocialOpen((open) => !open)}
-            title={account ? t("Conta e amigos") : t("Criar conta ou entrar")}
-          >
-            <AccountAvatar
-              avatar={account?.avatar}
-              image={account?.avatarImage}
-              size={36}
-              status={
-                !account
-                  ? undefined
-                  : account.appearOffline
-                    ? "offline"
-                    : social.connected
-                      ? playing
-                        ? "playing"
-                        : "online"
-                      : "idle"
-              }
-            />
-            {social.incoming.length > 0 && (
-              <b className="sidebar-profile-badge">{social.incoming.length}</b>
-            )}
-            <SocialUnreadBadge />
-            <ChatUnreadBadge />
-            <span>
-              <strong>{account?.displayName ?? t("Sem conta")}</strong>
-              <small>
-                {playing
-                  ? t("Jogando {title}", { title: playing.game.title })
-                  : account
-                    ? t("Amigos e conta")
-                    : t("Criar conta ou entrar")}
-              </small>
-            </span>
-          </button>
-        )}
-        <nav className="sidebar-nav" aria-label={t("Navegação")}>
-          {navItems.map((n) => (
-            <button
-              key={n.page}
-              aria-current={page === n.page && !selected ? "page" : undefined}
-              className={page === n.page && !selected ? "active" : ""}
-              onClick={() => navigate(n.page)}
-            >
-              <n.icon size={17} strokeWidth={1.8} />
-              <span>{pageLabels[n.page]}</span>
-              {n.page === "Downloads" && activeDownloads.length > 0 && (
-                <small>{activeDownloads.length}</small>
-              )}
-            </button>
-          ))}
-        </nav>
-        {!isRemote && !isWebPlay && (
-          <nav className="sidebar-together" aria-label={t("Jogar junto")}>
-            <h2>{t("Jogar junto")}</h2>
-            <button
-              onClick={() => setPhoneOpen(true)}
-              title={t("Jogar no celular")}
-              aria-label={t("Jogar no celular")}
-            >
-              <Smartphone size={18} />
-              <span>{t("Jogar no celular")}</span>
-              {playTogether.phoneActive && (
-                <i aria-label={t("Conexão ativa")} />
-              )}
-            </button>
-            <button
-              onClick={() => setPartyOpen(true)}
-              title={t("Jogar com amigos")}
-              aria-label={t("Jogar com amigos")}
-            >
-              <Users size={18} />
-              <span>{t("Jogar com amigos")}</span>
-              {playTogether.partyActive && <i aria-label={t("Party aberto")} />}
-            </button>
-          </nav>
-        )}
-        <section className="sidebar-library" aria-label={t("Minha biblioteca")}>
-          <div className="sidebar-library-heading">
-            <button
-              className={page === "Library" && !selected ? "active" : ""}
-              onClick={() => navigate("Library")}
-            >
-              {t("Minha biblioteca")}
-            </button>
-            <button
-              className="icon-button"
-              aria-label={t("Adicionar jogo")}
-              title={
-                isWebPlay
-                  ? t("Abrir uma ROM do seu computador")
-                  : t("Adicionar jogo")
-              }
-              onClick={() => openImport()}
-            >
-              <Plus size={16} />
-            </button>
-          </div>
-          {library.length > 0 && (
-            <input
-              className="sidebar-filter"
-              aria-label={t("Filtrar biblioteca")}
-              placeholder={t("Filtrar biblioteca")}
-              value={libraryFilter}
-              onChange={(e) => setLibraryFilter(e.target.value)}
-            />
-          )}
-          <div className="sidebar-games">
-            {sidebarGroups.map((group) => (
-              <section key={group.id} aria-label={group.name}>
-                <button
-                  className="sidebar-space"
-                  onClick={() => navigate("Library", group.id)}
-                >
-                  {group.name} <small>{group.games.length}</small>
-                </button>
-                <ul>
-                  {group.games.map(({ game, item }) => (
-                    <li key={item.id}>
-                      <button
-                        className={selected?.id === game.id ? "active" : ""}
-                        onClick={() => {
-                          setProfileId(undefined);
-                          setSelected(game);
-                        }}
-                        title={game.title}
-                      >
-                        <CoverThumb game={game}>
-                          <Gamepad2 size={16} />
-                        </CoverThumb>
-                        <span>{game.title}</span>
-                        {playing?.item.id === item.id && (
-                          <small className="sidebar-playing">
-                            {t("jogando")}
-                          </small>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-          {library.length === 0 && (
-            <p className="sidebar-empty">
-              {t("Os jogos que você adicionar aparecem aqui.")}
-            </p>
-          )}
-        </section>
-      </aside>
-      <main>
-        <header className="header">
-          {selected && (
-            <button
-              className="icon-button header-back"
-              aria-label={t("Voltar")}
-              onClick={() => setSelected(undefined)}
-            >
-              <ArrowLeft size={18} />
-            </button>
-          )}
-          {isRemote && searchOpen ? null : isRemote &&
-            !selected &&
-            page === "Home" ? (
-            <span className="header-brand">
-              <BrandMark /> {t("Lince")}
-            </span>
-          ) : (
-            <h1>
-              {profileId
-                ? t("Perfil")
-                : selected
-                  ? selected.title
-                  : pageLabels[page]}
-            </h1>
-          )}
-          <div className="header-actions">
-            {updateVersion && (
-              <button
-                className="button primary"
-                disabled={updating}
-                onClick={() => void updates.install()}
-              >
-                <Download size={16} />
-                {updates.phase === "downloading"
-                  ? t("Baixando {version}…", { version: updateVersion })
-                  : updates.phase === "installing"
-                    ? "Atualizando…"
-                    : updates.phase === "ready"
-                      ? t("Reiniciar e atualizar para {version}", {
-                          version: updateVersion,
-                        })
-                      : t("Atualizar para {version}", {
-                          version: updateVersion,
-                        })}
-              </button>
-            )}
-            {isWebPlay ? null : isRemote ? (
+      {mobileWeb ? (
+        <Suspense fallback={<PageLoading />}>
+          <MobilePlay
+            library={library}
+            isPending={isPending}
+            selected={selected}
+            onSelect={setSelected}
+            onPlay={(entry, fresh) => {
+              setWebFresh(fresh);
+              setWebGame(entry);
+            }}
+            account={account}
+            accountIcon={
+              <AccountAvatar
+                avatar={account?.avatar}
+                image={account?.avatarImage}
+                size={44}
+              />
+            }
+            unread={
               <>
-                {playing && (
-                  <a className="button primary" href="/play">
-                    <Play size={15} fill="currentColor" /> {t("Voltar ao jogo")}
-                  </a>
+                {social.incoming.length > 0 && (
+                  <b className="sidebar-profile-badge">
+                    {social.incoming.length}
+                  </b>
                 )}
+                <SocialUnreadBadge />
+                <ChatUnreadBadge />
               </>
-            ) : (
-              <>
-                <button
-                  className="button big-picture-button"
-                  onClick={() => setBigPicture(true)}
-                  title={t("Abrir Big Picture")}
-                  aria-label={t("Abrir Big Picture")}
-                >
-                  <Gamepad2 size={18} /> <span>{t("Big Picture")}</span>
-                </button>
-              </>
+            }
+            onAccount={() => setSocialOpen(true)}
+            onTab={() => setProfileId(undefined)}
+            refresh={refresh}
+            notify={notify}
+          >
+            {profileId && (
+              <UserProfile
+                key={profileId}
+                userId={profileId}
+                notify={notify}
+                onBack={() => {
+                  setProfileId(undefined);
+                  setSocialOpen(true);
+                }}
+                onJoinParty={setGuestFriend}
+              />
             )}
-            {isRemote && !searchOpen && (
+          </MobilePlay>
+        </Suspense>
+      ) : (
+        <>
+          <aside className="sidebar">
+            {!isRemote && (
               <button
-                className="icon-button header-search-open"
-                aria-label={t("Buscar")}
-                onClick={() => setSearchOpen(true)}
+                className="sidebar-profile"
+                aria-expanded={socialOpen}
+                onClick={() => setSocialOpen((open) => !open)}
+                title={
+                  account ? t("Conta e amigos") : t("Criar conta ou entrar")
+                }
               >
-                <Search size={20} />
+                <AccountAvatar
+                  avatar={account?.avatar}
+                  image={account?.avatarImage}
+                  size={36}
+                  status={
+                    !account
+                      ? undefined
+                      : account.appearOffline
+                        ? "offline"
+                        : social.connected
+                          ? playing
+                            ? "playing"
+                            : "online"
+                          : "idle"
+                  }
+                />
+                {social.incoming.length > 0 && (
+                  <b className="sidebar-profile-badge">
+                    {social.incoming.length}
+                  </b>
+                )}
+                <SocialUnreadBadge />
+                <ChatUnreadBadge />
+                <span>
+                  <strong>{account?.displayName ?? t("Sem conta")}</strong>
+                  <small>
+                    {playing
+                      ? t("Jogando {title}", { title: playing.game.title })
+                      : account
+                        ? t("Amigos e conta")
+                        : t("Criar conta ou entrar")}
+                  </small>
+                </span>
               </button>
             )}
-            <div className="header-search-wrap">
-              <label
-                className={`header-search ${isRemote && !searchOpen ? "collapsed" : ""}`}
-              >
-                <Search size={16} />
-                <input
-                  id="global-search"
-                  ref={searchInput}
-                  autoComplete="off"
-                  autoFocus={isRemote && searchOpen}
-                  aria-label={t("Buscar jogos")}
-                  placeholder={
-                    page === "Library" || isWebPlay
-                      ? t("Buscar na biblioteca")
-                      : t("Buscar jogos")
+            <nav className="sidebar-nav" aria-label={t("Navegação")}>
+              {navItems.map((n) => (
+                <button
+                  key={n.page}
+                  aria-current={
+                    page === n.page && !selected ? "page" : undefined
                   }
-                  value={query}
-                  onChange={(e) => {
-                    search(e.target.value);
-                    if (isWebPlay) setPage("Library");
-                    else if (page !== "Library") setPage("Discover");
-                    setSelected(undefined);
-                  }}
+                  className={page === n.page && !selected ? "active" : ""}
+                  onClick={() => navigate(n.page)}
+                >
+                  <n.icon size={17} strokeWidth={1.8} />
+                  <span>{pageLabels[n.page]}</span>
+                  {n.page === "Downloads" && activeDownloads.length > 0 && (
+                    <small>{activeDownloads.length}</small>
+                  )}
+                </button>
+              ))}
+            </nav>
+            {!isRemote && !isWebPlay && (
+              <nav className="sidebar-together" aria-label={t("Jogar junto")}>
+                <h2>{t("Jogar junto")}</h2>
+                <button
+                  onClick={() => setPhoneOpen(true)}
+                  title={t("Jogar no celular")}
+                  aria-label={t("Jogar no celular")}
+                >
+                  <Smartphone size={18} />
+                  <span>{t("Jogar no celular")}</span>
+                  {playTogether.phoneActive && (
+                    <i aria-label={t("Conexão ativa")} />
+                  )}
+                </button>
+                <button
+                  onClick={() => setPartyOpen(true)}
+                  title={t("Jogar com amigos")}
+                  aria-label={t("Jogar com amigos")}
+                >
+                  <Users size={18} />
+                  <span>{t("Jogar com amigos")}</span>
+                  {playTogether.partyActive && (
+                    <i aria-label={t("Party aberto")} />
+                  )}
+                </button>
+              </nav>
+            )}
+            <section
+              className="sidebar-library"
+              aria-label={t("Minha biblioteca")}
+            >
+              <div className="sidebar-library-heading">
+                <button
+                  className={page === "Library" && !selected ? "active" : ""}
+                  onClick={() => navigate("Library")}
+                >
+                  {t("Minha biblioteca")}
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={t("Adicionar jogo")}
+                  title={
+                    isWebPlay
+                      ? t("Abrir uma ROM do seu computador")
+                      : t("Adicionar jogo")
+                  }
+                  onClick={() => openImport()}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+              {library.length > 0 && (
+                <input
+                  className="sidebar-filter"
+                  aria-label={t("Filtrar biblioteca")}
+                  placeholder={t("Filtrar biblioteca")}
+                  value={libraryFilter}
+                  onChange={(e) => setLibraryFilter(e.target.value)}
                 />
-                {query && (
+              )}
+              <div className="sidebar-games">
+                {sidebarGroups.map((group) => (
+                  <section key={group.id} aria-label={group.name}>
+                    <button
+                      className="sidebar-space"
+                      onClick={() => navigate("Library", group.id)}
+                    >
+                      {group.name} <small>{group.games.length}</small>
+                    </button>
+                    <ul>
+                      {group.games.map(({ game, item }) => (
+                        <li key={item.id}>
+                          <button
+                            className={selected?.id === game.id ? "active" : ""}
+                            onClick={() => {
+                              setProfileId(undefined);
+                              setSelected(game);
+                            }}
+                            title={game.title}
+                          >
+                            <CoverThumb game={game}>
+                              <Gamepad2 size={16} />
+                            </CoverThumb>
+                            <span>{game.title}</span>
+                            {playing?.item.id === item.id && (
+                              <small className="sidebar-playing">
+                                {t("jogando")}
+                              </small>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              {library.length === 0 && (
+                <p className="sidebar-empty">
+                  {t("Os jogos que você adicionar aparecem aqui.")}
+                </p>
+              )}
+            </section>
+          </aside>
+          <main>
+            <header className="header">
+              {selected && (
+                <button
+                  className="icon-button header-back"
+                  aria-label={t("Voltar")}
+                  onClick={() => setSelected(undefined)}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+              )}
+              {isRemote && searchOpen ? null : isRemote &&
+                !selected &&
+                page === "Home" ? (
+                <span className="header-brand">
+                  <BrandMark /> {t("Lince")}
+                </span>
+              ) : (
+                <h1>
+                  {profileId
+                    ? t("Perfil")
+                    : selected
+                      ? selected.title
+                      : pageLabels[page]}
+                </h1>
+              )}
+              <div className="header-actions">
+                {updateVersion && (
                   <button
-                    className="icon-button"
-                    aria-label={t("Limpar busca")}
-                    onClick={() => search("")}
+                    className="button primary"
+                    disabled={updating}
+                    onClick={() => void updates.install()}
                   >
-                    <X size={14} />
+                    <Download size={16} />
+                    {updates.phase === "downloading"
+                      ? t("Baixando {version}…", { version: updateVersion })
+                      : updates.phase === "installing"
+                        ? "Atualizando…"
+                        : updates.phase === "ready"
+                          ? t("Reiniciar e atualizar para {version}", {
+                              version: updateVersion,
+                            })
+                          : t("Atualizar para {version}", {
+                              version: updateVersion,
+                            })}
                   </button>
                 )}
-              </label>
-              <SearchSuggestions
-                input={searchInput}
-                query={query}
-                enabled={page !== "Library" && !isWebPlay}
-                onPick={(suggestion) => {
-                  searchInput.current?.blur();
-                  metadataProvider
-                    .getGame(suggestion.id)
-                    .then((game) => {
-                      setProfileId(undefined);
-                      setSelected(game);
-                    })
-                    .catch((e) => notify(failed(e)));
-                }}
-                onSeeAll={() => {
-                  searchInput.current?.blur();
-                  setSelected(undefined);
-                  setPage("Discover");
-                }}
-              />
-            </div>
-            {isRemote && searchOpen && (
-              <button
-                className="text-button"
-                onClick={() => {
-                  setSearchOpen(false);
-                  search("");
-                }}
-              >
-                {t("Cancelar")}
-              </button>
+                {isWebPlay ? null : isRemote ? (
+                  <>
+                    {playing && (
+                      <a className="button primary" href="/play">
+                        <Play size={15} fill="currentColor" />{" "}
+                        {t("Voltar ao jogo")}
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <button
+                      className="button big-picture-button"
+                      onClick={() => setBigPicture(true)}
+                      title={t("Abrir Big Picture")}
+                      aria-label={t("Abrir Big Picture")}
+                    >
+                      <Gamepad2 size={18} /> <span>{t("Big Picture")}</span>
+                    </button>
+                  </>
+                )}
+                {isRemote && !searchOpen && (
+                  <button
+                    className="icon-button header-search-open"
+                    aria-label={t("Buscar")}
+                    onClick={() => setSearchOpen(true)}
+                  >
+                    <Search size={20} />
+                  </button>
+                )}
+                <div className="header-search-wrap">
+                  <label
+                    className={`header-search ${isRemote && !searchOpen ? "collapsed" : ""}`}
+                  >
+                    <Search size={16} />
+                    <input
+                      id="global-search"
+                      ref={searchInput}
+                      autoComplete="off"
+                      autoFocus={isRemote && searchOpen}
+                      aria-label={t("Buscar jogos")}
+                      placeholder={
+                        page === "Library" || isWebPlay
+                          ? t("Buscar na biblioteca")
+                          : t("Buscar jogos")
+                      }
+                      value={query}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        if (isWebPlay) setPage("Library");
+                        else if (page !== "Library") setPage("Discover");
+                        setSelected(undefined);
+                      }}
+                    />
+                    {query && (
+                      <button
+                        className="icon-button"
+                        aria-label={t("Limpar busca")}
+                        onClick={() => search("")}
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </label>
+                  <SearchSuggestions
+                    input={searchInput}
+                    query={query}
+                    enabled={page !== "Library" && !isWebPlay}
+                    onPick={(suggestion) => {
+                      searchInput.current?.blur();
+                      metadataProvider
+                        .getGame(suggestion.id)
+                        .then((game) => {
+                          setProfileId(undefined);
+                          setSelected(game);
+                        })
+                        .catch((e) => notify(failed(e)));
+                    }}
+                    onSeeAll={() => {
+                      searchInput.current?.blur();
+                      setSelected(undefined);
+                      setPage("Discover");
+                    }}
+                  />
+                </div>
+                {isRemote && searchOpen && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      search("");
+                    }}
+                  >
+                    {t("Cancelar")}
+                  </button>
+                )}
+              </div>
+            </header>
+            {error && (
+              <div className="error-message" role="alert">
+                {t("Could not load your library:")} {String(error)}{" "}
+                <button className="text-button" onClick={() => void refresh()}>
+                  {t("Retry")}
+                </button>
+              </div>
             )}
-          </div>
-        </header>
-        {error && (
-          <div className="error-message" role="alert">
-            {t("Could not load your library:")} {String(error)}{" "}
-            <button className="text-button" onClick={() => void refresh()}>
-              {t("Retry")}
-            </button>
-          </div>
-        )}
-        <Suspense fallback={<PageLoading />}>
-          {profileId ? (
-            <UserProfile
-              key={profileId}
-              userId={profileId}
-              notify={notify}
-              onBack={() => {
-                setProfileId(undefined);
-                setSocialOpen(true);
-              }}
-              onJoinParty={setGuestFriend}
-            />
-          ) : selected && isWebPlay ? (
-            activeEntry ? (
-              <WebGamePage
-                key={selected.id}
-                entry={activeEntry}
-                // Playing needs no account; it only adds friends and chat.
-                onPlay={() => setWebGame(activeEntry)}
-                onRemoved={() => {
-                  setSelected(undefined);
-                  void refresh();
-                }}
-                refresh={refresh}
-                notify={notify}
-              />
-            ) : (
-              <PageLoading />
-            )
-          ) : page === "Home" && isWebPlay ? (
-            <WebHome
-              library={library}
-              isPending={isPending}
-              onSelect={setSelected}
-              onPlay={setWebGame}
-              onLibrary={() => navigate("Library")}
-            />
-          ) : selected ? (
-            <GamePage
-              key={selected.id}
-              game={selected}
-              entry={activeEntry}
-              emulators={emulators}
-              autoPlay={playNow === selected.id}
-              onAutoPlay={() => setPlayNow(undefined)}
-              initialTab={gameTab?.id === selected.id ? gameTab.tab : undefined}
-              onBack={() => {
-                setSelected(undefined);
-                setGameTab(undefined);
-              }}
-              onImport={(game) => openImport(game)}
-              onSelect={(game) => {
-                setSelected(game);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              refresh={refresh}
-              notify={notify}
-            />
-          ) : page === "Home" && isRemote ? (
-            <MobileHome
-              library={library}
-              onSelect={setSelected}
-              onLibrary={() => navigate("Library")}
-              onDiscover={(space) => navigate("Discover", space)}
-            />
-          ) : page === "Home" ? (
-            <HomePage
-              onFriends={() => {
-                setSocialView("friends");
-                setSocialOpen(true);
-              }}
-              onPhone={() => setPhoneOpen(true)}
-              onParty={() => setPartyOpen(true)}
-              library={library}
-              onSelect={setSelected}
-              onImport={() => openImport()}
-              playing={Boolean(playing)}
-              onPlay={(game) => {
-                setPlayNow(game.id);
-                setSelected(game);
-              }}
-              onLibrary={(space) => navigate("Library", space)}
-              onDiscover={(space) => navigate("Discover", space)}
-            />
-          ) : page === "Discover" ? (
-            <DiscoverPage
-              query={query}
-              setQuery={search}
-              platform={platform}
-              setPlatform={setPlatform}
-              onSelect={setSelected}
-            />
-          ) : page === "Library" ? (
-            <CollectionPage
-              key={page}
-              library={library}
-              isPending={isPending}
-              query={query}
-              setQuery={search}
-              platform={platform}
-              setPlatform={setPlatform}
-              onSelect={setSelected}
-              onImport={() => openImport()}
-              onDiscover={() => navigate("Discover")}
-            />
-          ) : page === "Achievements" ? (
-            <AchievementsPage
-              library={library}
-              onOpen={(game) => {
-                setGameTab({ id: game.id, tab: "Achievements" });
-                setSelected(game);
-              }}
-              onSignIn={() => {
-                navigate("Settings");
-                setSettingsSection("Achievements");
-              }}
-            />
-          ) : page === "Downloads" ? (
-            <DownloadsPage
-              jobs={jobs}
-              onImport={() => openImport()}
-              notify={notify}
-              onDownloaded={(candidate, game) => {
-                setImportCandidate(candidate);
-                setImportGame(game);
-                setImporting(true);
-              }}
-            />
-          ) : page === "Sources" ? (
-            <SourcesPage />
+            <Suspense fallback={<PageLoading />}>
+              {profileId ? (
+                <UserProfile
+                  key={profileId}
+                  userId={profileId}
+                  notify={notify}
+                  onBack={() => {
+                    setProfileId(undefined);
+                    setSocialOpen(true);
+                  }}
+                  onJoinParty={setGuestFriend}
+                />
+              ) : selected && isWebPlay ? (
+                activeEntry ? (
+                  <WebGamePage
+                    key={selected.id}
+                    entry={activeEntry}
+                    // Playing needs no account; it only adds friends and chat.
+                    onPlay={() => setWebGame(activeEntry)}
+                    onRemoved={() => {
+                      setSelected(undefined);
+                      void refresh();
+                    }}
+                    refresh={refresh}
+                    notify={notify}
+                  />
+                ) : (
+                  <PageLoading />
+                )
+              ) : page === "Home" && isWebPlay ? (
+                <WebHome
+                  library={library}
+                  isPending={isPending}
+                  onSelect={setSelected}
+                  onPlay={setWebGame}
+                  onLibrary={() => navigate("Library")}
+                />
+              ) : selected ? (
+                <GamePage
+                  key={selected.id}
+                  game={selected}
+                  entry={activeEntry}
+                  emulators={emulators}
+                  autoPlay={playNow === selected.id}
+                  onAutoPlay={() => setPlayNow(undefined)}
+                  initialTab={
+                    gameTab?.id === selected.id ? gameTab.tab : undefined
+                  }
+                  onBack={() => {
+                    setSelected(undefined);
+                    setGameTab(undefined);
+                  }}
+                  onImport={(game) => openImport(game)}
+                  onSelect={(game) => {
+                    setSelected(game);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  refresh={refresh}
+                  notify={notify}
+                />
+              ) : page === "Home" && isRemote ? (
+                <MobileHome
+                  library={library}
+                  onSelect={setSelected}
+                  onLibrary={() => navigate("Library")}
+                  onDiscover={(space) => navigate("Discover", space)}
+                />
+              ) : page === "Home" ? (
+                <HomePage
+                  onFriends={() => {
+                    setSocialView("friends");
+                    setSocialOpen(true);
+                  }}
+                  onPhone={() => setPhoneOpen(true)}
+                  onParty={() => setPartyOpen(true)}
+                  library={library}
+                  onSelect={setSelected}
+                  onImport={() => openImport()}
+                  playing={Boolean(playing)}
+                  onPlay={(game) => {
+                    setPlayNow(game.id);
+                    setSelected(game);
+                  }}
+                  onLibrary={(space) => navigate("Library", space)}
+                  onDiscover={(space) => navigate("Discover", space)}
+                />
+              ) : page === "Discover" ? (
+                <DiscoverPage
+                  query={query}
+                  setQuery={search}
+                  platform={platform}
+                  setPlatform={setPlatform}
+                  onSelect={setSelected}
+                />
+              ) : page === "Library" ? (
+                <CollectionPage
+                  key={page}
+                  library={library}
+                  isPending={isPending}
+                  query={query}
+                  setQuery={search}
+                  platform={platform}
+                  setPlatform={setPlatform}
+                  onSelect={setSelected}
+                  onImport={() => openImport()}
+                  onDiscover={() => navigate("Discover")}
+                />
+              ) : page === "Achievements" ? (
+                <AchievementsPage
+                  library={library}
+                  onOpen={(game) => {
+                    setGameTab({ id: game.id, tab: "Achievements" });
+                    setSelected(game);
+                  }}
+                  onSignIn={() => {
+                    navigate("Settings");
+                    setSettingsSection("Achievements");
+                  }}
+                />
+              ) : page === "Downloads" ? (
+                <DownloadsPage
+                  jobs={jobs}
+                  onImport={() => openImport()}
+                  notify={notify}
+                  onDownloaded={(candidate, game) => {
+                    setImportCandidate(candidate);
+                    setImportGame(game);
+                    setImporting(true);
+                  }}
+                />
+              ) : page === "Sources" ? (
+                <SourcesPage />
+              ) : (
+                <SettingsPage
+                  key={settingsSection}
+                  notify={notify}
+                  initialSection={settingsSection}
+                />
+              )}
+            </Suspense>
+          </main>
+          {isWebPlay ? (
+            <footer className="bottom-panel">
+              <button onClick={() => navigate("Library")}>
+                {t("{count} jogos que rodam no navegador", {
+                  count: library.length,
+                })}
+              </button>
+              <span className="web-play-footer-links">
+                <button onClick={() => setOnboarding(true)}>
+                  {t("Ver como jogar")}
+                </button>
+                <a href="https://lincee.site" target="_blank" rel="noreferrer">
+                  {t("Baixe o Lince para Windows")}
+                </a>
+              </span>
+            </footer>
           ) : (
-            <SettingsPage
-              key={settingsSection}
-              notify={notify}
-              initialSection={settingsSection}
-            />
+            <footer className="bottom-panel">
+              <button onClick={() => navigate("Downloads")}>
+                {playing
+                  ? t("Jogando {title}", { title: playing.game.title })
+                  : downloading
+                    ? t("Baixando {title} ({percent}%)", {
+                        title: downloading.game?.title ?? downloading.name,
+                        percent: downloading.progress.toFixed(0),
+                      })
+                    : t("Nenhum download em andamento")}
+              </button>
+              <button
+                onClick={() => setChangelog(true)}
+                title={t("Ver as novidades desta versão")}
+              >
+                Lince v{appVersion}
+                {isDesktop ? "" : t(" · prévia no navegador")}
+              </button>
+            </footer>
           )}
-        </Suspense>
-      </main>
-      {isWebPlay ? (
-        <footer className="bottom-panel">
-          <button onClick={() => navigate("Library")}>
-            {t("{count} jogos que rodam no navegador", {
-              count: library.length,
-            })}
-          </button>
-          <span className="web-play-footer-links">
-            <button onClick={() => setOnboarding(true)}>
-              {t("Ver como jogar")}
-            </button>
-            <a href="https://lincee.site" target="_blank" rel="noreferrer">
-              {t("Baixe o Lince para Windows")}
-            </a>
-          </span>
-        </footer>
-      ) : (
-        <footer className="bottom-panel">
-          <button onClick={() => navigate("Downloads")}>
-            {playing
-              ? t("Jogando {title}", { title: playing.game.title })
-              : downloading
-                ? t("Baixando {title} ({percent}%)", {
-                    title: downloading.game?.title ?? downloading.name,
-                    percent: downloading.progress.toFixed(0),
-                  })
-                : t("Nenhum download em andamento")}
-          </button>
-          <button
-            onClick={() => setChangelog(true)}
-            title={t("Ver as novidades desta versão")}
-          >
-            Lince v{appVersion}
-            {isDesktop ? "" : t(" · prévia no navegador")}
-          </button>
-        </footer>
+        </>
       )}
       {intro && <RebrandIntro onDone={() => setIntro(false)} />}
       {/* Only on a new install: who has games already sees everything. */}

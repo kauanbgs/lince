@@ -9,7 +9,8 @@ import { PixelLandscape } from "../../components/PixelLandscape";
 import { platformById } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
-import { SHOWCASE, WebShowcase } from "./WebShowcase";
+import { SHOWCASE } from "./showcaseGames";
+import { WebShowcase } from "./WebShowcase";
 import "./WebPlay.css";
 
 const GRID_SIZE = 24;

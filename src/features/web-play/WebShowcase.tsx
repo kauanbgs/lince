@@ -8,16 +8,8 @@ import { platformById } from "../../db/platforms";
 import type { LibraryGame } from "../../types";
 import { t } from "../../i18n";
 import { webCredits } from "./library";
+import { SHOWCASE } from "./showcaseGames";
 import "./WebShowcase.css";
-
-/** Game ids with a clip in public/play/showcase/, in the order they play. */
-export const SHOWCASE = [
-  "tobutobugirldeluxe",
-  "apotris",
-  "solar-guard",
-  "minicraft-gba",
-  "attack-on-voxelburg",
-];
 
 /** A list game's id is "web:" and its id in games.json. */
 const clip = (itemId: string, ext: "mp4" | "webp") =>

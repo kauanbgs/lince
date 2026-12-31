@@ -5,28 +5,8 @@
 import { detectPlatforms } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
-import { deleteRom, getRom, listRoms, saveRom } from "./romStore";
-
-/** EmulatorJS core and libretro-thumbnails folder for each console. */
-export const WEB_PLATFORMS: Record<
-  string,
-  { core: string; thumbnails: string }
-> = {
-  nes: { core: "nes", thumbnails: "Nintendo - Nintendo Entertainment System" },
-  snes: {
-    core: "snes",
-    thumbnails: "Nintendo - Super Nintendo Entertainment System",
-  },
-  n64: { core: "n64", thumbnails: "Nintendo - Nintendo 64" },
-  gb: { core: "gb", thumbnails: "Nintendo - Game Boy" },
-  gbc: { core: "gb", thumbnails: "Nintendo - Game Boy Color" },
-  gba: { core: "gba", thumbnails: "Nintendo - Game Boy Advance" },
-  nds: { core: "nds", thumbnails: "Nintendo - Nintendo DS" },
-  sms: { core: "segaMS", thumbnails: "Sega - Master System - Mark III" },
-  genesis: { core: "segaMD", thumbnails: "Sega - Mega Drive - Genesis" },
-  gg: { core: "segaGG", thumbnails: "Sega - Game Gear" },
-  psx: { core: "psx", thumbnails: "Sony - PlayStation" },
-};
+import { WEB_PLATFORMS } from "./platforms";
+import { deleteRom, deleteState, getRom, listRoms, saveRom } from "./romStore";
 
 /** Credits shown on a list game's page; their licenses ask for them. */
 export interface WebCredits {
@@ -63,6 +43,10 @@ const LIST_URL =
 
 const roms = new Map<string, { url: string; platformId: string }>();
 const credits = new Map<string, WebCredits>();
+/** Cover addresses of the player's own games, best first. */
+const covers = new Map<string, string[]>();
+/** List games with a copy on this device. */
+const copies = new Set<string>();
 
 function readState(): Record<string, PlayState> {
   try {
@@ -101,7 +85,7 @@ function entry(
       gameId: game.id,
       platformId: game.platformId,
       sourceProvider: local ? "web-local" : "web-list",
-      sourcePath: "",
+      sourcePath: copies.has(game.id) ? "device" : "",
       emulatorId: null,
       installed: true,
       favorite: state.favorite ?? false,
@@ -138,6 +122,9 @@ export async function webLibrary(): Promise<LibraryGame[]> {
     loadList(),
     listRoms().catch(() => []),
   ]);
+  // A list game's downloaded copy is still the list's game.
+  copies.clear();
+  for (const rom of local) if (rom.id.startsWith("web:")) copies.add(rom.id);
   // List order is the curated order: newest "addedAt" first keeps it in the library.
   const start = Date.UTC(2026, 0, 1);
   const fromList = list.flatMap((g, index): LibraryGame[] => {
@@ -175,9 +162,11 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       ),
     ];
   });
-  const fromComputer = local.map((rom) => {
+  const own = local.filter((rom) => !rom.id.startsWith("web:"));
+  const fromComputer = own.map((rom) => {
     const id = `local:${rom.id}`;
     credits.set(id, { local: true });
+    covers.set(id, rom.coverUrls);
     const game: GameMetadata = {
       id,
       title: rom.title,
@@ -194,6 +183,15 @@ export async function webLibrary(): Promise<LibraryGame[]> {
   });
   return [...fromComputer, ...fromList];
 }
+
+/** Whether the game's file is on this device. */
+export const isOnDevice = ({ item }: LibraryGame) =>
+  item.id.startsWith("local:") || Boolean(item.sourcePath);
+
+export const webCovers = (id: string) => covers.get(id) ?? [];
+
+/** Where a list game's file comes from. */
+export const listRomUrl = (id: string) => roms.get(id)?.url;
 
 export function webCredits(id: string): WebCredits | undefined {
   return credits.get(id);
@@ -213,6 +211,12 @@ export async function webLaunchTarget(
   }
   if (!roms.has(id)) await webLibrary();
   const target = roms.get(id);
+  const copy = copies.has(id) ? await getRom(id).catch(() => undefined) : null;
+  if (copy && target)
+    return {
+      core: WEB_PLATFORMS[target.platformId].core,
+      rom: new File([copy.rom], copy.fileName),
+    };
   return target
     ? { core: WEB_PLATFORMS[target.platformId].core, rom: target.url }
     : null;
@@ -235,7 +239,9 @@ export function webSessionPlayed(id: string, seconds: number) {
 }
 
 export async function webRemove(id: string) {
-  if (id.startsWith("local:")) await deleteRom(id.slice("local:".length));
+  await deleteRom(id.startsWith("local:") ? id.slice("local:".length) : id);
+  copies.delete(id);
+  await Promise.all([deleteState(id, "auto"), deleteState(id, "manual")]);
   const all = readState();
   delete all[id];
   localStorage.setItem(STATE_KEY, JSON.stringify(all));
@@ -265,7 +271,7 @@ export function webAcceptedExtensions(): string[] {
 }
 
 /** The first of these image URLs that loads, if any. */
-async function firstImage(urls: string[]): Promise<string | undefined> {
+export async function firstImage(urls: string[]): Promise<string | undefined> {
   for (const url of urls) {
     const ok = await new Promise<boolean>((resolve) => {
       const image = new Image();

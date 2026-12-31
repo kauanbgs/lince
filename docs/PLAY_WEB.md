@@ -30,6 +30,35 @@ está em `src/features/web-play/`, e o modo é ligado por `isWebPlay`
 - Sair do jogo recarrega a página e volta para a página do jogo, porque o
   EmulatorJS não pode ser desligado sem recarregar.
 
+## No celular
+
+Num celular (até 760px de largura, ou deitado com até 500px de altura), o App
+mostra `mobile/MobilePlay.tsx` no lugar da barra lateral e das páginas: Início,
+Jogos, Biblioteca e Perfil. Acima disso, nada muda.
+
+- **Só aparece o que roda no celular**: NES, SNES, Game Boy, Game Boy Color,
+  GBA, Mega Drive, Master System e Game Gear, mais PS1, DS e N64 como
+  experimentais (`MOBILE_PLATFORMS` e `EXPERIMENTAL_PLATFORMS`). A página de um
+  jogo experimental avisa que ele pode ficar lento ou fechar.
+- **PS1**: CHD, PBP, um `.bin` com mais de 16 MB (menor que isso é Mega Drive) ou
+  um ZIP com o `.cue` e os `.bin`, que vai inteiro para o EmulatorJS.
+- **DS**: o núcleo só ouve o movimento do mouse, então `mobile/stylus.ts`
+  transforma o dedo na tela de baixo em movimento da caneta.
+- **Fontes** (`webSources.ts`): o mesmo JSON do app. O navegador não baixa
+  magnet, então ficam só os links HTTPS diretos de jogos desses consoles, soltos
+  ou em ZIP, com até 64 MB (800 MB no PS1 e 512 MB no DS). Um ZIP precisa dizer o console no nome, no título ou
+  na pasta. Nenhuma fonte vem incluída.
+- **Download** (`mobile/files.ts`): o jogo vai para o IndexedDB e aparece na
+  biblioteca. Se o servidor não permite leitura por outros sites (CORS), a página
+  do jogo oferece salvar o arquivo pelo navegador e escolher ele depois.
+- **Controle** (`mobile/pads.ts` e `TouchPad.tsx`): um desenho por console. Um
+  dedo pode deslizar entre os botões ou segurar dois.
+- **Continuar**: o jogo é salvo sozinho a cada 20 segundos (60 nos experimentais), ao abrir o menu, ao
+  sair e quando a aba some. Salvar e Carregar, no menu, usam outro espaço.
+- O gesto de voltar fecha o que está aberto (`mobile/back.ts`); no jogo, ele abre
+  o menu de pausa.
+- O Safari pode apagar os dados de um site que passa dias sem ser aberto.
+
 ## Vitrine do Início
 
 A primeira coisa que o visitante vê é a vitrine (`WebShowcase.tsx`): clipes

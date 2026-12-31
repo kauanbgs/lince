@@ -1292,6 +1292,108 @@ export const en: Record<string, string> = {
     "You don't have a game the kiosk can open yet. It works with console games that run in Lince itself; PC, PS3 and Switch are left out.",
   "Jogos de PC, PS3 e Switch não abrem no quiosque.":
     "PC, PS3 and Switch games don't open in the kiosk.",
+  "Baixando…": "Downloading…",
+  "Baixando, {percent}%": "Downloading, {percent}%",
+  "Cancelar download": "Cancel download",
+  "Você parou {when}": "You stopped {when}",
+  "Do início": "Start over",
+  "Baixar": "Download",
+  "Falta um passo para esse jogo": "One more step for this game",
+  "O servidor da fonte não deixa o Lince baixar sozinho. Salve o arquivo no celular e depois escolha ele aqui.":
+    "The source's server won't let Lince download it by itself. Save the file on your phone, then choose it here.",
+  "Salvar no celular": "Save to phone",
+  "Escolher arquivo salvo": "Choose the saved file",
+  "Apagar do celular?": "Delete from this phone?",
+  "O jogo e o progresso salvo saem deste navegador.":
+    "The game and its saved progress leave this browser.",
+  "Apagar jogo e progresso": "Delete game and progress",
+  "Liberado pelos autores com a licença {license}.":
+    "Released by its authors under the {license} license.",
+  "{time} de jogo": "{time} played",
+  "Da fonte {name}": "From the source {name}",
+  "{title} está na sua biblioteca.": "{title} is in your library.",
+  "{count} jogos na sua biblioteca.": "{count} games in your library.",
+  "baixado": "downloaded",
+  "Abrir jogo do celular": "Open a game from your phone",
+  "Um arquivo que você já tem": "A file you already have",
+  "Jogos das suas fontes": "Games from your sources",
+  "Baixe para a biblioteca": "Download them to your library",
+  "Baixe jogos direto para a biblioteca":
+    "Download games straight to your library",
+  "Quebra-cabeças": "Puzzles",
+  "Grátis, sem conta e sem baixar nada":
+    "Free, no account, nothing to download",
+  "Nada com esse nome": "Nothing by that name",
+  "Só aparecem jogos que rodam no celular. Uma fonte traz mais.":
+    "Only games that run on a phone show up. A source brings more.",
+  "Ver fontes": "See sources",
+  "Baixando {title}": "Downloading {title}",
+  "{title} não terminou de baixar": "{title} didn't finish downloading",
+  "Abrir arquivo": "Open file",
+  "Toque no coração de um jogo para ele aparecer aqui.":
+    "Tap a game's heart and it shows up here.",
+  "Sua biblioteca começa aqui": "Your library starts here",
+  "Os jogos que você jogar ou baixar ficam nesta tela.":
+    "Games you play or download stay on this screen.",
+  "Ver jogos": "See games",
+  "Entrar ou criar conta": "Sign in or create an account",
+  "Amigos, mensagens e perfil": "Friends, messages and profile",
+  "Para ter amigos e mensagens. Jogar não precisa de conta.":
+    "For friends and messages. Playing needs no account.",
+  "{count} adicionadas": "{count} added",
+  "Nenhuma ainda": "None yet",
+  "NES, SNES, GBA, PlayStation, DS, N64 e mais":
+    "NES, SNES, GBA, PlayStation, DS, N64 and more",
+  "Idioma": "Language",
+  "Jogos e progresso ficam só neste navegador. Limpar os dados do site apaga tudo, e o Safari pode fazer isso se você passar uns dias sem abrir o Lince.":
+    "Games and progress stay in this browser only. Clearing the site's data deletes everything, and Safari may do that after some days without opening Lince.",
+  "Em uso: {size}.": "In use: {size}.",
+  "Isso não é uma fonte. Ela precisa ser um JSON com nome e downloads.":
+    "This isn't a source. It has to be a JSON file with a name and downloads.",
+  "Nenhum jogo dessa fonte roda no celular. Links magnet e jogos de PC funcionam só no app do computador.":
+    "No game in this source runs on a phone. Magnet links and PC games only work in the desktop app.",
+  "O navegador não conseguiu ler esse endereço. Confira o link ou abra-o no navegador, salve o arquivo e use “Escolher arquivo”.":
+    "The browser couldn't read this address. Check the link, or open it in your browser, save the file and use “Choose file”.",
+  "{count} jogos de {name} rodam no celular.":
+    "{count} games from {name} run on your phone.",
+  "Uma fonte é uma lista de downloads. O Lince mostra dela só os jogos que rodam no celular.":
+    "A source is a list of downloads. Lince shows only its games that run on a phone.",
+  "Endereço da fonte": "Source address",
+  "{count} jogos, atualizada {when}": "{count} games, updated {when}",
+  "Atualizar {name}": "Update {name}",
+  "Adicione só fontes em que você confia e jogos que você tem o direito de baixar. Remover uma fonte não apaga os jogos já baixados.":
+    "Only add sources you trust and games you have the right to download. Removing a source doesn't delete the games you downloaded.",
+  "Controle na tela": "On-screen controller",
+  "Continuando de onde você parou": "Picking up where you left off",
+  "Jogo salvo": "Game saved",
+  "Não deu para salvar. O celular pode estar sem espaço.":
+    "Couldn't save. Your phone may be out of space.",
+  "Jogo carregado": "Game loaded",
+  "Pausar e abrir o menu": "Pause and open the menu",
+  "Guarda este ponto": "Keeps this point",
+  "Carregar": "Load",
+  "Nada salvo ainda": "Nothing saved yet",
+  "Som": "Sound",
+  "Acelerar": "Speed up",
+  "Vibrar": "Vibrate",
+  "Tamanho dos botões": "Button size",
+  "Opacidade dos botões": "Button opacity",
+  "Esse arquivo é grande demais para um jogo de celular.":
+    "This file is too big for a phone game.",
+  "Não deu para abrir esse ZIP.": "Couldn't open this ZIP.",
+  "Não há um jogo de console que rode no celular dentro desse ZIP.":
+    "There's no console game that runs on a phone inside this ZIP.",
+  "{name} não é de um console que roda no celular.":
+    "{name} isn't from a console that runs on a phone.",
+  "O servidor respondeu com o erro {status}.":
+    "The server answered with error {status}.",
+  "Experimental": "Experimental",
+  "Esse console é pesado para o navegador. Num celular mais simples, o jogo pode ficar lento ou fechar.":
+    "This console is heavy for a browser. On a simpler phone, the game may run slowly or close.",
+  "O arquivo .cue é só o índice do CD. Escolha o .bin, ou um ZIP com os dois.":
+    "The .cue file is only the CD's index. Choose the .bin, or a ZIP with both.",
+  "Não deu para guardar o jogo. O celular pode estar sem espaço.":
+    "Couldn't keep the game. Your phone may be out of space.",
   "Idioma da interface": "Interface language",
   "Atualizar automaticamente": "Update automatically",
   "O Windows está bloqueando os celulares": "Windows is blocking phones",
