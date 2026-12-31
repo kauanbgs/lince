@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Capsule } from "../../components/Capsule";
 import { GameArtwork } from "../../components/GameArtwork";
+import { useGameScope } from "../../hooks/useGameScope";
 import { platformById, type Space } from "../../db/platforms";
 import {
   catalogStatus,
@@ -45,8 +46,9 @@ export function MobileHome({
     retry: false,
   });
   const ready = status.data?.configured === true;
-  const pc = useShelf(ready, "pc");
-  const consoles = useShelf(ready, "consoles");
+  const { spaces } = useGameScope();
+  const pc = useShelf(ready && spaces.includes("pc"), "pc");
+  const consoles = useShelf(ready && spaces.includes("consoles"), "consoles");
   const multiplayer = useShelf(ready, "all", "multi");
   const played = useMemo(
     () =>

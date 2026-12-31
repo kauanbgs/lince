@@ -65,9 +65,9 @@ export function parseDownloadSource(text: string): DownloadSourceDocument {
       title.length > 1000 ||
       !uris.length ||
       uris.length > 32 ||
-      (item.fileSize !== undefined &&
+      (item.fileSize != null &&
         (typeof item.fileSize !== "string" || item.fileSize.length > 100)) ||
-      (item.uploadDate !== undefined &&
+      (item.uploadDate != null &&
         (typeof item.uploadDate !== "string" || item.uploadDate.length > 100))
     )
       continue;

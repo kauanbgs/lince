@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import "./AuroraCanvas.css";
 
 /**
@@ -34,6 +40,14 @@ precision mediump float;
 uniform vec2 size;
 uniform float time;
 uniform float focus;
+uniform vec3 night;
+uniform vec3 mid;
+uniform vec3 bright;
+// Side of a pixel-art block, 0 for smooth light, and how far it has turned.
+uniform float cell;
+uniform float retro;
+// How much the light fades at the top and bottom, where words sit.
+uniform float edges;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -64,8 +78,14 @@ float ribbon(vec2 p, float at, float seed, float s) {
   return d > 0.0 ? exp(-d * 4.5) : exp(d * 16.0);
 }
 
+// The 4x4 ordered dither old consoles mixed colours with.
+float dither2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }
+float dither(vec2 a) { return dither2(0.5 * a) * 0.25 + dither2(a); }
+
 void main() {
-  vec2 p = (gl_FragCoord.xy - 0.5 * size) / size.y;
+  vec2 block = floor((gl_FragCoord.xy - 0.5 * size) / max(cell, 1.0));
+  vec2 at = cell > 1.0 ? (block + 0.5) * cell + 0.5 * size : gl_FragCoord.xy;
+  vec2 p = (at - 0.5 * size) / size.y;
   float s = time * 0.06;
 
   // Lean the ribbons diagonally, then bend the space so they fold like silk.
@@ -78,20 +98,45 @@ void main() {
               + ribbon(p, -0.42, 13.0, s * 0.7) * 0.75;
   light *= 0.55 + 0.6 * fbm(p * 2.2 + vec2(s * 0.5, 3.0));
 
-  vec3 night = vec3(0.024, 0.075, 0.115);
-  vec3 teal = vec3(0.08, 0.44, 0.48);
-  vec3 mint = vec3(0.42, 0.95, 0.66);
-  vec3 c = mix(night, teal, clamp(light * 1.1, 0.0, 1.0));
-  c = mix(c, mint, smoothstep(0.55, 1.1, light));
-
   // Quieter in the middle, behind the name and the lynx.
-  vec2 m = (gl_FragCoord.xy - 0.5 * size) / size.y;
-  c = mix(night, c, mix(1.0 - focus, 1.0, smoothstep(0.05, 0.5, length(m))));
+  vec2 m = (at - 0.5 * size) / size.y;
+  float calm = mix(1.0 - focus, 1.0, smoothstep(0.05, 0.5, length(m)));
 
-  c += (hash(gl_FragCoord.xy + fract(time) * 61.0) - 0.5) * 0.03;
+  float y = at.y / size.y;
+  light *= 1.0 - edges * max(smoothstep(0.42, 0.1, y), 0.8 * smoothstep(0.76, 0.92, y));
+
+  // Pixel art has few colours: the light falls into steps, dithered between.
+  float steps = floor(light * calm * 5.0 + dither(block)) / 5.0;
+  light = mix(light, steps, retro);
+  calm = mix(calm, 1.0, retro);
+
+  vec3 c = mix(night, mid, clamp(light * 1.1, 0.0, 1.0));
+  c = mix(c, bright, smoothstep(0.55, 1.1, light));
+  c = mix(night, c, calm);
+
+  c += (hash(gl_FragCoord.xy + fract(time) * 61.0) - 0.5) * 0.03 * (1.0 - retro);
   gl_FragColor = vec4(c, 1.0);
 }
 `;
+
+export type Rgb = readonly [number, number, number];
+/** The aurora's colours, and how much of it is pixel art. */
+export interface AuroraLook {
+  night: Rgb;
+  mid: Rgb;
+  bright: Rgb;
+  /** 0 is smooth light, 1 is pixel art. */
+  retro: number;
+  /** Side of a pixel-art block, in CSS pixels. */
+  cell: number;
+}
+export const greenAurora: AuroraLook = {
+  night: [0.024, 0.075, 0.115],
+  mid: [0.08, 0.44, 0.48],
+  bright: [0.42, 0.95, 0.66],
+  retro: 0,
+  cell: 0,
+};
 
 export function AuroraCanvas({
   className,
@@ -100,6 +145,7 @@ export function AuroraCanvas({
   during = [0, Infinity],
   play = true,
   onReady,
+  look,
 }: {
   className?: string;
   /** How much to darken the middle, 0 to 1, to leave room for what sits on it. */
@@ -115,6 +161,8 @@ export function AuroraCanvas({
   play?: boolean;
   /** Called once it can draw without stalling (or has fallen back to still). */
   onReady?: () => void;
+  /** Read on every frame, so a page can change it without drawing again. */
+  look?: RefObject<AuroraLook>;
 }) {
   const [from, until] = during;
   const ref = useRef<HTMLCanvasElement>(null);
@@ -126,6 +174,7 @@ export function AuroraCanvas({
   );
   const playing = useRef(play);
   playing.current = play;
+  const looks = useRef(look);
   const ready = useRef(onReady);
   ready.current = onReady;
 
@@ -142,7 +191,10 @@ export function AuroraCanvas({
       alpha: false,
       antialias: false,
       depth: false,
-      failIfMajorPerformanceCaveat: true,
+      failIfMajorPerformanceCaveat: !(
+        import.meta.env.DEV &&
+        new URLSearchParams(location.search).has("softgl")
+      ),
       powerPreference: "low-power",
     });
     if (!canvas || !gl) {
@@ -198,6 +250,28 @@ export function AuroraCanvas({
       const size = gl.getUniformLocation(program, "size");
       const time = gl.getUniformLocation(program, "time");
       gl.uniform1f(gl.getUniformLocation(program, "focus"), focus);
+      const [night, mid, bright, cell, retro] = [
+        "night",
+        "mid",
+        "bright",
+        "cell",
+        "retro",
+      ].map((name) => gl.getUniformLocation(program, name));
+      gl.uniform1f(
+        gl.getUniformLocation(program, "edges"),
+        looks.current ? 0.85 : 0,
+      );
+      const dress = () => {
+        const now = looks.current?.current ?? greenAurora;
+        gl.uniform3f(night, ...now.night);
+        gl.uniform3f(mid, ...now.mid);
+        gl.uniform3f(bright, ...now.bright);
+        gl.uniform1f(retro, now.retro);
+        gl.uniform1f(
+          cell,
+          (now.cell * canvas.width) / Math.max(1, canvas.clientWidth),
+        );
+      };
 
       // Size it and draw once now, while nothing shows it, so allocating the
       // buffer and the driver's first-use work happen here and not on the
@@ -215,12 +289,16 @@ export function AuroraCanvas({
       };
       fit();
       gl.uniform1f(time, offset);
+      dress();
       // Time one full draw: reading a pixel waits for it to finish. A GPU
       // this slow would stall the page every frame, so it shows the still one.
       const before = performance.now();
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      if (performance.now() - before > TOO_SLOW) {
+      if (
+        performance.now() - before > TOO_SLOW &&
+        !(import.meta.env.DEV && location.search.includes("softgl"))
+      ) {
         setStill(true);
         return () => {};
       }
@@ -251,7 +329,7 @@ export function AuroraCanvas({
         }
         const elapsed = now - start;
         if (elapsed > until) return; // Faded out for good: stop.
-        if (!calm) frame = requestAnimationFrame(draw);
+        if (!calm || looks.current) frame = requestAnimationFrame(draw);
 
         // Time every frame the screen gives us while drawing. A long gap from
         // a hidden or paused window says nothing about the GPU: skipped.
@@ -276,7 +354,8 @@ export function AuroraCanvas({
           resized = false;
           fit();
         }
-        gl.uniform1f(time, offset + elapsed / 1000);
+        gl.uniform1f(time, offset + (calm ? 0 : elapsed / 1000));
+        if (looks.current) dress();
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       frame = requestAnimationFrame(draw);

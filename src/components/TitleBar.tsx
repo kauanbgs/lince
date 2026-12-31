@@ -5,7 +5,7 @@ import { BrandMark } from "./Brand";
 import { t } from "../i18n";
 
 /** Replaces the system title bar: drag anywhere, double-click to maximize. */
-export function TitleBar() {
+export function TitleBar({ onMode }: { onMode: () => void }) {
   const [maximized, setMaximized] = useState(false);
   useEffect(() => {
     const window = getCurrentWindow();
@@ -17,13 +17,14 @@ export function TitleBar() {
   const window = getCurrentWindow();
   return (
     <header className="titlebar" data-tauri-drag-region>
-      <span
+      <button
         className="titlebar-brand"
-        data-tauri-drag-region
-        aria-label={t("Lince")}
+        aria-label={t("Trocar entre PC, Normal e Retrô")}
+        title={t("Trocar entre PC, Normal e Retrô")}
+        onClick={onMode}
       >
         <BrandMark />
-      </span>
+      </button>
       <div className="titlebar-controls">
         <button
           aria-label={t("Minimizar")}

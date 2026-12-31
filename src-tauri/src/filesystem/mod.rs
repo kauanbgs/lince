@@ -334,9 +334,9 @@ fn inspect_hashed(
 }
 /// Folders of a packaged game that hold no games: runtime installers and the
 /// bundled emulator.
-fn is_support_folder(name: &str) -> bool {
+pub fn is_support_folder(name: &str) -> bool {
     let name = name.to_lowercase();
-    ["_redist", "redist", "redistributable", "commonredist", "emu", "emulator", "emulador"]
+    ["_redist", "redist", "redistributable", "commonredist", "directx", "dotnet", "vcredist", "emu", "emulator", "emulador"]
         .contains(&name.as_str())
 }
 /// Programs that install or run next to a game without being one.

@@ -1,4 +1,4 @@
-import type { Platform } from "../types";
+import type { GameScope, Platform } from "../types";
 export const platforms: Platform[] = [
   {
     // A Windows program; its header tells it from a DOS one.
@@ -129,10 +129,21 @@ export const isNative = (platformId: string) => platformId === "pc";
 export type Space = "pc" | "consoles";
 export const spaceOf = (platformId: string): Space =>
   isNative(platformId) ? "pc" : "consoles";
+/** The spaces a choice of games leaves in the catalog. */
+export const spacesOf = (scope: GameScope): Space[] =>
+  scope === "all" ? ["pc", "consoles"] : [scope === "pc" ? "pc" : "consoles"];
+/** Whether the catalog shows a platform. The Switch still gets new games, so
+ * it is not a classic. */
+export const inScope = (scope: GameScope, platformId: string) =>
+  scope === "all" ||
+  (scope === "pc"
+    ? isNative(platformId)
+    : !isNative(platformId) && platformId !== "switch");
 const SPACE_KEY = "lince-space";
 /** The space the player was last in, on any screen. */
-export const lastSpace = (): Space =>
-  localStorage.getItem(SPACE_KEY) === "consoles" ? "consoles" : "pc";
+export const lastSpace = (spaces: Space[]): Space =>
+  spaces.find((space) => space === localStorage.getItem(SPACE_KEY)) ??
+  spaces[0];
 export const rememberSpace = (space: Space) =>
   localStorage.setItem(SPACE_KEY, space);
 export const consolePlatforms = platforms.filter((p) => !isNative(p.id));

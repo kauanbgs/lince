@@ -190,7 +190,11 @@ export interface ImportCandidate {
   /** A name the file's surroundings give the game, such as an emulator's cache. */
   titleHint?: string;
 }
+/** Which games the catalog shows. "classics" leaves out PC and Switch. */
+export type GameScope = "all" | "classics" | "pc";
 export interface AppSettings {
+  /** Unset until the player answers; the app then shows everything. */
+  gameScope?: GameScope;
   autoResume?: boolean;
   /** Minutes between automatic saves while playing; 0 or absent is off. */
   autoSaveMinutes?: 0 | 5 | 10 | 15 | 30 | 60;
@@ -229,6 +233,8 @@ export interface AppSettings {
   autoUpdate?: boolean;
   /** Delete a downloaded archive once its game is extracted. */
   deleteArchives?: boolean;
+  /** Extract PC games as soon as they finish downloading; unset means yes. */
+  autoExtract?: boolean;
   /** Install the latest official update before a PS3 game starts. */
   ps3Updates?: boolean;
   /** Largest picture Party sends to guests; 1080p needs a faster PC and link. */
@@ -263,7 +269,7 @@ export interface Achievement {
   lockedBadgeUrl: string;
   rarity: number;
   rarityHardcore: number;
-  /** "progression", "win_condition", "missable" or empty. */
+  /** "progression", "win_condition", "missable", "hidden" (PC) or empty. */
   kind: string;
   unlocked: boolean;
   unlockedHardcore: boolean;
@@ -272,6 +278,8 @@ export type GameAchievements =
   | { state: "signedOut" | "unsupported" | "unknown" | "noSet" }
   | {
       state: "ready";
+      /** Steam sets have no points and no hardcore. */
+      source: "retro" | "steam";
       gameId: number;
       title: string;
       iconUrl: string;
@@ -347,6 +355,8 @@ export interface DownloadJob {
   stage?: string | null;
   libraryStatus?: "added" | "manual" | null;
   libraryMessage?: string | null;
+  /** A PC game that still has to be extracted. */
+  packed?: boolean;
   hasInstaller?: boolean;
 }
 export interface DownloadImported {

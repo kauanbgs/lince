@@ -1,3 +1,4 @@
+import { librarySpaces, useGameScope } from "../../hooks/useGameScope";
 import {
   useCallback,
   useEffect,
@@ -128,6 +129,14 @@ export function BigPicture({
   const [zone, setZone] = useState<"top" | "content">("content");
   const [topIndex, setTopIndex] = useState(0);
   const [filter, setFilter] = useState<LibraryTab>("all");
+  const { spaces } = useGameScope();
+  const owned = librarySpaces(spaces, library);
+  // "Todos" already is the only space's games.
+  const shownTabs = new Set<LibraryTab>([
+    "all",
+    ...(owned.length > 1 ? owned : []),
+    "favorites",
+  ]);
   const [query, setQuery] = useState("");
   const [librarySort, setLibrarySort] = useState("recent");
   const [libraryPlatform, setLibraryPlatform] = useState("all");
@@ -1218,29 +1227,31 @@ export function BigPicture({
                 </div>
               </div>
               <div className="tv-tabs">
-                {libraryTabs.map(({ id, label }) => (
-                  <button
-                    key={id}
-                    className={filter === id ? "active" : ""}
-                    aria-pressed={filter === id}
-                    onClick={() => {
-                      setFilter(id);
-                      // A console picked before would leave the PC tab empty.
-                      setLibraryPlatform("all");
-                      setSelected(0);
-                    }}
-                  >
-                    {label} (
-                    {
-                      games.filter((entry) =>
-                        id === "favorites"
-                          ? entry.item.favorite
-                          : matchesPlatform(id, entry.game.platformId),
-                      ).length
-                    }
-                    )
-                  </button>
-                ))}
+                {libraryTabs
+                  .filter(({ id }) => shownTabs.has(id))
+                  .map(({ id, label }) => (
+                    <button
+                      key={id}
+                      className={filter === id ? "active" : ""}
+                      aria-pressed={filter === id}
+                      onClick={() => {
+                        setFilter(id);
+                        // A console picked before would leave the PC tab empty.
+                        setLibraryPlatform("all");
+                        setSelected(0);
+                      }}
+                    >
+                      {label} (
+                      {
+                        games.filter((entry) =>
+                          id === "favorites"
+                            ? entry.item.favorite
+                            : matchesPlatform(id, entry.game.platformId),
+                        ).length
+                      }
+                      )
+                    </button>
+                  ))}
               </div>
               <div
                 className={`tv-game-grid ps-library-grid ${libraryView === "list" ? "tv-library-list" : ""}`}

@@ -12,18 +12,20 @@ const names: Record<Space | "all", string> = {
  * "Tudo" only exists while a search looks through both. */
 export function SpaceSwitch({
   value,
+  spaces,
   counts,
   searching = false,
   onChange,
 }: {
   value: Space | "all";
+  /** With a single one there is nothing to switch. */
+  spaces: Space[];
   counts?: Record<Space, number>;
   searching?: boolean;
   onChange: (value: Space | "all") => void;
 }) {
-  const options: (Space | "all")[] = searching
-    ? ["all", "pc", "consoles"]
-    : ["pc", "consoles"];
+  const options: (Space | "all")[] = searching ? ["all", ...spaces] : spaces;
+  if (spaces.length < 2) return null;
   return (
     <div className="space-switch" role="group" aria-label={t("Tipo de jogo")}>
       {options.map((id) => (

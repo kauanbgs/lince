@@ -11,6 +11,7 @@ import {
   metadataProvider,
   catalogStatus,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
+import { useGameScope } from "../../hooks/useGameScope";
 import { platformById, spaceOf, type Space } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { formatPlaytime, formatRelative } from "../../utils/format";
@@ -56,6 +57,7 @@ export function HomePage({
   onParty,
   onFriends,
 }: Props) {
+  const { scope, spaces: shown } = useGameScope();
   // Last played first, then the games still waiting for a first session.
   const recent = useMemo(
     () =>
@@ -87,15 +89,24 @@ export function HomePage({
         <section className="home-start">
           <h1>{t("Adicione seu primeiro jogo")}</h1>
           <p>
-            {t(
-              "Escolha um jogo instalado neste computador, a ROM de um console, ou procure um no catálogo.",
-            )}
+            {scope === "classics"
+              ? t("Escolha a ROM de um console ou procure um jogo no catálogo.")
+              : scope === "pc"
+                ? t(
+                    "Escolha um jogo instalado neste computador ou procure um no catálogo.",
+                  )
+                : t(
+                    "Escolha um jogo instalado neste computador, a ROM de um console, ou procure um no catálogo.",
+                  )}
           </p>
           <div>
             <button className="button primary" onClick={onImport}>
               <FolderOpen size={16} /> {t("Adicionar jogo")}
             </button>
-            <button className="button outline" onClick={() => onDiscover("pc")}>
+            <button
+              className="button outline"
+              onClick={() => onDiscover(shown[0])}
+            >
               {t("Abrir catálogo")}
             </button>
           </div>
@@ -137,20 +148,25 @@ export function HomePage({
       <PlayTogether onPhone={onPhone} onParty={onParty} onFriends={onFriends} />
       <RecommendationRows ready={ready} limit={3} onSelect={onSelect} />
       {ready ? (
-        spaces.map((space) => (
-          <Trending
-            key={space.id}
-            space={space.id}
-            title={space.trending}
-            library={library}
-            onSelect={onSelect}
-            onDiscover={onDiscover}
-          />
-        ))
+        spaces
+          .filter((space) => shown.includes(space.id))
+          .map((space) => (
+            <Trending
+              key={space.id}
+              space={space.id}
+              title={space.trending}
+              library={library}
+              onSelect={onSelect}
+              onDiscover={onDiscover}
+            />
+          ))
       ) : (
         <div className="empty-panel">
           <p>{t("O catálogo aparece aqui quando estiver pronto.")}</p>
-          <button className="button outline" onClick={() => onDiscover("pc")}>
+          <button
+            className="button outline"
+            onClick={() => onDiscover(shown[0])}
+          >
             {t("Abrir catálogo")}
           </button>
         </div>

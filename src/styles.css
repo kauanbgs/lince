@@ -925,6 +925,9 @@ main {
   height: 40px;
   font-size: 12px;
 }
+.download-options-modal .checkbox-line {
+  margin-bottom: 14px;
+}
 .download-option-list {
   display: grid;
   gap: 8px;

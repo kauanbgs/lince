@@ -40,7 +40,7 @@ import { BrandMark } from "./components/Brand";
 import { TitleBar } from "./components/TitleBar";
 import { PhonePlayDialog } from "./components/PhonePlayDialog";
 import { PartyDialog } from "./features/party/PartyDialog";
-import { WhatsNew } from "./features/whats-new/WhatsNew";
+import { skipNews, WhatsNew } from "./features/whats-new/WhatsNew";
 import {
   RebrandIntro,
   shouldShowRebrandIntro,
@@ -71,6 +71,7 @@ import { setPhoneFrameRate, startPhoneVideoHost } from "./services/phoneVideo";
 import {
   defaultSettings,
   type GameMetadata,
+  type GameScope,
   type ImportCandidate,
   type LibraryGame,
   type DownloadImported,
@@ -82,6 +83,11 @@ import {
   spaceOf,
   type Space,
 } from "./db/platforms";
+import {
+  forgetCatalog,
+  librarySpaces,
+  useGameScope,
+} from "./hooks/useGameScope";
 import { AppBackdrop } from "./components/AppBackdrop";
 import { t } from "./i18n";
 import { version as appVersion } from "../package.json";
@@ -105,6 +111,11 @@ const WebGamePage = lazy(() =>
 const WebPlayer = lazy(() =>
   import("./features/web-play/WebPlayer").then((module) => ({
     default: module.WebPlayer,
+  })),
+);
+const ModeChoice = lazy(() =>
+  import("./features/mode/ModeChoice").then((module) => ({
+    default: module.ModeChoice,
   })),
 );
 const HomePage = lazy(() =>
@@ -242,6 +253,9 @@ export function App() {
   const [intro, setIntro] = useState(
     () => !isWebPlay && !isRemote && shouldShowRebrandIntro(),
   );
+  const { spaces } = useGameScope();
+  /** The mode screen, opened again from the lynx in the title bar. */
+  const [choosingMode, setChoosingMode] = useState(false);
   const [bigPicture, setBigPicture] = useState(false);
   // The desktop window has no system title bar; Big Picture covers the screen.
   // A paired phone has a backend but no Tauri window to drag or close.
@@ -339,21 +353,33 @@ export function App() {
       count: number;
       points: number;
     }>("achievements-unlocked", ({ payload }) => {
-      notify(
-        payload.count === 1
-          ? t("Você desbloqueou 1 conquista em {title} (+{points} pontos).", {
-              title: payload.title,
-              points: payload.points,
-            })
-          : t(
-              "Você desbloqueou {count} conquistas em {title} (+{points} pontos).",
-              {
-                count: payload.count,
+      // PC achievements have no points.
+      const { title, count, points } = payload;
+      if (!points)
+        notify(
+          count === 1
+            ? t("Você desbloqueou 1 conquista em {title}.", { title })
+            : t("Você desbloqueou {count} conquistas em {title}.", {
+                count,
+                title,
+              }),
+        );
+      else
+        notify(
+          payload.count === 1
+            ? t("Você desbloqueou 1 conquista em {title} (+{points} pontos).", {
                 title: payload.title,
                 points: payload.points,
-              },
-            ),
-      );
+              })
+            : t(
+                "Você desbloqueou {count} conquistas em {title} (+{points} pontos).",
+                {
+                  count: payload.count,
+                  title: payload.title,
+                  points: payload.points,
+                },
+              ),
+        );
       void queryClient.invalidateQueries({
         queryKey: ["game-achievements", payload.libraryItemId],
       });
@@ -457,7 +483,8 @@ export function App() {
   /** The space the player was last in, unless only the other has games. */
   const homeSpace = (p: Page): string => {
     if (isWebPlay) return "all";
-    const last = lastSpace();
+    const shown = p === "Library" ? librarySpaces(spaces, library) : spaces;
+    const last = lastSpace(shown);
     const has = (space: Space) =>
       library.some((x) => spaceOf(x.game.platformId) === space);
     const other: Space = last === "pc" ? "consoles" : "pc";
@@ -586,6 +613,21 @@ export function App() {
         </Suspense>
       </>
     );
+  const askScope =
+    isDesktop &&
+    !isRemote &&
+    settingsLoaded &&
+    !isPending &&
+    !error &&
+    !library.length &&
+    !settings.gameScope;
+  const chooseScope = async (gameScope: GameScope) => {
+    const next = { ...settings, gameScope };
+    await bridge.saveSettings(next);
+    skipNews(appVersion);
+    queryClient.setQueryData(["settings"], next);
+    forgetCatalog(queryClient);
+  };
   const activeEntry = library.find((x) => x.game.id === selected?.id);
   const shownLibrary = library.filter((x) =>
     x.game.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
@@ -606,7 +648,7 @@ export function App() {
   return (
     <div className={`app density-${settings.density}`}>
       <AppBackdrop paused={Boolean(playing)} />
-      {titleBar && <TitleBar />}
+      {titleBar && <TitleBar onMode={() => setChoosingMode(true)} />}
       <SocialNotice
         onOpen={(view) => {
           setSocialView(view);
@@ -1105,7 +1147,29 @@ export function App() {
         </footer>
       )}
       {intro && <RebrandIntro onDone={() => setIntro(false)} />}
-      {!isWebPlay && !intro && (
+      {/* Only on a new install: who has games already sees everything. */}
+      {askScope && !intro && (
+        <Suspense fallback={<div className="mode-loading" />}>
+          <ModeChoice onChoose={chooseScope} notify={notify} />
+        </Suspense>
+      )}
+      {choosingMode && (
+        <Suspense fallback={null}>
+          <ModeChoice
+            current={settings.gameScope ?? "all"}
+            onChoose={async (gameScope) => {
+              if (gameScope !== (settings.gameScope ?? "all")) {
+                await chooseScope(gameScope);
+                navigate("Home");
+              }
+              setChoosingMode(false);
+            }}
+            onClose={() => setChoosingMode(false)}
+            notify={notify}
+          />
+        </Suspense>
+      )}
+      {!isWebPlay && !intro && !askScope && (
         <WhatsNew
           version={appVersion}
           show={changelog}

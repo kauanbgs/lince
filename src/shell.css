@@ -201,8 +201,22 @@ html.custom-titlebar {
 .titlebar-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-left: 16px;
+  align-self: stretch;
+  min-height: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.titlebar-brand:hover {
+  background: var(--hover);
+}
+/* Until the mode screen's code arrives, the app does not flash behind it. */
+.mode-loading {
+  position: fixed;
+  inset: var(--titlebar-height) 0 0;
+  z-index: 990;
+  background: #040e16;
 }
 .titlebar-brand .brand-mark {
   width: 22px;

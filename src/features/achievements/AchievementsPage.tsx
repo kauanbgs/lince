@@ -34,7 +34,8 @@ interface Row {
 const percent = (p: AchievementProgress | null) =>
   p && p.total ? p.unlocked / p.total : 0;
 
-/** Every library game with RetroAchievements, in one place. The list comes
+/** Every library game with achievements, in one place: consoles through
+ * RetroAchievements, PC games through Steam's lists, which need no account. The list comes
  * from this computer at once; games without saved progress are read from
  * RetroAchievements one at a time, so a big library does not flood it. */
 export function AchievementsPage({
@@ -87,10 +88,7 @@ export function AchievementsPage({
       .gameAchievements(id)
       .then((result) => {
         client.setQueryData(gameAchievementsKey(id), result);
-        if (result.state === "signedOut") {
-          client.setQueryData(accountKey, null);
-          setQueue([]);
-        }
+        if (result.state === "signedOut") client.setQueryData(accountKey, null);
       })
       .catch(() => setFailed((n) => n + 1))
       .finally(() => {
@@ -141,7 +139,7 @@ export function AchievementsPage({
         </button>
       </div>
     );
-  if (!account.data || data?.state !== "ready")
+  if (data?.state !== "ready")
     return (
       <div className="ra-empty">
         <Trophy size={36} />
@@ -187,11 +185,9 @@ export function AchievementsPage({
   const number = (n: number) => n.toLocaleString(locale());
 
   return (
-    <div className="ra-page">
+    <div className="page-content ra-page">
       <PageHeader
-        description={t(
-          "O progresso do RetroAchievements em todos os jogos da sua biblioteca.",
-        )}
+        description={t("O seu progresso em todos os jogos da biblioteca.")}
         actions={
           <button
             className="button outline"
@@ -215,16 +211,20 @@ export function AchievementsPage({
         }
       />
       <header className="ra-game-head ra-summary">
-        <img src={user.avatarUrl} alt="" />
-        <div className="ra-account-info">
-          <strong>{user.username}</strong>
-          <span>
-            {t("{score} pontos hardcore · {softcore} softcore", {
-              score: number(user.score),
-              softcore: number(user.softcoreScore),
-            })}
-          </span>
-        </div>
+        {user && (
+          <>
+            <img src={user.avatarUrl} alt="" />
+            <div className="ra-account-info">
+              <strong>{user.username}</strong>
+              <span>
+                {t("{score} pontos hardcore · {softcore} softcore", {
+                  score: number(user.score),
+                  softcore: number(user.softcoreScore),
+                })}
+              </span>
+            </div>
+          </>
+        )}
         <dl className="ra-stats">
           <div>
             <dt>{t("Jogos com conquistas")}</dt>
@@ -237,23 +237,31 @@ export function AchievementsPage({
               <small>/{number(sum((p) => p.total))}</small>
             </dd>
           </div>
-          <div>
-            <dt>{t("Pontos nestes jogos")}</dt>
-            <dd>{number(sum((p) => p.earnedPoints))}</dd>
-          </div>
+          {user && (
+            <div>
+              <dt>{t("Pontos nestes jogos")}</dt>
+              <dd>{number(sum((p) => p.earnedPoints))}</dd>
+            </div>
+          )}
           <div>
             <dt>{t("Completos")}</dt>
             <dd>{number(complete)}</dd>
           </div>
         </dl>
-        <a
-          className="button outline"
-          href={`https://retroachievements.org/user/${encodeURIComponent(user.username)}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t("Ver no RetroAchievements")} <ExternalLink size={14} />
-        </a>
+        {user ? (
+          <a
+            className="button outline"
+            href={`https://retroachievements.org/user/${encodeURIComponent(user.username)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("Ver no RetroAchievements")} <ExternalLink size={14} />
+          </a>
+        ) : (
+          <button className="button outline" onClick={onSignIn}>
+            {t("Entrar no RetroAchievements")}
+          </button>
+        )}
       </header>
 
       <div className="ra-toolbar">
@@ -310,14 +318,15 @@ export function AchievementsPage({
                   className={`ra-item ra-game-row ${done ? "unlocked" : ""}`}
                   onClick={() => onOpen(row.entry.game)}
                 >
-                  {p ? (
+                  {p?.iconUrl ? (
                     <img src={p.iconUrl} alt="" loading="lazy" />
                   ) : (
                     <span className="ra-icon-placeholder">
-                      <LoaderCircle
-                        className={current === row.id ? "spin" : ""}
-                        size={18}
-                      />
+                      {current === row.id ? (
+                        <LoaderCircle className="spin" size={18} />
+                      ) : (
+                        <Trophy size={18} />
+                      )}
                     </span>
                   )}
                   <span className="ra-item-text">
@@ -354,7 +363,7 @@ export function AchievementsPage({
                     )}
                   </span>
                   <span className="ra-points">
-                    {p
+                    {p && p.points > 0
                       ? t("{earned} de {points} pts", {
                           earned: number(p.earnedPoints),
                           points: number(p.points),

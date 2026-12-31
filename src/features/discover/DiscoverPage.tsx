@@ -1,3 +1,4 @@
+import { useGameScope } from "../../hooks/useGameScope";
 import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -30,6 +31,7 @@ import {
 import {
   platformById,
   platforms,
+  inScope,
   spaceOf,
   type Space,
 } from "../../db/platforms";
@@ -62,6 +64,7 @@ export function DiscoverPage({
     [genre, setGenre] = useState<number | null>(null),
     [players, setPlayers] = useState<PlayersFilter | null>(null),
     [sort, setSort] = useState<NonNullable<CatalogRequest["sort"]>>("popular");
+  const { scope, spaces } = useGameScope();
   const client = useQueryClient();
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), 350);
@@ -129,7 +132,9 @@ export function DiscoverPage({
   const whole = space === "consoles" ? "consoles" : platform;
   const consoles = platforms.filter(
     (p) =>
-      spaceOf(p.id) === "consoles" && available.some((r) => r.localId === p.id),
+      spaceOf(p.id) === "consoles" &&
+      inScope(scope, p.id) &&
+      available.some((r) => r.localId === p.id),
   );
   const selectedGenre = taxonomy.data?.genres.find((g) => g.id === genre)?.name;
   const selectedPlayers = playersFilters.find((p) => p.id === players)?.name;
@@ -179,6 +184,7 @@ export function DiscoverPage({
           <div className="catalogue-results">
             <div className="catalogue-head">
               <SpaceSwitch
+                spaces={spaces}
                 value={space}
                 searching={Boolean(query)}
                 onChange={setPlatform}
@@ -347,7 +353,7 @@ export function DiscoverPage({
                 </select>
               </div>
             </section>
-            {space !== "pc" && (
+            {spaces.includes("consoles") && space !== "pc" && (
               <FilterGroup
                 title={t("Consoles")}
                 name="catalogue-console"

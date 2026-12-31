@@ -15,6 +15,7 @@ mod library_server;
 mod metadata;
 mod models;
 mod mods;
+mod pc_achievements;
 mod profiles;
 mod rebrand;
 mod recommendations;

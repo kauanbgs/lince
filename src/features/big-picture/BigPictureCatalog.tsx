@@ -1,3 +1,4 @@
+import { useGameScope } from "../../hooks/useGameScope";
 import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
 import { CatalogConnection } from "../discover/CatalogConnection";
 import {
@@ -31,9 +32,10 @@ import {
 import type { CatalogRequest } from "../../providers/metadata/types";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { bridge } from "../../services/bridge";
-import { releasesFor } from "../../services/downloadPlatform";
+import { bestLink, releasesFor } from "../../services/downloadPlatform";
 import {
   isNative,
+  inScope,
   lastSpace,
   platformById,
   rememberSpace,
@@ -82,6 +84,7 @@ export function BigPictureCatalog({
   notify: (message: string) => void;
   memory: RefObject<CatalogViewState | null>;
 }) {
+  const { scope, spaces } = useGameScope();
   const queryClient = useQueryClient();
   const libraryKeys = useMemo(
     () =>
@@ -103,7 +106,7 @@ export function BigPictureCatalog({
   const [sort, setSort] = useState<NonNullable<CatalogRequest["sort"]>>(
     memory.current?.sort ?? "popular",
   );
-  const platform = picked === "all" && !debounced ? lastSpace() : picked;
+  const platform = picked === "all" && !debounced ? lastSpace(spaces) : picked;
   const space =
     platform === "all" ? "all" : isNative(platform) ? "pc" : "consoles";
   const filtersMounted = useRef(false);
@@ -382,16 +385,18 @@ export function BigPictureCatalog({
             ...(debounced ? [{ id: "all", label: t("Tudo") }] : []),
             { id: "pc", label: "PC" },
             { id: "consoles", label: t("Consoles") },
-          ].map(({ id, label }) => (
-            <button
-              key={id}
-              className={space === id ? "active" : ""}
-              aria-pressed={space === id}
-              onClick={() => setPlatform(id)}
-            >
-              {label}
-            </button>
-          ))}
+          ]
+            .filter(({ id }) => id === "all" || spaces.some((s) => s === id))
+            .map(({ id, label }) => (
+              <button
+                key={id}
+                className={space === id ? "active" : ""}
+                aria-pressed={space === id}
+                onClick={() => setPlatform(id)}
+              >
+                {label}
+              </button>
+            ))}
         </div>
         <div className="tv-catalog-order-label">
           <strong>
@@ -463,7 +468,7 @@ export function BigPictureCatalog({
                 <Keyboard size={20} />
               </button>
             </label>
-            {space !== "pc" && (
+            {spaces.includes("consoles") && space !== "pc" && (
               <label className="tv-filter-control">
                 <span>{t("Console")}</span>
                 <ControllerSelect
@@ -474,7 +479,11 @@ export function BigPictureCatalog({
                   options={[
                     { value: "consoles", label: t("Todos os consoles") },
                     ...(taxonomy.data?.platforms ?? [])
-                      .filter((item) => !isNative(item.localId))
+                      .filter(
+                        (item) =>
+                          !isNative(item.localId) &&
+                          inScope(scope, item.localId),
+                      )
                       .map((item) => ({
                         value: item.localId,
                         label: platformById(item.localId)?.name ?? item.name,
@@ -716,7 +725,15 @@ export function BigPictureCatalog({
                             setBusy(true);
                             setDownloadError("");
                             try {
-                              await bridge.startDownload(match, 0, game);
+                              await bridge.startDownload(
+                                match,
+                                bestLink(match.uris),
+                                game,
+                                null,
+                                !isNative(game.platformId) ||
+                                  (await bridge.settings()).autoExtract !==
+                                    false,
+                              );
                               void queryClient.invalidateQueries({
                                 queryKey: ["download-jobs"],
                               });

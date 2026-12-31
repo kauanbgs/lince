@@ -37,9 +37,19 @@ const consoles: [string, RegExp][] = [
   ["dos", /\bms-?dos\b/],
 ];
 
+/**
+ * Marks of a console dump: "(USA)", "(Disc 1)" and console file formats.
+ * PC releases are not named this way.
+ */
+const consoleDump =
+  /\((usa|europe|japan|world|brazil|en,[a-z,]+|disc \d|rev \w+)\b[^)]*\)|\.(nsp|xci|nsz|xcz|chd|cso|pbp|pkg|wbfs|rvz|sfc|smc|nes|gba|gbc?|n64|z64|nds|3ds|cia)\b/;
+
 function text(match: Pick<SourceMatch, "title" | "uris">) {
   const links = match.uris.map((uri) => {
     try {
+      // A magnet's trackers and hash say nothing about the game.
+      if (uri.startsWith("magnet:"))
+        return new URL(uri).searchParams.get("dn") ?? "";
       return decodeURIComponent(uri);
     } catch {
       return uri;
@@ -68,10 +78,24 @@ export function releasesFor(
 ) {
   const platformId = game.platformId;
   const inTitle = namedConsoles({ title: game.title, uris: [] });
+  // A source for one console often doesn't repeat it on every release.
+  const bySource = new Map<string, string[]>();
+  const sourceConsoles = (name: string) => {
+    if (!bySource.has(name))
+      bySource.set(name, namedConsoles({ title: name, uris: [] }));
+    return bySource.get(name)!;
+  };
   const ranked = matches.flatMap((match) => {
-    const named = namedConsoles(match).filter((id) => !inTitle.includes(id));
-    if (named.length && !named.includes(platformId)) return [];
-    return [{ match, confirmed: named.length > 0 }];
+    let named = namedConsoles(match).filter((id) => !inTitle.includes(id));
+    if (!named.length) {
+      if (platformId === "pc" && consoleDump.test(text(match))) return [];
+      named = sourceConsoles(match.sourceName);
+    }
+    const confirmed = named.includes(platformId);
+    // MS-DOS games are commonly released as "PC".
+    const possible =
+      !named.length || (platformId === "dos" && named.includes("pc"));
+    return confirmed || possible ? [{ match, confirmed }] : [];
   });
   return [
     ...ranked.filter((r) => r.confirmed),
@@ -80,3 +104,31 @@ export function releasesFor(
 }
 
 export type PlatformRelease = ReturnType<typeof releasesFor>[number];
+
+/** Sites that show a page with a button instead of sending the file. */
+const filePages =
+  /(^|\.)(1fichier|bowfile|buzzheavier|datanodes|filecrypt|fuckingfast|gofile|hitfile|katfile|krakenfiles|mediafire|mega|megaup|mixdrop|multiup|nitroflare|pixeldrain|qiwi|rapidgator|send|sendspace|turbobit|uploadhaven|vikingfile|zippyshare)\.[a-z.]+$/;
+
+function linkOrder(uri: string) {
+  if (uri.startsWith("magnet:")) return 1;
+  try {
+    const url = new URL(uri);
+    if (filePages.test(url.hostname)) return 3;
+    const file = url.searchParams.get("file") ?? url.pathname;
+    return /\.(?!(?:html?|php|aspx?)$)[a-z0-9]{2,4}$/i.test(file) ||
+      url.pathname.startsWith("/api/games/")
+      ? 0
+      : 2;
+  } catch {
+    return 3;
+  }
+}
+
+/** The link most likely to download: a file, then a torrent, then a page. */
+export function bestLink(uris: readonly string[]) {
+  let best = 0;
+  uris.forEach((uri, index) => {
+    if (linkOrder(uri) < linkOrder(uris[best])) best = index;
+  });
+  return best;
+}
