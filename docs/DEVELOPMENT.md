@@ -499,4 +499,4 @@ Lince Runtime is built from RetroArch and remains GPL-3.0-or-later. Its
 manifest, notices and corresponding source are distributed separately from the
 MIT application. Downloaded Libretro cores retain their individual licenses.
 
-Nunito Sans is bundled locally as a single Latin variable font; its SIL Open Font License notice are in `public/licenses/`. The visual system is documented in [docs/DESIGN.md](DESIGN.md). RAR downloads are read with RARLAB's unRAR source, through the `unrar` crate; its license allows any use except recreating the RAR compressor. librqbit is Apache-2.0; its dependency licensing remains separate from Lince's MIT application code.
+Nunito Sans is bundled locally as a single Latin variable font; its SIL Open Font License notice are in `public/licenses/`. The visual system is documented in [docs/DESIGN.md](DESIGN.md). Every video follows [docs/VIDEO.md](VIDEO.md). RAR downloads are read with RARLAB's unRAR source, through the `unrar` crate; its license allows any use except recreating the RAR compressor. librqbit is Apache-2.0; its dependency licensing remains separate from Lince's MIT application code.

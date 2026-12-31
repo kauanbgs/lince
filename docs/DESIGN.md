@@ -46,3 +46,7 @@ The previous acid-green indicator, slogan labels, tiny typography, fictitious av
 ## Interaction
 
 Hover changes contrast or shows a relevant action; cards do not float or jump. Use a short opacity transition only where state changes. Pages, covers, windows, menus and notices enter with a fade of at most 250ms and an offset of a few pixels, and windows, menus and notices also fade out; the sidebar highlight slides to the new page. These live in `src/motion.css` and `src/utils/motion.ts`, stop with the animations setting, and never leave an element hidden while a game runs. Keep keyboard focus visible and respect reduced motion. Labels and copy describe the operation, including empty and unavailable states. Density, theme and animation preferences continue to work.
+
+## Video
+
+Videos follow their own direction, with the lynx as an animated character: see [VIDEO.md](VIDEO.md). Its jumps, morphs and larger movement do not apply to the app's interface.
