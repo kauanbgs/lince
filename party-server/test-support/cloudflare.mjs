@@ -39,6 +39,7 @@ export async function runtime(bindings = {}, options = {}) {
               "/playtest.js",
               "/playtest.css",
               "/playtest-app.webp",
+              "/lince-avatar.webp",
               "/admin.html",
               "/admin.js",
               "/admin.css",

@@ -2,6 +2,7 @@
 //
 // The ids below are the ones in shared/profileCosmetics.ts, which draws them;
 // src/services/profileCosmetics.test.ts keeps the two lists identical.
+import { lincePublicProfile } from "./lince.mjs";
 import { AccountError } from "./http.mjs";
 import { quota } from "./limits.mjs";
 import { imageViews } from "./media.mjs";
@@ -120,6 +121,11 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
   ).toLowerCase();
   if (url.search || !USERNAME.test(name))
     throw new AccountError(404, "Este perfil não existe ou é privado.");
+  if (name === "lince")
+    return {
+      data: lincePublicProfile(),
+      headers: { "Cache-Control": "public, max-age=60" },
+    };
   await quota(
     db,
     env.AUTH_PEPPER,
@@ -132,7 +138,7 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
     .prepare(
       `SELECT id, username, display_name, friend_code, avatar, bio, profile_theme,
       public_history, share_history, public_achievements, created_at,
-      avatar_image, background_image FROM users WHERE username = ? AND public_profile = 1 AND display_name IS NOT NULL`,
+      avatar_image, background_image, verified FROM users WHERE username = ? AND suspended_at IS NULL AND public_profile = 1 AND display_name IS NOT NULL`,
     )
     .bind(name)
     .first();
@@ -157,6 +163,7 @@ export async function publicProfileRoute(request, env, url, { db, now }) {
       createdAt: row.created_at,
       ...profileLook(row),
       ...imageViews(row),
+      verified: Boolean(row.verified),
       historyVisible,
       recentGames,
       achievements: row.public_achievements

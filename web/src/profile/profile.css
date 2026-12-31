@@ -551,3 +551,15 @@ h2.pp-panel-title {
     display: none;
   }
 }
+.pp-verified {
+  display: inline-flex;
+  margin-left: 0.25em;
+  vertical-align: -0.08em;
+}
+.pp-verified svg {
+  fill: #4fe3a0;
+  stroke: #0b1a14;
+}
+.pp-verified svg path:first-child {
+  stroke: #4fe3a0;
+}

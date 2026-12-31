@@ -3,6 +3,8 @@ import { quota } from "./limits.mjs";
 import { hubCall } from "./hub.mjs";
 import { mediaPath } from "./media.mjs";
 import { emailAlert, QUIET_MS } from "./alerts.mjs";
+import { LINCE_ID, noReplies } from "./lince.mjs";
+import { linceConversation, linceThread, readNotices } from "./notices.mjs";
 
 export const MAX_MESSAGE = 400;
 const PAGE = 50,
@@ -45,13 +47,14 @@ const peerView = (row) => ({
   friendCode: row.friend_code,
   avatar: row.avatar ?? 0,
   avatarImage: mediaPath(row.avatar_image),
+  verified: Boolean(row.verified),
 });
 const between = `((sender_id=?1 AND receiver_id=?2) OR (sender_id=?2 AND receiver_id=?1))`;
 const notBlocked = `NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id=?1 AND b.blocked_id=?2) OR (b.user_id=?2 AND b.blocked_id=?1))`;
 const friends = `EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=?1 AND f.friend_id=?2)`;
 
 /** Wakes the participants' open apps; they fetch what changed themselves. */
-async function nudge(env, ids, peerOf) {
+export async function nudge(env, ids, peerOf) {
   if (!env.SOCIAL_HUB) return;
   await Promise.all(
     ids.map((id) =>
@@ -81,6 +84,7 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
     throw new AccountError(405, "Método inválido.");
 
   if (request.method === "POST" && !extra) {
+    if (peer === LINCE_ID) throw noReplies();
     const body = await readJson(request);
     if (
       Object.keys(body).some((key) => !["body", "clientId"].includes(key)) ||
@@ -175,6 +179,11 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
       body.lastId < 1
     )
       throw new AccountError(400, "Dados de leitura inválidos.");
+    if (peer === LINCE_ID) {
+      if (await readNotices(db, user, body.lastId, now))
+        await nudge(env, [user.id], () => peer);
+      return { status: 204 };
+    }
     // Never past the newest message the peer actually sent.
     const result = await db
       .prepare(
@@ -189,10 +198,14 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
     return { status: 204 };
   }
 
+  if (peer === LINCE_ID)
+    return {
+      data: await linceThread(db, user, before && Number(before), now),
+    };
   if (peer) {
     const person = await db
       .prepare(
-        `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,${friends} AS friend
+        `SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,u.verified,${friends} AS friend
         FROM users u WHERE u.id=?2 AND ${notBlocked}`,
       )
       .bind(user.id, peer)
@@ -223,7 +236,7 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
       `WITH latest AS (
         SELECT CASE WHEN sender_id=?1 THEN receiver_id ELSE sender_id END AS peer, MAX(id) AS last_id
         FROM direct_messages WHERE sender_id=?1 OR receiver_id=?1 GROUP BY peer)
-      SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,
+      SELECT u.id,u.display_name,u.friend_code,u.avatar,u.avatar_image,u.verified,
         m.id AS message_id,m.sender_id,m.body,m.created_at,
         EXISTS (SELECT 1 FROM friendships f WHERE f.user_id=?1 AND f.friend_id=u.id) AS friend,
         (SELECT COUNT(*) FROM direct_messages d WHERE d.sender_id=u.id AND d.receiver_id=?1
@@ -234,14 +247,21 @@ export async function messagesRoute(request, env, url, { db, user, now }) {
     )
     .bind(user.id)
     .all();
-  return {
-    data: {
-      conversations: results.map((row) => ({
-        peer: peerView(row),
-        canSend: !!row.friend,
-        unread: row.unread,
-        last: messageView({ ...row, id: row.message_id }),
-      })),
-    },
-  };
+  const conversations = results.map((row) => ({
+    peer: peerView(row),
+    canSend: !!row.friend,
+    unread: row.unread,
+    last: messageView({ ...row, id: row.message_id }),
+  }));
+  const lince = await linceConversation(db, user, now);
+  if (lince) {
+    const older = conversations.findIndex(
+      (row) => row.last.createdAt < lince.last.createdAt,
+    );
+    conversations.splice(older < 0 ? conversations.length : older, 0, lince);
+    // The apps accept at most this many; the notices always stay.
+    if (conversations.length > CONVERSATIONS)
+      conversations.splice(conversations.at(-1) === lince ? -2 : -1, 1);
+  }
+  return { data: { conversations } };
 }

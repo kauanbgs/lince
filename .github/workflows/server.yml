@@ -1,0 +1,40 @@
+name: Publish Lince server
+
+# The account and Party server (party-server/, on Cloudflare). It needs the
+# repository secret CLOUDFLARE_API_TOKEN: see docs/OFFICIAL_ACCOUNT.md.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: lince-server
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: party-server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: party-server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      # The Worker reads the new columns, so the database goes first.
+      - name: Apply database migrations
+        run: npx wrangler d1 migrations apply openretro-social --remote --config cloudflare/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy the Worker
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

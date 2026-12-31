@@ -13,6 +13,7 @@ export interface AccountUser {
   /** The player's own icon picture (/media/<key>), shown instead of the preset. */
   avatarImage?: string | null;
   backgroundImage?: string | null;
+  verified?: boolean;
   showPlaying: boolean;
   appearOffline: boolean;
   discoverable?: boolean;

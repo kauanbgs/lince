@@ -32,6 +32,7 @@ import {
 } from "./profile.mjs";
 import { imageRoute, imageViews } from "./media.mjs";
 import { recordActivity } from "./activity.mjs";
+import { reservedName } from "./lince.mjs";
 import {
   availableFriendCode,
   chosenTag,
@@ -51,6 +52,14 @@ const invalidCode =
   "Código inválido ou expirado. Confira o e-mail ou peça outro código.";
 const invalidSession = () =>
   new AccountError(401, "Sua sessão expirou. Entre novamente.");
+/** What a suspended person reads when signing in. */
+const suspended = (user) =>
+  new AccountError(
+    403,
+    user.suspended_reason
+      ? `Sua conta foi suspensa. Motivo: ${user.suspended_reason}`
+      : "Sua conta foi suspensa.",
+  );
 /** The preset icons the app draws; 0 to AVATARS - 1. */
 export const AVATARS = 15;
 // A new account starts with a random icon; the player can change it later.
@@ -91,6 +100,7 @@ export function publicUser(row) {
     emailAlerts: Boolean(row.email_alerts ?? 1),
     ...profileLook(row),
     ...imageViews(row),
+    verified: Boolean(row.verified),
     publicProfile: Boolean(row.public_profile ?? 1),
     publicHistory: Boolean(row.public_history),
     publicAchievements: Boolean(row.public_achievements ?? 1),
@@ -319,6 +329,14 @@ async function verify(request, env, db, now) {
       );
     throw new AccountError(401, invalidCode);
   }
+  // Only whoever proved to own the e-mail learns about the suspension.
+  if (user.suspended_at) {
+    await db
+      .prepare("DELETE FROM sessions WHERE user_id = ?")
+      .bind(user.id)
+      .run();
+    throw suspended(user);
+  }
   const view = {
     expiresAt: expires,
     user: publicUser(user),
@@ -386,6 +404,7 @@ export async function authenticate(request, db, now, { cookie = true } = {}) {
     .bind(session.user_id)
     .first();
   if (!user) throw invalidSession();
+  if (user.suspended_at) throw suspended(user);
   return { user, session, tokenHash, token, via };
 }
 async function exportAccount(db, user, now, pepper) {
@@ -589,6 +608,8 @@ export async function accountRoute(request, env, url) {
           400,
           "Use um nome com 3 a 24 caracteres, sem caracteres de controle.",
         );
+      if (name !== user.display_name && reservedName(name))
+        throw new AccountError(400, "Esse nome é reservado.");
     }
     for (const key of [
       "showPlaying",

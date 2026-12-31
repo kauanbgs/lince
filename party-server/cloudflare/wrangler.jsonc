@@ -62,7 +62,9 @@
 	],
 	"triggers": {
 		"crons": [
-			"0 * * * *"
+			"0 * * * *",
+			// Scheduled notices from the Lince account come out on the minute.
+			"* * * * *"
 		]
 	},
 	"vars": {

@@ -78,6 +78,9 @@ pub struct Friend {
     avatar: u8,
     #[serde(default)]
     avatar_image: Option<String>,
+    /// Confirmed by the Lince team; older servers send none.
+    #[serde(default)]
+    verified: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     presence: Option<PresenceView>,
 }

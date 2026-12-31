@@ -13,6 +13,9 @@ pub struct Peer {
     avatar: u8,
     #[serde(default)]
     avatar_image: Option<String>,
+    /// Confirmed by the Lince team; older servers send none.
+    #[serde(default)]
+    verified: bool,
 }
 impl Peer {
     fn valid(&self) -> bool {

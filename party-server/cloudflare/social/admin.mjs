@@ -1,8 +1,15 @@
 import { authenticate, database } from "./auth.mjs";
 import { AccountError, readJson } from "./http.mjs";
-import { ONLINE_MS } from "./activity.mjs";
+import { ONLINE_MS, recordActivity } from "./activity.mjs";
 import { live, presenceOf } from "./admin-live.mjs";
 import { insights } from "./admin-insights.mjs";
+import { notifyUsers } from "./friends.mjs";
+import {
+  createNotice,
+  deleteNotice,
+  editNotice,
+  listNotices,
+} from "./notices.mjs";
 import {
   playtestOverview,
   saveKeys,
@@ -139,6 +146,8 @@ const FILTERS = {
   online: "last_seen_at > ?5",
   nofriends: "friends = 0 AND ?5 = ?5",
   noprofile: "display_name IS NULL AND ?5 = ?5",
+  verified: "verified = 1 AND ?5 = ?5",
+  suspended: "suspended_at IS NOT NULL AND ?5 = ?5",
 };
 async function users(db, url, now) {
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 64);
@@ -150,7 +159,7 @@ async function users(db, url, now) {
   const rows = await db
     .prepare(
       `SELECT * FROM (
-        SELECT u.id, u.email, u.display_name, u.friend_code, u.avatar, u.created_at,
+        SELECT u.id, u.email, u.display_name, u.friend_code, u.avatar, u.created_at, u.verified, u.suspended_at,
           (SELECT MAX(last_seen_at) FROM sessions s WHERE s.user_id = u.id) AS last_seen_at,
           (SELECT COUNT(*) FROM friendships f WHERE f.user_id = u.id) AS friends,
           (SELECT COALESCE(SUM(play_seconds), 0) FROM recent_games g WHERE g.user_id = u.id) AS played
@@ -170,6 +179,8 @@ async function users(db, url, now) {
       online: row.last_seen_at > now - ONLINE_MS,
       friends: row.friends,
       playSeconds: row.played,
+      verified: Boolean(row.verified),
+      suspended: Boolean(row.suspended_at),
     })),
     more: rows.results.length > limit,
   };
@@ -295,6 +306,12 @@ async function userDetail(env, db, id, now) {
       showPlaying: Boolean(user.show_playing),
       emailAlerts: Boolean(user.email_alerts ?? 1),
       locale: user.locale,
+      verified: Boolean(user.verified),
+      admin: adminEmails(env).has(user.email.toLowerCase()),
+      suspension: user.suspended_at && {
+        at: user.suspended_at,
+        reason: user.suspended_reason,
+      },
     },
     presence: {
       status: presence.status,
@@ -336,15 +353,88 @@ async function userDetail(env, db, id, now) {
   };
 }
 
-/** Read-only panel API. Anyone who is not listed in ADMIN_EMAILS gets a plain 404. */
+const REASON_LIMIT = 160;
+/** Gives or takes the verified badge. */
+async function setVerified(db, admin, id, value, now) {
+  if (typeof value !== "boolean")
+    throw new AccountError(400, "Dados inválidos.");
+  const row = await db
+    .prepare("UPDATE users SET verified = ? WHERE id = ? RETURNING id")
+    .bind(Number(value), id)
+    .first();
+  if (!row) throw notFound();
+  await recordActivity(
+    db,
+    value ? "admin-verify" : "admin-unverify",
+    admin.id,
+    id,
+    now,
+  );
+}
+/** Blocks an account and ends its sessions, or lets it back in. */
+async function setSuspension(env, db, admin, id, { suspended, reason }, now) {
+  if (typeof suspended !== "boolean")
+    throw new AccountError(400, "Dados inválidos.");
+  const user = await db
+    .prepare("SELECT id, email FROM users WHERE id = ?")
+    .bind(id)
+    .first();
+  if (!user) throw notFound();
+  if (!suspended) {
+    await db
+      .prepare(
+        "UPDATE users SET suspended_at = NULL, suspended_reason = NULL WHERE id = ?",
+      )
+      .bind(id)
+      .run();
+  } else {
+    if (adminEmails(env).has(user.email.toLowerCase()))
+      throw new AccountError(
+        400,
+        "Contas de administrador não podem ser suspensas.",
+      );
+    const text = typeof reason === "string" ? reason.trim() : "";
+    if (
+      !text ||
+      [...text].length > REASON_LIMIT ||
+      /[\p{C}\p{Zl}\p{Zp}]/u.test(text)
+    )
+      throw new AccountError(
+        400,
+        `Escreva o motivo, com até ${REASON_LIMIT} caracteres.`,
+      );
+    await db.batch([
+      db
+        .prepare(
+          "UPDATE users SET suspended_at = ?, suspended_reason = ? WHERE id = ?",
+        )
+        .bind(now, text, id),
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+    ]);
+  }
+  await recordActivity(
+    db,
+    suspended ? "admin-suspend" : "admin-unsuspend",
+    admin.id,
+    id,
+    now,
+  );
+  // Open apps check their session again, which has ended.
+  if (suspended) await notifyUsers(env, [id]);
+}
+const EDITS = [
+  ["POST", /^\/api\/admin\/playtest\/(sources|keys|streamers)$/],
+  ["POST", /^\/api\/admin\/notices$/],
+  ["PATCH", /^\/api\/admin\/notices\/[1-9][0-9]{0,9}$/],
+  ["DELETE", /^\/api\/admin\/notices\/[1-9][0-9]{0,9}$/],
+  ["POST", /^\/api\/admin\/users\/[a-f0-9-]{36}\/(verified|suspension)$/],
+];
+
+/** Panel API. Anyone who is not listed in ADMIN_EMAILS gets a plain 404. */
 export async function adminRoute(request, env, url) {
-  const edit =
-    request.method === "POST" &&
-    [
-      "/api/admin/playtest/sources",
-      "/api/admin/playtest/keys",
-      "/api/admin/playtest/streamers",
-    ].includes(url.pathname);
+  const edit = EDITS.some(
+    ([method, path]) => request.method === method && path.test(url.pathname),
+  );
   if (request.method !== "GET" && !edit) throw notFound();
   const db = database(env, url),
     now = Date.now();
@@ -357,6 +447,25 @@ export async function adminRoute(request, env, url) {
   }
   if (!adminEmails(env).has(user.email.toLowerCase())) throw notFound();
   const path = url.pathname;
+  if (path.startsWith("/api/admin/notices")) {
+    const id = Number(path.slice("/api/admin/notices/".length));
+    if (request.method === "DELETE") await deleteNotice(env, db, id, now);
+    else if (edit) {
+      const body = await readJson(request, 4096);
+      if (id) await editNotice(env, db, id, body, now);
+      else await createNotice(env, db, body, now);
+    } else if (path !== "/api/admin/notices") throw notFound();
+    if (edit) await recordActivity(db, "admin-notice", user.id, null, now);
+    return { data: { notices: await listNotices(db, Date.now()) } };
+  }
+  if (edit && path.startsWith("/api/admin/users/")) {
+    const [id, what] = path.slice("/api/admin/users/".length).split("/");
+    const body = await readJson(request, 4096);
+    if (what === "verified")
+      await setVerified(db, user, id, body.verified, now);
+    else await setSuspension(env, db, user, id, body, now);
+    return { data: await userDetail(env, db, id, now) };
+  }
   if (edit) {
     const body = await readJson(request, 16384);
     return {

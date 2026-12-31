@@ -7,6 +7,7 @@ import {
 } from "../../services/social";
 import { accountApi, accountFailure } from "../../services/account";
 import { AccountAvatar } from "./accountAvatars";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { t } from "../../i18n";
 import "./PeopleDirectory.css";
 
@@ -136,7 +137,10 @@ export function PeopleDirectory({
                 size={40}
               />
               <span>
-                <strong>{person.displayName ?? person.friendCode}</strong>
+                <strong>
+                  {person.displayName ?? person.friendCode}
+                  <VerifiedBadge verified={person.verified} />
+                </strong>
                 <small>{person.friendCode}</small>
               </span>
               <ChevronRight size={16} />

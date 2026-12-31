@@ -106,6 +106,10 @@ function ago(ms) {
 const name = (p) => p.displayName ?? p.friendCode;
 const userLink = (p) =>
   p ? h("a", { href: `#/users/${p.id}` }, name(p)) : "(conta apagada)";
+const tag = (text, kind = "") => h("span", { class: `tag ${kind}` }, text);
+/** Sends an edit; the panel answers with the page's new data. */
+const send = (path, data, method = "POST") =>
+  api(path, { method, body: data && JSON.stringify(data) });
 const hours = (seconds) =>
   seconds >= 3600
     ? `${(seconds / 3600).toFixed(1)} h`
@@ -160,6 +164,26 @@ const EVENTS = {
     userLink(e.target),
   ],
   "party-created": (e) => [userLink(e.actor), " criou um Party"],
+  "admin-notice": (e) => [
+    userLink(e.actor),
+    " mexeu nos avisos da conta Lince",
+  ],
+  "admin-verify": (e) => [userLink(e.actor), " verificou ", userLink(e.target)],
+  "admin-unverify": (e) => [
+    userLink(e.actor),
+    " tirou o selo de ",
+    userLink(e.target),
+  ],
+  "admin-suspend": (e) => [
+    userLink(e.actor),
+    " suspendeu ",
+    userLink(e.target),
+  ],
+  "admin-unsuspend": (e) => [
+    userLink(e.actor),
+    " tirou a suspensão de ",
+    userLink(e.target),
+  ],
 };
 const FILTERS = [
   ["", "Tudo"],
@@ -170,6 +194,9 @@ const FILTERS = [
   ["friend-remove", "Amizades desfeitas"],
   ["friend-block", "Bloqueios"],
   ["party-created", "Partys criadas"],
+  ["admin-suspend", "Suspensões"],
+  ["admin-verify", "Selos dados"],
+  ["admin-notice", "Avisos"],
 ];
 const eventRow = (event) =>
   h(
@@ -192,7 +219,8 @@ const page = (title, lead, ...children) => [
 ];
 const section = (title, lead) => [
   h("h2", { class: lead ? "has-lead" : "" }, title),
-  lead ? h("p", { class: "lead" }, lead) : null,
+  // replaceChildren would print a null as text.
+  ...(lead ? [h("p", { class: "lead" }, lead)] : []),
 ];
 const empty = (text) => h("p", { class: "muted" }, text);
 const figure = (value, label) =>
@@ -686,6 +714,8 @@ async function users() {
       ["online", "Online agora"],
       ["nofriends", "Sem amigos"],
       ["noprofile", "Sem nome escolhido"],
+      ["verified", "Verificados"],
+      ["suspended", "Suspensos"],
     ].map(option),
   );
   const body = h("tbody");
@@ -717,7 +747,13 @@ async function users() {
             class: "click",
             onclick: () => (location.hash = `#/users/${u.id}`),
           },
-          h("td", {}, who(u, u.online)),
+          h(
+            "td",
+            {},
+            who(u, u.online),
+            u.verified ? tag("Verificada", "good") : null,
+            u.suspended ? tag("Suspensa", "bad") : null,
+          ),
           h("td", {}, u.friendCode),
           h("td", {}, u.email),
           h("td", {}, when(u.createdAt)),
@@ -866,8 +902,100 @@ const people = (list, extra) =>
       )
     : empty("Ninguém.");
 
+/** The badge and the suspension of one account. */
+function moderation(u) {
+  const status = h("p", { class: "error", role: "status" });
+  const act = (path, data) => async (event) => {
+    event.preventDefault();
+    status.textContent = "";
+    try {
+      showUser(await send(`/api/admin/users/${u.id}/${path}`, data()));
+    } catch (error) {
+      if (error instanceof Unauthorized) return fail(error);
+      status.textContent = error.message;
+    }
+  };
+  const button = (label, onclick, kind = "ghost") =>
+    h("button", { class: kind, type: "button", onclick }, label);
+  const reason = h("input", {
+    type: "text",
+    maxlength: "160",
+    required: "",
+    placeholder: "Motivo, que a pessoa vai ler ao tentar entrar",
+    "aria-label": "Motivo da suspensão",
+  });
+  return [
+    ...section("Selo e acesso"),
+    h(
+      "div",
+      { class: "control" },
+      h(
+        "p",
+        {},
+        h("b", {}, u.verified ? "Conta verificada" : "Sem selo"),
+        h("span", {}, "O selo aparece ao lado do nome, no app e no perfil."),
+      ),
+      button(
+        u.verified ? "Tirar selo" : "Dar selo",
+        act("verified", () => ({ verified: !u.verified })),
+      ),
+    ),
+    u.suspension
+      ? h(
+          "div",
+          { class: "control" },
+          h(
+            "p",
+            {},
+            h("b", {}, `Suspensa em ${when(u.suspension.at)}`),
+            h("span", {}, `Motivo: ${u.suspension.reason}`),
+          ),
+          button(
+            "Tirar suspensão",
+            act("suspension", () => ({ suspended: false })),
+          ),
+        )
+      : u.admin
+        ? h(
+            "div",
+            { class: "control" },
+            h(
+              "p",
+              {},
+              h("b", {}, "Administrador"),
+              h("span", {}, "Contas de administrador não podem ser suspensas."),
+            ),
+          )
+        : h(
+            "form",
+            {
+              class: "control",
+              onsubmit: act("suspension", () => ({
+                suspended: true,
+                reason: reason.value,
+              })),
+            },
+            h(
+              "p",
+              {},
+              h("b", {}, "Acesso liberado"),
+              h(
+                "span",
+                {},
+                "Suspender encerra as sessões e impede de entrar até você desfazer. Amigos e jogos ficam guardados.",
+              ),
+            ),
+            reason,
+            h("button", { class: "danger", type: "submit" }, "Suspender conta"),
+          ),
+    status,
+  ];
+}
+
 async function userPage(id) {
-  const d = await api(`/api/admin/users/${id}`);
+  showUser(await api(`/api/admin/users/${id}`));
+}
+function showUser(d) {
   const u = d.user;
   const status = [
     u.online
@@ -895,7 +1023,13 @@ async function userPage(id) {
       h(
         "div",
         {},
-        h("h1", {}, name(u)),
+        h(
+          "h1",
+          {},
+          name(u),
+          u.verified ? tag("Verificada", "good") : null,
+          u.suspension ? tag("Suspensa", "bad") : null,
+        ),
         h("p", {}, `${u.friendCode} · ${status}`),
       ),
     ),
@@ -921,6 +1055,7 @@ async function userPage(id) {
         "idioma e e-mails",
       ),
     ]),
+    ...moderation(u),
     ...section(
       `Rede de amigos (${d.friends.length})`,
       "Quem a pessoa conhece e como esses amigos se conhecem.",
@@ -988,6 +1123,204 @@ async function userPage(id) {
     d.events.length
       ? h("ul", { class: "events" }, d.events.map(eventRow))
       : empty("Sem eventos registrados."),
+  );
+}
+
+const NOTICE_LIMIT = 400;
+/** The text and time of a notice; `onsave` gets {body, publishAt}. */
+function noticeForm({ body = "", at, published }, label, onsave, oncancel) {
+  const text = h("textarea", {
+    class: "sources",
+    rows: "5",
+    "aria-label": "Texto do aviso",
+    placeholder: "Escreva como quem fala com o jogador: o que muda e quando.",
+  });
+  text.value = body;
+  const left = h("span", { class: "muted" });
+  const later = h("input", { type: "checkbox" });
+  const time = h("input", {
+    type: "datetime-local",
+    "aria-label": "Dia e hora do aviso",
+  });
+  const local = (ms) =>
+    new Date(ms - new Date(ms).getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+  time.min = local(Date.now());
+  time.value = local(at ?? Date.now() + 3600000);
+  later.checked = Boolean(at);
+  const button = h("button", { class: "primary", type: "submit" });
+  const status = h("p", { class: "error", role: "status" });
+  const update = () => {
+    const length = [...text.value.trim()].length;
+    left.textContent = `${length} de ${NOTICE_LIMIT} caracteres`;
+    left.className = length > NOTICE_LIMIT ? "error" : "muted";
+    time.hidden = !later.checked;
+    button.textContent = label ?? (later.checked ? "Agendar" : "Enviar agora");
+    button.disabled = !length || length > NOTICE_LIMIT;
+  };
+  text.addEventListener("input", update);
+  later.addEventListener("change", update);
+  update();
+  return h(
+    "form",
+    {
+      class: "notice-form",
+      onsubmit: async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        status.textContent = "";
+        try {
+          await onsave({
+            body: text.value,
+            ...(published
+              ? {}
+              : {
+                  publishAt: later.checked
+                    ? new Date(time.value).getTime()
+                    : null,
+                }),
+          });
+        } catch (error) {
+          if (error instanceof Unauthorized) return fail(error);
+          status.textContent = error.message;
+          button.disabled = false;
+        }
+      },
+    },
+    text,
+    left,
+    h(
+      "div",
+      { class: "toolbar" },
+      button,
+      oncancel
+        ? h(
+            "button",
+            { class: "ghost", type: "button", onclick: oncancel },
+            "Cancelar",
+          )
+        : null,
+      published
+        ? null
+        : h("label", { class: "check" }, later, "Escolher dia e hora"),
+      published ? null : time,
+    ),
+    status,
+  );
+}
+
+async function noticesView() {
+  const list = h("div");
+  const composer = h("div");
+  const compose = () =>
+    composer.replaceChildren(
+      noticeForm({}, null, async (data) => {
+        show((await send("/api/admin/notices", data)).notices);
+        compose();
+      }),
+    );
+  const row = (n) => {
+    const item = h("li");
+    const path = `/api/admin/notices/${n.id}`;
+    const view = () =>
+      item.replaceChildren(
+        h("p", { class: "msg" }, n.body),
+        h(
+          "div",
+          { class: "notice-foot" },
+          h(
+            "span",
+            { class: "muted" },
+            n.published
+              ? `${when(n.publishAt)}, lido por ${n.readers} de ${plural(n.audience, "pessoa", "pessoas")}`
+              : `Sai em ${when(n.publishAt)}`,
+            n.editedAt ? ", editado" : "",
+          ),
+          h(
+            "button",
+            { class: "ghost", type: "button", onclick: edit },
+            "Editar",
+          ),
+          h(
+            "button",
+            { class: "ghost", type: "button", onclick: ask },
+            "Apagar",
+          ),
+        ),
+      );
+    const edit = () =>
+      item.replaceChildren(
+        noticeForm(
+          { body: n.body, at: n.publishAt, published: n.published },
+          "Salvar",
+          async (data) => show((await send(path, data, "PATCH")).notices),
+          view,
+        ),
+      );
+    const ask = () =>
+      item.replaceChildren(
+        h("p", { class: "msg" }, n.body),
+        h(
+          "div",
+          { class: "notice-foot" },
+          h(
+            "span",
+            {},
+            n.published
+              ? "Apagar tira o aviso das mensagens de todo mundo."
+              : "Apagar cancela o envio deste aviso.",
+          ),
+          h(
+            "button",
+            {
+              class: "danger",
+              type: "button",
+              onclick: () =>
+                send(path, undefined, "DELETE").then(
+                  (data) => show(data.notices),
+                  fail,
+                ),
+            },
+            "Apagar aviso",
+          ),
+          h(
+            "button",
+            { class: "ghost", type: "button", onclick: view },
+            "Cancelar",
+          ),
+        ),
+      );
+    view();
+    return item;
+  };
+  const group = (title, notices, none) => [
+    ...section(title),
+    notices.length
+      ? h("ul", { class: "notices" }, notices.map(row))
+      : empty(none),
+  ];
+  function show(notices) {
+    const waiting = notices.filter((n) => !n.published).reverse();
+    list.replaceChildren(
+      ...(waiting.length ? group("Agendados", waiting) : []),
+      ...group(
+        "Enviados",
+        notices.filter((n) => n.published),
+        "Nenhum aviso enviado ainda.",
+      ),
+    );
+  }
+  const data = await api("/api/admin/notices");
+  compose();
+  show(data.notices);
+  app.replaceChildren(
+    ...page(
+      "Avisos",
+      "Chegam como mensagem da conta Lince para todo mundo que tem conta. Ninguém pode responder.",
+    ),
+    composer,
+    list,
   );
 }
 
@@ -1363,6 +1696,7 @@ async function route() {
     if (current === "users" && id) await userPage(id);
     else if (current === "users") await users();
     else if (current === "live") await liveView();
+    else if (current === "notices") await noticesView();
     else if (current === "activity") await activity();
     else if (current === "insights") await insightsView();
     else if (current === "playtest") await playtestView();

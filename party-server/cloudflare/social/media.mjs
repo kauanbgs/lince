@@ -6,6 +6,7 @@
 // one only as an image, so a file cannot pass for a page or script.
 import { AccountError, readJson } from "./http.mjs";
 import { quota } from "./limits.mjs";
+import { LINCE_AVATAR } from "./lince.mjs";
 
 export const IMAGE_KINDS = {
   avatar: { maxBytes: 200_000, maxWidth: 1024, maxHeight: 1024 },
@@ -163,6 +164,21 @@ export async function mediaResponse(request, env, url) {
   };
   if (!["GET", "HEAD"].includes(request.method))
     return new Response(null, { status: 405, headers });
+  // The official account's picture ships with the server.
+  if (key === LINCE_AVATAR && !url.search && env.ASSETS) {
+    const asset = await env.ASSETS.fetch(
+      new Request(new URL("/lince-avatar.webp", url)),
+    );
+    if (asset.ok)
+      return new Response(request.method === "HEAD" ? null : asset.body, {
+        headers: {
+          ...headers,
+          "Content-Type": "image/webp",
+          "Content-Disposition": "inline",
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
+  }
   const row =
     KEY.test(key) && !url.search && env.SOCIAL_DB
       ? await env.SOCIAL_DB.prepare(
