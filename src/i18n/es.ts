@@ -508,7 +508,6 @@ export const es: Record<string, string> = {
   Jogo: "Juego",
   "Adicione seus arquivos ou encontre jogos no catálogo.":
     "Añade tus archivos o encuentra juegos en el catálogo.",
-  "Jogar online": "Jugar en línea",
   Gerenciar: "Gestionar",
   Favoritar: "Favorito",
   "Adicionar jogos": "Añadir juegos",
@@ -866,8 +865,6 @@ export const es: Record<string, string> = {
   "Você ainda não tem este jogo na biblioteca. Dá para pesquisar e ver os detalhes de cada tradução ou mod; para instalar, adicione o jogo (a compatibilidade é conferida pelo arquivo).":
     "Este juego todavía no está en tu biblioteca. Puedes buscar y ver los detalles de cada traducción o mod; para instalar uno, añade el juego (la compatibilidad se comprueba con el archivo).",
   "Versão para jogar": "Versión para jugar",
-  "Jogar e Jogar online usam a versão escolhida.":
-    "Jugar y Jugar en línea usan la versión elegida.",
   "Seu arquivo, nunca alterado · SHA-256":
     "Tu archivo, sin modificar · SHA-256",
   "O jogo original será usado ao jogar.":
@@ -987,55 +984,9 @@ export const es: Record<string, string> = {
   "Chave de API do Romhack Plaza": "Clave de API de Romhack Plaza",
   "Chave salva.": "Clave guardada.",
   "Regras de uso da API": "Reglas de uso de la API",
-  "Convite copiado. Inicie a partida antes de seu amigo entrar.":
-    "Invitación copiada. Inicia el juego antes de que se una tu amigo.",
-  "Selecione e copie o código no campo Convite.":
-    "Selecciona y copia el código del campo Invitación.",
-  "Modo de conexão": "Modo de conexión",
-  "Hospedar partida": "Crear partida",
-  "Entrar em uma partida": "Unirse a una partida",
-  "Em redes diferentes, conectem os dispositivos à mesma rede do Tailscale ou Radmin VPN antes de jogar. Cada PC precisa do mesmo jogo e core compatível.":
-    "En redes distintas, conecta los dispositivos a la misma red de Tailscale o Radmin VPN antes de jugar. Cada PC necesita el mismo juego y un núcleo compatible.",
-  "Você hospeda": "Tú alojas",
-  ". Gere o convite e depois escolha Hospedar e jogar.":
-    ". Crea la invitación y después elige Alojar y jugar.",
-  "Seu endereço na VPN (sem porta)": "Tu dirección VPN (sin puerto)",
-  "Ex.: 100.64.0.2 — copie do aplicativo da VPN":
-    "P. ej., 100.64.0.2 — cópiala de la aplicación VPN",
-  "Endereço local detectado:": "Dirección local detectada:",
   indisponível: "no disponible",
-  ". Para jogar pela VPN, use o endereço mostrado nela. Na mesma rede Wi-Fi, você pode usar o endereço local.":
-    ". Para jugar por VPN, usa la dirección que muestre. En la misma red Wi-Fi puedes usar la dirección local.",
-  "Digite somente o IP ou nome do computador, sem porta.":
-    "Escribe solo la IP o el nombre del equipo, sin puerto.",
   Convite: "Invitación",
-  "Copiar convite": "Copiar invitación",
-  "Não foi possível gerar um convite com os dados deste jogo. Use a conexão por endereço.":
-    "No se pudo crear una invitación con los datos de este juego. Conéctate por dirección.",
-  "O convite contém o endereço e os dados do jogo, sem a senha. Ele não cria uma VPN nem abre portas. Pela internet sem VPN, use seu IP público e permita a porta":
-    "La invitación contiene la dirección y los datos del juego, sin contraseña. No crea una VPN ni abre puertos. Por Internet sin VPN, usa tu IP pública y permite el puerto",
-  "no roteador.": "en tu router.",
-  "Entrar usando": "Unirse usando",
-  "Convite do Lince": "Invitación de Lince",
-  "Endereço e porta": "Dirección y puerto",
-  "Código de convite": "Código de invitación",
-  "Cole o código LINCE1.…": "Pega el código LINCE1.…",
-  "Arquivo e console conferidos:": "Archivo y consola comprobados:",
-  ". Conexão com": ". Conectando a",
-  ", porta": ", puerto",
-  ". O runtime verifica a compatibilidade do core ao conectar. Aguarde o anfitrião iniciar.":
-    ". El runtime comprueba la compatibilidad del núcleo al conectar. Espera a que el anfitrión inicie la partida.",
-  "Endereço de quem está hospedando": "Dirección del anfitrión",
-  "192.168.0.10 ou 100.64.0.2:55435": "192.168.0.10 o 100.64.0.2:55435",
   Porta: "Puerto",
-  "Senha da partida (opcional)": "Contraseña de la partida (opcional)",
-  "Compartilhe separadamente do convite":
-    "Compártela por separado de la invitación",
-  "Digite a senha informada pelo anfitrião":
-    "Escribe la contraseña que te dio el anfitrión",
-  "Use uma porta entre 1024 e 65535.": "Usa un puerto entre 1024 y 65535.",
-  "Hospedar e jogar": "Alojar y jugar",
-  "Entrar e jogar": "Unirse y jugar",
   Hoje: "Hoy",
   Ontem: "Ayer",
   "Retomada automática": "Reanudación automática",
@@ -1413,6 +1364,7 @@ export const es: Record<string, string> = {
     "El archivo .cue es solo el índice del CD. Elige el .bin, o un ZIP con los dos.",
   "Não deu para guardar o jogo. O celular pode estar sem espaço.":
     "No se pudo guardar el juego. Puede que el móvil no tenga espacio.",
+  "Jogar usa a versão escolhida.": "Jugar usa la versión elegida.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
   "O Windows está bloqueando os celulares":
@@ -1609,15 +1561,6 @@ export const es: Record<string, string> = {
   "Idioma não informado": "Idioma desconocido",
   "Abra o aplicativo Lince para instalar modificações.":
     "Abre la aplicación Lince para instalar mods.",
-  "Convite inválido.": "Invitación no válida.",
-  "Convite inválido. Peça um novo código ao anfitrião.":
-    "Invitación no válida. Pide un nuevo código al anfitrión.",
-  "Cole um código de convite do Lince válido.":
-    "Pega un código de invitación válido de Lince.",
-  "Este convite é para {title} com “{variant}”. Instale e escolha essa mesma versão em Traduções e mods para entrar.":
-    "Esta invitación es para {title} con «{variant}». Instala y elige esa misma versión en Traducciones y mods para unirte.",
-  "Este convite é para {title}. Abra a mesma versão e o mesmo arquivo do jogo para entrar; se você escolheu uma tradução ou mod, volte para o jogo original.":
-    "Esta invitación es para {title}. Abre la misma versión y el mismo archivo de juego para unirte; si elegiste una traducción o mod, vuelve al juego original.",
   "A conexão com o computador expirou. Abra pelo QR code de novo.":
     "La conexión con el equipo caducó. Vuelve a abrirla desde el código QR.",
   "O computador não respondeu.": "El equipo no respondió.",
@@ -1759,20 +1702,10 @@ export const es: Record<string, string> = {
     "Por ahora, los juegos de PS3 solo funcionan en Windows.",
   "Estados salvos só podem ser abertos pelo Lince Runtime.":
     "Los estados guardados solo pueden abrirse con Lince Runtime.",
-  "O jogo online só funciona no Lince Runtime.":
-    "El juego en línea solo funciona en Lince Runtime.",
-  "Quem entra na partida joga a partir do estado de quem hospeda.":
-    "Quien se une juega desde el estado del anfitrión.",
   "No PS2, carregue o estado pelo menu do jogo depois que ele abrir.":
     "En PS2, carga el estado desde el menú después de abrir el juego.",
   "Este console precisa da BIOS. Selecione o arquivo da BIOS na página do jogo ou em Emuladores.":
     "Esta consola necesita la BIOS. Selecciona el archivo de BIOS en la página del juego o en Emuladores.",
-  "A porta no endereço é inválida.": "El puerto de la dirección no es válido.",
-  "Digite o endereço IP de quem está hospedando a partida.":
-    "Escribe la dirección IP de quien aloja la partida.",
-  "Modo de jogo online inválido.": "Modo de juego en línea no válido.",
-  "Este console ainda não suporta jogo online.":
-    "Esta consola todavía no admite juego en línea.",
   "Não foi possível baixar {label}. Confira sua conexão e tente de novo.":
     "No se pudo descargar {label}. Comprueba tu conexión y vuelve a intentarlo.",
   "O download de {label} é maior que o esperado.":

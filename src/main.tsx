@@ -6,6 +6,7 @@ const App = lazy(() => import("./App").then(({ App }) => ({ default: App })));
 import "./fonts.css";
 import "./styles.css";
 import "./shell.css";
+import "./motion.css";
 import { startAppearance } from "./services/appearance";
 import { isRemote } from "./services/transport";
 import { isWebPlay } from "./services/webPlay";

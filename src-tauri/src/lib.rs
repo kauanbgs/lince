@@ -197,7 +197,6 @@ pub fn run() {
             commands::save_settings,
             commands::app_paths,
             launcher::launch_game,
-            launcher::netplay::netplay_local_address,
             remote_play::remote_play_status,
             remote_play::invite_qr,
             remote_play::party_configuration,

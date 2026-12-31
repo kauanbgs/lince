@@ -36,7 +36,7 @@ pub mod xinput;
 pub(crate) mod vigem;
 mod api;
 pub mod input;
-mod network;
+pub(crate) mod network;
 mod server;
 pub(crate) mod video;
 
@@ -141,7 +141,7 @@ async fn with_server<T>(app: &tauri::AppHandle, read: impl FnOnce(&server::Runni
     let _starting = STARTING.lock().await;
     let state = app.state::<RemotePlay>();
     if state.0.lock().map_err(error)?.is_none() {
-        let address = crate::launcher::netplay::netplay_local_address()
+        let address = network::local_address()
             .ok_or("Conecte o computador a uma rede para jogar no celular.")?;
         let running = server::start(app.clone(), &address).await?;
         *state.0.lock().map_err(error)? = Some(running);

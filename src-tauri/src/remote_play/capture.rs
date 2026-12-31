@@ -10,6 +10,11 @@
 //! captured instead while there is one: whatever covers it stays private. Some
 //! games in exclusive full screen give that capture nothing or only black;
 //! then the monitor shows the game, while it is the window in front.
+//!
+//! Some PCs give Windows Graphics Capture nothing at all. When it stays
+//! silent, `rescue` takes the picture another way and, when that fails too,
+//! says why, so the phone can tell the player.
+mod fallback;
 use std::{
     ffi::c_void,
     sync::{
@@ -127,8 +132,19 @@ struct Sight {
     told: AtomicBool,
     /// Whether its last frame had a picture.
     lit: AtomicBool,
+    /// The window all this is about.
+    window: std::sync::atomic::AtomicI64,
 }
 impl Sight {
+    /// Starts over for another window. Trying the same one again does not: its
+    /// time without a picture keeps counting.
+    fn follow(&self, window: isize) {
+        if self.window.swap(window as i64, Ordering::AcqRel) != window as i64 {
+            self.lit.store(false, Ordering::Release);
+            self.told.store(false, Ordering::Release);
+            self.at.store(super::frames::now_ms(), Ordering::Release);
+        }
+    }
     fn lost(&self) -> bool {
         let unseen = super::frames::now_ms().saturating_sub(self.at.load(Ordering::Acquire));
         blind(unseen, self.lit.load(Ordering::Acquire), exclusive_full_screen)
@@ -266,11 +282,21 @@ struct Target {
     scene: Arc<dyn Scene>,
     frames: super::video::Video,
     sight: Arc<Sight>,
+    signs: Arc<Signs>,
     /// Who was watching at the last frame sent (see `Video::joined`).
     served: Arc<AtomicU64>,
     /// When the runtime last shared a frame itself; those take precedence.
     shared: Arc<AtomicU64>,
     source: Source,
+}
+
+/// When each way of taking the picture last gave one (see `now_ms`), and
+/// what Windows said when one could not start.
+#[derive(Default)]
+struct Signs {
+    capture: AtomicU64,
+    rescue: AtomicU64,
+    problem: std::sync::Mutex<String>,
 }
 
 struct Handler {
@@ -317,6 +343,27 @@ fn downscale(
             let at = row + (x as u64 * width as u64 / w as u64) as usize * 4;
             out.extend_from_slice(&rgba[at..at + channels]);
         }
+    }
+}
+
+/// Sends one RGBA picture to whoever watches.
+fn publish(
+    frames: &super::video::Video,
+    rgba: &[u8],
+    pitch: usize,
+    size: (u32, u32),
+    rgb: &mut Vec<u8>,
+) -> image::ImageResult<()> {
+    let (w, h) = fit(size.0, size.1, frames.encoder_active());
+    // A lagging phone skips frames instead of falling behind.
+    if frames.takes_raw(w, h) {
+        let mut packet = super::video::raw_packet(super::video::RGBX, w, h);
+        downscale(rgba, pitch, size, (w, h), 4, &mut packet);
+        frames.publish_packet(packet, QUALITY)
+    } else {
+        rgb.clear();
+        downscale(rgba, pitch, size, (w, h), 3, rgb);
+        frames.publish(rgb, w, h, QUALITY)
     }
 }
 
@@ -384,8 +431,14 @@ impl GraphicsCaptureApiHandler for Handler {
         let mut buffer = frame.buffer_crop(x0, y0, x1, y1)?;
         let (width, height, pitch) = (buffer.width(), buffer.height(), buffer.row_pitch() as usize);
         let frames = &self.target.frames;
-        let (w, h) = fit(width, height, frames.encoder_active());
         let raw = buffer.as_raw_buffer();
+        let signs = &self.target.signs;
+        // A game's black frame may be all this capture will ever give.
+        if playing.is_none() || has_picture(raw, pitch, width, height) {
+            signs.capture.store(super::frames::now_ms(), Ordering::Release);
+        } else if super::frames::now_ms().saturating_sub(signs.rescue.load(Ordering::Acquire)) < 1000 {
+            return Ok(());
+        }
         if let Source::Game(window) = self.target.source {
             let sight = &self.target.sight;
             let lit = has_picture(raw, pitch, width, height);
@@ -401,16 +454,7 @@ impl GraphicsCaptureApiHandler for Handler {
             }
         }
         let joined = frames.joined();
-        // A lagging phone skips frames instead of falling behind.
-        if frames.takes_raw(w, h) {
-            let mut packet = super::video::raw_packet(super::video::RGBX, w, h);
-            downscale(raw, pitch, (width, height), (w, h), 4, &mut packet);
-            frames.publish_packet(packet, QUALITY)?;
-        } else {
-            self.rgb.clear();
-            downscale(raw, pitch, (width, height), (w, h), 3, &mut self.rgb);
-            frames.publish(&self.rgb, w, h, QUALITY)?;
-        }
+        publish(frames, raw, pitch, (width, height), &mut self.rgb)?;
         self.target.served.store(joined, Ordering::Release);
         Ok(())
     }
@@ -445,8 +489,12 @@ struct Kept {
     current: Option<(isize, Option<Control>, Instant)>,
     /// The last problem, so one that repeats is logged once.
     problem: String,
+    signs: Arc<Signs>,
 }
 impl Kept {
+    fn new(signs: &Arc<Signs>) -> Self {
+        Self { signs: signs.clone(), ..Self::default() }
+    }
     fn follow(&mut self, wanted: Option<isize>, start: impl FnOnce(isize) -> crate::database::Result<Control>) {
         let ended = self.current.as_ref().is_some_and(|(_, control, since)| {
             control.as_ref().is_none_or(|control| control.is_finished())
@@ -471,6 +519,9 @@ impl Kept {
     fn report(&mut self, problem: String) {
         if self.problem != problem {
             log::warn!("Phone and Party picture: {problem}");
+            if let Ok(mut told) = self.signs.problem.lock() {
+                told.clone_from(&problem);
+            }
             self.problem = problem;
         }
     }
@@ -478,7 +529,7 @@ impl Kept {
 
 /// Follows the running PC game's window, and the monitor it or Lince is on,
 /// until told to stop.
-fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, shared: Arc<AtomicU64>, stop: Arc<AtomicBool>) {
+fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, shared: Arc<AtomicU64>, signs: Arc<Signs>, stop: Arc<AtomicBool>) {
     let sight = Arc::new(Sight::default());
     let served = Arc::new(AtomicU64::new(0));
     // The newest subscriber seen, and since when.
@@ -488,11 +539,12 @@ fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
         scene: scene.clone(),
         frames: frames.clone(),
         sight: sight.clone(),
+        signs: signs.clone(),
         served: served.clone(),
         shared: shared.clone(),
         source,
     };
-    let (mut game, mut screen) = (Kept::default(), Kept::default());
+    let (mut game, mut screen) = (Kept::new(&signs), Kept::new(&signs));
     while !stop.load(Ordering::Acquire) {
         let playing = scene.playing();
         let joined = frames.joined();
@@ -508,9 +560,7 @@ fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
             }
         }
         game.follow(playing, |window| {
-            sight.lit.store(false, Ordering::Release);
-            sight.told.store(false, Ordering::Release);
-            sight.at.store(super::frames::now_ms(), Ordering::Release);
+            sight.follow(window);
             capture(Window::from_raw_hwnd(window as *mut c_void), target(Source::Game(window)))
         });
         let monitor = unsafe {
@@ -528,6 +578,143 @@ fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
     screen.stop();
 }
 
+/// How long the capture may give nothing before another way is tried.
+const SILENT: u64 = 2500;
+
+/// Takes the picture another way while the capture gives none, and tells the
+/// phone why when nothing works. On its own thread: a capture that never
+/// starts or never stops cannot hold it.
+fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, shared: Arc<AtomicU64>, signs: Arc<Signs>, stop: Arc<AtomicBool>) {
+    use super::frames::now_ms;
+    let mut rgb = Vec::new();
+    let mut duplicate: Option<fallback::Duplicate> = None;
+    // Desktop duplication that failed is tried again later.
+    let (mut opened, mut refused) = (0, String::new());
+    // What is watched, and since when.
+    let (mut watched, mut since) = ((None, 0), now_ms());
+    let (mut way, mut trouble) = ("", String::new());
+    while !stop.load(Ordering::Acquire) {
+        let playing = scene.playing();
+        let now = now_ms();
+        if watched != (playing, frames.joined()) || frames.receiver_count() == 0 {
+            // Another picture starts over; someone else watching the same one
+            // needs its first frame, which a still screen gives only once.
+            if watched.0 != playing || frames.receiver_count() == 0 {
+                way = "";
+            }
+            (duplicate, opened) = (None, 0);
+            watched = (playing, frames.joined());
+            since = now;
+        }
+        let gave = signs.capture.load(Ordering::Acquire);
+        let newest = gave.max(shared.load(Ordering::Acquire));
+        let quiet = now.saturating_sub(newest.max(if way.is_empty() { since } else { 0 })) > SILENT;
+        // Lince's own still screen, or a paused game, sends no new frames.
+        let still = gave >= since && !(playing.is_some() && exclusive_full_screen());
+        if !quiet || (still && playing.is_none()) {
+            if now.saturating_sub(newest) < SILENT || still {
+                way = "";
+                duplicate = None;
+                if !trouble.is_empty() {
+                    trouble.clear();
+                    frames.set_trouble("", "");
+                }
+            }
+            std::thread::sleep(Duration::from_millis(200));
+            continue;
+        }
+        let shown = playing.unwrap_or_else(|| scene.embedded().unwrap_or(main));
+        let front = match playing {
+            Some(game) => game_in_front(game),
+            None => in_front(scene.runtime()),
+        };
+        let area = client_on_screen(shown).filter(|area| area.right > area.left && area.bottom > area.top);
+        let mut taken = None;
+        let mut waiting = false;
+        if let Some(area) = area.filter(|_| front) {
+            let monitor = unsafe { MonitorFromWindow(shown as *mut c_void, MONITOR_DEFAULTTONEAREST) } as isize;
+            if duplicate.as_ref().is_some_and(|open| !open.shows(monitor)) {
+                duplicate = None;
+            }
+            if duplicate.is_none() && now.saturating_sub(opened) > 3000 {
+                opened = now;
+                duplicate = fallback::Duplicate::open(monitor).map_err(|e| refused = e).ok();
+            }
+            if let Some(open) = duplicate.as_mut() {
+                let crop = |width, height| {
+                    monitor_on_screen(monitor).and_then(|monitor| crop(area, monitor, width, height))
+                };
+                match open.next(crop) {
+                    Ok(Some(picture)) => taken = Some(("desktop duplication", picture)),
+                    Ok(None) => waiting = open.gave,
+                    Err(e) => {
+                        refused = e;
+                        duplicate = None;
+                    }
+                }
+            }
+        }
+        let lit = |picture: &fallback::Picture| {
+            has_picture(&picture.rgba, picture.width as usize * 4, picture.width, picture.height)
+        };
+        taken = taken.filter(|(_, picture)| lit(picture));
+        if let Some(open) = duplicate.as_mut().filter(|_| taken.is_some()) {
+            open.gave = true;
+        }
+        if taken.is_none() && !waiting && !still {
+            taken = area
+                .and_then(|area| match playing {
+                    _ if front => fallback::screen(area).map(|picture| ("screen copy", picture)),
+                    Some(game) => fallback::window(game, area).map(|picture| ("window copy", picture)),
+                    None => None,
+                })
+                .filter(|(_, picture)| lit(picture));
+        }
+        if let Some((name, picture)) = taken {
+            // Between looking and copying, another app may have come to the
+            // front; its window must not be sent.
+            let mine = name == "window copy"
+                || match playing {
+                    Some(game) => game_in_front(game),
+                    None => in_front(scene.runtime()),
+                };
+            if mine {
+                if way != name {
+                    way = name;
+                    log::info!("Phone and Party picture comes from the {name}");
+                }
+                signs.rescue.store(now_ms(), Ordering::Release);
+                if let Err(e) = publish(&frames, &picture.rgba, picture.width as usize * 4, (picture.width, picture.height), &mut rgb) {
+                    log::warn!("Phone and Party frame dropped: {e}");
+                }
+            }
+        }
+        let last = signs.rescue.load(Ordering::Acquire);
+        let reason = if waiting || still || now_ms().saturating_sub(last.max(since)) < 2 * SILENT {
+            ""
+        } else if area.is_none() {
+            "minimized"
+        } else if !front {
+            "behind"
+        } else {
+            "refused"
+        };
+        if reason != trouble {
+            trouble = reason.into();
+            let capture = signs.problem.lock().map(|text| text.clone()).unwrap_or_default();
+            let detail = [capture, refused.clone()].into_iter().filter(|text| !text.is_empty()).collect::<Vec<_>>().join("; ");
+            if !reason.is_empty() {
+                log::warn!("Phone and Party get no picture ({reason}): {detail}");
+            }
+            frames.set_trouble(reason, &detail);
+        }
+        let spent = now_ms().saturating_sub(now);
+        let gap = if way.is_empty() { 200 } else { 33 };
+        std::thread::sleep(Duration::from_millis(gap.max(spent) - spent + 1));
+    }
+    frames.set_trouble("", "");
+}
+
 pub struct VideoCapture(Arc<AtomicBool>);
 
 impl VideoCapture {
@@ -539,7 +726,14 @@ impl VideoCapture {
     ) -> Self {
         let stop = Arc::new(AtomicBool::new(false));
         let stopping = stop.clone();
-        std::thread::spawn(move || follow(Arc::new(scene), main, frames, shared, stopping));
+        let scene: Arc<dyn Scene> = Arc::new(scene);
+        let signs = Arc::new(Signs::default());
+        {
+            let (scene, frames, shared, signs, stop) =
+                (scene.clone(), frames.clone(), shared.clone(), signs.clone(), stop.clone());
+            std::thread::spawn(move || rescue(scene, main, frames, shared, signs, stop));
+        }
+        std::thread::spawn(move || follow(scene, main, frames, shared, signs, stopping));
         Self(stop)
     }
 }

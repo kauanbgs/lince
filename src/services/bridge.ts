@@ -11,7 +11,6 @@ import type {
   GameMetadata,
   ImportCandidate,
   LibraryGame,
-  NetplaySession,
   RemotePlayStatus,
   LibraryServerStatus,
   SaveState,
@@ -471,7 +470,6 @@ export const bridge = {
   async launch(
     id: string,
     slot?: number,
-    netplay?: NetplaySession,
     file?: string,
   ): Promise<number> {
     if (isDesktop) {
@@ -479,7 +477,6 @@ export const bridge = {
         invoke<number>("launch_game", {
           id,
           slot: slot ?? null,
-          netplay: netplay ?? null,
           file: file ?? null,
         });
       try {
@@ -625,10 +622,6 @@ export const bridge = {
     return isDesktop
       ? invoke("game_achievements", { id })
       : { state: "unsupported" };
-  },
-  /** This computer's local network address, shared by the netplay host. */
-  async netplayLocalAddress(): Promise<string | null> {
-    return isDesktop ? invoke("netplay_local_address") : null;
   },
   async saveStates(id: string): Promise<SaveState[]> {
     return isDesktop ? invoke("list_save_states", { id }) : [];

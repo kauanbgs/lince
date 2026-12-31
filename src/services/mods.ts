@@ -5,7 +5,6 @@ import { invoke, listen } from "./transport";
 import { bridge, isDesktop } from "./bridge";
 import bundledCatalog from "../db/mods-catalog.json";
 import type {
-  LibraryItem,
   LocalPatchInfo,
   ModCompatibilityStatus,
   ModEntry,
@@ -94,11 +93,6 @@ export function catalogListings(
     }));
 }
 
-/** The file online players must share: the selected version's, not the original's. */
-export function playedSha256(item: LibraryItem): string {
-  return item.activeVariant?.sha256 ?? item.sha256;
-}
-
 export const jobRunning = (job: ModJob) =>
   !["COMPLETED", "FAILED", "CANCELLED", "NEEDS_CHOICE"].includes(job.state);
 
@@ -166,9 +160,7 @@ export const mods = {
   },
   install(request: ModInstallRequest, retryOf?: string): Promise<string> {
     if (!isDesktop)
-      throw new Error(
-        t("Abra o aplicativo Lince para instalar modificações."),
-      );
+      throw new Error(t("Abra o aplicativo Lince para instalar modificações."));
     return invoke("mods_install", { request, retryOf: retryOf ?? null });
   },
   jobs: (): Promise<ModJob[]> =>

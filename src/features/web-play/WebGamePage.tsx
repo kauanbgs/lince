@@ -6,11 +6,11 @@ import {
   Clock3,
   ExternalLink,
   Gamepad2,
-  Heart,
   Play,
   Scale,
   Trash2,
 } from "lucide-react";
+import { FavoriteIcon } from "../../components/FavoriteIcon";
 import { GameArtwork } from "../../components/GameArtwork";
 import { RemoveGameDialog } from "../../components/RemoveGameDialog";
 import { platformById } from "../../db/platforms";
@@ -128,7 +128,7 @@ export function WebGamePage({
             }
             onClick={() => void toggleFavorite()}
           >
-            <Heart size={16} fill={item.favorite ? "currentColor" : "none"} />
+            <FavoriteIcon on={item.favorite} size={16} />
           </button>
         </div>
       </div>

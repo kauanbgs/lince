@@ -105,19 +105,7 @@ uses automatic SDL mappings. Connect controllers before launching; supported
 player counts and multitap requirements depend on the game and core. Multitap is
 not forced. Physical controller order and automatic resume need device testing.
 
-## Online play
-
-On a library game that runs in the Lince Runtime, the **Jogar online**
-button hosts a direct-IP netplay session or joins one. Everyone needs the same
-game file; the host shares the address shown in the dialog, an optional room
-password, and the port (55435 by default, opened through UPnP when the router
-allows it). Over the internet without UPnP, forward the port or use a gaming VPN
-such as Tailscale, ZeroTier or Radmin VPN. Players who join start from the
-host's state and never load or overwrite their own resume state. NES, SNES,
-Game Boy, GBA, Master System, Genesis, Game Gear, PlayStation and Arcade games
-are supported.
-
-## VPN invitations for a demo
+## Split screen on each PC
 
 On Windows, each PC running a game in the integrated runtime can choose its own
 screen region from the in-game menu (**F1**, PS, or Share + Options). Activate
@@ -128,34 +116,9 @@ These actions work with the mouse or the menu's controller navigation.
 
 This is a local crop of the rendered game window, preserving its proportions
 and any existing letterboxing. It does not change the player's controller port,
-send video over netplay, or create independent cameras. Each PC chooses its
+send video, or create independent cameras. Each PC chooses its
 region manually, and the preference lasts for the running session. The game
 must already support split-screen. Phone streaming keeps its own view settings.
-
-To use netplay between different networks without running an Lince server:
-
-1. Install Tailscale or Radmin VPN on both PCs and connect them to the same
-   private VPN network. Both PCs need the same game file and compatible cores.
-2. On the host, open the library game, choose **Jogar online → Hospedar partida**,
-   and paste the host PC's IP from the VPN application into **Seu endereço na VPN**.
-   The detected local address is only a reference; it may be a Wi-Fi address,
-   so do not assume it is the VPN address.
-3. Copy the generated **Convite**, share it with the other player, and select
-   **Hospedar e jogar**. Share the optional session password separately.
-4. On the other PC, open the same library game, choose **Jogar online → Entrar em
-   uma partida**, and paste the invitation. Lince checks the console and
-   stored SHA-256 fingerprint before enabling **Entrar e jogar**. Enter the
-   separate password if required. The runtime checks core compatibility during
-   its connection handshake.
-
-Invitations are portable connection details, not short server-backed room codes.
-They contain the host address, port, title, console and game fingerprint, but no
-password or local game path. They do not create a VPN, expire, verify that the
-host is online, or bypass a firewall. Recreate the invitation if the host address
-or port changes. Allow Lince/runtime traffic through the host firewall when
-needed. **Endereço e porta** remains available for manual connections and older
-imports without fingerprints. The same invitation flow also works over LAN with
-the host's local address. It does not add video/audio streaming or a lobby.
 
 ## Party
 
@@ -205,9 +168,6 @@ same local multiplayer game from one PC. The game keeps running on the PC.
 To play this one-PC mode over the internet, connect the PC and phones through
 a gaming VPN or forward TCP port 47820 to the PC and share its reachable
 address. The pairing URL is the authorization: do not share it publicly.
-The phone's **Jogar online** option also starts or joins the usual direct-IP
-netplay session on the PC; that mode still requires every remote emulator to
-have the same game file and core.
 
 For a split-screen game, open the phone's game menu and set **Tela dividida
 deste jogo** to left/right, top/bottom, or four quadrants. The PC saves that

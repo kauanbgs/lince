@@ -68,8 +68,6 @@ export type WorkspacePage =
 export interface WorkspaceRoute {
   page: WorkspacePage;
   game?: GameMetadata;
-  /** Open the game page with its online-play dialog showing. */
-  online?: boolean;
   friend?: Friend;
   userId?: string;
   activity?: boolean;
@@ -562,7 +560,6 @@ export function ConsoleWorkspace({
               onSelect={(game) => navigate({ page: "game", game })}
               refresh={refresh}
               notify={notify}
-              startOnline={route.online}
             />
           )}
           {route.page === "import" && (

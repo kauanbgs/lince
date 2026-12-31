@@ -392,7 +392,7 @@ pub async fn kiosk_launch(app: tauri::AppHandle, slot: u8, id: String) -> Result
     if !valid(slot) {
         return Err("Quiosque inválido.".into());
     }
-    crate::launcher::launch_game(app, id, None, None, None, Some(slot)).await
+    crate::launcher::launch_game(app, id, None, None, Some(slot)).await
 }
 
 /// The id of the game the kiosk runs, once it has started.
@@ -602,10 +602,6 @@ mod tests {
         let ports: Vec<u16> = (1..=SLOTS).map(pad_port).collect();
         assert_eq!(ports[..3], [55500, 55600, 55700]);
         assert_eq!(ports.last(), Some(&57000));
-        // Netplay keeps its own port.
-        assert!(ports
-            .iter()
-            .all(|port| !(*port..*port + 4).contains(&55435)));
         // Four players each: no kiosk reaches the next one's ports.
         assert!(ports.windows(2).all(|pair| pair[1] - pair[0] >= 4));
         assert!(!valid(0) && valid(1) && valid(SLOTS) && !valid(SLOTS + 1));

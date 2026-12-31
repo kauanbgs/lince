@@ -37,7 +37,6 @@ import type {
   GameMetadata,
   DownloadImported,
 } from "../../types";
-import { NETPLAY_PLATFORMS } from "../../types";
 import {
   catalogGameDetails,
   isCatalogGame,
@@ -545,17 +544,6 @@ export function BigPicture({
       icon: Play,
       run: () => void launch(entry),
     },
-    ...(NETPLAY_PLATFORMS.includes(entry.game.platformId)
-      ? [
-          {
-            id: "online",
-            label: t("Jogar online"),
-            icon: Users,
-            run: () =>
-              openWorkspace({ page: "game", game: entry.game, online: true }),
-          },
-        ]
-      : []),
     {
       id: "manage",
       label: t("Gerenciar jogo"),
@@ -1098,9 +1086,6 @@ export function BigPicture({
               onTile={onHomeTile}
               onPlay={(entry) => void launch(entry)}
               onOptions={setOptionsFor}
-              onOnline={(entry) =>
-                openWorkspace({ page: "game", game: entry.game, online: true })
-              }
               onFavorite={(entry) => void favorite(entry)}
               onLibrary={() => {
                 selectSection("library");

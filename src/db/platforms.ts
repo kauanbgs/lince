@@ -123,7 +123,7 @@ export const platforms: Platform[] = [
     extensions: ["exe", "com", "conf"],
   },
 ];
-/** Runs as a program of its own: no emulator, states, patches or netplay. */
+/** Runs as a program of its own: no emulator, states or patches. */
 export const isNative = (platformId: string) => platformId === "pc";
 /** The app keeps PC games and console games in two separate spaces. */
 export type Space = "pc" | "consoles";

@@ -1,4 +1,4 @@
-//! A local display preference. It never changes netplay state or controller ports.
+//! A local display preference. It never changes controller ports.
 use serde::Serialize;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]

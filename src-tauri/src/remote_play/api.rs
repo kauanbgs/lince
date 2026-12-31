@@ -126,26 +126,17 @@ pub async fn invoke(app: &tauri::AppHandle, command: &str, args: Value) -> Resul
         // right away instead of waiting for the session to end.
         "launch_game" => {
             let (id, slot): (String, Option<i32>) = (take(&args, "id")?, take(&args, "slot")?);
-            let netplay: Option<crate::launcher::netplay::Netplay> = take(&args, "netplay")?;
             if crate::in_game::in_game_status(app.clone())?.is_some() {
                 return Err("Um jogo já está aberto no computador.".into());
             }
-            // Joining reports an unreachable host to the phone before the
-            // game opens; the launch itself runs in the background.
-            if let Some(check) = netplay.clone().filter(|netplay| !netplay.hosting()) {
-                tauri::async_runtime::spawn_blocking(move || check.check_host())
-                    .await
-                    .map_err(|e| e.to_string())??;
-            }
             let launcher = app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(e) = crate::launcher::launch_game(launcher, id, slot, netplay, None, None).await {
+                if let Err(e) = crate::launcher::launch_game(launcher, id, slot, None, None).await {
                     log::warn!("Phone launch: {e}");
                 }
             });
             Ok(json!(0))
         }
-        "netplay_local_address" => to_json(crate::launcher::netplay::netplay_local_address()),
         _ => Err("Esta ação só está disponível no computador.".into()),
     }
 }
@@ -160,21 +151,5 @@ mod tests {
         assert_eq!(take::<String>(&args, "id").unwrap(), "abc");
         assert_eq!(take::<Option<i64>>(&args, "genreId").unwrap(), None);
         assert!(take::<String>(&args, "missing").is_err());
-    }
-
-    #[test]
-    fn netplay_argument_keeps_the_mobile_players_choice() {
-        let args = json!({
-            "netplay": {
-                "role": "host",
-                "port": 55435,
-                "nickname": "Jogador 1"
-            }
-        });
-        let session = take::<Option<crate::launcher::netplay::Netplay>>(&args, "netplay")
-            .unwrap()
-            .unwrap();
-        assert!(session.hosting());
-        assert_eq!(session.args().unwrap(), ["--host", "--port", "55435", "--nick", "Jogador 1"]);
     }
 }

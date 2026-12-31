@@ -118,6 +118,8 @@ pub struct Video {
     channels: std::sync::Arc<Vec<(View, broadcast::Sender<Bytes>)>>,
     /// Goes up with each new subscriber (see `joined`).
     joined: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    /// Why the PC has no picture to send, and what Windows said about it.
+    trouble: std::sync::Arc<std::sync::Mutex<(&'static str, String)>>,
 }
 
 impl Default for Video {
@@ -139,6 +141,7 @@ impl Default for Video {
                     .collect(),
             ),
             joined: Default::default(),
+            trouble: Default::default(),
         }
     }
 }
@@ -152,6 +155,18 @@ impl Video {
 
     fn joining(&self) {
         self.joined.fetch_add(1, Ordering::AcqRel);
+    }
+
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub fn set_trouble(&self, reason: &'static str, detail: &str) {
+        if let Ok(mut trouble) = self.trouble.lock() {
+            *trouble = (reason, detail.into());
+        }
+    }
+
+    /// Empty while there is a picture, or none is missing yet.
+    pub fn trouble(&self) -> (&'static str, String) {
+        self.trouble.lock().map(|trouble| trouble.clone()).unwrap_or_default()
     }
 
     pub fn subscribe_party(&self) -> broadcast::Receiver<Bytes> {

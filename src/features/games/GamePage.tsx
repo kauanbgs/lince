@@ -1,3 +1,4 @@
+import { FavoriteIcon } from "../../components/FavoriteIcon";
 import { CatalogScreenshot } from "../../components/CatalogScreenshot";
 import {
   useEffect,
@@ -11,7 +12,6 @@ import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Download,
   Play,
-  Heart,
   FolderOpen,
   ShieldCheck,
   Trash2,
@@ -36,9 +36,8 @@ import type {
   GameMetadata,
   GameResolution,
   LibraryGame,
-  NetplaySession,
 } from "../../types";
-import { defaultSettings, NETPLAY_PLATFORMS } from "../../types";
+import { defaultSettings } from "../../types";
 import { GameArtwork } from "../../components/GameArtwork";
 import {
   catalogGameDetails,
@@ -59,7 +58,6 @@ import { InGameMenuHelp } from "../../components/InGameMenuHelp";
 import { GameCard } from "../../components/GameCard";
 import { Shelf } from "../../components/Shelf";
 import { SaveTimeline, saveStatesKey } from "./SaveTimeline";
-import { NetplayDialog } from "./NetplayDialog";
 import { LaunchFileDialog } from "./LaunchFileDialog";
 import { ModsTab } from "./ModsTab";
 import {
@@ -69,7 +67,6 @@ import {
 } from "../achievements/AchievementsTab";
 import { AchievementsSummary } from "../achievements/AchievementsSummary";
 import { RemoveGameDialog } from "../../components/RemoveGameDialog";
-import { playedSha256 } from "../../services/mods";
 import { formatRelative } from "../../utils/format";
 import { genreNames } from "../../utils/genres";
 import { locale, t } from "../../i18n";
@@ -93,7 +90,6 @@ export function GamePage({
   onSelect,
   refresh,
   notify,
-  startOnline = false,
   initialTab = "Overview",
   autoPlay = false,
   onAutoPlay,
@@ -106,8 +102,6 @@ export function GamePage({
   onImport: (game: GameMetadata) => void;
   refresh: () => Promise<void>;
   notify: (message: string) => void;
-  /** Open with the online-play dialog showing (Big Picture's "Jogar online"). */
-  startOnline?: boolean;
   /** The tab to open on, such as "Achievements" from the Achievements page. */
   initialTab?: string;
   /** Start the game as soon as the page opens; `onAutoPlay` consumes it. */
@@ -144,7 +138,6 @@ export function GamePage({
   const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [downloadOptions, setDownloadOptions] = useState(false);
-  const [netplay, setNetplay] = useState(startOnline);
   const [chooseFile, setChooseFile] = useState(false);
   const { data: settings = defaultSettings } = useQuery({
     queryKey: ["settings"],
@@ -276,7 +269,7 @@ export function GamePage({
     onAutoPlay?.();
     void startPlay();
   });
-  async function play(slot?: number, session?: NetplaySession, file?: string) {
+  async function play(slot?: number, file?: string) {
     if (!entry) return;
     setRunning(true);
     try {
@@ -294,7 +287,7 @@ export function GamePage({
         notify(r.message);
         return;
       }
-      const seconds = await bridge.launch(entry.item.id, slot, session, file);
+      const seconds = await bridge.launch(entry.item.id, slot, file);
       // On a phone the game runs on the PC; switch to its game screen.
       if (isRemote) return void window.location.assign("/play");
       notify(
@@ -413,18 +406,6 @@ export function GamePage({
                     ? t("Jogar")
                     : t("Opções de download")}
               </button>
-              {entry &&
-                resolution?.state === "READY" &&
-                resolution.emulator?.id === MANAGED_RUNTIME_ID &&
-                NETPLAY_PLATFORMS.includes(game.platformId) && (
-                  <button
-                    className="button outline"
-                    disabled={running || busy}
-                    onClick={() => setNetplay(true)}
-                  >
-                    <Users size={16} /> {t("Jogar online")}
-                  </button>
-                )}
               {!entry && !isRemote && (
                 <button
                   className="button outline"
@@ -454,10 +435,7 @@ export function GamePage({
                       )
                     }
                   >
-                    <Heart
-                      size={17}
-                      fill={entry.item.favorite ? "currentColor" : "none"}
-                    />
+                    <FavoriteIcon on={entry.item.favorite} size={17} />
                   </button>
                 )}
                 {game.trailers?.length ? (
@@ -1062,21 +1040,7 @@ export function GamePage({
           onClose={() => setChooseFile(false)}
           onPlay={(file) => {
             setChooseFile(false);
-            void play(undefined, undefined, file);
-          }}
-        />
-      )}
-      {netplay && entry && (
-        <NetplayDialog
-          title={game.title}
-          platformId={entry.item.platformId}
-          sha256={playedSha256(entry.item)}
-          variant={entry.item.activeVariant?.name}
-          notify={notify}
-          onClose={() => setNetplay(false)}
-          onStart={(session) => {
-            setNetplay(false);
-            void play(undefined, session);
+            void play(undefined, file);
           }}
         />
       )}

@@ -7,6 +7,15 @@ use serde::Serialize;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+/// This computer's address on the local network.
+/// Connecting a UDP socket only picks a route; no packet is sent.
+pub fn local_address() -> Option<String> {
+    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("8.8.8.8:80").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (!ip.is_loopback() && !ip.is_unspecified()).then(|| ip.to_string())
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NetworkProfile {
@@ -176,7 +185,7 @@ mod tests {
     #[test]
     #[ignore = "manual check of this PC's real network"]
     fn this_pcs_phone_play_network() {
-        let address = crate::launcher::netplay::netplay_local_address().unwrap();
+        let address = local_address().unwrap();
         println!("{address}: {:?}", profile(&address));
     }
 }

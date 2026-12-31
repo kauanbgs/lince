@@ -174,7 +174,7 @@ fn status(app: &tauri::AppHandle) -> Result<LibraryServerStatus> {
     let token = token_of(&db)?;
     status.tailscale = crate::tailscale::address();
     if status.lan_enabled {
-        status.lan = crate::launcher::netplay::netplay_local_address();
+        status.lan = crate::remote_play::network::local_address();
         status.lan_url = status
             .lan
             .as_deref()

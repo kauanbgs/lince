@@ -29,7 +29,7 @@
   #app { position: fixed; top: 0; left: 0; width: var(--w, 100vw); height: var(--h, 100vh); overflow: hidden; transform-origin: 0 0; }
   #app.turned { transform: translateX(var(--h)) rotate(90deg); }
   #screen, #rtc-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-  #screen[hidden], #rtc-screen[hidden] { display: none; }
+  #screen[hidden] { display: none; }
   #bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); background: linear-gradient(#000b, #0000); z-index: 5; }
   #title { flex: 1; overflow: hidden; color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
   #stats { overflow: hidden; color: var(--body); font-size: 11px; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
@@ -97,8 +97,9 @@
 </head>
 <body>
 <div id="app">
+<!-- The JPEG covers the video, which must be on the page to start playing. -->
+<video id="rtc-screen" autoplay muted playsinline disablepictureinpicture></video>
 <img id="screen" alt="">
-<video id="rtc-screen" autoplay muted playsinline disablepictureinpicture hidden></video>
 <div id="waiting" role="status">
   <svg viewBox="-10.5 -52.5 880 880" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M 750,11 L 745,8 L 738,8 L 730,11 L 716,19 L 670,51 L 626,85 L 585,120 L 546,158 L 534,172 L 501,165 L 472,161 L 413,160 L 379,164 L 353,169 L 327,176 L 294,188 L 252,152 L 215,124 L 138,74 L 94,49 L 73,39 L 62,38 L 54,44 L 50,54 L 43,87 L 36,135 L 36,208 L 40,240 L 49,282 L 62,321 L 75,349 L 61,373 L 46,404 L 23,464 L 15,493 L 11,514 L 8,557 L 11,585 L 13,593 L 17,599 L 26,600 L 54,583 L 55,584 L 56,616 L 64,647 L 74,667 L 81,677 L 90,686 L 95,689 L 101,689 L 114,680 L 127,674 L 155,694 L 186,712 L 212,725 L 244,738 L 271,747 L 306,756 L 346,763 L 389,767 L 429,767 L 466,764 L 494,760 L 542,749 L 583,736 L 622,720 L 675,692 L 714,666 L 753,634 L 786,599 L 796,600 L 807,604 L 815,604 L 820,600 L 825,587 L 828,573 L 829,541 L 826,524 L 818,502 L 819,501 L 841,510 L 847,509 L 851,504 L 851,486 L 848,469 L 839,438 L 830,416 L 815,386 L 786,340 L 761,308 L 769,276 L 776,233 L 779,194 L 779,160 L 776,120 L 770,81 L 756,22 Z M 299,382 L 319,382 L 340,387 L 361,399 L 375,413 L 382,424 L 388,440 L 390,452 L 389,471 L 385,485 L 380,496 L 370,510 L 361,519 L 346,529 L 331,535 L 316,538 L 297,538 L 282,535 L 258,523 L 243,509 L 236,499 L 230,486 L 226,471 L 225,457 L 228,439 L 236,421 L 244,410 L 263,394 L 280,386 Z M 628,346 L 642,347 L 657,351 L 670,357 L 681,365 L 692,377 L 701,392 L 706,410 L 707,423 L 704,442 L 700,453 L 692,467 L 678,482 L 658,494 L 640,499 L 625,500 L 605,497 L 587,489 L 576,481 L 565,469 L 557,456 L 553,446 L 550,433 L 550,412 L 555,394 L 565,377 L 579,363 L 588,357 L 604,350 Z"/></svg>
   <strong>Estamos deixando tudo pronto para você</strong>
@@ -229,6 +230,11 @@
     "Estamos deixando tudo pronto para você": "We're getting everything ready for you",
     "O jogo está abrindo no computador.": "The game is opening on the computer.",
     "O Lince ainda não encontrou a janela do jogo no computador.": "Lince has not found the game's window on the computer yet.",
+    "PC sem imagem: {reason}": "No picture on the PC: {reason}",
+    "O jogo está minimizado no computador. Abra a janela dele para a imagem aparecer.": "The game is minimized on the computer. Open its window to get the picture.",
+    "Outro programa está na frente do jogo no computador. Clique na janela do jogo.": "Another program is in front of the game on the computer. Click the game's window.",
+    "O Windows não deixou o Lince copiar a imagem deste jogo. Tente o modo janela sem bordas nas opções dele.": "Windows did not let Lince copy this game's picture. Try borderless window mode in its options.",
+    "JPEG, vídeo recusado pelo celular": "JPEG, video refused by the phone",
     "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar.": "The picture is taking a while. On the computer, keep the game in front and not minimized.",
     "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.": "Installing controller support. If Windows asks for permission, click Yes on the computer.",
     "Conectado": "Connected",
@@ -392,20 +398,29 @@
 
   // A game that is opening, or that the PC has no picture of yet.
   let ready = false, seen = false, setup = "", waitingSince = 0;
+  // What the PC says when it has no picture to send.
+  let noPicture = {};
+  const NO_PICTURE = {
+    minimized: "O jogo está minimizado no computador. Abra a janela dele para a imagem aparecer.",
+    behind: "Outro programa está na frente do jogo no computador. Clique na janela do jogo.",
+    refused: "O Windows não deixou o Lince copiar a imagem deste jogo. Tente o modo janela sem bordas nas opções dele.",
+  };
   function updateWaiting() {
     const on = !!setup || (!!game && (!ready || !seen));
     if (!on || setup || !waitingSince) waitingSince = on ? Date.now() : 0;
     $("waiting").classList.toggle("on", on);
-    $("waiting-step").textContent = tr(setup || (Date.now() - waitingSince > 15000
+    $("waiting-step").textContent = tr(setup || NO_PICTURE[noPicture.reason] || (Date.now() - waitingSince > 15000
       ? (ready ? "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar."
         : "O Lince ainda não encontrou a janela do jogo no computador.")
       : "O jogo está abrindo no computador."));
   }
 
   // Video: show the newest frame; skip frames that arrive while one decodes.
+  let decodingSince = 0;
   function showFrame(data) {
-    if (decoding) { pending = data; return; }
-    decoding = true;
+    // A phone back from another app may never finish the frame it had.
+    if (decoding && Date.now() - decodingSince < 2000) { pending = data; return; }
+    decoding = true; decodingSince = Date.now();
     const url = URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
     screen.onload = screen.onerror = () => {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -416,17 +431,20 @@
   }
 
   // WebRTC video: the PC offers an H.264 track of this phone's view. The JPEG
-  // picture stays until WebRTC frames decode, and returns when they stop.
+  // picture stays until WebRTC frames are on the screen. Decoding them is not
+  // enough: a phone saving battery decodes a video it refuses to play.
   const rtcScreen = $("rtc-screen");
   let pc = null, rtcPending = [], rtcOn = false, rtcLast = { frames: 0, bytes: 0 };
   // The longest pause between frames this second, twice: as the PC made
   // them (RTP timestamps) and as they arrived. Equal pauses come from the PC;
   // a longer arrival pause comes from the network.
   let lastFrame = null, pause = { pc: 0, net: 0 }, watching = false;
+  let shown = 0, lastTime = 0, unseen = 0;
   function watchFrames() {
     if (watching || !rtcScreen.requestVideoFrameCallback) return;
     watching = true;
     const step = (_, meta) => {
+      shown++;
       if (meta.rtpTimestamp !== undefined && meta.receiveTime !== undefined) {
         if (lastFrame) {
           pause.pc = Math.max(pause.pc, ((meta.rtpTimestamp - lastFrame.rtp) >>> 0) / 90);
@@ -444,13 +462,24 @@
   function reachable(text) {
     return pcAddress ? text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.local/gi, pcAddress) : text;
   }
+  function playVideo() {
+    if (rtcScreen.srcObject && rtcScreen.paused) rtcScreen.play().catch(() => {});
+  }
+  // A touch allows what the browser refused to start by itself.
+  for (const name of ["touchend", "click"]) addEventListener(name, playVideo, { capture: true, passive: true });
+  /** Whether the video put frames on the screen since the last call. */
+  function videoShown() {
+    const moved = rtcScreen.requestVideoFrameCallback ? shown > 0 : rtcScreen.currentTime !== lastTime;
+    shown = 0; lastTime = rtcScreen.currentTime;
+    return moved && !rtcScreen.paused && rtcScreen.videoWidth > 0;
+  }
   function rtcSend(signal) { send({ type: "rtc", signal }); }
   // Sound stays PCM over the socket: phones play WebRTC audio like a voice
   // call, at call volume.
   function rtcActive(on) {
     if (rtcOn === on) return;
     rtcOn = on;
-    rtcScreen.hidden = !on; screen.hidden = on;
+    screen.hidden = on; unseen = 0;
     rtcSend({ type: "active", on });
   }
   function rtcClose() {
@@ -475,7 +504,7 @@
         } catch {}
         if (event.track.kind !== "video") return;
         rtcScreen.srcObject = new MediaStream([event.track]);
-        rtcScreen.play().catch(() => {});
+        playVideo();
         lastFrame = null;
         watchFrames();
       };
@@ -502,7 +531,7 @@
       else rtcPending.push(candidate);
     }
   }
-  // Once a second: frames decoded decide which picture shows.
+  // Once a second: frames on the screen decide which picture shows.
   async function rtcPoll() {
     const peer = pc;
     if (!peer) return null;
@@ -525,7 +554,14 @@
       size: now.frameWidth ? `${now.frameWidth}×${now.frameHeight}` : "",
     };
     rtcLast = total;
-    if (result.frames > 0 && peer.connectionState === "connected") rtcActive(true);
+    const visible = videoShown();
+    if (visible && peer.connectionState === "connected") rtcActive(true);
+    // Frames keep coming and none shows: back to the JPEG picture. A still
+    // game decodes nothing either, and its last frame is still right.
+    unseen = !visible && result.frames > 0 && !document.hidden ? unseen + 1 : 0;
+    if (rtcScreen.paused || unseen >= 2) rtcActive(false);
+    result.refused = result.frames > 0 && !visible;
+    playVideo();
     return result;
   }
 
@@ -585,6 +621,7 @@
     // Lince's own screen shows until the game's window opens.
     if (message.partyAvailable !== ready) { ready = !!message.partyAvailable; seen = false; }
     setup = message.setup || "";
+    noPicture = message.noPicture || {};
     game = message.game; library = message.library || [];
     // PS3 has no Lince save states.
     document.querySelectorAll('[data-action="save"], [data-action="load"]').forEach((b) => { b.hidden = message.states === false; });
@@ -819,7 +856,9 @@
       if (pause.net >= 100) parts.push(tr("pausa {net} ms, PC {pc} ms", {
         net: Math.round(pause.net), pc: Math.round(pause.pc),
       }));
-    } else parts.push("JPEG");
+    } else parts.push(rtc && rtc.refused ? tr("JPEG, vídeo recusado pelo celular") : "JPEG");
+    if (!frames && !webrtc && noPicture.reason)
+      parts.push(tr("PC sem imagem: {reason}", { reason: [noPicture.reason, noPicture.detail].filter(Boolean).join(", ") }));
     pause = { pc: 0, net: 0 };
     $("stats").textContent = parts.filter(Boolean).join(" · ");
     frames = 0; bytes = 0;
