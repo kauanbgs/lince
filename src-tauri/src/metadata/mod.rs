@@ -814,16 +814,16 @@ pub async fn catalog_browse(
     tauri::async_runtime::spawn_blocking(move || {
         let page = page.unwrap_or(1).clamp(1, 10000);
         let query = normalize(query.as_deref().unwrap_or(""));
-        let platform = platform.filter(|p| p != "all");
-        if platform.as_ref().is_some_and(|p| !PLATFORMS.iter().any(|(_, id)| id == p)) {
-            return Err("Console não suportado.".into());
-        }
         let mut conditions = vec![format!("IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES}")];
         let mut values: Vec<rusqlite::types::Value> = vec![];
         let mut from = String::from("games g");
-        if let Some(platform) = &platform {
-            conditions.push("g.platform=?".into());
-            values.push(platform.clone().into());
+        match platform_filter(platform.as_deref())? {
+            PlatformFilter::All => {}
+            PlatformFilter::Consoles => conditions.push("g.platform<>'pc'".into()),
+            PlatformFilter::One(id) => {
+                conditions.push("g.platform=?".into());
+                values.push(id.to_string().into());
+            }
         }
         if let Some(genre) = genre_id {
             conditions.push("g.id IN (SELECT game_id FROM game_genres WHERE genre_id=?)".into());
@@ -888,6 +888,23 @@ pub async fn catalog_browse(
     })
     .await
     .map_err(error)?
+}
+
+#[derive(Debug, PartialEq)]
+enum PlatformFilter<'a> {
+    All,
+    /// Every emulated system, which is every platform but the PC.
+    Consoles,
+    One(&'a str),
+}
+
+fn platform_filter(platform: Option<&str>) -> Result<PlatformFilter<'_>> {
+    match platform {
+        None | Some("all") => Ok(PlatformFilter::All),
+        Some("consoles") => Ok(PlatformFilter::Consoles),
+        Some(id) if PLATFORMS.iter().any(|(_, known)| *known == id) => Ok(PlatformFilter::One(id)),
+        Some(_) => Err("Console não suportado.".into()),
+    }
 }
 
 /// Catalog filter for games played together: 2+ players, co-op, or 3+.
@@ -1148,6 +1165,16 @@ pub async fn catalog_thumbnail(app: tauri::AppHandle, url: String) -> Result<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn catalog_platform_filter_separates_pc_from_consoles() {
+        assert_eq!(platform_filter(None), Ok(PlatformFilter::All));
+        assert_eq!(platform_filter(Some("all")), Ok(PlatformFilter::All));
+        assert_eq!(platform_filter(Some("consoles")), Ok(PlatformFilter::Consoles));
+        assert_eq!(platform_filter(Some("pc")), Ok(PlatformFilter::One("pc")));
+        assert_eq!(platform_filter(Some("snes")), Ok(PlatformFilter::One("snes")));
+        assert!(platform_filter(Some("pc' OR 1=1")).is_err());
+    }
 
     #[test]
     fn players_filter_keeps_only_games_played_together() {

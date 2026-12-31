@@ -43,7 +43,7 @@ import {
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import { bridge, isDesktop } from "../../services/bridge";
 import { GameResolver } from "../../services/GameResolver";
-import { platformById } from "../../db/platforms";
+import { isNative, matchesPlatform, platformById } from "../../db/platforms";
 import { GameArtwork } from "../../components/GameArtwork";
 import "./BigPicture.css";
 import "./BigPictureFx.css";
@@ -80,6 +80,13 @@ import { t } from "../../i18n";
 import { readNotice } from "../../utils/notice";
 
 type Section = "home" | "library" | "catalog";
+type LibraryTab = "all" | "pc" | "consoles" | "favorites";
+const libraryTabs: { id: LibraryTab; label: string }[] = [
+  { id: "all", label: t("Todos") },
+  { id: "pc", label: "PC" },
+  { id: "consoles", label: t("Consoles") },
+  { id: "favorites", label: t("Favoritos") },
+];
 const sections: { id: Section; label: string }[] = [
   { id: "home", label: t("Jogos") },
   { id: "library", label: t("Biblioteca") },
@@ -120,7 +127,7 @@ export function BigPicture({
   // The top bar (tabs and shortcuts) or the screen's content has the focus.
   const [zone, setZone] = useState<"top" | "content">("content");
   const [topIndex, setTopIndex] = useState(0);
-  const [filter, setFilter] = useState<"all" | "favorites">("all");
+  const [filter, setFilter] = useState<LibraryTab>("all");
   const [query, setQuery] = useState("");
   const [librarySort, setLibrarySort] = useState("recent");
   const [libraryPlatform, setLibraryPlatform] = useState("all");
@@ -277,9 +284,10 @@ export function BigPicture({
     () =>
       games.filter(
         (entry) =>
-          (filter === "all" || entry.item.favorite) &&
-          (libraryPlatform === "all" ||
-            entry.game.platformId === libraryPlatform) &&
+          (filter === "favorites"
+            ? entry.item.favorite
+            : matchesPlatform(filter, entry.game.platformId)) &&
+          matchesPlatform(libraryPlatform, entry.game.platformId) &&
           entry.game.title
             .toLocaleLowerCase()
             .includes(query.toLocaleLowerCase()),
@@ -1168,24 +1176,30 @@ export function BigPicture({
                     { value: "playtime", label: t("Tempo jogado") },
                   ]}
                 />
-                <ControllerSelect
-                  input={selectInput}
-                  label={t("Filtrar biblioteca por console")}
-                  value={libraryPlatform}
-                  onChange={(value) => {
-                    setLibraryPlatform(value);
-                    setSelected(0);
-                  }}
-                  options={[
-                    { value: "all", label: t("Todas as plataformas") },
-                    ...[
-                      ...new Set(library.map((entry) => entry.game.platformId)),
-                    ].map((id) => ({
-                      value: id,
-                      label: platformById(id)?.name ?? id,
-                    })),
-                  ]}
-                />
+                {filter !== "pc" && (
+                  <ControllerSelect
+                    input={selectInput}
+                    label={t("Filtrar biblioteca por console")}
+                    value={libraryPlatform}
+                    onChange={(value) => {
+                      setLibraryPlatform(value);
+                      setSelected(0);
+                    }}
+                    options={[
+                      { value: "all", label: t("Todos os consoles") },
+                      ...[
+                        ...new Set(
+                          library.map((entry) => entry.game.platformId),
+                        ),
+                      ]
+                        .filter((id) => !isNative(id))
+                        .map((id) => ({
+                          value: id,
+                          label: platformById(id)?.name ?? id,
+                        })),
+                    ]}
+                  />
+                )}
                 <div className="tv-library-view">
                   <button
                     aria-label={t("Visualização em lista")}
@@ -1204,26 +1218,29 @@ export function BigPicture({
                 </div>
               </div>
               <div className="tv-tabs">
-                <button
-                  className={filter === "all" ? "active" : ""}
-                  onClick={() => {
-                    setFilter("all");
-                    setSelected(0);
-                  }}
-                >
-                  {t("Todos (")}
-                  {games.length})
-                </button>
-                <button
-                  className={filter === "favorites" ? "active" : ""}
-                  onClick={() => {
-                    setFilter("favorites");
-                    setSelected(0);
-                  }}
-                >
-                  {t("Favoritos (")}
-                  {games.filter((entry) => entry.item.favorite).length})
-                </button>
+                {libraryTabs.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    className={filter === id ? "active" : ""}
+                    aria-pressed={filter === id}
+                    onClick={() => {
+                      setFilter(id);
+                      // A console picked before would leave the PC tab empty.
+                      setLibraryPlatform("all");
+                      setSelected(0);
+                    }}
+                  >
+                    {label} (
+                    {
+                      games.filter((entry) =>
+                        id === "favorites"
+                          ? entry.item.favorite
+                          : matchesPlatform(id, entry.game.platformId),
+                      ).length
+                    }
+                    )
+                  </button>
+                ))}
               </div>
               <div
                 className={`tv-game-grid ps-library-grid ${libraryView === "list" ? "tv-library-list" : ""}`}

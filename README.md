@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/readme-banner.webp" width="900" alt="Lince: your retro library, in one place." />
+<img src="docs/readme-banner.webp" width="900" alt="Lince: all your games, in one place." />
 
-<p><b>Lince is an open-source launcher for classic games. It keeps your whole retro library in one place, from NES to PlayStation 3, and lets you play it on the PC, on your phone or online with friends. It's written in React, TypeScript and Rust (Tauri).</b></p>
+<p><b>Lince is an open-source game launcher. It keeps your PC games and your console games, from NES to PlayStation 3, in one library, and lets you play them on the PC, on your phone or online with friends. It's written in React, TypeScript and Rust (Tauri).</b></p>
 
 <a href="https://github.com/kauanbgs/lince/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/kauanbgs/lince/check.yml?branch=main&label=build" alt="build" /></a>
 <a href="https://github.com/kauanbgs/lince/releases/latest"><img src="https://img.shields.io/github/v/release/kauanbgs/lince?label=version" alt="version" /></a>
@@ -12,9 +12,9 @@
 
 ## Features
 
-- Keep all your classic games in one library, with covers and details
-- Press play: the emulator comes built in and sets itself up
-- Play everything from NES and SNES up to PS2 and PS3
+- Keep all your PC and console games in one library, with covers and details
+- Press play: PC games open directly, and the emulator for each console sets itself up
+- Play PC games and everything from NES and SNES up to PS2 and PS3
 - Use your phone as a second screen and controller, with no app needed
 - Open a Party and play online with your friends
 - Add friends, chat and see what everyone is playing

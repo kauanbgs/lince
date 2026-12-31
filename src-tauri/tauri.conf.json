@@ -46,7 +46,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "shortDescription": "Your classic games, at home.",
+    "shortDescription": "All your games, at home.",
     "resources": {
       "resources/runtime/retroarch": "runtime/retroarch"
     },

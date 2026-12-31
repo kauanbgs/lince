@@ -32,7 +32,13 @@ import type { CatalogRequest } from "../../providers/metadata/types";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { bridge } from "../../services/bridge";
 import { releasesFor } from "../../services/downloadPlatform";
-import { platformById } from "../../db/platforms";
+import {
+  isNative,
+  lastSpace,
+  platformById,
+  rememberSpace,
+  spaceOf,
+} from "../../db/platforms";
 import { GameArtwork } from "../../components/GameArtwork";
 import { useCatalogPagination } from "../../hooks/useCatalogPagination";
 import { ControllerKeyboard } from "./ControllerKeyboard";
@@ -86,15 +92,24 @@ export function BigPictureCatalog({
   );
   const [query, setQuery] = useState(memory.current?.query ?? "");
   const [debounced, setDebounced] = useState(memory.current?.query ?? "");
-  const [platform, setPlatform] = useState(memory.current?.platform ?? "all");
+  // "all" only means something in a search, which looks everywhere until the
+  // player picks a space; browsing is always in one of the two.
+  const [picked, setPicked] = useState(memory.current?.platform ?? "all");
+  const setPlatform = (value: string) => {
+    setPicked(value);
+    if (value !== "all") rememberSpace(spaceOf(value));
+  };
   const [genre, setGenre] = useState<number | undefined>(memory.current?.genre);
   const [sort, setSort] = useState<NonNullable<CatalogRequest["sort"]>>(
     memory.current?.sort ?? "popular",
   );
+  const platform = picked === "all" && !debounced ? lastSpace() : picked;
+  const space =
+    platform === "all" ? "all" : isNative(platform) ? "pc" : "consoles";
   const filtersMounted = useRef(false);
   useEffect(() => {
-    memory.current = { query, platform, genre, sort };
-  }, [query, platform, genre, sort, memory]);
+    memory.current = { query, platform: picked, genre, sort };
+  }, [query, picked, genre, sort, memory]);
   const [opened, setOpened] = useState<GameMetadata>();
   const [releasesOpen, setReleasesOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -232,6 +247,7 @@ export function BigPictureCatalog({
       if (key === "open-search") {
         setFiltersOpen(true);
         setKeyboardOpen(true);
+        setPicked("all");
         return true;
       }
       if (key === "b" && opened) {
@@ -361,6 +377,22 @@ export function BigPictureCatalog({
   return (
     <section className="tv-catalog">
       <div className="tv-catalog-toolbar tv-compact-toolbar">
+        <div className="tv-tabs">
+          {[
+            ...(debounced ? [{ id: "all", label: t("Tudo") }] : []),
+            { id: "pc", label: "PC" },
+            { id: "consoles", label: t("Consoles") },
+          ].map(({ id, label }) => (
+            <button
+              key={id}
+              className={space === id ? "active" : ""}
+              aria-pressed={space === id}
+              onClick={() => setPlatform(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="tv-catalog-order-label">
           <strong>
             {debounced
@@ -375,9 +407,9 @@ export function BigPictureCatalog({
                   }[sort],
                 })}
           </strong>
-          {(platform !== "all" || genre !== undefined) && (
+          {(platformById(platform) || genre !== undefined) && (
             <small>
-              {platformById(platform)?.name}{" "}
+              {!isNative(platform) && platformById(platform)?.name}{" "}
               {taxonomy.data?.genres.find((item) => item.id === genre)?.name}
             </small>
           )}
@@ -431,22 +463,26 @@ export function BigPictureCatalog({
                 <Keyboard size={20} />
               </button>
             </label>
-            <label className="tv-filter-control">
-              <span>{t("Console")}</span>
-              <ControllerSelect
-                input={selectInput}
-                label={t("Console")}
-                value={platform}
-                onChange={setPlatform}
-                options={[
-                  { value: "all", label: t("Todas as plataformas") },
-                  ...(taxonomy.data?.platforms ?? []).map((item) => ({
-                    value: item.localId,
-                    label: platformById(item.localId)?.name ?? item.name,
-                  })),
-                ]}
-              />
-            </label>
+            {space !== "pc" && (
+              <label className="tv-filter-control">
+                <span>{t("Console")}</span>
+                <ControllerSelect
+                  input={selectInput}
+                  label={t("Console")}
+                  value={platform === "all" ? "consoles" : platform}
+                  onChange={setPlatform}
+                  options={[
+                    { value: "consoles", label: t("Todos os consoles") },
+                    ...(taxonomy.data?.platforms ?? [])
+                      .filter((item) => !isNative(item.localId))
+                      .map((item) => ({
+                        value: item.localId,
+                        label: platformById(item.localId)?.name ?? item.name,
+                      })),
+                  ]}
+                />
+              </label>
+            )}
             <label className="tv-filter-control">
               <span>{t("Gênero")}</span>
               <ControllerSelect
@@ -466,11 +502,10 @@ export function BigPictureCatalog({
               />
             </label>
             <div className="tv-filter-summary">
-              <span>{t("Filtros por console e gênero")}</span>
-              {(platform !== "all" || genre !== undefined || query) && (
+              {(platform !== space || genre !== undefined || query) && (
                 <button
                   onClick={() => {
-                    setPlatform("all");
+                    setPicked("all");
                     setGenre(undefined);
                     setQuery("");
                   }}
@@ -567,7 +602,7 @@ export function BigPictureCatalog({
               <button
                 onClick={() => {
                   setQuery("");
-                  setPlatform("all");
+                  setPicked("all");
                   setGenre(undefined);
                 }}
               >
@@ -583,7 +618,7 @@ export function BigPictureCatalog({
                 onClick={() => void browse.fetchNextPage()}
               >
                 {browse.isFetchingNextPage
-                  ? "Carregando…"
+                  ? t("Carregando…")
                   : t("Carregar mais jogos")}
               </button>
             </div>

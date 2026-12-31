@@ -19,7 +19,13 @@ import { RemoveGameDialog } from "../../components/RemoveGameDialog";
 import { Capsule } from "../../components/Capsule";
 import { isRemote } from "../../services/transport";
 import { isWebPlay } from "../../services/webPlay";
-import { platforms } from "../../db/platforms";
+import { SpaceSwitch } from "../../components/SpaceSwitch";
+import {
+  matchesPlatform,
+  platforms,
+  spaceOf,
+  type Space,
+} from "../../db/platforms";
 import {
   catalogPlayers,
   matchesPlayers,
@@ -37,6 +43,7 @@ interface Props {
   setPlatform: (value: string) => void;
   onSelect: (game: GameMetadata) => void;
   onImport: () => void;
+  onDiscover: () => void;
 }
 export function CollectionPage({
   library,
@@ -47,6 +54,7 @@ export function CollectionPage({
   setPlatform,
   onSelect,
   onImport,
+  onDiscover,
 }: Props) {
   const [filter, setFilter] = useState("all"),
     [layout, setLayout] = useState("grid"),
@@ -71,7 +79,7 @@ export function CollectionPage({
             (filter !== "favorites" || x.item.favorite) &&
             (filter !== "unplayed" || !x.item.lastPlayedAt) &&
             (filter !== "recent" || Boolean(x.item.lastPlayedAt)) &&
-            (platform === "all" || x.game.platformId === platform) &&
+            matchesPlatform(platform, x.game.platformId) &&
             (players === "all" ||
               matchesPlayers(counts.data?.[x.game.id], players)) &&
             x.game.title.toLowerCase().includes(query.toLowerCase()),
@@ -89,14 +97,52 @@ export function CollectionPage({
         ),
     [library, filter, platform, players, counts.data, query, sort],
   );
+  const space: Space | "all" = platform === "all" ? "all" : spaceOf(platform);
+  const inSpace = library.filter((x) =>
+    space === "all" ? true : spaceOf(x.game.platformId) === space,
+  );
+  const named = (list: LibraryGame[], id: Space) =>
+    list.filter((x) => spaceOf(x.game.platformId) === id).length;
+  const matching = library.filter((x) =>
+    x.game.title.toLowerCase().includes(query.toLowerCase()),
+  );
+  const owned = platforms.filter(
+    (p) =>
+      spaceOf(p.id) === "consoles" &&
+      library.some((x) => x.game.platformId === p.id),
+  );
+  // Every console gets its own shelf while more than one is on the page.
+  const shelves =
+    platform === "consoles"
+      ? owned
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            games: visible.filter((x) => x.game.platformId === p.id),
+          }))
+          .filter((shelf) => shelf.games.length)
+      : [{ id: platform, name: "", games: visible }];
   return (
     <div className="page-content">
       <PageHeader
         title={t("Biblioteca")}
+        lead={
+          isWebPlay ? undefined : (
+            <SpaceSwitch
+              value={space}
+              counts={{
+                pc: named(matching, "pc"),
+                consoles: named(matching, "consoles"),
+              }}
+              searching={Boolean(query)}
+              onChange={setPlatform}
+            />
+          )
+        }
         description={
-          library.length
+          isWebPlay && library.length
             ? `${library.length} ${library.length === 1 ? t("jogo na sua coleção") : t("jogos na sua coleção")}.`
-            : t("Sua próxima partida começa aqui.")
+            : undefined
         }
         actions={
           <button className="button primary" onClick={onImport}>
@@ -110,7 +156,7 @@ export function CollectionPage({
             className={filter === "all" ? "selected" : ""}
             onClick={() => setFilter("all")}
           >
-            {t("Todos os jogos")} <span>{library.length}</span>
+            {t("Todos os jogos")} <span>{inSpace.length}</span>
           </button>
           <button
             className={filter === "favorites" ? "selected" : ""}
@@ -129,23 +175,29 @@ export function CollectionPage({
             onClick={() => setFilter("unplayed")}
           >
             {t("Nunca jogados")}{" "}
-            <span>{library.filter((x) => !x.item.lastPlayedAt).length}</span>
+            <span>{inSpace.filter((x) => !x.item.lastPlayedAt).length}</span>
           </button>
         </div>
         <div className="toolbar-right">
           <SlidersHorizontal size={15} />
-          <select
-            aria-label={t("Filter by platform")}
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value)}
-          >
-            <option value="all">{t("Todas as plataformas")}</option>
-            {platforms.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          {space !== "pc" && (
+            <select
+              aria-label={t("Filter by platform")}
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value)}
+            >
+              {space === "all" ? (
+                <option value="all">{t("Todas as plataformas")}</option>
+              ) : (
+                <option value="consoles">{t("Todos os consoles")}</option>
+              )}
+              {owned.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
           {/* Player counts come from the catalog, which the web build lacks. */}
           {!isWebPlay && (
             <select
@@ -208,26 +260,39 @@ export function CollectionPage({
           ))}
         </div>
       ) : visible.length ? (
-        <div
-          className={
-            layout === "grid" ? "games-grid library-grid" : "games-list"
-          }
-        >
-          {visible.map((x) => (
-            <div
-              key={x.item.id}
-              className="library-card"
-              onKeyDown={(event) => {
-                if (event.key === "Delete" && !isRemote) setRemoving(x);
-              }}
-            >
-              <GameCard
-                game={x.game}
-                item={x.item}
-                onClick={() => onSelect(x.game)}
-                onMenu={(left, top) => setMenu({ entry: x, x: left, y: top })}
-              />
-            </div>
+        <div className={`library-shelves ${layout}`}>
+          {shelves.map((shelf) => (
+            <section className="library-shelf" key={shelf.id}>
+              {shelf.name && (
+                <h2>
+                  <button onClick={() => setPlatform(shelf.id)}>
+                    {shelf.name}
+                  </button>{" "}
+                  <small>{shelf.games.length}</small>
+                </h2>
+              )}
+              <div className={layout === "grid" ? "games-grid" : "games-list"}>
+                {shelf.games.map((x) => (
+                  <div
+                    key={x.item.id}
+                    className="library-card"
+                    onKeyDown={(event) => {
+                      if (event.key === "Delete" && !isRemote) setRemoving(x);
+                    }}
+                  >
+                    <GameCard
+                      game={x.game}
+                      item={x.item}
+                      platform={platform === "all"}
+                      onClick={() => onSelect(x.game)}
+                      onMenu={(left, top) =>
+                        setMenu({ entry: x, x: left, y: top })
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : (
@@ -236,36 +301,47 @@ export function CollectionPage({
             <Library size={34} />
           </div>
           <h2>
-            {library.length
+            {inSpace.length
               ? t("Nenhum jogo nesta seleção.")
-              : t("Sua biblioteca está vazia")}
+              : space === "pc"
+                ? t("Você ainda não tem jogos de PC")
+                : space === "consoles"
+                  ? t("Você ainda não tem jogos de console")
+                  : t("Sua biblioteca está vazia")}
           </h2>
           <p>
-            {library.length
+            {inSpace.length
               ? t("Tente outro nome ou remova os filtros.")
               : t(
                   "Encontre jogos no catálogo ou importe seus arquivos para começar.",
                 )}
           </p>
-          <button
-            className="button primary"
-            onClick={() => {
-              if (library.length) {
-                setQuery("");
-                setPlatform("all");
-                setFilter("all");
-                setPlayers("all");
-              } else onImport();
-            }}
-          >
-            {library.length ? (
-              t("Limpar filtros")
-            ) : (
-              <>
-                <FolderOpen size={17} /> {t("Adicionar jogo")}
-              </>
+          <div className="empty-actions">
+            <button
+              className="button primary"
+              onClick={() => {
+                if (inSpace.length) {
+                  setQuery("");
+                  if (space === "consoles") setPlatform("consoles");
+                  setFilter("all");
+                  setPlayers("all");
+                } else onImport();
+              }}
+            >
+              {inSpace.length ? (
+                t("Limpar filtros")
+              ) : (
+                <>
+                  <FolderOpen size={17} /> {t("Adicionar jogo")}
+                </>
+              )}
+            </button>
+            {!inSpace.length && !isWebPlay && (
+              <button className="button outline" onClick={onDiscover}>
+                {t("Abrir catálogo")}
+              </button>
             )}
-          </button>
+          </div>
         </div>
       )}
       {menu && (

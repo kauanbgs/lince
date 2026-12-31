@@ -5,7 +5,6 @@ export const es: Record<string, string> = {
   Saves: "Partidas guardadas",
   "Slot {number}": "Ranura {number}",
   Multiplayer: "Multijugador",
-  "🎮 Multiplayer": "🎮 Multijugador",
   Visual: "Aspecto",
   "Patch local": "Parche local",
   "Atualizando…": "Actualizando…",
@@ -529,8 +528,6 @@ export const es: Record<string, string> = {
   "Todos os consoles": "Todas las consolas",
   "Visualização em lista": "Vista de lista",
   "Visualização em grade": "Vista de cuadrícula",
-  "Todos (": "Todos (",
-  "Favoritos (": "Favoritos (",
   "Nenhum jogo encontrado. Tente outro nome.":
     "No se encontraron juegos. Prueba con otro nombre.",
   "Adicione jogos à sua biblioteca para jogar aqui.":
@@ -582,7 +579,6 @@ export const es: Record<string, string> = {
   "Buscar catálogo com controle": "Buscar en el catálogo con un mando",
   Gênero: "Género",
   "Todos os gêneros": "Todos los géneros",
-  "Filtros por console e gênero": "Filtros por consola y género",
   "Limpar filtros": "Borrar filtros",
   "Limpar tudo": "Borrar todo",
   "Mostrar menos": "Mostrar menos",
@@ -1060,7 +1056,6 @@ export const es: Record<string, string> = {
   "Apagar {slot}": "Eliminar {slot}",
   "Em alta": "Tendencias",
   "Destaque do catálogo": "Destacado del catálogo",
-  "Seus clássicos começam aqui": "Tus clásicos empiezan aquí",
   "O Lince está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.":
     "Lince está descargando la base de datos de juegos de LaunchBox. La primera vez tarda unos minutos.",
   "O catálogo de jogos funciona no aplicativo desktop.":
@@ -1072,8 +1067,6 @@ export const es: Record<string, string> = {
   "O catálogo aparece aqui quando estiver pronto.":
     "El catálogo aparecerá aquí cuando esté listo.",
   "Abrir catálogo": "Abrir catálogo",
-  "▶️ Continue jogando": "▶️ Seguir jugando",
-  "🔥 Em alta": "🔥 Tendencias",
   Destaques: "Destacados",
   "Ver tudo": "Ver todos",
   Anterior: "Anterior",
@@ -2195,10 +2188,6 @@ export const es: Record<string, string> = {
   "Biblioteca de jogos": "Biblioteca de juegos",
   Abas: "Pestañas",
   Central: "Centro de control",
-  "{count} jogos · {favorites} favoritos":
-    "{count} juegos · {favorites} favoritos",
-  "Encontre clássicos no catálogo do LaunchBox.":
-    "Encuentra clásicos en el catálogo de LaunchBox.",
   "Importe arquivos ou uma pasta do seu computador.":
     "Importa archivos o una carpeta de tu equipo.",
   "Iniciando…": "Iniciando…",
@@ -3003,7 +2992,6 @@ export const es: Record<string, string> = {
   "Jogos que rodam direto no navegador, sem instalar nada.":
     "Juegos que funcionan en el navegador, sin instalar nada.",
   "Ver todos os {count} jogos": "Ver los {count} juegos",
-  "Seus clássicos, direto no navegador": "Tus clásicos, en el navegador",
   "Esta é a versão web do Lince, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
     "Esta es la versión web de Lince, con el mismo aspecto que la aplicación. No hace falta instalar nada ni crear una cuenta: elige un juego y pulsa Jugar.",
   "{count} jogos para começar": "{count} juegos para empezar",
@@ -3239,4 +3227,30 @@ export const es: Record<string, string> = {
     "Todas las plataformas",
   "Plataformas": "Plataformas",
   "Plataforma não informada": "Plataforma no indicada",
+  "Tudo": "Todo",
+  "Tipo de jogo": "Tipo de juego",
+  "Não jogado": "Sin jugar",
+  "{time} no total": "{time} en total",
+  "jogado {when}": "jugado {when}",
+  "Ver jogo": "Ver juego",
+  "Ver catálogo": "Ver catálogo",
+  "Seus jogos de PC": "Tus juegos de PC",
+  "Seus jogos de console": "Tus juegos de consola",
+  "Populares no PC": "Populares en PC",
+  "Populares nos consoles": "Populares en consolas",
+  "Adicione seu primeiro jogo": "Agrega tu primer juego",
+  "Escolha um jogo instalado neste computador, a ROM de um console, ou procure um no catálogo.":
+    "Elige un juego instalado en esta computadora, la ROM de una consola o busca uno en el catálogo.",
+  "Você ainda não tem jogos de PC": "Aún no tienes juegos de PC",
+  "Você ainda não tem jogos de console": "Aún no tienes juegos de consola",
+  "Ver todos": "Ver todos",
+  "{pc} de PC · {consoles} de console · {favorites} favoritos":
+    "{pc} de PC · {consoles} de consola · {favorites} favoritos",
+  "Encontre jogos de PC e de console no catálogo.":
+    "Encuentra juegos de PC y de consola en el catálogo.",
+  Multijogador: "Multijugador",
+  "Seus jogos começam aqui":
+    "Tus juegos empiezan aquí",
+  "Seus jogos, direto no navegador":
+    "Tus juegos, en el navegador",
 };

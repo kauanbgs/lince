@@ -517,8 +517,6 @@ export const en: Record<string, string> = {
   "Todos os consoles": "All consoles",
   "Visualização em lista": "List view",
   "Visualização em grade": "Grid view",
-  "Todos (": "All (",
-  "Favoritos (": "Favorites (",
   "Nenhum jogo encontrado. Tente outro nome.":
     "No games found. Try another name.",
   "Adicione jogos à sua biblioteca para jogar aqui.":
@@ -570,7 +568,6 @@ export const en: Record<string, string> = {
   "Buscar catálogo com controle": "Search catalog with a controller",
   Gênero: "Genre",
   "Todos os gêneros": "All genres",
-  "Filtros por console e gênero": "Filters by console and genre",
   "Limpar filtros": "Clear filters",
   "Limpar tudo": "Clear all",
   "Mostrar menos": "Show less",
@@ -1042,7 +1039,6 @@ export const en: Record<string, string> = {
   "Apagar {slot}": "Delete {slot}",
   "Em alta": "Trending",
   "Destaque do catálogo": "Catalog highlight",
-  "Seus clássicos começam aqui": "Your classics start here",
   "O Lince está baixando a base de jogos do LaunchBox. Isso leva alguns minutos na primeira vez.":
     "Lince is downloading the LaunchBox game database. This takes a few minutes the first time.",
   "O catálogo de jogos funciona no aplicativo desktop.":
@@ -1054,8 +1050,6 @@ export const en: Record<string, string> = {
   "O catálogo aparece aqui quando estiver pronto.":
     "The catalog shows up here when it's ready.",
   "Abrir catálogo": "Open catalog",
-  "▶️ Continue jogando": "▶️ Continue playing",
-  "🔥 Em alta": "🔥 Trending",
   Destaques: "Highlights",
   "Ver tudo": "See all",
   Anterior: "Previous",
@@ -2154,10 +2148,6 @@ export const en: Record<string, string> = {
   "Biblioteca de jogos": "Game library",
   Abas: "Tabs",
   Central: "Control center",
-  "{count} jogos · {favorites} favoritos":
-    "{count} games · {favorites} favorites",
-  "Encontre clássicos no catálogo do LaunchBox.":
-    "Find classics in the LaunchBox catalog.",
   "Importe arquivos ou uma pasta do seu computador.":
     "Import files or a folder from your computer.",
   "Iniciando…": "Starting…",
@@ -2587,7 +2577,6 @@ export const en: Record<string, string> = {
   "Jogos que rodam direto no navegador, sem instalar nada.":
     "Games that run right in your browser, nothing to install.",
   "Ver todos os {count} jogos": "See all {count} games",
-  "Seus clássicos, direto no navegador": "Your classics, right in your browser",
   "Esta é a versão web do Lince, com a mesma cara do aplicativo. Não precisa instalar nada nem criar conta: escolha um jogo e aperte Jogar.":
     "This is the web version of Lince, with the same look as the app. Nothing to install and no account needed: pick a game and press Play.",
   "{count} jogos para começar": "{count} games to start with",
@@ -2821,4 +2810,30 @@ export const en: Record<string, string> = {
     "All platforms",
   "Plataformas": "Platforms",
   "Plataforma não informada": "Platform not specified",
+  "Tudo": "All",
+  "Tipo de jogo": "Type of game",
+  "Não jogado": "Not played",
+  "{time} no total": "{time} total",
+  "jogado {when}": "played {when}",
+  "Ver todos": "See all",
+  "Ver jogo": "View game",
+  "Ver catálogo": "View catalog",
+  "Seus jogos de PC": "Your PC games",
+  "Seus jogos de console": "Your console games",
+  "Populares no PC": "Popular on PC",
+  "{pc} de PC · {consoles} de console · {favorites} favoritos":
+    "{pc} PC · {consoles} console · {favorites} favorites",
+  "Encontre jogos de PC e de console no catálogo.":
+    "Find PC and console games in the catalog.",
+  Multijogador: "Multiplayer",
+  "Seus jogos começam aqui":
+    "Your games start here",
+  "Seus jogos, direto no navegador":
+    "Your games, right in your browser",
+  "Populares nos consoles": "Popular on consoles",
+  "Adicione seu primeiro jogo": "Add your first game",
+  "Escolha um jogo instalado neste computador, a ROM de um console, ou procure um no catálogo.":
+    "Choose a game installed on this computer, a console ROM, or find one in the catalog.",
+  "Você ainda não tem jogos de PC": "You have no PC games yet",
+  "Você ainda não tem jogos de console": "You have no console games yet",
 };

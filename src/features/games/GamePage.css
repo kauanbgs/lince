@@ -54,7 +54,7 @@
   padding: 56px var(--gp-pad) 30px;
 }
 .app .game-page .gp-sleeve {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--box-ratio, 0.71);
   overflow: hidden;
   border-radius: calc(6px * var(--rs));
   background: #1b2131;

@@ -1,7 +1,13 @@
 import { CatalogScreenshot } from "../../components/CatalogScreenshot";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { enrichGameMetadata } from "../../utils/metadata";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Download,
   Play,
@@ -39,7 +45,7 @@ import {
   isCatalogGame,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import { Modal } from "../../components/Modal";
-import { isNative, platformById } from "../../db/platforms";
+import { boxRatio, isNative, platformById } from "../../db/platforms";
 import { GameResolver, MANAGED_RUNTIME_ID } from "../../services/GameResolver";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
 import { releasesFor } from "../../services/downloadPlatform";
@@ -82,6 +88,8 @@ export function GamePage({
   notify,
   startOnline = false,
   initialTab = "Overview",
+  autoPlay = false,
+  onAutoPlay,
 }: {
   game: GameMetadata;
   entry?: LibraryGame;
@@ -95,6 +103,9 @@ export function GamePage({
   startOnline?: boolean;
   /** The tab to open on, such as "Achievements" from the Achievements page. */
   initialTab?: string;
+  /** Start the game as soon as the page opens; `onAutoPlay` consumes it. */
+  autoPlay?: boolean;
+  onAutoPlay?: () => void;
 }) {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(initialTab);
@@ -233,6 +244,17 @@ export function GamePage({
       setChooseFile(true);
     }
   }
+  const started = useRef(false);
+  // The page refreshes the emulators as it opens; starting in the middle of
+  // that would cancel the launch.
+  const settling = useIsFetching({ queryKey: ["emulators"] }) > 0;
+  useEffect(() => {
+    if (!autoPlay || !entry || !resolution || settling || started.current)
+      return;
+    started.current = true;
+    onAutoPlay?.();
+    void startPlay();
+  });
   async function play(slot?: number, session?: NetplaySession, file?: string) {
     if (!entry) return;
     setRunning(true);
@@ -303,7 +325,12 @@ export function GamePage({
           <GameArtwork game={game} hero loading="eager" />
         </div>
         <div className="gp-hero-inner">
-          <div className="gp-sleeve">
+          <div
+            className="gp-sleeve"
+            style={
+              { "--box-ratio": boxRatio(game.platformId) } as CSSProperties
+            }
+          >
             <GameArtwork game={game} loading="eager" />
           </div>
           <div className="gp-heading">

@@ -1,7 +1,7 @@
 [package]
 name = "lince"
 version = "1.7.1"
-description = "An open home for your classic games"
+description = "An open home for all your games"
 authors = ["Lince contributors"]
 edition = "2021"
 

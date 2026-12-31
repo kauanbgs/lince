@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Capsule } from "../../components/Capsule";
 import { GameArtwork } from "../../components/GameArtwork";
-import { platformById } from "../../db/platforms";
+import { platformById, type Space } from "../../db/platforms";
 import {
   catalogStatus,
   metadataProvider,
@@ -11,11 +11,15 @@ import type { PlayersFilter } from "../../providers/metadata/types";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
 
-function useShelf(ready: boolean, players?: PlayersFilter) {
+function useShelf(
+  ready: boolean,
+  platform: Space | "all",
+  players?: PlayersFilter,
+) {
   return useQuery({
-    queryKey: ["catalog-home", "popular", players ?? null],
+    queryKey: ["catalog-home", "popular", platform, players ?? null],
     queryFn: () =>
-      metadataProvider.browse("", "all", 1, undefined, "popular", players),
+      metadataProvider.browse("", platform, 1, undefined, "popular", players),
     enabled: ready,
     retry: false,
     staleTime: 86400000,
@@ -32,7 +36,7 @@ export function MobileHome({
 }: {
   library: LibraryGame[];
   onSelect: (game: GameMetadata) => void;
-  onDiscover: () => void;
+  onDiscover: (space?: Space) => void;
   onLibrary: () => void;
 }) {
   const status = useQuery({
@@ -41,8 +45,9 @@ export function MobileHome({
     retry: false,
   });
   const ready = status.data?.configured === true;
-  const popular = useShelf(ready);
-  const multiplayer = useShelf(ready, "multi");
+  const pc = useShelf(ready, "pc");
+  const consoles = useShelf(ready, "consoles");
+  const multiplayer = useShelf(ready, "all", "multi");
   const played = useMemo(
     () =>
       [...library]
@@ -54,32 +59,44 @@ export function MobileHome({
   );
   const featured = useMemo(
     () =>
-      [...played.slice(0, 2).map((x) => x.game), ...(popular.data?.games ?? [])]
+      [
+        ...played.slice(0, 2).map((x) => x.game),
+        ...[0, 1, 2].flatMap((index) =>
+          [pc, consoles].flatMap(
+            (shelf) => shelf.data?.games.slice(index, index + 1) ?? [],
+          ),
+        ),
+      ]
         .filter(
           (game, index, all) =>
             all.findIndex((other) => other.id === game.id) === index,
         )
         .slice(0, 6),
-    [played, popular.data],
+    [played, pc.data, consoles.data],
   );
   const lastPlayed = new Set(played.slice(0, 2).map((x) => x.game.id));
   const [page, setPage] = useState(0);
   const shelves: { title: string; games: GameMetadata[]; more: () => void }[] =
     [
       {
-        title: t("▶️ Continue jogando"),
+        title: t("Continue jogando"),
         games: played.slice(0, 10).map((x) => x.game),
         more: onLibrary,
       },
       {
-        title: t("🔥 Em alta"),
-        games: popular.data?.games.slice(6) ?? [],
-        more: onDiscover,
+        title: t("Populares no PC"),
+        games: pc.data?.games ?? [],
+        more: () => onDiscover("pc"),
       },
       {
-        title: t("🎮 Multiplayer"),
+        title: t("Populares nos consoles"),
+        games: consoles.data?.games ?? [],
+        more: () => onDiscover("consoles"),
+      },
+      {
+        title: t("Multijogador"),
         games: multiplayer.data?.games ?? [],
-        more: onDiscover,
+        more: () => onDiscover(),
       },
     ];
   return (

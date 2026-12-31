@@ -125,6 +125,38 @@ export const platforms: Platform[] = [
 ];
 /** Runs as a program of its own: no emulator, states, patches or netplay. */
 export const isNative = (platformId: string) => platformId === "pc";
+/** The app keeps PC games and console games in two separate spaces. */
+export type Space = "pc" | "consoles";
+export const spaceOf = (platformId: string): Space =>
+  isNative(platformId) ? "pc" : "consoles";
+const SPACE_KEY = "lince-space";
+/** The space the player was last in, on any screen. */
+export const lastSpace = (): Space =>
+  localStorage.getItem(SPACE_KEY) === "consoles" ? "consoles" : "pc";
+export const rememberSpace = (space: Space) =>
+  localStorage.setItem(SPACE_KEY, space);
+export const consolePlatforms = platforms.filter((p) => !isNative(p.id));
+/** Whether a platform passes a filter: "all", "consoles" or a platform id. */
+export const matchesPlatform = (filter: string, platformId: string) =>
+  filter === "all" ||
+  filter === platformId ||
+  (filter === "consoles" && !isNative(platformId));
+/** Width over height of each system's box; the rest came upright, like a DVD
+ * case. Covers keep the shape the game was sold in. */
+const boxes: Record<string, number> = {
+  snes: 1.37,
+  n64: 1.37,
+  gb: 1,
+  gbc: 1,
+  gba: 1,
+  nds: 1.12,
+  psx: 1,
+  psp: 0.58,
+  ps3: 0.87,
+  switch: 0.62,
+  dos: 0.8,
+};
+export const boxRatio = (platformId: string) => boxes[platformId] ?? 0.71;
 export const platformById = (id: string) => platforms.find((p) => p.id === id);
 export const detectPlatforms = (filename: string): string[] =>
   platforms

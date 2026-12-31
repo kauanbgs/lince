@@ -1663,6 +1663,16 @@
   gap: 20px;
   background: transparent;
 }
+.tv-catalog-toolbar .tv-tabs {
+  margin: 0 12px 0 0;
+  gap: 12px;
+  border: 0;
+}
+.tv-catalog-toolbar .tv-tabs button {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 17px;
+}
 .tv-catalog-order-label {
   display: grid;
   gap: 7px;

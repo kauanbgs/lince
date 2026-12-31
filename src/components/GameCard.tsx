@@ -1,13 +1,18 @@
-import { CalendarDays, Clock, Download, Heart, Library } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Download, Heart } from "lucide-react";
 import type { GameMetadata, LibraryItem } from "../types";
-import { platformById } from "../db/platforms";
+import { boxRatio, platformById } from "../db/platforms";
 import { GameArtwork } from "./GameArtwork";
 import { t } from "../i18n";
 import { formatPlaytime } from "../utils/format";
+
+/** The game's box in the shape its system sold it in, with the title below.
+ * Boxes of different shapes cover the same area and stand on one line. */
 export function GameCard({
   game,
   item,
   downloadAvailable = false,
+  platform = true,
   note,
   onClick,
   onMenu,
@@ -15,16 +20,32 @@ export function GameCard({
   game: GameMetadata;
   item?: LibraryItem;
   downloadAvailable?: boolean;
+  /** Names the system; off where the page or row already says it. */
+  platform?: boolean;
   /** A short line under the title, such as why the game is suggested. */
   note?: string;
   onClick: () => void;
   /** Right-click or the menu key: actions for this game at that point. */
   onMenu?: (x: number, y: number) => void;
 }) {
-  const platform = platformById(game.platformId)?.shortName;
+  const ratio = boxRatio(game.platformId);
+  const details = [
+    platform && platformById(game.platformId)?.shortName,
+    item
+      ? item.playtime
+        ? formatPlaytime(item.playtime)
+        : t("Não jogado")
+      : game.year || null,
+  ].filter(Boolean);
   return (
     <button
       className="game-card"
+      style={
+        {
+          "--box-w": Math.sqrt(ratio).toFixed(3),
+          "--box-ratio": ratio,
+        } as CSSProperties
+      }
       onClick={onClick}
       onContextMenu={
         onMenu &&
@@ -34,41 +55,31 @@ export function GameCard({
         })
       }
     >
-      <GameArtwork game={game} hero loading="lazy" />
-      {platform && <span className="game-card-platform">{platform}</span>}
-      {item?.favorite && (
-        <span className="game-card-favorite" aria-label={t("Favorito")}>
-          <Heart size={13} fill="currentColor" />
-        </span>
-      )}
-      <div className="game-card-content">
-        <div className="game-card-title">
-          <p>{game.title}</p>
-        </div>
+      <GameArtwork game={game} loading="lazy" />
+      <span className="game-card-content">
+        <span className="game-card-title">{game.title}</span>
         {note && <small className="game-card-note">{note}</small>}
-        <div className="game-card-specifics">
-          {game.year > 0 && (
-            <span>
-              <CalendarDays size={13} /> {game.year}
-            </span>
+        <span className="game-card-specifics">
+          <span>{details.join(", ")}</span>
+          {item?.favorite && (
+            <Heart
+              size={12}
+              fill="currentColor"
+              role="img"
+              aria-label={t("Favorito")}
+            />
           )}
-          {item?.playtime ? (
-            <span>
-              <Clock size={13} /> {formatPlaytime(item.playtime)}
-            </span>
-          ) : item ? (
-            <span>
-              <Library size={13} /> {t("Na biblioteca")}
-            </span>
-          ) : (
-            downloadAvailable && (
-              <span>
-                <Download size={13} /> {t("Download disponível")}
-              </span>
-            )
+          {!item && downloadAvailable && (
+            <Download
+              size={13}
+              role="img"
+              aria-label={t("Download disponível")}
+            >
+              <title>{t("Download disponível")}</title>
+            </Download>
           )}
-        </div>
-      </div>
+        </span>
+      </span>
     </button>
   );
 }
