@@ -901,6 +901,100 @@ export const releaseNotes: Record<string, ReleaseNote> = {
       es: "Ofrece solo juegos que puedas distribuir, como homebrew con licencia libre. ¡Que te diviertas!",
     },
   },
+  "1.8.0": {
+    date: "2026-12-31",
+    title: {
+      pt: "Lince 1.8 - Agora com jogos de PC",
+      en: "Lince 1.8 - Now with PC games",
+      es: "Lince 1.8 - Ahora con juegos de PC",
+    },
+    banner: [
+      {
+        art: "logo",
+        lead: { pt: "Chegaram os", en: "Here come", es: "Llegan los" },
+        strong: { pt: "jogos de PC", en: "PC games", es: "juegos de PC" },
+        text: {
+          pt: "Na mesma biblioteca dos seus consoles.",
+          en: "In the same library as your consoles.",
+          es: "En la misma biblioteca que tus consolas.",
+        },
+      },
+      {
+        art: "landscape",
+        lead: { pt: "Cada um no", en: "Each in its", es: "Cada uno en" },
+        strong: { pt: "seu lugar", en: "own place", es: "su lugar" },
+        text: {
+          pt: "PC de um lado, consoles do outro, em todo o app.",
+          en: "PC on one side, consoles on the other, across the app.",
+          es: "PC por un lado, consolas por el otro, en toda la app.",
+        },
+      },
+    ],
+    body: [
+      {
+        pt: "Olá, pessoal! 🖥️",
+        en: "Hi everyone! 🖥️",
+        es: "¡Hola a todos! 🖥️",
+      },
+      {
+        pt: "O Lince agora é a casa de todos os seus jogos. Os de PC ficam ao lado dos de console e abrem direto, sem emulador.",
+        en: "Lince is now home to all your games. PC games sit next to your console games and open directly, with no emulator.",
+        es: "Lince ahora es la casa de todos tus juegos. Los de PC están junto a los de consola y se abren directamente, sin emulador.",
+      },
+      { pt: "O que chegou:", en: "What's new:", es: "Qué llegó:" },
+    ],
+    highlights: [
+      {
+        title: { pt: "Jogos de PC", en: "PC games", es: "Juegos de PC" },
+        text: {
+          pt: "estão no catálogo, na busca, nos downloads das suas fontes e na biblioteca. Também dá para adicionar um que você já tem instalado. No Linux, eles abrem com o Wine.",
+          en: "they are in the catalog, the search, your sources' downloads and the library. You can also add one you already have installed. On Linux, they open with Wine.",
+          es: "están en el catálogo, la búsqueda, las descargas de tus fuentes y la biblioteca. También puedes añadir uno que ya tengas instalado. En Linux, se abren con Wine.",
+        },
+      },
+      {
+        title: {
+          pt: "PC e consoles separados",
+          en: "PC and consoles apart",
+          es: "PC y consolas por separado",
+        },
+        text: {
+          pt: "a biblioteca, o catálogo, a barra lateral, o Big Picture e o celular mostram um lado de cada vez. A busca procura nos dois.",
+          en: "the library, the catalog, the sidebar, Big Picture and your phone show one side at a time. The search looks in both.",
+          es: "la biblioteca, el catálogo, la barra lateral, Big Picture y el móvil muestran un lado a la vez. La búsqueda mira en los dos.",
+        },
+      },
+      {
+        title: {
+          pt: "Continue de onde parou",
+          en: "Pick up where you left off",
+          es: "Sigue donde lo dejaste",
+        },
+        text: {
+          pt: "o Início abre no último jogo que você jogou, e o botão Continuar já começa a partida.",
+          en: "Home opens on the last game you played, and its Continue button starts it right away.",
+          es: "Inicio se abre en el último juego que jugaste, y el botón Continuar lo inicia enseguida.",
+        },
+      },
+      {
+        title: {
+          pt: "Party e celular",
+          en: "Party and phone",
+          es: "Party y móvil",
+        },
+        text: {
+          pt: "no Windows, jogos de PC também funcionam na Party e no celular. Quem entra usa um controle virtual de Xbox 360, então o jogo precisa aceitar controle.",
+          en: "on Windows, PC games work in a Party and on your phone too. Whoever joins gets a virtual Xbox 360 controller, so the game needs controller support.",
+          es: "en Windows, los juegos de PC también funcionan en Party y en el móvil. Quien entra usa un mando virtual de Xbox 360, así que el juego debe ser compatible con mando.",
+        },
+      },
+    ],
+    closing: {
+      pt: "Bom jogo, e feliz ano novo!",
+      en: "Have fun, and happy new year!",
+      es: "¡Que te diviertas, y feliz año nuevo!",
+    },
+  },
 };
 
 const parts = (version: string) => version.split(".").map(Number);
