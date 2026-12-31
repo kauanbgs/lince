@@ -1,0 +1,3 @@
+A imagem do Jogar no celular e do Party ficou mais leve nos computadores em que a captura do Windows não entrega nada e o Lince precisa copiar a tela de outra forma. Em notebooks com duas placas de vídeo, o Lince agora procura a placa em que o monitor está ligado. O alto da tela do celular também mostra qual forma está em uso e quanto tempo cada imagem leva, o que ajuda a descobrir por que algum computador ainda está lento.
+
+O Big Picture tem uma nova entrada: o lince surge com uma aurora dentro dele e o console se abre através dele. A abertura ficou mais leve, e qualquer tecla, clique ou botão do controle pula a animação. Com as animações desligadas nas configurações, o console abre direto.
