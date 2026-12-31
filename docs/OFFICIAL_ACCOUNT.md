@@ -28,8 +28,13 @@ Tudo é feito em `admin.lincee.site`, com uma conta listada em `ADMIN_EMAILS`.
 
 ## Publicar
 
-Dentro de `party-server`, a migração vem antes do Worker, que lê as colunas
-novas:
+No GitHub, em Actions, rode **Publish Lince server** na `main`. Ele testa,
+aplica as migrações pendentes e publica o Worker. Precisa do segredo
+`CLOUDFLARE_API_TOKEN` no repositório: um token da Cloudflare com o modelo
+"Edit Cloudflare Workers" e a permissão D1 Edit.
+
+Pelo computador, dentro de `party-server`, a migração vem antes do Worker, que
+lê as colunas novas:
 
 ```bash
 npx wrangler d1 migrations apply openretro-social --remote --config cloudflare/wrangler.jsonc
