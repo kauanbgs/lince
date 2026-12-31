@@ -112,10 +112,13 @@ When real app footage is needed, the lynx leads into it: it becomes the window, 
 - Something must move and be understandable in the first second, without sound.
 - End with the happy face, a blink back to neutral, then the logo and the name.
 - Give each landing, pop and morph a short, soft, round sound placed on the contact frame. Music follows the wave and the reveal. Only use music and sounds we have the right to publish.
+- Score with real or sampled instruments, such as piano, strings, marimba and celesta. Bare synthesiser tones and filtered noise sound cheap.
+- Choose the tempo first and place the main actions on its beats. Leave a short breath before the biggest moment, and keep effects well under the music.
+- Aim for about -14 LUFS, with peaks under -1 dB.
 
 ## Delivery
 
-- 1920x1080 for the site and YouTube, 1080x1920 for vertical posts, 1080x1080 if needed. Recompose each format instead of cropping it.
+- Make 1920x1080 only. Make a vertical (1080x1920) or square (1080x1080) version when it is asked for, recomposed instead of cropped.
 - 60 fps H.264, `yuv420p`, with a still that works as a thumbnail.
 - In vertical videos keep the lynx and text out of the top 15% and the bottom 20%, where apps place their own controls.
 - No flashes faster than three per second.
