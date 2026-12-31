@@ -1,3 +1,4 @@
+import { librarySpaces, useGameScope } from "../../hooks/useGameScope";
 import { PageHeader } from "../../components/PageHeader";
 import { PageLoading } from "../../components/PageLoading";
 import { useCallback, useMemo, useState } from "react";
@@ -62,6 +63,7 @@ export function CollectionPage({
     [players, setPlayers] = useState<PlayersFilter | "all">("all"),
     [menu, setMenu] = useState<{ entry: LibraryGame; x: number; y: number }>(),
     [removing, setRemoving] = useState<LibraryGame>();
+  const { spaces } = useGameScope();
   const closeMenu = useCallback(() => setMenu(undefined), []);
   // Looked up only once the filter is used; the catalog knows player counts.
   const counts = useQuery({
@@ -130,6 +132,7 @@ export function CollectionPage({
           isWebPlay ? undefined : (
             <SpaceSwitch
               value={space}
+              spaces={librarySpaces(spaces, library)}
               counts={{
                 pc: named(matching, "pc"),
                 consoles: named(matching, "consoles"),

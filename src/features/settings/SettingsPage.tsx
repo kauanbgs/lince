@@ -18,7 +18,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
-import { defaultSettings, type AppSettings } from "../../types";
+import { defaultSettings, type AppSettings, type GameScope } from "../../types";
+import { forgetCatalog } from "../../hooks/useGameScope";
 import { version as appVersion } from "../../../package.json";
 import { adoptLanguage, t } from "../../i18n";
 import { LanguageSelect } from "../../components/LanguageSelect";
@@ -365,6 +366,34 @@ export function SettingsPage({
               <Group title={t("Sistema")}>
                 <div className="setting-row">
                   <div>
+                    <strong>{t("Jogos no catálogo")}</strong>
+                    <p>
+                      {t(
+                        "Vale para o catálogo, a busca, as recomendações, o Big Picture e o celular. Os jogos da sua biblioteca continuam lá.",
+                      )}
+                    </p>
+                  </div>
+                  <select
+                    aria-label={t("Jogos no catálogo")}
+                    disabled={saving}
+                    value={settings.gameScope ?? "all"}
+                    onChange={(e) =>
+                      void save({
+                        gameScope: e.target.value as GameScope,
+                      }).then((saved) => {
+                        if (saved) forgetCatalog(client);
+                      })
+                    }
+                  >
+                    <option value="all">{t("Normal (PC e consoles)")}</option>
+                    <option value="classics">
+                      {t("Retrô (só os clássicos)")}
+                    </option>
+                    <option value="pc">{t("PC (só jogos de PC)")}</option>
+                  </select>
+                </div>
+                <div className="setting-row">
+                  <div>
                     <strong>{t("Idioma da interface")}</strong>
                     <p>
                       {t(
@@ -604,17 +633,34 @@ export function SettingsPage({
               <Group title={t("Depois do download")}>
                 <div className="setting-row">
                   <div>
-                    <strong>
-                      {t("Apagar o arquivo compactado após instalar")}
-                    </strong>
+                    <strong>{t("Extrair jogos de PC ao baixar")}</strong>
                     <p>
                       {t(
-                        "Depois de extrair o jogo, remove o .zip baixado e libera o espaço que ele ocupa.",
+                        "Quando o download termina, o jogo já fica pronto para instalar. Desligado, você escolhe Extrair em Downloads.",
                       )}
                     </p>
                   </div>
                   <Switch
-                    label={t("Apagar o arquivo compactado após instalar")}
+                    label={t("Extrair jogos de PC ao baixar")}
+                    on={settings.autoExtract !== false}
+                    onToggle={() =>
+                      void save({ autoExtract: settings.autoExtract === false })
+                    }
+                  />
+                </div>
+                <div className="setting-row">
+                  <div>
+                    <strong>
+                      {t("Apagar o arquivo compactado após extrair")}
+                    </strong>
+                    <p>
+                      {t(
+                        "Depois de extrair o jogo, remove o arquivo baixado e libera o espaço que ele ocupa.",
+                      )}
+                    </p>
+                  </div>
+                  <Switch
+                    label={t("Apagar o arquivo compactado após extrair")}
                     on={settings.deleteArchives !== false}
                     onToggle={() =>
                       void save({

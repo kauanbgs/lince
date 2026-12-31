@@ -73,12 +73,14 @@ export function AchievementsSummary({
                 total: all.length,
               })}
         </strong>
-        <span>
-          {t("{earned} de {points} pontos", {
-            earned: number(earned),
-            points: number(points),
-          })}
-        </span>
+        {data.source !== "steam" && (
+          <span>
+            {t("{earned} de {points} pontos", {
+              earned: number(earned),
+              points: number(points),
+            })}
+          </span>
+        )}
       </div>
       <div
         className="ra-bar"
@@ -99,7 +101,11 @@ export function AchievementsSummary({
           <li
             key={a.id}
             className={a.unlocked ? "unlocked" : ""}
-            title={`${a.title}: ${a.description}`}
+            title={
+              a.description && (a.unlocked || a.kind !== "hidden")
+                ? `${a.title}: ${a.description}`
+                : a.title
+            }
           >
             <img
               src={a.unlocked ? a.badgeUrl : a.lockedBadgeUrl}

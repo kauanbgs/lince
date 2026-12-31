@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Download,
+  PackageOpen,
   Pause,
   Play,
   FolderOpen,
@@ -78,6 +79,9 @@ export function DownloadsPage({
     job: DownloadJob;
     files: DownloadedFile[];
   }>();
+  const native = Boolean(
+    files?.job.game && isNative(files.job.game.platformId),
+  );
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     setError("");
@@ -251,14 +255,25 @@ export function DownloadsPage({
                         <Play size={15} /> {t("Retomar")}
                       </button>
                     ) : null}
+                    {j.state === "COMPLETED" && j.packed && (
+                      <button
+                        disabled={busy}
+                        className="button primary"
+                        onClick={() =>
+                          void run(() => bridge.addDownloadToLibrary(j.id))
+                        }
+                      >
+                        <PackageOpen size={15} /> {t("Extrair")}
+                      </button>
+                    )}
                     {j.state === "COMPLETED" &&
                       j.hasInstaller &&
                       j.libraryStatus !== "added" && (
                         <button
                           disabled={busy}
-                          className="button secondary"
+                          className="button primary"
                           title={t(
-                            "Abre o setup.exe deste download. Instale só programas de fontes em que você confia.",
+                            "Abre o instalador deste download. Se ele vier numa imagem de disco, abra o setup que aparecer. Instale só programas de fontes em que você confia.",
                           )}
                           onClick={() =>
                             void run(async () => {
@@ -279,7 +294,7 @@ export function DownloadsPage({
                       "COMPLETED" ? (
                       <button
                         disabled={busy}
-                        className="button primary"
+                        className={`button ${j.packed || j.hasInstaller ? "secondary" : "primary"}`}
                         onClick={() =>
                           void run(async () => {
                             // An installer puts the game outside the
@@ -287,7 +302,7 @@ export function DownloadsPage({
                             if (
                               j.game &&
                               isNative(j.game.platformId) &&
-                              j.hasInstaller
+                              (j.hasInstaller || j.packed)
                             ) {
                               const installed = await bridge.pickGame();
                               if (installed) onDownloaded(installed, j.game);
@@ -400,9 +415,13 @@ export function DownloadsPage({
               ))
             ) : (
               <p className="notice">
-                {t(
-                  "Nenhum arquivo de console foi encontrado. Se o download está compactado, use a extração automática ao baixar ou importe o arquivo já extraído. Instaladores de PC não são executados automaticamente.",
-                )}
+                {native
+                  ? t(
+                      "Nenhum programa de PC foi encontrado neste download. Se o jogo ainda está compactado ou precisa ser instalado, faça isso pela pasta de destino e depois escolha o programa que abre o jogo.",
+                    )
+                  : t(
+                      "Nenhum arquivo de console foi encontrado. Se o download está compactado, use a extração automática ao baixar ou importe o arquivo já extraído.",
+                    )}
               </p>
             )}
             {error && (
@@ -413,11 +432,21 @@ export function DownloadsPage({
             <button
               className="button secondary"
               onClick={() => {
+                const { game } = files.job;
+                if (native && game)
+                  return void run(async () => {
+                    const picked = await bridge.pickGame();
+                    if (!picked) return;
+                    setFiles(undefined);
+                    onDownloaded(picked, game);
+                  });
                 setFiles(undefined);
                 onImport();
               }}
             >
-              {t("Adicionar jogo local")}
+              {native
+                ? t("Escolher o programa do jogo")
+                : t("Adicionar jogo local")}
             </button>
           </div>
         </Modal>

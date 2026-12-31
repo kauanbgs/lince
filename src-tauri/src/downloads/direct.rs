@@ -67,6 +67,13 @@ fn content_range(response: &Response) -> Option<(u64, u64, u64)> {
     let (start, end) = span.split_once('-')?;
     Some((start.parse().ok()?, end.parse().ok()?, total.parse().ok()?))
 }
+fn web_page(response: &Response) -> bool {
+    response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.trim_start().to_ascii_lowercase().starts_with("text/html"))
+}
 fn identity(response: &Response) -> bool {
     response.headers().get(header::CONTENT_ENCODING).is_none_or(|v| v.as_bytes().eq_ignore_ascii_case(b"identity"))
 }
@@ -122,6 +129,10 @@ async fn download_with_options(
         _ => return Err(format!("O servidor recusou o download ({}).", response.status())),
     };
     let requested = super::direct_filename(url);
+    // File hosts answer with their own page, which would be saved as the game.
+    if web_page(&response) && !requested.to_ascii_lowercase().ends_with(".html") {
+        return Err("Este link abre uma página da internet, não o arquivo. Escolha outra versão do jogo.".into());
+    }
     let is_archive = requested.rsplit_once('.').is_some_and(|(_, ext)| matches!(ext.to_ascii_lowercase().as_str(), "zip" | "7z" | "rar"));
     let name = if is_archive { requested } else { super::response_filename(response.headers()).unwrap_or(requested) };
     let target = directory.join(&name);

@@ -38,7 +38,7 @@ import type {
   LibraryGame,
   NetplaySession,
 } from "../../types";
-import { NETPLAY_PLATFORMS } from "../../types";
+import { defaultSettings, NETPLAY_PLATFORMS } from "../../types";
 import { GameArtwork } from "../../components/GameArtwork";
 import {
   catalogGameDetails,
@@ -48,7 +48,7 @@ import { Modal } from "../../components/Modal";
 import { boxRatio, isNative, platformById } from "../../db/platforms";
 import { GameResolver, MANAGED_RUNTIME_ID } from "../../services/GameResolver";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
-import { releasesFor } from "../../services/downloadPlatform";
+import { bestLink, releasesFor } from "../../services/downloadPlatform";
 import { InGameMenuHelp } from "../../components/InGameMenuHelp";
 import { GameCard } from "../../components/GameCard";
 import { Shelf } from "../../components/Shelf";
@@ -110,8 +110,7 @@ export function GamePage({
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(initialTab);
   const native = isNative(initialGame.platformId);
-  const achievementsAvailable =
-    Boolean(entry) && isDesktop && !isRemote && !native;
+  const achievementsAvailable = Boolean(entry) && isDesktop && !isRemote;
   const achievements = useGameAchievements(
     entry?.item.id,
     achievementsAvailable,
@@ -140,6 +139,21 @@ export function GamePage({
   const [downloadOptions, setDownloadOptions] = useState(false);
   const [netplay, setNetplay] = useState(startOnline);
   const [chooseFile, setChooseFile] = useState(false);
+  const { data: settings = defaultSettings } = useQuery({
+    queryKey: ["settings"],
+    queryFn: bridge.settings,
+  });
+  /** Only a PC game comes with the choice; consoles' files always come out. */
+  const [autoExtract, setAutoExtract] = useState<boolean>();
+  const extracts = !native || (autoExtract ?? settings.autoExtract !== false);
+  const chooseExtract = async (on: boolean) => {
+    setAutoExtract(on);
+    if (isRemote) return;
+    // The next download starts from the same choice.
+    const next = { ...settings, autoExtract: on };
+    await bridge.saveSettings(next);
+    queryClient.setQueryData(["settings"], next);
+  };
   const [downloadQuery, setDownloadQuery] = useState("");
   const [downloadSource, setDownloadSource] = useState("all");
   const [trailer, setTrailer] = useState<string>();
@@ -661,7 +675,7 @@ export function GamePage({
                 refresh={refresh}
               />
             ) : tab === "Achievements" && entry ? (
-              <AchievementsTab id={entry.item.id} />
+              <AchievementsTab id={entry.item.id} native={native} />
             ) : tab === "Screenshots" ? (
               details.isFetching || captures.isLoading ? (
                 <div className="catalog-loading">
@@ -962,6 +976,20 @@ export function GamePage({
                 ))}
               </select>
             </div>
+            {native && (
+              <label className="checkbox-line">
+                <input
+                  type="checkbox"
+                  checked={extracts}
+                  onChange={(event) =>
+                    void chooseExtract(event.target.checked).catch((e) =>
+                      notify(failed(e)),
+                    )
+                  }
+                />
+                {t("Extrair automaticamente quando terminar")}
+              </label>
+            )}
             {sourceMatches.isFetching ? (
               <p className="muted">{t("Buscando nas suas fontes…")}</p>
             ) : sourceMatches.error ? (
@@ -975,7 +1003,13 @@ export function GamePage({
                     key={`${match.sourceId}-${match.id}`}
                     onClick={() =>
                       void action(async () => {
-                        await bridge.startDownload(match, 0, game);
+                        await bridge.startDownload(
+                          match,
+                          bestLink(match.uris),
+                          game,
+                          null,
+                          extracts,
+                        );
                         void queryClient.invalidateQueries({
                           queryKey: ["download-jobs"],
                         });

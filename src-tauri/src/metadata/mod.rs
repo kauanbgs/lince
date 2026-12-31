@@ -2,6 +2,8 @@
 //! single deflate stream, so it is downloaded whole, streamed once into a
 //! compact SQLite index holding only Lince's consoles, then deleted.
 //! Artwork stays on LaunchBox's image CDN and loads only when shown.
+mod free;
+
 use crate::database::{error, Result};
 use quick_xml::{events::Event, Reader};
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
@@ -70,7 +72,7 @@ const IMAGE_TYPES: &[&str] = &[
     "Fanart - Background",
 ];
 /// Entries the catalog hides; matching still finds them, ranked last.
-const HIDDEN_RELEASES: &str = "('ROM Hack', 'DLC')";
+const HIDDEN_RELEASES: &str = "('ROM Hack', 'DLC', 'Free')";
 /// Box art preference: North American and worldwide covers first.
 const REGION_ORDER: &str =
     "CASE WHEN i.region='North America' THEN 0 WHEN i.region='United States' THEN 1 \
@@ -129,6 +131,11 @@ fn open_index(path: &Path) -> Option<(Connection, i64, Option<String>, i64)> {
     if meta("schema").as_deref() != Some(SCHEMA_VERSION) {
         return None;
     }
+    // Indexes built by older versions lack this; finding a game's names needs it.
+    let _ = conn.execute_batch("CREATE INDEX IF NOT EXISTS names_game ON names(id);");
+    if let Err(message) = free::mark(&conn) {
+        log::warn!("Could not mark free games: {message}");
+    }
     let built: i64 = meta("built_at")?.parse().ok()?;
     let updated = meta("updated_at");
     let games: i64 = conn
@@ -157,7 +164,7 @@ pub fn start(app: &tauri::AppHandle) {
         if let Ok(mut slot) = app.state::<LaunchboxCatalog>().conn.lock() {
             *slot = Some(conn);
         }
-        crate::recommendations::Snapshot::warm_up(dir.join("launchbox.sqlite"));
+        crate::recommendations::Snapshot::warm_up(dir.join("launchbox.sqlite"), scope(app));
         set_status(app, |s| {
             *s = CatalogStatus {
                 state: "ready".into(),
@@ -338,11 +345,13 @@ fn build(app: &tauri::AppHandle) -> Result<()> {
         tx.execute_batch(
             "CREATE INDEX names_lookup ON names(platform, norm);
              CREATE INDEX names_norm ON names(norm);
+             CREATE INDEX names_game ON names(id);
              CREATE INDEX images_game ON images(id);
              CREATE INDEX game_genres_genre ON game_genres(genre_id, game_id);
              CREATE INDEX games_platform ON games(platform, rating_count);",
         )
         .map_err(error)?;
+        free::mark(&tx)?;
         let now = chrono::Utc::now().timestamp().to_string();
         for (key, value) in [
             ("schema", Some(SCHEMA_VERSION.to_string())),
@@ -376,7 +385,7 @@ fn build(app: &tauri::AppHandle) -> Result<()> {
     }
     *slot = Some(Connection::open(&index).map_err(error)?);
     drop(slot);
-    crate::recommendations::Snapshot::warm_up(index);
+    crate::recommendations::Snapshot::warm_up(index, scope(app));
     set_status(app, |s| {
         *s = CatalogStatus {
             state: "ready".into(),
@@ -613,7 +622,7 @@ pub fn normalize(name: &str) -> String {
     words.join(" ")
 }
 
-fn fold(c: char) -> char {
+pub(crate) fn fold(c: char) -> char {
     match c {
         'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'À' | 'Á' | 'Â' | 'Ã' | 'Ä' | 'Å' => 'a',
         'è' | 'é' | 'ê' | 'ë' | 'È' | 'É' | 'Ê' | 'Ë' => 'e',
@@ -636,6 +645,56 @@ pub(crate) fn with_index<T>(
         .as_ref()
         .ok_or("CATALOG_NOT_READY: O catálogo ainda está sendo preparado.")?;
     f(conn)
+}
+
+/// Other names of the games called `title`, and `short` when given. A name
+/// that is another game's title on the same console is left out: "Resident
+/// Evil" is also what players call its HD remaster, but it is another game.
+pub(crate) fn other_names(conn: &Connection, title: &str, short: Option<&str>) -> Result<Vec<String>> {
+    let mut games = conn
+        .prepare_cached(
+            "SELECT DISTINCT g.id, g.platform FROM names n JOIN games g ON g.id=n.id
+             WHERE n.norm=?1 AND n.canonical=1 AND g.name=?2 COLLATE NOCASE",
+        )
+        .map_err(error)?;
+    let mut names = conn.prepare_cached("SELECT norm FROM names WHERE id=?1 AND canonical=0").map_err(error)?;
+    let mut taken = conn
+        .prepare_cached("SELECT EXISTS(SELECT 1 FROM names WHERE platform=?1 AND norm=?2 AND canonical=1 AND id<>?3)")
+        .map_err(error)?;
+    let games: Vec<(i64, String)> = games
+        .query_map(params![normalize(title), title], |r| Ok((r.get(0)?, r.get(1)?)))
+        .and_then(Iterator::collect)
+        .map_err(error)?;
+    let mut found = Vec::new();
+    for (id, platform) in games {
+        let mut candidates: Vec<String> =
+            names.query_map([id], |r| r.get(0)).and_then(Iterator::collect).map_err(error)?;
+        candidates.extend(short.map(normalize));
+        for name in candidates {
+            // A name in another script keeps only its digits.
+            let written = name.len() >= 3 && name.bytes().any(|b| b.is_ascii_alphabetic());
+            if written
+                && !found.contains(&name)
+                && !taken.query_row(params![platform, name, id], |r| r.get::<_, bool>(0)).map_err(error)?
+            {
+                found.push(name);
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// SQL for the games the player chose to see in the catalog. A classic is any
+/// console game but the Switch's, which still gets new ones.
+pub(crate) fn scope_condition(settings: &Value) -> &'static str {
+    match settings["gameScope"].as_str() {
+        Some("classics") => "g.platform NOT IN ('pc','switch')",
+        Some("pc") => "g.platform='pc'",
+        _ => "1",
+    }
+}
+pub(crate) fn scope(app: &tauri::AppHandle) -> &'static str {
+    crate::commands::get_settings(app.state()).map_or("1", |settings| scope_condition(&settings))
 }
 
 const GAME_COLUMNS: &str =
@@ -761,7 +820,7 @@ pub async fn catalog_genres(app: tauri::AppHandle) -> Result<Vec<Value>> {
 
 /// Title suggestions while typing: titles that start with the text first, then
 /// titles with a word that starts with it, the most rated first.
-fn suggest(conn: &Connection, query: &str) -> Result<Vec<Value>> {
+fn suggest(conn: &Connection, scope: &str, query: &str) -> Result<Vec<Value>> {
     let query = normalize(query);
     if query.is_empty() || query.chars().count() > 120 {
         return Ok(vec![]);
@@ -770,7 +829,7 @@ fn suggest(conn: &Connection, query: &str) -> Result<Vec<Value>> {
         "SELECT g.id, g.platform, g.name, g.year, {} FROM games g JOIN \
            (SELECT id, MIN(CASE WHEN norm=?1 THEN 0 WHEN norm LIKE ?2 THEN 1 ELSE 2 END) AS rank \
             FROM names WHERE norm LIKE ?2 OR norm LIKE ?3 GROUP BY id) n ON n.id=g.id \
-         WHERE IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES} \
+         WHERE IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES} AND {scope} \
          ORDER BY n.rank, g.rating_count DESC LIMIT 8",
         cover_sql()
     );
@@ -796,7 +855,10 @@ fn suggest(conn: &Connection, query: &str) -> Result<Vec<Value>> {
 
 #[tauri::command]
 pub async fn catalog_suggest(app: tauri::AppHandle, query: String) -> Result<Vec<Value>> {
-    tauri::async_runtime::spawn_blocking(move || with_index(&app, |conn| suggest(conn, &query)))
+    tauri::async_runtime::spawn_blocking(move || {
+        let scope = scope(&app);
+        with_index(&app, |conn| suggest(conn, scope, &query))
+    })
         .await
         .map_err(error)?
 }
@@ -818,8 +880,11 @@ pub async fn catalog_browse(
         let mut values: Vec<rusqlite::types::Value> = vec![];
         let mut from = String::from("games g");
         match platform_filter(platform.as_deref())? {
-            PlatformFilter::All => {}
-            PlatformFilter::Consoles => conditions.push("g.platform<>'pc'".into()),
+            PlatformFilter::All => conditions.push(scope(&app).into()),
+            PlatformFilter::Consoles => {
+                conditions.push("g.platform<>'pc'".into());
+                conditions.push(scope(&app).into());
+            }
             PlatformFilter::One(id) => {
                 conditions.push("g.platform=?".into());
                 values.push(id.to_string().into());
@@ -1234,7 +1299,26 @@ mod tests {
         let games = parse(BufReader::with_capacity(1024 * 1024, entry), &tx, || {}).unwrap();
         assert!(games > 40000, "supported games: {games}");
         tx.commit().unwrap();
-        conn.execute_batch("CREATE INDEX names_lookup ON names(platform,norm); CREATE INDEX images_game ON images(id);").unwrap();
+        conn.execute_batch("CREATE INDEX names_lookup ON names(platform,norm); CREATE INDEX images_game ON images(id);
+            CREATE INDEX names_norm ON names(norm); CREATE INDEX names_game ON names(id);").unwrap();
+        let started = std::time::Instant::now();
+        let free = free::mark(&conn).unwrap();
+        println!("Marked {free} free games in {:?}", started.elapsed());
+        assert!(free > 300);
+        assert!(suggest(&conn, "1", "Fortnite").unwrap().is_empty());
+        for (title, short, name) in [
+            ("Cuphead: 'Don't Deal with the Devil'", None, "cuphead"),
+            ("Sekiro: Shadows Die Twice", Some("Sekiro"), "sekiro"),
+            ("Grand Theft Auto V", None, "gta v"),
+        ] {
+            let names = other_names(&conn, title, short).unwrap();
+            assert!(names.iter().any(|n| n == name), "{title}: {names:?}");
+        }
+        // "Resident Evil" and "Call of Duty" are games of their own.
+        for (title, short) in [("Resident Evil: HD Remaster", None), ("Call of Duty: Modern Warfare", Some("Call of Duty"))] {
+            let names = other_names(&conn, title, short).unwrap();
+            assert!(!names.iter().any(|n| n == "resident evil" || n == "call of duty"), "{title}: {names:?}");
+        }
         let game = best_match(&conn, "snes", "Super Metroid (Japan, USA) (En,Ja).sfc")
             .unwrap()
             .unwrap();
@@ -1275,14 +1359,21 @@ mod tests {
             )
             .unwrap();
         }
-        let titles: Vec<String> = suggest(&conn, "Sonic")
+        let titles: Vec<String> = suggest(&conn, "1", "Sonic")
             .unwrap()
             .iter()
             .map(|g| g["title"].as_str().unwrap().to_string())
             .collect();
         assert_eq!(titles, ["Sonic the Hedgehog", "Sonic Spinball", "Super Sonic Racing"]);
-        assert!(suggest(&conn, "  ").unwrap().is_empty());
-        assert!(suggest(&conn, "onic").unwrap().is_empty());
+        assert!(suggest(&conn, "1", "  ").unwrap().is_empty());
+        assert!(suggest(&conn, "1", "onic").unwrap().is_empty());
+        let pc = scope_condition(&json!({"gameScope": "pc"}));
+        assert!(suggest(&conn, pc, "Sonic").unwrap().is_empty());
+        let classics = scope_condition(&json!({"gameScope": "classics"}));
+        assert_eq!(suggest(&conn, classics, "Sonic").unwrap().len(), 3);
+        conn.execute("UPDATE games SET platform='switch' WHERE id=1", []).unwrap();
+        assert_eq!(suggest(&conn, classics, "Sonic").unwrap().len(), 2);
+        assert_eq!(scope_condition(&json!({"theme": "dark"})), "1");
     }
 
     #[test]

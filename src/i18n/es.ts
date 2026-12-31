@@ -704,8 +704,8 @@ export const es: Record<string, string> = {
   "Nenhum download ainda. Escolha um jogo no catálogo para começar.":
     "Todavía no hay descargas. Elige un juego en el catálogo para empezar.",
   "Escolher arquivo do jogo": "Elegir archivo del juego",
-  "Nenhum arquivo de console foi encontrado. Se o download está compactado, use a extração automática ao baixar ou importe o arquivo já extraído. Instaladores de PC não são executados automaticamente.":
-    "No se encontró ningún archivo de consola. Si la descarga está comprimida, usa la extracción automática al descargar o importa el archivo ya extraído. Los instaladores de PC no se ejecutan automáticamente.",
+  "Nenhum arquivo de console foi encontrado. Se o download está compactado, use a extração automática ao baixar ou importe o arquivo já extraído.":
+    "No se encontró ningún archivo de consola. Si la descarga está comprimida, usa la extracción automática al descargar o importa el archivo ya extraído.",
   "Adicionar jogo local": "Añadir juego local",
   "Nenhuma fonte adicionada. Importe um JSON ou uma URL para encontrar jogos.":
     "No hay fuentes añadidas. Importa un archivo JSON o una URL para encontrar juegos.",
@@ -1198,6 +1198,66 @@ export const es: Record<string, string> = {
   "Coop de sofá": "Cooperativo local",
   "O runtime integrado configura até 4 controles na ordem detectada. Conecte-os antes de jogar. A quantidade de jogadores depende do jogo; multitap não é ativado automaticamente.":
     "El runtime integrado configura hasta 4 mandos en el orden en que se detectan. Conéctalos antes de jugar. El número de jugadores depende del juego; el multitap no se activa automáticamente.",
+  "O que você quer jogar?":
+    "¿Qué quieres jugar?",
+  "Jogos no catálogo":
+    "Juegos en el catálogo",
+  "Vale para o catálogo, a busca, as recomendações, o Big Picture e o celular. Os jogos da sua biblioteca continuam lá.":
+    "Se aplica al catálogo, la búsqueda, las recomendaciones, Big Picture y el celular. Los juegos de tu biblioteca siguen ahí.",
+  "Escolha a ROM de um console ou procure um jogo no catálogo.":
+    "Elige la ROM de una consola o busca un juego en el catálogo.",
+  "Escolha um jogo instalado neste computador ou procure um no catálogo.":
+    "Elige un juego instalado en esta computadora o busca uno en el catálogo.",
+  "Normal":
+    "Normal",
+  "Retrô":
+    "Retro",
+  "Só jogos de computador, sem consoles nem emuladores.":
+    "Solo juegos de computadora, sin consolas ni emuladores.",
+  "PC e consoles no mesmo lugar, dos clássicos aos atuais.":
+    "PC y consolas en un mismo lugar, de los clásicos a los actuales.",
+  "Só os clássicos, do NES ao PlayStation 3, mais Arcade e DOS.":
+    "Solo los clásicos, de la NES a la PlayStation 3, más Arcade y DOS.",
+  "Trocar entre PC, Normal e Retrô":
+    "Cambiar entre PC, Normal y Retro",
+  "Normal (PC e consoles)":
+    "Normal (PC y consolas)",
+  "Retrô (só os clássicos)":
+    "Retro (solo los clásicos)",
+  "PC (só jogos de PC)":
+    "PC (solo juegos de PC)",
+  "Nenhum programa de PC foi encontrado neste download. Se o jogo ainda está compactado ou precisa ser instalado, faça isso pela pasta de destino e depois escolha o programa que abre o jogo.":
+    "No se encontró ningún programa de PC en esta descarga. Si el juego todavía está comprimido o hay que instalarlo, hazlo desde su carpeta y luego elige el programa que abre el juego.",
+  "Escolher o programa do jogo":
+    "Elegir el programa del juego",
+  "Abre o instalador deste download. Se ele vier numa imagem de disco, abra o setup que aparecer. Instale só programas de fontes em que você confia.":
+    "Abre el instalador de esta descarga. Si viene en una imagen de disco, abre el setup que aparezca. Instala solo programas de fuentes en las que confíes.",
+  "Extrair":
+    "Extraer",
+  "Extrair jogos de PC ao baixar":
+    "Extraer juegos de PC al descargar",
+  "Quando o download termina, o jogo já fica pronto para instalar. Desligado, você escolhe Extrair em Downloads.":
+    "Cuando termina la descarga, el juego queda listo para instalar. Si está desactivado, eliges Extraer en Descargas.",
+  "Extrair automaticamente quando terminar":
+    "Extraer automáticamente al terminar",
+  "O jogo veio compactado. Escolha Extrair para prepará-lo.":
+    "El juego vino comprimido. Elige Extraer para prepararlo.",
+  "O Lince não encontrou conquistas deste jogo na Steam.":
+    "Lince no encontró logros de este juego en Steam.",
+  "O progresso vem dos arquivos do jogo neste computador.":
+    "El progreso viene de los archivos del juego en esta computadora.",
+  "Ver na Steam":
+    "Ver en Steam",
+  "Conquista secreta: a descrição aparece ao desbloquear.":
+    "Logro secreto: la descripción aparece al desbloquearlo.",
+  "Você desbloqueou 1 conquista em {title}.":
+    "Desbloqueaste 1 logro en {title}.",
+  "Você desbloqueou {count} conquistas em {title}.":
+    "Desbloqueaste {count} logros en {title}.",
+  "O seu progresso em todos os jogos da biblioteca.":
+    "Tu progreso en todos los juegos de tu biblioteca.",
+  "Não foi possível buscar as conquistas na Steam. Confira sua conexão.":
+    "No se pudieron obtener los logros de Steam. Revisa tu conexión.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
   "O Windows está bloqueando os celulares":
@@ -1324,10 +1384,10 @@ export const es: Record<string, string> = {
   "Pasta de dados do Lince": "Carpeta de datos de Lince",
   "Escolher pasta": "Elegir carpeta",
   "Depois do download": "Después de descargar",
-  "Apagar o arquivo compactado após instalar":
-    "Eliminar el archivo comprimido tras instalar",
-  "Depois de extrair o jogo, remove o .zip baixado e libera o espaço que ele ocupa.":
-    "Tras extraer el juego, elimina el .zip descargado y libera el espacio que ocupa.",
+  "Apagar o arquivo compactado após extrair":
+    "Eliminar el archivo comprimido tras extraer",
+  "Depois de extrair o jogo, remove o arquivo baixado e libera o espaço que ele ocupa.":
+    "Tras extraer el juego, elimina el archivo descargado y libera el espacio que ocupa.",
   "Downloads simultâneos": "Descargas simultáneas",
   "Os downloads são independentes. O limite da fila ainda não está disponível.":
     "Las descargas se ejecutan de forma independiente. Todavía no hay un límite de cola disponible.",
@@ -1446,6 +1506,8 @@ export const es: Record<string, string> = {
     "El servidor devolvió una codificación incompatible con las descargas.",
   "O servidor recusou o download ({v1}).":
     "El servidor rechazó la descarga ({v1}).",
+  "Este link abre uma página da internet, não o arquivo. Escolha outra versão do jogo.":
+    "Este enlace abre una página web, no el archivo. Elige otra versión del juego.",
   "O servidor não retornou o arquivo completo.":
     "El servidor no devolvió el archivo completo.",
   "O download foi interrompido pela conexão.":
@@ -1465,6 +1527,10 @@ export const es: Record<string, string> = {
   "Extraindo arquivos": "Extrayendo archivos",
   "O arquivo baixado veio corrompido e foi apagado. Tente de novo para baixá-lo outra vez.":
     "El archivo descargado estaba dañado y se eliminó. Vuelve a intentar descargarlo.",
+  "Não foi possível extrair o arquivo: ele é protegido por senha. Extraia-o com a senha que a fonte informa e use Adicionar à biblioteca. O download foi mantido.":
+    "No se pudo extraer el archivo: está protegido con contraseña. Extráelo con la contraseña que indica la fuente y usa Agregar a la biblioteca. La descarga se conservó.",
+  "Não foi possível extrair o arquivo: falta uma das partes do RAR. O download foi mantido.":
+    "No se pudo extraer el archivo: falta una de las partes del RAR. La descarga se conservó.",
   "Não foi possível extrair o arquivo: {message} O download foi mantido.":
     "No se pudo extraer el archivo: {message} Se conservó la descarga.",
   "Nenhum arquivo deste console foi encontrado no download. Use Adicionar à biblioteca para escolher o arquivo.":
@@ -1566,13 +1632,11 @@ export const es: Record<string, string> = {
   "a atualização {version} do jogo": "la actualización del juego {version}",
   "O emulador de PS3 baixado veio corrompido. Tente de novo.":
     "El emulador de PS3 descargado estaba dañado. Vuelve a intentarlo.",
-  "Abre o setup.exe deste download. Instale só programas de fontes em que você confia.":
-    "Abre el setup.exe de esta descarga. Instala solo programas de fuentes de confianza.",
   "Instalador aberto. Quando terminar, volte e escolha Adicionar à biblioteca.":
     "Instalador abierto. Cuando termine, vuelve y elige Añadir a la biblioteca.",
   "Espere o download terminar para instalar.":
     "Espera a que termine la descarga antes de instalar.",
-  "Não encontrei o instalador (setup.exe) nessa pasta.":
+  "Não encontrei o instalador nessa pasta.":
     "No se encontró el instalador (setup.exe) en esa carpeta.",
   "Instaladores só abrem no Windows.":
     "Los instaladores solo se abren en Windows.",
@@ -3101,8 +3165,6 @@ export const es: Record<string, string> = {
   "Não foi possível atualizar {count} jogos. Confira sua conexão e tente de novo.":
     "No se pudieron actualizar {count} juegos. Revisa tu conexión e inténtalo de nuevo.",
   "Não iniciados": "Sin empezar",
-  "O progresso do RetroAchievements em todos os jogos da sua biblioteca.":
-    "Tu progreso de RetroAchievements en todos los juegos de tu biblioteca.",
   "Pontos nestes jogos": "Puntos en estos juegos",
   "Procurar conquistas": "Buscar logros",
   Progresso: "Progreso",

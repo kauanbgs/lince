@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SourceMatch } from "../types";
-import { namedConsoles, releasesFor } from "./downloadPlatform";
+import { bestLink, namedConsoles, releasesFor } from "./downloadPlatform";
 
 const release = (title: string, uri: string, id = title): SourceMatch => ({
   id,
@@ -50,6 +50,22 @@ describe("download releases per console", () => {
       ),
     ).toEqual(["nsw"]);
   });
+  it("keeps console dumps out of a PC game's downloads", () => {
+    const pick = (matches: SourceMatch[], platformId: string) =>
+      releasesFor(matches, { title: "Resident Evil 4", platformId }).map(
+        (r) => r.id,
+      );
+    const dump = release("Resident Evil 4 (USA) (Disc 1)", "https://x/a.zip");
+    const file = release("Resident Evil 4", "https://x/re4.nsp", "file");
+    const pc = release("Resident Evil 4 v1.1 + DLC", "https://x/b.rar", "pc");
+    const fromSwitch = {
+      ...release("Resident Evil 4 v2", "https://x/c.rar", "nsw"),
+      sourceName: "Nintendo Switch",
+    };
+    expect(pick([dump, file, pc, fromSwitch], "pc")).toEqual(["pc"]);
+    expect(pick([dump, pc, fromSwitch], "gamecube")).toEqual([dump.id, "pc"]);
+    expect(pick([fromSwitch], "switch")).toEqual(["nsw"]);
+  });
   it("reads the console from links and titles", () => {
     expect(namedConsoles(ps2)).toEqual(["ps2"]);
     expect(namedConsoles(ps3)).toEqual(["ps3"]);
@@ -84,5 +100,25 @@ describe("download releases per console", () => {
     expect(
       releasesFor([gba], { title: "Sonic Genesis", platformId: "gba" }),
     ).toHaveLength(1);
+  });
+
+  it("ignores a magnet's trackers and offers PC releases for MS-DOS", () => {
+    const magnet = "magnet:?xt=urn:btih:1&dn=Hades&tr=udp://xbox.example:80";
+    expect(namedConsoles(release("Hades", magnet))).toEqual([]);
+    const doom = release("Doom (PC)", "magnet:?xt=urn:btih:2");
+    expect(
+      releasesFor([doom], { title: "Doom", platformId: "dos" })[0],
+    ).toMatchObject({ confirmed: false });
+  });
+
+  it("prefers a file, then a torrent, over a file host's page", () => {
+    const page = "https://gofile.io/d/abc";
+    const named = "https://datanodes.to/x/Hades.rar";
+    const magnet = "magnet:?xt=urn:btih:1";
+    const file = "https://archive.org/download/x/Hades.zip";
+    expect(bestLink([named, page, magnet])).toBe(2);
+    expect(bestLink([page, file, magnet])).toBe(1);
+    expect(bestLink(["https://example.org/get?id=3", magnet])).toBe(1);
+    expect(bestLink([page])).toBe(0);
   });
 });

@@ -50,29 +50,31 @@ pub enum GameAchievements {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AchievementSet {
-    game_id: u64,
-    title: String,
-    icon_url: String,
-    hardcore: bool,
-    achievements: Vec<Achievement>,
+    /// "retro" for RetroAchievements, "steam" for PC games.
+    pub source: &'static str,
+    pub game_id: u64,
+    pub title: String,
+    pub icon_url: String,
+    pub hardcore: bool,
+    pub achievements: Vec<Achievement>,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Achievement {
-    id: u64,
-    title: String,
-    description: String,
-    points: u64,
-    badge_url: String,
-    locked_badge_url: String,
+    pub id: u64,
+    pub title: String,
+    pub description: String,
+    pub points: u64,
+    pub badge_url: String,
+    pub locked_badge_url: String,
     /// Percent of players who unlocked it.
-    rarity: f64,
-    rarity_hardcore: f64,
+    pub rarity: f64,
+    pub rarity_hardcore: f64,
     /// "progression", "win_condition", "missable" or empty.
-    kind: String,
-    unlocked: bool,
-    unlocked_hardcore: bool,
+    pub kind: String,
+    pub unlocked: bool,
+    pub unlocked_hardcore: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -360,6 +362,15 @@ pub fn hardcore_enabled(conn: &rusqlite::Connection) -> bool {
 #[tauri::command]
 pub async fn game_achievements(app: tauri::AppHandle, id: String) -> Result<GameAchievements> {
     tauri::async_runtime::spawn_blocking(move || {
+        if is_pc(&app.state::<Database>(), &id)? {
+            let Some(set) = crate::pc_achievements::read_set(&app, &id)? else {
+                return Ok(GameAchievements::NoSet);
+            };
+            if let Err(message) = save_progress(&app.state::<Database>(), &id, PC, &set) {
+                log::warn!("Could not save the achievement progress: {message}");
+            }
+            return Ok(GameAchievements::Ready(set));
+        }
         let Some(saved) = credentials() else {
             return Ok(GameAchievements::SignedOut);
         };
@@ -440,6 +451,17 @@ pub async fn game_achievements(app: tauri::AppHandle, id: String) -> Result<Game
     .map_err(error)?
 }
 
+/// Whose progress a PC game's is. No RetroAchievements name has a space, so
+/// it never mixes with an account's, nor goes to the profile.
+const PC: &str = "this computer";
+
+fn is_pc(db: &Database, id: &str) -> Result<bool> {
+    Ok(db
+        .read()?
+        .query_row("SELECT platform_id='pc' FROM library_items WHERE id=?1", [id], |r| r.get(0))
+        .unwrap_or(false))
+}
+
 fn ids(body: &serde_json::Value) -> std::collections::HashSet<u64> {
     body["UserUnlocks"]
         .as_array()
@@ -493,6 +515,7 @@ fn set(
         })
         .collect();
     AchievementSet {
+        source: "retro",
         game_id,
         title: text(&data["Title"]),
         icon_url: data["ImageIconURL"]
@@ -566,6 +589,7 @@ pub struct OverviewGame {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase", tag = "state")]
 pub enum Overview {
+    /// No account and no PC game either: nothing to list.
     SignedOut,
     #[serde(rename_all = "camelCase")]
     Ready {
@@ -580,21 +604,27 @@ pub enum Overview {
 /// it. Reads only the local database: the page refreshes games one by one.
 #[tauri::command]
 pub fn achievements_overview(app: tauri::AppHandle) -> Result<Overview> {
-    let Some(saved) = credentials() else {
-        return Ok(Overview::SignedOut);
-    };
+    let saved = credentials();
     let db = app.state::<Database>();
     let conn = db.read()?;
+    // PC games need no account, so they are listed without one.
+    let pc_games: bool = conn
+        .query_row("SELECT EXISTS(SELECT 1 FROM library_items WHERE platform_id='pc')", [], |r| r.get(0))
+        .map_err(error)?;
+    if saved.is_none() && !pc_games {
+        return Ok(Overview::SignedOut);
+    }
+    let username = saved.as_ref().map_or("", |saved| saved.username.as_str());
     let mut statement = conn
         .prepare(
             "SELECT a.library_item_id,a.game_id,p.title,p.icon_url,p.total,p.unlocked,p.unlocked_hardcore,p.points,p.earned_points,p.updated_at
              FROM achievement_games a JOIN library_items l ON l.id=a.library_item_id
-             LEFT JOIN achievement_progress p ON p.library_item_id=a.library_item_id AND p.username=?1 AND p.game_id=a.game_id
-             WHERE a.game_id>0",
+             LEFT JOIN achievement_progress p ON p.library_item_id=a.library_item_id AND p.username=CASE l.platform_id WHEN 'pc' THEN ?2 ELSE ?1 END AND p.game_id=a.game_id
+             WHERE a.game_id>0 AND (?1<>'' OR l.platform_id='pc')",
         )
         .map_err(error)?;
     let games = statement
-        .query_map([&saved.username], |r| {
+        .query_map([username, PC], |r| {
             let title: Option<String> = r.get(2)?;
             Ok(OverviewGame {
                 library_item_id: r.get(0)?,
@@ -628,14 +658,15 @@ pub fn achievements_overview(app: tauri::AppHandle) -> Result<Overview> {
         .map_err(error)?
         .filter_map(|row| row.ok())
         .filter(|(_, platform)| {
-            hashable(platform) && crate::launcher::core_name(platform).is_some()
+            platform == "pc"
+                || saved.is_some() && hashable(platform) && crate::launcher::core_name(platform).is_some()
         })
         .map(|(id, _)| id)
         .collect();
     Ok(Overview::Ready { games, unchecked })
 }
 
-fn remember(db: &Database, id: &str, game: u64) -> Result<()> {
+pub fn remember(db: &Database, id: &str, game: u64) -> Result<()> {
     db.0.lock()
         .map_err(error)?
         .execute(
@@ -888,24 +919,30 @@ pub fn finish_session(app: &tauri::AppHandle, id: &str, title: &str, original: b
             let _ = app.emit("achievements-identified", id);
         }
     }
-    if report.unlocked > 0 {
-        // The saved progress is behind now; the page reads the set again.
-        if let Ok(conn) = app.state::<Database>().0.lock() {
-            let _ = conn.execute(
-                "DELETE FROM achievement_progress WHERE library_item_id=?1",
-                [id],
-            );
-        }
-        let _ = app.emit(
-            "achievements-unlocked",
-            Unlocked {
-                library_item_id: id.into(),
-                title: title.into(),
-                count: report.unlocked,
-                points: report.points,
-            },
+    announce_session(app, id, title, report.unlocked, report.points);
+}
+
+/// Tells the interface what a session unlocked, if anything.
+pub fn announce_session(app: &tauri::AppHandle, id: &str, title: &str, count: usize, points: u64) {
+    if count == 0 {
+        return;
+    }
+    // The saved progress is behind now; the page reads the set again.
+    if let Ok(conn) = app.state::<Database>().0.lock() {
+        let _ = conn.execute(
+            "DELETE FROM achievement_progress WHERE library_item_id=?1",
+            [id],
         );
     }
+    let _ = app.emit(
+        "achievements-unlocked",
+        Unlocked {
+            library_item_id: id.into(),
+            title: title.into(),
+            count,
+            points,
+        },
+    );
 }
 
 #[cfg(windows)]

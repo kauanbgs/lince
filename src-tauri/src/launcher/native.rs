@@ -58,6 +58,7 @@ pub fn play(app: &tauri::AppHandle, id: &str) -> Result<i64> {
         )
         .map_err(error)?;
     let _ = app.emit("game-started", id);
+    let unlocks = crate::pc_achievements::Watch::start(app, id);
     crate::discord::game_started(
         app,
         crate::discord::activity(
@@ -72,6 +73,7 @@ pub fn play(app: &tauri::AppHandle, id: &str) -> Result<i64> {
     let (code, ended) = game.wait(&shown);
     let elapsed = ended.duration_since(timer).as_secs() as i64;
     drop(shown);
+    drop(unlocks);
     crate::discord::game_finished(app);
     {
         let mut conn = db.0.lock().map_err(error)?;

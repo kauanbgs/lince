@@ -451,15 +451,15 @@ pub struct Snapshot {
 static SNAPSHOT: std::sync::Mutex<Option<std::sync::Arc<Snapshot>>> = std::sync::Mutex::new(None);
 
 impl Snapshot {
-    fn load(conn: &Connection, version: String) -> Result<Self> {
+    fn load(conn: &Connection, version: String, scope: &str) -> Result<Self> {
         let mut stmt = conn
-            .prepare(
+            .prepare(&format!(
                 "SELECT g.id, g.name, g.platform, g.year, g.developer, g.genres, g.players, g.rating, \
                  g.rating_count, IFNULL(g.release_type,'') NOT IN ('Unreleased','Unlicensed') \
                  AND g.id IN (SELECT id FROM images WHERE type='Box - Front') \
-                 FROM games g WHERE IFNULL(g.release_type,'') NOT IN ('ROM Hack','DLC','Homebrew') \
+                 FROM games g WHERE IFNULL(g.release_type,'') NOT IN ('ROM Hack','DLC','Homebrew','Free') AND {scope} \
                  ORDER BY g.rating_count DESC, g.rating DESC",
-            )
+            ))
             .map_err(error)?;
         let games: Vec<Entry> = stmt
             .query_map([], |r| {
@@ -528,8 +528,8 @@ impl Snapshot {
     }
 
     /// The snapshot for the catalog `conn` holds, loaded again only after the
-    /// catalog is rebuilt.
-    fn current(conn: &Connection) -> Result<std::sync::Arc<Snapshot>> {
+    /// catalog is rebuilt or the player picks other games to see.
+    fn current(conn: &Connection, scope: &str) -> Result<std::sync::Arc<Snapshot>> {
         let version: String = conn
             .query_row("SELECT value FROM meta WHERE key='built_at'", [], |r| {
                 r.get(0)
@@ -537,23 +537,24 @@ impl Snapshot {
             .optional()
             .map_err(error)?
             .unwrap_or_default();
+        let version = format!("{version} {scope}");
         let mut slot = SNAPSHOT.lock().map_err(error)?;
         if let Some(snapshot) = slot.as_ref().filter(|s| s.version == version) {
             return Ok(snapshot.clone());
         }
-        let snapshot = std::sync::Arc::new(Snapshot::load(conn, version)?);
+        let snapshot = std::sync::Arc::new(Snapshot::load(conn, version, scope)?);
         *slot = Some(snapshot.clone());
         Ok(snapshot)
     }
 
     /// Reads the catalog at `path` into memory in the background, so the
     /// first page with recommendations does not wait for it.
-    pub fn warm_up(path: std::path::PathBuf) {
+    pub fn warm_up(path: std::path::PathBuf, scope: &'static str) {
         std::thread::spawn(move || {
             let loaded =
                 Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
                     .map_err(error)
-                    .and_then(|conn| Snapshot::current(&conn).map(|_| ()));
+                    .and_then(|conn| Snapshot::current(&conn, scope).map(|_| ()));
             if let Err(e) = loaded {
                 log::warn!("Could not prepare recommendations: {e}");
             }
@@ -1335,8 +1336,8 @@ fn plan(
 
 /// The rows as the page shows them, with each game's full catalog entry
 /// fetched in one query for only the games kept.
-fn build(conn: &Connection, signals: &[Signal], fatigue: &HashMap<String, f64>) -> Result<Value> {
-    let catalog = Snapshot::current(conn)?;
+fn build(conn: &Connection, scope: &str, signals: &[Signal], fatigue: &HashMap<String, f64>) -> Result<Value> {
+    let catalog = Snapshot::current(conn, scope)?;
     let rows = plan(&catalog, signals, fatigue);
     let ids: Vec<i64> = rows
         .iter()
@@ -1403,7 +1404,8 @@ pub async fn recommendations(app: tauri::AppHandle) -> Result<Value> {
         if !signals.iter().any(|s| s.weight > 0.0) {
             return Ok(json!({"rows": []}));
         }
-        crate::metadata::with_index(&app, |conn| build(conn, &signals, &fatigue))
+        let scope = crate::metadata::scope(&app);
+        crate::metadata::with_index(&app, |conn| build(conn, scope, &signals, &fatigue))
     })
     .await
     .map_err(error)?
@@ -1677,7 +1679,7 @@ mod tests {
             conn.execute("INSERT INTO images VALUES(?1,'Box - Front')", [i as i64])
                 .unwrap();
         }
-        let catalog = Snapshot::load(&conn, "1".into()).unwrap();
+        let catalog = Snapshot::load(&conn, "1".into(), "1").unwrap();
         assert_eq!(catalog.games.len(), titles.len() - 1, "hacks are left out");
         assert_eq!(
             franchise_key(&catalog, "Super Mario Kart").as_deref(),

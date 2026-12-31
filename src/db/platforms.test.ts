@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   boxRatio,
   consolePlatforms,
+  inScope,
   matchesPlatform,
   platforms,
   spaceOf,
@@ -27,4 +28,14 @@ test("boxes keep the shape their system used", () => {
   expect(boxRatio("snes")).toBeGreaterThan(1);
   expect(boxRatio("gb")).toBe(1);
   expect(boxRatio("pc")).toBeLessThan(1);
+});
+test("keeps the PC and the Switch out of the classics", () => {
+  expect(platforms.filter((p) => inScope("all", p.id))).toHaveLength(
+    platforms.length,
+  );
+  expect(["pc", "switch"].some((id) => inScope("classics", id))).toBe(false);
+  expect(["nes", "ps3", "dos"].every((id) => inScope("classics", id))).toBe(
+    true,
+  );
+  expect(platforms.filter((p) => inScope("pc", p.id))).toHaveLength(1);
 });

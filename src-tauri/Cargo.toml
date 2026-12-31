@@ -45,6 +45,8 @@ flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws", "query", "json"] }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 sevenz-rust2 = { version = "0.24.1", default-features = false, features = ["util"] }
+# RARLAB's own source: free to use for reading RAR, not for making it.
+unrar = "0.5.8"
 
 [dev-dependencies]
 # Tests build 7z packages to read patches back from.

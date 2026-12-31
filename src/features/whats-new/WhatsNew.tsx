@@ -29,6 +29,12 @@ function markSeen(version: string) {
   }
 }
 
+/** For a new player nothing here is news. */
+export function skipNews(installed: string) {
+  const found = releaseNoteFor(installed);
+  if (found) markSeen(found.version);
+}
+
 const text = (value: { pt: string; en: string; es: string }) =>
   language === "en" ? value.en : language === "es" ? value.es : value.pt;
 

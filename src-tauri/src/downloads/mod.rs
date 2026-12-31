@@ -1,6 +1,8 @@
 pub(crate) mod direct;
+mod matching;
 pub mod region;
 pub mod sources;
+mod unpack;
 use crate::{
     database::{error, Database, Result},
     models::GameMetadata,
@@ -52,6 +54,15 @@ pub struct DownloadJob {
     pub library_status: Option<String>,
     #[serde(default)]
     pub library_message: Option<String>,
+    /// A PC game's archives came out whole.
+    #[serde(default)]
+    pub extracted: bool,
+    /// They stopped halfway: what is in the folder may be half a game.
+    #[serde(default)]
+    pub extract_failed: bool,
+    /// Still packed, so the page offers to extract; worked out when listed.
+    #[serde(default, skip_deserializing)]
+    pub packed: bool,
     /// A repack's installer sits in the folder; worked out when the jobs are listed.
     #[serde(default, skip_deserializing)]
     pub has_installer: bool,
@@ -166,7 +177,7 @@ async fn transfer(app: &tauri::AppHandle, job: &mut DownloadJob) -> Result<()> {
             let app = app.clone();
             let mut finished = job.clone();
             *job = tauri::async_runtime::spawn_blocking(move || {
-                finish_download(&app, &mut finished, None);
+                finish_download(&app, &mut finished, None, false);
                 finished
             })
             .await
@@ -498,6 +509,9 @@ fn extract_playable_zip(
         let enclosed = entry
             .enclosed_name()
             .ok_or("Downloaded ZIP contains an unsafe path.")?;
+        if entry.encrypted() {
+            return Err(unpack::PASSWORD.into());
+        }
         if !entry.is_dir() && (whole || playable_extension(&enclosed)) {
             total = total
                 .checked_add(entry.size())
@@ -509,7 +523,11 @@ fn extract_playable_zip(
     for index in 0..archive.len() {
         let mut entry = archive
             .by_index(index)
-            .map_err(|e| ExtractError::Corrupt(e.to_string()))?;
+            .map_err(|e| match e {
+                // A compression this cannot read is not damage.
+                zip::result::ZipError::UnsupportedArchive(why) => ExtractError::Other(why.into()),
+                e => ExtractError::Corrupt(e.to_string()),
+            })?;
         let enclosed = entry
             .enclosed_name()
             .ok_or("Downloaded ZIP contains an unsafe path.")?;
@@ -583,7 +601,7 @@ async fn direct_transfer(app: &tauri::AppHandle, job: &mut DownloadJob, cancel: 
         // Extraction and hashing remain outside the async network workers.
         let app = app.clone();
         let mut completed = job.clone();
-        *job = tauri::async_runtime::spawn_blocking(move || { finish_download(&app, &mut completed, Some(&target)); completed }).await.map_err(error)?;
+        *job = tauri::async_runtime::spawn_blocking(move || { finish_download(&app, &mut completed, Some(&target), false); completed }).await.map_err(error)?;
     }
     Ok(())
 }
@@ -634,30 +652,104 @@ pub fn finish_interrupted(app: &tauri::AppHandle) {
                             .extension()
                             .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
                 });
-            finish_download(&app, &mut job, archive.as_deref());
+            finish_download(&app, &mut job, archive.as_deref(), true);
         });
     }
+}
+/// Whether a PC download waits to be extracted. An archive beside an installer
+/// is an extra, unless the installer came out of an extraction that stopped.
+fn still_packed(root: &Path, extracted: bool, failed: bool, installer: bool) -> bool {
+    !extracted && (failed || !installer) && !unpack::archives(root).is_empty()
+}
+/// Unpacks a PC game and records how it went, for the page's buttons.
+fn unpack_pc_job(
+    app: &tauri::AppHandle,
+    job: &mut DownloadJob,
+    downloaded: Option<&Path>,
+    resumed: bool,
+    reporter: &mut StageReporter,
+) -> std::result::Result<(), (PathBuf, ExtractError)> {
+    let result = unpack_pc_game(app, job, downloaded, resumed, reporter);
+    job.extracted = result.is_ok();
+    job.extract_failed = result.is_err();
+    result
+}
+/// Unpacks a PC game until its program or installer shows up: from a torrent
+/// as from a link, and from an archive inside another.
+fn unpack_pc_game(
+    app: &tauri::AppHandle,
+    job: &mut DownloadJob,
+    downloaded: Option<&Path>,
+    resumed: bool,
+    reporter: &mut StageReporter,
+) -> std::result::Result<(), (PathBuf, ExtractError)> {
+    let root = PathBuf::from(&job.directory);
+    let mut next: Vec<PathBuf> = match downloaded.filter(|path| unpack::is_archive(path)) {
+        Some(archive) => vec![archive.to_path_buf()],
+        None if !resumed && has_pc_game(&root) => Vec::new(),
+        None => unpack::archives(&root),
+    };
+    let mut opened = std::collections::HashSet::new();
+    for _ in 0..unpack::MAX_LAYERS {
+        next.retain(|archive| opened.insert(archive.clone()));
+        if next.is_empty() {
+            break;
+        }
+        for archive in &next {
+            reporter.begin(job, "Extraindo arquivos");
+            unpack::extract(archive, |done, total| reporter.report(job, done, total))
+                .map_err(|e| (archive.clone(), e))?;
+            if delete_archives(app) {
+                unpack::remove(archive);
+            }
+        }
+        if has_pc_game(&root) {
+            break;
+        }
+        next = unpack::archives(&root);
+    }
+    Ok(())
+}
+/// Whether the folder already shows a Windows program or an installer.
+fn has_pc_game(root: &Path) -> bool {
+    let Ok(root) = root.canonicalize() else {
+        return false;
+    };
+    let mut files = Vec::new();
+    let _ = collect_files(&root, &root, &mut files, &mut 0);
+    files.iter().any(|file| file.platform_ids == ["pc"]) || find_installer(&root).is_some()
 }
 /// Extracts and adds a finished download, showing each step on the job. It
 /// ends in COMPLETED, where a failed import keeps the downloaded files, or in
 /// FAILED for a damaged archive, which is deleted so retrying downloads it
 /// again.
-fn finish_download(app: &tauri::AppHandle, job: &mut DownloadJob, archive: Option<&Path>) {
+///
+/// `resumed` is a step cut short by closing the app: what is out of the
+/// archive may be half a game.
+fn finish_download(app: &tauri::AppHandle, job: &mut DownloadJob, archive: Option<&Path>, resumed: bool) {
     let mut reporter = StageReporter {
         app,
         saved_at: Instant::now(),
     };
     job.library_status = None;
     job.library_message = None;
+    let mut damaged = archive.map(Path::to_path_buf);
     let mut extracted = Ok(ExtractedHashes::new());
-    if let Some(archive) = archive.filter(|_| job.auto_extract) {
+    if is_pc(job) {
+        if job.auto_extract {
+            if let Err((archive, e)) = unpack_pc_job(app, job, archive.filter(|_| !resumed), resumed, &mut reporter) {
+                damaged = Some(archive);
+                extracted = Err(e);
+            }
+        }
+    } else if let Some(archive) = archive.filter(|_| job.auto_extract) {
         if archive
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
         {
             reporter.begin(job, "Extraindo arquivos");
             let directory = PathBuf::from(&job.directory);
-            extracted = extract_playable_zip(archive, &directory, is_pc(job), |done, total| {
+            extracted = extract_playable_zip(archive, &directory, false, |done, total| {
                 reporter.report(job, done, total)
             });
         }
@@ -665,8 +757,8 @@ fn finish_download(app: &tauri::AppHandle, job: &mut DownloadJob, archive: Optio
     match extracted {
         Err(ExtractError::Corrupt(message)) => {
             log::warn!("Downloaded archive is damaged: {message}");
-            if let Some(archive) = archive {
-                let _ = std::fs::remove_file(archive);
+            if let Some(archive) = damaged {
+                unpack::remove(&archive);
             }
             job.state = "FAILED".into();
             job.stage = None;
@@ -690,7 +782,15 @@ fn finish_download(app: &tauri::AppHandle, job: &mut DownloadJob, archive: Optio
                 // The game is out of it; the archive only takes space now.
                 let _ = std::fs::remove_file(archive);
             }
-            if let Some((status, message)) =
+            let packed = is_pc(job)
+                && !job.auto_extract
+                && !unpack::archives(Path::new(&job.directory)).is_empty()
+                && !has_pc_game(Path::new(&job.directory));
+            if packed {
+                job.library_status = Some("manual".into());
+                job.library_message =
+                    Some("O jogo veio compactado. Escolha Extrair para prepará-lo.".into());
+            } else if let Some((status, message)) =
                 auto_add_completed_game(app, job, &mut reporter, &hashes)
             {
                 job.library_status = Some(status.into());
@@ -752,6 +852,16 @@ fn add_to_library(
         Ok(root) => root,
         Err(error) => return manual(error.to_string()),
     };
+    let with_installer = || {
+        manual("Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.".into())
+    };
+    // The installer comes first: the small tools beside it are not the game.
+    if game.platform_id == "pc"
+        && chosen.is_none()
+        && find_installer(&root).is_some_and(|path| path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("exe")))
+    {
+        return with_installer();
+    }
     let mut files = Vec::new();
     if let Err(message) = collect_files(&root, &root, &mut files, &mut 0) {
         return manual(message);
@@ -775,11 +885,11 @@ fn add_to_library(
     let file = match matches.as_slice() {
         [file] => file,
         [] if game.platform_id == "pc" => {
-            return manual(if find_installer(&root).is_some() {
-                "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.".into()
+            return if find_installer(&root).is_some() {
+                with_installer()
             } else {
-                "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.".into()
-            })
+                manual("Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.".into())
+            }
         }
         [] => {
             return manual(unsupported_console(&root).map_or_else(
@@ -869,6 +979,9 @@ pub fn add_download_to_library(
     };
     // Saved before returning so the page keeps polling from the first refresh.
     let mut job = job;
+    // Closing the app now must finish this step, whatever was chosen before.
+    let retry = job.extract_failed;
+    job.auto_extract = true;
     job.state = "INSTALLING".into();
     job.stage = Some("Procurando o arquivo do jogo".into());
     job.progress = 0.0;
@@ -878,7 +991,19 @@ pub fn add_download_to_library(
             app: &app,
             saved_at: Instant::now(),
         };
-        let outcome = add_to_library(&app, &mut job, &mut reporter, chosen.as_deref(), &HashMap::new());
+        // A PC game left packed is unpacked now, without downloading it again.
+        let unpacked = if chosen.is_none() && is_pc(&job) {
+            unpack_pc_job(&app, &mut job, None, retry, &mut reporter)
+        } else {
+            Ok(())
+        };
+        let outcome = match unpacked {
+            Err((_, ExtractError::Corrupt(message) | ExtractError::Other(message))) => Some((
+                "manual",
+                Some(format!("Não foi possível extrair o arquivo: {message} O download foi mantido.")),
+            )),
+            Ok(()) => add_to_library(&app, &mut job, &mut reporter, chosen.as_deref(), &HashMap::new()),
+        };
         let (status, message) = outcome.unwrap_or(("manual", None));
         job.library_status = Some(status.into());
         job.library_message = message;
@@ -996,6 +1121,9 @@ pub async fn start_source_download(
         stage: None,
         library_status: None,
         library_message: None,
+        extracted: false,
+        extract_failed: false,
+        packed: false,
         has_installer: false,
     };
     if is_magnet {
@@ -1018,35 +1146,58 @@ pub fn list_download_jobs(db: State<Database>) -> Result<Vec<DownloadJob>> {
         .map(|r| serde_json::from_str::<DownloadJob>(&r.map_err(error)?).map_err(error))
         .collect::<Result<Vec<_>>>()?;
     for job in jobs.iter_mut().filter(|job| job.state == "COMPLETED") {
-        job.has_installer = find_installer(Path::new(&job.directory)).is_some();
+        if is_pc(job) && job.library_status.as_deref() != Some("added") {
+            let root = Path::new(&job.directory);
+            let installer = find_installer(root).is_some();
+            job.packed = still_packed(root, job.extracted, job.extract_failed, installer);
+            // Half an installer is not offered.
+            job.has_installer = installer && !job.packed;
+        }
     }
     Ok(jobs)
 }
-/// A repack ships its own installer, `setup.exe`, in the download folder or
-/// directly inside one of its folders. Only that file counts, so the button
-/// never offers an arbitrary program from the download.
+/// `setup.exe`, `install.exe` or a shop's `setup_game_1.0.exe`.
+fn is_installer(name: &str) -> bool {
+    let name = name.to_lowercase();
+    name.strip_suffix(".exe").is_some_and(|stem| {
+        ["setup", "install", "installer"].contains(&stem)
+            || ["setup_", "setup-", "setup "].iter().any(|start| stem.starts_with(start))
+    })
+}
+/// The installer a release ships, in the download folder or up to two folders
+/// in; failing that, the disc image that holds it. Only files named like one
+/// count, so the button never offers an arbitrary program from the download.
 fn find_installer(root: &Path) -> Option<PathBuf> {
     let root = root.canonicalize().ok()?;
-    let named = |dir: &Path| {
-        std::fs::read_dir(dir).ok()?.flatten().find_map(|entry| {
-            let kind = entry.file_type().ok()?;
-            (kind.is_file()
-                && entry
-                    .file_name()
-                    .to_string_lossy()
-                    .eq_ignore_ascii_case("setup.exe"))
-            .then(|| entry.path().canonicalize().ok())
-            .flatten()
-            .filter(|path| path.starts_with(&root))
-        })
-    };
-    named(&root).or_else(|| {
-        std::fs::read_dir(&root)
-            .ok()?
-            .flatten()
-            .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
-            .find_map(|entry| named(&entry.path()))
-    })
+    let mut disc = None;
+    let mut level = vec![root.clone()];
+    for _ in 0..3 {
+        let mut folders = Vec::new();
+        for dir in &level {
+            let mut names: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().collect();
+            names.sort_by_key(|entry| entry.file_name());
+            for entry in names {
+                let name = entry.file_name().to_string_lossy().to_lowercase();
+                let Ok(kind) = entry.file_type() else { continue };
+                if kind.is_dir() {
+                    if !crate::filesystem::is_support_folder(&name) {
+                        folders.push(entry.path());
+                    }
+                } else if kind.is_file() {
+                    let path = || entry.path().canonicalize().ok().filter(|path| path.starts_with(&root));
+                    if is_installer(&name) {
+                        if let Some(path) = path() {
+                            return Some(path);
+                        }
+                    } else if disc.is_none() && name.ends_with(".iso") {
+                        disc = path();
+                    }
+                }
+            }
+        }
+        level = folders;
+    }
+    disc
 }
 /// Opens the installer a finished download brought, which asks Windows for
 /// the permissions it needs. The player starts it by choosing Instalar.
@@ -1058,13 +1209,14 @@ pub async fn run_download_installer(app: tauri::AppHandle, id: String) -> Result
             return Err("Espere o download terminar para instalar.".into());
         }
         let installer = find_installer(Path::new(&job.directory))
-            .ok_or("Não encontrei o instalador (setup.exe) nessa pasta.")?;
+            .ok_or("Não encontrei o instalador nessa pasta.")?;
         #[cfg(target_os = "windows")]
         {
             // Explorer opens it the way a double click does, so Windows shows
-            // its own permission prompt when the installer asks for one.
+            // its own permission prompt when the installer asks for one, and
+            // a disc image opens as a drive. It does not take `\\?\` paths.
             std::process::Command::new("explorer.exe")
-                .arg(&installer)
+                .arg(installer.to_string_lossy().trim_start_matches(r"\\?\"))
                 .spawn()
                 .map_err(error)?;
             Ok(())
@@ -1250,7 +1402,10 @@ fn collect_files(
                     filename: entry.file_name().to_string_lossy().into_owned(),
                     platform_ids: ids,
                 });
-            } else if extension == "exe" && !crate::filesystem::is_support_program(&name) {
+            } else if extension == "exe"
+                && !crate::filesystem::is_support_program(&name)
+                && !is_installer(&name)
+            {
                 let ids = crate::filesystem::platform_ids_for_file(&path);
                 if ids == ["pc"] {
                     files.push(DownloadedFile {
@@ -1300,6 +1455,37 @@ mod tests {
         std::fs::write(root.join("default.xex"), b"").unwrap();
         assert_eq!(unsupported_console(&root), Some("Xbox 360"));
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn finds_what_installs_a_pc_game() {
+        let root = std::env::temp_dir().join(format!("lince-installer-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(root.join("Game/Disc")).unwrap();
+        std::fs::create_dir_all(root.join("_Redist")).unwrap();
+        std::fs::write(root.join("_Redist/setup.exe"), b"").unwrap();
+        assert_eq!(find_installer(&root), None);
+        std::fs::write(root.join("Game/game.iso"), b"").unwrap();
+        assert!(find_installer(&root).unwrap().ends_with("Game/game.iso"));
+        std::fs::write(root.join("Game/Disc/setup_game_1.0_(64bit).exe"), b"").unwrap();
+        assert!(find_installer(&root).unwrap().ends_with("setup_game_1.0_(64bit).exe"));
+        assert!(is_installer("Install.exe") && !is_installer("Installation Wizard Game.exe"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_packed_pc_game_is_extracted_before_it_is_installed() {
+        let root = std::env::temp_dir().join(format!("lince-packed-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&root).unwrap();
+        let state = |extracted, failed| still_packed(&root, extracted, failed, find_installer(&root).is_some());
+        assert!(!state(false, false));
+        std::fs::write(root.join("Game.rar"), b"Rar!\x1a\x07\x00").unwrap();
+        assert!(state(false, false));
+        // Extracted, with the archive kept: time to install.
+        std::fs::write(root.join("setup.exe"), b"").unwrap();
+        assert!(!state(true, false) && !state(false, false));
+        // Extraction stopped halfway: extract again first.
+        assert!(state(false, true));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

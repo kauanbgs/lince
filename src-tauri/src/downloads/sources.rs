@@ -1,9 +1,10 @@
+use super::matching::{before_subtitle, core, Key};
 use crate::database::{error, Database, Result};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     io::Read,
     sync::{Arc, Mutex},
     time::Duration,
@@ -51,8 +52,29 @@ pub struct SourceMatch {
 pub struct SourceIndex(Mutex<Option<Arc<Index>>>);
 pub struct Index {
     entries: Vec<SourceMatch>,
-    /// Entry titles as `match_key`s, one per line, aligned with `entries`.
-    titles: String,
+    /// Entry titles, aligned with `entries`.
+    keys: Vec<Key>,
+    /// Entries by the game name their title starts with.
+    cores: HashMap<String, Vec<usize>>,
+}
+/// The names a game may be released under.
+struct Wanted {
+    /// A release holding this whole title matches.
+    title: Key,
+    /// A release called exactly this matches.
+    names: Vec<String>,
+}
+impl Wanted {
+    fn new(title: &str, aliases: &[String]) -> Self {
+        let mut names: Vec<String> = std::iter::once(title)
+            .chain(aliases.iter().map(String::as_str))
+            .map(core)
+            .filter(|name| !name.is_empty())
+            .collect();
+        names.sort();
+        names.dedup();
+        Self { title: Key::new(title), names }
+    }
 }
 pub fn invalidate(app: &tauri::AppHandle) {
     if let Ok(mut index) = app.state::<SourceIndex>().0.lock() {
@@ -88,13 +110,10 @@ fn index(app: &tauri::AppHandle) -> Result<Arc<Index>> {
     };
     // Parsing happens after the database lock is released.
     let mut entries = Vec::new();
-    let mut titles = String::new();
     for (source_id, source_name, document) in rows {
         let doc: SourceDocument = serde_json::from_str(&document).map_err(error)?;
         // Japanese-only, other-language and bad-dump releases are never offered.
         for entry in doc.downloads.into_iter().filter(|e| super::region::accepted(&e.title)) {
-            titles.push_str(&match_key(&entry.title));
-            titles.push('\n');
             entries.push(SourceMatch {
                 id: entry_id(&entry),
                 source_id: source_id.clone(),
@@ -103,74 +122,69 @@ fn index(app: &tauri::AppHandle) -> Result<Arc<Index>> {
             });
         }
     }
-    let index = Arc::new(Index { entries, titles });
+    let index = Arc::new(Index::new(entries));
     *cached = Some(index.clone());
     Ok(index)
 }
-/// A title reduced to lowercase words split by single spaces, so catalog and
-/// source spellings meet: "Need for Speed: Most Wanted" and Redump's
-/// "Need for Speed - Most Wanted (USA)" both hold "need for speed most wanted".
-/// Apostrophes vanish instead, so "Assassin's" matches "Assassins".
-fn match_key(title: &str) -> String {
-    let mut key = String::with_capacity(title.len());
-    for c in title.chars().flat_map(char::to_lowercase) {
-        if c.is_alphanumeric() {
-            key.push(c);
-        } else if matches!(c, '\'' | '\u{2019}' | '`') {
-            continue;
-        } else if !key.is_empty() && !key.ends_with(' ') {
-            key.push(' ');
-        }
-    }
-    if key.ends_with(' ') {
-        key.pop();
-    }
-    key
-}
 impl Index {
-    fn matching<'a>(&'a self, query: &'a str) -> impl Iterator<Item = &'a SourceMatch> {
-        self.titles
-            .split('\n')
-            .zip(&self.entries)
-            .filter(move |(title, _)| query.is_empty() || title.contains(query))
-            .map(|(_, entry)| entry)
+    fn new(entries: Vec<SourceMatch>) -> Self {
+        let keys = entries.iter().map(|m| Key::new(&m.entry.title)).collect();
+        let mut cores: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, m) in entries.iter().enumerate() {
+            cores.entry(core(&m.entry.title)).or_default().push(i);
+        }
+        Self { entries, keys, cores }
     }
-    /// Titles that appear inside at least one entry title, in one pass over the index.
-    fn available(&self, titles: Vec<String>) -> Result<Vec<String>> {
-        let patterns: Vec<String> = titles.iter().map(|title| match_key(title)).collect();
-        let checked: Vec<usize> = (0..patterns.len())
-            .filter(|&i| patterns[i].len() >= 3)
+    /// Releases of a game, those called exactly like it first, then by language.
+    fn matching(&self, wanted: &Wanted) -> Vec<&SourceMatch> {
+        let exact: HashSet<usize> =
+            wanted.names.iter().filter_map(|name| self.cores.get(name)).flatten().copied().collect();
+        let mut found: Vec<usize> = (0..self.entries.len())
+            .filter(|i| exact.contains(i) || self.keys[*i].contains(&wanted.title))
             .collect();
+        // Portuguese first, then English, Europe and untagged releases.
+        found.sort_by_key(|i| (!exact.contains(i), super::region::fit(&self.entries[*i].entry.title)));
+        found.into_iter().map(|i| &self.entries[i]).collect()
+    }
+    /// Which games have at least one release, in one pass over the index.
+    fn available(&self, wanted: &[Wanted]) -> Result<Vec<bool>> {
+        let mut found: Vec<bool> =
+            wanted.iter().map(|w| w.names.iter().any(|name| self.cores.contains_key(name))).collect();
+        // One or two letters appear in too many names to mean the game.
+        let checked: Vec<usize> =
+            (0..wanted.len()).filter(|&i| !found[i] && wanted[i].title.as_str().len() >= 3).collect();
         if checked.is_empty() {
-            return Ok(Vec::new());
+            return Ok(found);
         }
         let searcher =
-            aho_corasick::AhoCorasick::new(checked.iter().map(|&i| &patterns[i])).map_err(error)?;
-        let mut found = vec![false; checked.len()];
+            aho_corasick::AhoCorasick::new(checked.iter().map(|&i| wanted[i].title.as_str())).map_err(error)?;
         let mut remaining = checked.len();
-        for hit in searcher.find_overlapping_iter(&self.titles) {
-            let pattern = hit.pattern().as_usize();
-            if !found[pattern] {
-                found[pattern] = true;
-                remaining -= 1;
-                if remaining == 0 {
-                    break;
+        for key in &self.keys {
+            for hit in searcher.find_overlapping_iter(key.as_str()) {
+                let game = checked[hit.pattern().as_usize()];
+                if !found[game] && key.whole_words(hit.start(), hit.end()) {
+                    found[game] = true;
+                    remaining -= 1;
                 }
             }
+            if remaining == 0 {
+                break;
+            }
         }
-        let available: HashSet<usize> = checked
-            .iter()
-            .zip(&found)
-            .filter(|(_, hit)| **hit)
-            .map(|(&i, _)| i)
-            .collect();
-        Ok(titles
-            .into_iter()
-            .enumerate()
-            .filter(|(i, _)| available.contains(i))
-            .map(|(_, title)| title)
-            .collect())
+        Ok(found)
     }
+}
+/// Adds the catalog's other names for each game. Without a catalog yet, only
+/// the title itself is searched.
+fn wanted(app: &tauri::AppHandle, titles: &[String]) -> Vec<Wanted> {
+    let aliases = crate::metadata::with_index(app, |conn| {
+        titles
+            .iter()
+            .map(|title| crate::metadata::other_names(conn, title, before_subtitle(title)))
+            .collect::<Result<Vec<_>>>()
+    })
+    .unwrap_or_else(|_| vec![Vec::new(); titles.len()]);
+    titles.iter().zip(&aliases).map(|(title, names)| Wanted::new(title, names)).collect()
 }
 pub fn find_entry(
     app: &tauri::AppHandle,
@@ -284,11 +298,29 @@ pub fn entry_id(entry: &SourceEntry) -> String {
         Sha256::digest(format!("{}\n{}", entry.title, uris.join("\n")))
     )
 }
+fn raw_entry(value: &serde_json::Value) -> Option<SourceEntry> {
+    let text = |key: &str| value[key].as_str().unwrap_or_default().to_string();
+    Some(SourceEntry {
+        title: value["title"].as_str()?.to_string(),
+        uris: value["uris"].as_array()?.iter().filter_map(|uri| uri.as_str()).map(|uri| uri.trim().to_string()).collect(),
+        upload_date: text("uploadDate"),
+        file_size: text("fileSize"),
+    })
+}
 pub fn parse_document(text: &str) -> Result<SourceDocument> {
-    let mut doc: SourceDocument = serde_json::from_str(text.trim_start_matches('\u{feff}'))
-        .map_err(|_| {
-            "Invalid source JSON. Expected name and a downloads array with title and uris."
-        })?;
+    #[derive(Deserialize)]
+    struct Raw {
+        name: String,
+        downloads: Vec<serde_json::Value>,
+    }
+    let raw: Raw = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|_| {
+        "Invalid source JSON. Expected name and a downloads array with title and uris."
+    })?;
+    // One entry with a missing or null field must not cost the whole source.
+    let mut doc = SourceDocument {
+        name: raw.name,
+        downloads: raw.downloads.iter().filter_map(raw_entry).collect(),
+    };
     doc.name = doc.name.trim().to_string();
     if doc.name.is_empty() || doc.name.len() > 200 || doc.downloads.len() > 100_000 {
         return Err("Invalid source name or too many entries.".into());
@@ -426,6 +458,7 @@ pub fn remove_download_source(
     invalidate(&app);
     Ok(())
 }
+const MAX_RELEASES: usize = 400;
 #[tauri::command]
 pub async fn search_download_sources(
     app: tauri::AppHandle,
@@ -435,11 +468,11 @@ pub async fn search_download_sources(
         if query.len() > 1000 {
             return Err("Search is too long.".into());
         }
-        let query = match_key(&query);
-        let mut found: Vec<SourceMatch> = index(&app)?.matching(&query).cloned().collect();
-        // Portuguese first, then English, Europe and untagged releases.
-        found.sort_by_key(|m| super::region::fit(&m.entry.title));
-        found.truncate(60);
+        let index = index(&app)?;
+        let wanted = wanted(&app, &[query]).remove(0);
+        // The screen drops other consoles' releases afterwards, so a common
+        // name needs room for them here.
+        let found = index.matching(&wanted).into_iter().take(MAX_RELEASES).cloned().collect();
         Ok(found)
     })
     .await
@@ -454,7 +487,12 @@ pub async fn available_download_titles(
         if titles.len() > 200 || titles.iter().any(|title| title.len() > 300) {
             return Err("Too many game titles to check.".into());
         }
-        index(&app)?.available(titles)
+        let index = index(&app)?;
+        if index.entries.is_empty() {
+            return Ok(Vec::new());
+        }
+        let found = index.available(&wanted(&app, &titles))?;
+        Ok(titles.into_iter().zip(found).filter_map(|(title, found)| found.then_some(title)).collect())
     })
     .await
     .map_err(error)?
@@ -531,8 +569,8 @@ mod tests {
         );
     }
     fn index_of(titles: &[&str]) -> Index {
-        Index {
-            entries: titles
+        Index::new(
+            titles
                 .iter()
                 .map(|title| SourceMatch {
                     id: title.to_string(),
@@ -546,63 +584,63 @@ mod tests {
                     },
                 })
                 .collect(),
-            titles: titles
-                .iter()
-                .map(|t| format!("{}\n", match_key(t)))
-                .collect(),
+        )
+    }
+    fn found(index: &Index, title: &str, aliases: &[&str]) -> Vec<String> {
+        let aliases: Vec<String> = aliases.iter().map(|a| a.to_string()).collect();
+        let wanted = Wanted::new(title, &aliases);
+        let found: Vec<String> = index.matching(&wanted).iter().map(|m| m.entry.title.clone()).collect();
+        // The catalog badge and the list of releases must agree.
+        if title.len() >= 3 {
+            assert_eq!(index.available(&[wanted]).unwrap(), [!found.is_empty()], "{title}");
         }
+        found
     }
     #[test]
-    fn availability_matches_case_insensitive_substrings_in_order() {
-        let index = index_of(&["Super Mario World (USA)", "Super Metroid (Japan, USA)"]);
-        let titles = ["Super Metroid", "Zelda", "super mario world", "Su", "Mario"]
-            .map(String::from)
-            .to_vec();
-        assert_eq!(
-            index.available(titles).unwrap(),
-            vec!["Super Metroid", "super mario world", "Mario"]
-        );
-        // A title never matches across two entries.
-        assert!(index
-            .available(vec!["(USA) Super".into()])
-            .unwrap()
-            .is_empty());
-    }
-    #[test]
-    fn availability_ignores_punctuation_differences() {
+    fn finds_releases_despite_spelling_and_punctuation() {
         let index = index_of(&[
             "Need for Speed - Most Wanted (USA)",
-            "Assassins Creed II (Europe)",
-            "Ratchet & Clank (USA)",
+            "Assassins Creed 2 (Europe)",
+            "Ratchet and Clank (USA)",
+            "Super Metroid (Japan, USA)",
         ]);
-        let titles = [
-            "Need for Speed: Most Wanted",
-            "Assassin's Creed II",
-            "Ratchet & Clank",
-            "Need for Speed: Carbon",
-        ]
-        .map(String::from)
-        .to_vec();
-        assert_eq!(
-            index.available(titles).unwrap(),
-            vec!["Need for Speed: Most Wanted", "Assassin's Creed II", "Ratchet & Clank"]
-        );
-        let query = match_key("need for speed: most wanted");
-        let found: Vec<_> = index
-            .matching(&query)
-            .map(|m| m.entry.title.as_str())
-            .collect();
-        assert_eq!(found, vec!["Need for Speed - Most Wanted (USA)"]);
+        assert_eq!(found(&index, "Need for Speed: Most Wanted", &[]), ["Need for Speed - Most Wanted (USA)"]);
+        assert_eq!(found(&index, "Assassin's Creed II", &[]), ["Assassins Creed 2 (Europe)"]);
+        assert_eq!(found(&index, "Ratchet & Clank", &[]), ["Ratchet and Clank (USA)"]);
+        assert_eq!(found(&index, "metroid", &[]), ["Super Metroid (Japan, USA)"]);
+        assert!(found(&index, "Need for Speed: Carbon", &[]).is_empty());
+        // A title never matches across two entries, and no title matches nothing.
+        assert!(found(&index, "Clank Super", &[]).is_empty());
+        assert!(found(&index, "", &[]).is_empty());
     }
     #[test]
-    fn search_keeps_entries_aligned_with_titles() {
-        let index = index_of(&["Alpha", "Beta", "Alphabet"]);
-        let found: Vec<_> = index
-            .matching("alpha")
-            .map(|m| m.entry.title.as_str())
-            .collect();
-        assert_eq!(found, vec!["Alpha", "Alphabet"]);
-        assert_eq!(index.matching("").count(), 3);
+    fn another_name_must_be_the_whole_release_name() {
+        let index = index_of(&["Cuphead v1.3.4 + DLC", "Cuphead Fan Pack", "Batman Arkham City GOTY", "Tomb Raider"]);
+        let title = "Cuphead: 'Don't Deal with the Devil'";
+        assert_eq!(found(&index, title, &["cuphead"]), ["Cuphead v1.3.4 + DLC"]);
+        assert!(found(&index, title, &[]).is_empty());
+        assert_eq!(
+            found(&index, "Batman: Arkham City: Game of the Year Edition", &[]),
+            ["Batman Arkham City GOTY"]
+        );
+        assert_eq!(found(&index, "Tomb Raider (2013)", &[]), ["Tomb Raider"]);
+    }
+    #[test]
+    fn lists_the_game_before_its_sequels_and_then_by_language() {
+        let index = index_of(&["Portal 2 (Brazil)", "Portal (USA)", "Portal (Brazil)"]);
+        assert_eq!(found(&index, "Portal", &[]), ["Portal (Brazil)", "Portal (USA)", "Portal 2 (Brazil)"]);
+    }
+    #[test]
+    fn one_bad_entry_does_not_reject_the_source() {
+        let text = serde_json::json!({"name":"Test","downloads":[
+            {"title":"Good","uris":[MAGNET],"uploadDate":null,"fileSize":null},
+            {"title":null,"uris":[MAGNET]}, {"title":"No links"}, 3,
+            {"title":"Mixed","uris":[null, MAGNET]},
+        ]})
+        .to_string();
+        let doc = parse_document(&text).unwrap();
+        let titles: Vec<_> = doc.downloads.iter().map(|e| e.title.as_str()).collect();
+        assert_eq!(titles, ["Good", "Mixed"]);
     }
     #[test]
     fn deduplicates_entries() {

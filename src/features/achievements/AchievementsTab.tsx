@@ -33,7 +33,14 @@ const kinds: Record<string, string> = {
 
 type Filter = "all" | "unlocked" | "locked";
 
-export function AchievementsTab({ id }: { id: string }) {
+export function AchievementsTab({
+  id,
+  native = false,
+}: {
+  id: string;
+  /** A PC game, whose achievements are Steam's. */
+  native?: boolean;
+}) {
   const query = useGameAchievements(id, true);
   const [filter, setFilter] = useState<Filter>("all");
   if (query.isPending)
@@ -71,14 +78,17 @@ export function AchievementsTab({ id }: { id: string }) {
               unknown: t(
                 "O Lince descobre as conquistas deste jogo na primeira vez que você jogar.",
               ),
-              noSet: t(
-                "Este jogo não tem conquistas no RetroAchievements, ou esta versão do arquivo não é reconhecida.",
-              ),
+              noSet: native
+                ? t("O Lince não encontrou conquistas deste jogo na Steam.")
+                : t(
+                    "Este jogo não tem conquistas no RetroAchievements, ou esta versão do arquivo não é reconhecida.",
+                  ),
             }[data.state]
           }
         </p>
       </div>
     );
+  const steam = data.source === "steam";
   const all = data.achievements;
   const unlocked = all.filter((a) => a.unlocked);
   const points = all.reduce((sum, a) => sum + a.points, 0);
@@ -90,7 +100,7 @@ export function AchievementsTab({ id }: { id: string }) {
   return (
     <section className="ra-game">
       <header className="ra-game-head">
-        <img src={data.iconUrl} alt="" />
+        {data.iconUrl && <img src={data.iconUrl} alt="" />}
         <div className="ra-game-progress">
           <strong>
             {t("{unlocked} de {total} conquistas", {
@@ -108,21 +118,26 @@ export function AchievementsTab({ id }: { id: string }) {
             <span style={{ width: `${percent}%` }} />
           </div>
           <span>
-            {t("{earned} de {points} pontos", {
-              earned: earned.toLocaleString(locale()),
-              points: points.toLocaleString(locale()),
-            })}
-            {" · "}
-            {data.hardcore ? t("Modo hardcore ligado") : t("Modo softcore")}
+            {steam
+              ? t("O progresso vem dos arquivos do jogo neste computador.")
+              : `${t("{earned} de {points} pontos", {
+                  earned: earned.toLocaleString(locale()),
+                  points: points.toLocaleString(locale()),
+                })} · ${data.hardcore ? t("Modo hardcore ligado") : t("Modo softcore")}`}
           </span>
         </div>
         <a
           className="button outline"
-          href={`https://retroachievements.org/game/${data.gameId}`}
+          href={
+            steam
+              ? `https://steamcommunity.com/stats/${data.gameId}/achievements`
+              : `https://retroachievements.org/game/${data.gameId}`
+          }
           target="_blank"
           rel="noreferrer"
         >
-          {t("Ver no RetroAchievements")} <ExternalLink size={14} />
+          {steam ? t("Ver na Steam") : t("Ver no RetroAchievements")}{" "}
+          <ExternalLink size={14} />
         </a>
       </header>
       <div className="ra-filters" role="group" aria-label={t("Filtrar")}>
@@ -169,7 +184,11 @@ function AchievementRow({
       />
       <div className="ra-item-text">
         <strong>{a.title}</strong>
-        <p>{a.description}</p>
+        <p>
+          {a.kind === "hidden" && !a.unlocked
+            ? t("Conquista secreta: a descrição aparece ao desbloquear.")
+            : a.description}
+        </p>
         <span className="ra-item-meta">
           {kinds[a.kind] && <em>{kinds[a.kind]}</em>}
           {a.unlockedHardcore && <em className="hardcore">{t("Hardcore")}</em>}
@@ -180,9 +199,11 @@ function AchievementRow({
           })}
         </span>
       </div>
-      <span className="ra-points">
-        {t("{points} pts", { points: a.points })}
-      </span>
+      {a.points > 0 && (
+        <span className="ra-points">
+          {t("{points} pts", { points: a.points })}
+        </span>
+      )}
     </li>
   );
 }
