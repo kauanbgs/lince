@@ -473,6 +473,12 @@ async function exportAccount(db, user, now, pepper) {
       "SELECT peer_id, last_read_id FROM message_reads WHERE user_id = ?",
       [user.id],
     ],
+    [
+      // The ones already out, sent to them alone.
+      "notices",
+      "SELECT body, publish_at, edited_at FROM notices WHERE user_id = ? AND publish_at <= ? ORDER BY publish_at",
+      [user.id, now],
+    ],
   ];
   const results = await db.batch(
     queries.map(([, sql, args]) => db.prepare(sql).bind(...args)),

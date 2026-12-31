@@ -166,7 +166,9 @@ const EVENTS = {
   "party-created": (e) => [userLink(e.actor), " criou um Party"],
   "admin-notice": (e) => [
     userLink(e.actor),
-    " mexeu nos avisos da conta Lince",
+    ...(e.target
+      ? [" mandou um aviso da conta Lince só para ", userLink(e.target)]
+      : [" mexeu nos avisos da conta Lince"]),
   ],
   "admin-verify": (e) => [userLink(e.actor), " verificou ", userLink(e.target)],
   "admin-unverify": (e) => [
@@ -1055,6 +1057,7 @@ function showUser(d) {
         "idioma e e-mails",
       ),
     ]),
+    ...personalNotice(u),
     ...moderation(u),
     ...section(
       `Rede de amigos (${d.friends.length})`,
@@ -1210,6 +1213,39 @@ function noticeForm({ body = "", at, published }, label, onsave, oncancel) {
   );
 }
 
+/** A notice only this person gets, on their page. */
+function personalNotice(u) {
+  const box = h("div");
+  const compose = (sent) =>
+    box.replaceChildren(
+      ...(sent
+        ? [
+            h(
+              "p",
+              { class: "sent", role: "status" },
+              sent,
+              " ",
+              h("a", { href: "#/notices" }, "Ver em Avisos"),
+            ),
+          ]
+        : []),
+      noticeForm({}, null, async (data) => {
+        await send("/api/admin/notices", { ...data, userId: u.id });
+        compose(
+          data.publishAt ? "Aviso agendado." : `Aviso enviado para ${name(u)}.`,
+        );
+      }),
+    );
+  compose();
+  return [
+    ...section(
+      "Mandar aviso",
+      "Chega como mensagem da conta Lince, só para esta pessoa. Ela não pode responder.",
+    ),
+    u.suspension ? empty("Esta conta está suspensa e não veria o aviso.") : box,
+  ];
+}
+
 async function noticesView() {
   const list = h("div");
   const composer = h("div");
@@ -1232,9 +1268,12 @@ async function noticesView() {
           h(
             "span",
             { class: "muted" },
-            n.published
-              ? `${when(n.publishAt)}, lido por ${n.readers} de ${plural(n.audience, "pessoa", "pessoas")}`
-              : `Sai em ${when(n.publishAt)}`,
+            ...(n.to ? ["Só para ", userLink(n.to), ". "] : []),
+            !n.published
+              ? `Sai em ${when(n.publishAt)}`
+              : n.to
+                ? `${when(n.publishAt)}, ${n.readers ? "lido" : "ainda não lido"}`
+                : `${when(n.publishAt)}, lido por ${n.readers} de ${plural(n.audience, "pessoa", "pessoas")}`,
             n.editedAt ? ", editado" : "",
           ),
           h(
@@ -1268,7 +1307,9 @@ async function noticesView() {
             "span",
             {},
             n.published
-              ? "Apagar tira o aviso das mensagens de todo mundo."
+              ? n.to
+                ? `Apagar tira o aviso das mensagens de ${name(n.to)}.`
+                : "Apagar tira o aviso das mensagens de todo mundo."
               : "Apagar cancela o envio deste aviso.",
           ),
           h(
@@ -1317,7 +1358,7 @@ async function noticesView() {
   app.replaceChildren(
     ...page(
       "Avisos",
-      "Chegam como mensagem da conta Lince para todo mundo que tem conta. Ninguém pode responder.",
+      "Chegam como mensagem da conta Lince para todo mundo que tem conta. Ninguém pode responder. Para avisar uma pessoa só, abra a página dela em Usuários.",
     ),
     composer,
     list,
