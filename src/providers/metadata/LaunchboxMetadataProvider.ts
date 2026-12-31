@@ -35,6 +35,7 @@ export interface CatalogSuggestion {
   title: string;
   year: number | null;
   coverUrl: string | null;
+  steamCoverUrl?: string | null;
 }
 /** Up to eight titles for the search box, best matches first. */
 export async function catalogSuggest(

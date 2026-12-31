@@ -1,3 +1,4 @@
+import { CoverThumb } from "./CoverThumb";
 import { useEffect, useState, type RefObject } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
@@ -125,11 +126,9 @@ export function SearchSuggestions({
               onPick(s);
             }}
           >
-            {s.coverUrl ? (
-              <img src={s.coverUrl} alt="" loading="lazy" />
-            ) : (
+            <CoverThumb game={s}>
               <i>{platform?.shortName}</i>
-            )}
+            </CoverThumb>
             <span>
               <strong>
                 <Highlight title={s.title} query={query} />
