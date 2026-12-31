@@ -899,6 +899,7 @@ impl PhoneVideo {
                 // Sound stays PCM: phones play WebRTC audio at call volume.
                 let playing = signal["on"].as_bool().unwrap_or(false);
                 if playing == self.jpeg.is_some() {
+                    log::info!("Phone picture: {}", if playing { "WebRTC" } else { "JPEG" });
                     self.jpeg = (!playing).then(|| shared.video.subscribe(self.selected));
                 }
             }
@@ -1000,6 +1001,8 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
                     if let Some(relay) = relay.as_mut() { relay.release(); }
                 }
                 let mut now = status(&shared.app);
+                let (reason, detail) = shared.video.trouble();
+                now["noPicture"] = json!({ "reason": reason, "detail": detail });
                 #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_mut))]
                 let mut taken = shared.taken_by_others(connection);
                 // A PS3 game's player 1 can belong to the PC's own controller.
