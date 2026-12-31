@@ -140,6 +140,9 @@ struct Running {
     child: Child,
     #[cfg(windows)]
     family: Option<job::Job>,
+    /// The game's folder and when it was started (see `folder::pids`).
+    #[cfg(windows)]
+    origin: (std::path::PathBuf, u64),
 }
 impl Running {
     /// Waits for the game to end, and returns its program's exit code and
@@ -149,6 +152,10 @@ impl Running {
         let mut code = None;
         let mut window = None;
         let mut seen: Option<Instant> = None;
+        let started = Instant::now();
+        let mut reported = false;
+        // Listing every process costs more than reading the job.
+        let mut nearby = (Instant::now() - Duration::from_secs(10), Vec::new());
         loop {
             let exited = match self.child.try_wait() {
                 Ok(Some(status)) => {
@@ -162,10 +169,21 @@ impl Running {
             if !exited && !pids.contains(&self.child.id()) {
                 pids.push(self.child.id());
             }
+            if pids.is_empty() || nearby.0.elapsed() > Duration::from_secs(2) {
+                nearby = (Instant::now(), folder::pids(&self.origin.0, self.origin.1));
+            }
+            pids.extend(nearby.1.iter().filter(|pid| !pids.contains(pid)).copied().collect::<Vec<_>>());
             if pids.is_empty() {
                 return (code, Instant::now());
             }
             let found = crate::in_game::host::game_window(&pids, window);
+            if let Some((shown, pid)) = found.filter(|(shown, _)| Some(*shown) != window) {
+                log::info!("The PC game shows window {shown:#x} of process {pid}");
+            }
+            if found.is_none() && !reported && started.elapsed() > Duration::from_secs(20) {
+                reported = true;
+                log::warn!("The PC game shows no window; its processes: {pids:?}");
+            }
             window = found.map(|(window, _)| window);
             shown.follow(found);
             if found.is_some() {
@@ -185,6 +203,11 @@ impl Running {
 }
 
 fn start(program: &Path, args: &[String]) -> Result<Running> {
+    #[cfg(windows)]
+    let origin = (
+        program.parent().map(Path::to_path_buf).unwrap_or_default(),
+        folder::now(),
+    );
     // Many games cannot read Windows' long `\\?\` form of a path.
     let path = plain_path(program);
     let folder = plain_path(program.parent().ok_or("Invalid game directory.")?);
@@ -217,8 +240,99 @@ fn start(program: &Path, args: &[String]) -> Result<Running> {
     Ok(Running {
         #[cfg(windows)]
         family: job::Job::around(&child),
+        #[cfg(windows)]
+        origin,
         child,
     })
+}
+
+/// Programs of the game's folder opened since it started. One that Windows
+/// opens as administrator, or a service opens for the launcher, is outside the
+/// job; it is still the game.
+#[cfg(windows)]
+mod folder {
+    use std::{
+        ffi::c_void,
+        path::{Path, PathBuf},
+    };
+    #[repr(C)]
+    #[derive(Default, Clone, Copy)]
+    struct FileTime {
+        low: u32,
+        high: u32,
+    }
+    impl FileTime {
+        fn value(self) -> u64 {
+            u64::from(self.high) << 32 | u64::from(self.low)
+        }
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetSystemTimeAsFileTime(time: *mut FileTime);
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
+        fn GetProcessTimes(
+            process: *mut c_void,
+            created: *mut FileTime,
+            ended: *mut FileTime,
+            kernel: *mut FileTime,
+            user: *mut FileTime,
+        ) -> i32;
+        fn QueryFullProcessImageNameW(process: *mut c_void, flags: u32, name: *mut u16, size: *mut u32) -> i32;
+        fn K32EnumProcesses(pids: *mut u32, size: u32, needed: *mut u32) -> i32;
+        fn CloseHandle(handle: *mut c_void) -> i32;
+    }
+    /// Reads even programs running as administrator.
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+
+    pub fn now() -> u64 {
+        let mut time = FileTime::default();
+        unsafe { GetSystemTimeAsFileTime(&mut time) };
+        time.value()
+    }
+
+    /// A process's program and when it started, while it runs.
+    fn process(pid: u32) -> Option<(PathBuf, u64)> {
+        let mut times = [FileTime::default(); 4];
+        let mut name = [0u16; 1024];
+        let mut size = name.len() as u32;
+        let read = unsafe {
+            let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if process.is_null() {
+                return None;
+            }
+            let [created, ended, kernel, user] = &mut times;
+            let read = GetProcessTimes(process, created, ended, kernel, user) != 0
+                && QueryFullProcessImageNameW(process, 0, name.as_mut_ptr(), &mut size) != 0;
+            CloseHandle(process);
+            read
+        };
+        // A process that ended has its end time set.
+        (read && times[1].value() == 0)
+            .then(|| (String::from_utf16_lossy(&name[..size as usize]).into(), times[0].value()))
+    }
+
+    /// Paths as Windows compares them.
+    fn plain(path: &Path) -> PathBuf {
+        super::plain_path(path).to_lowercase().into()
+    }
+
+    pub fn pids(folder: &Path, since: u64) -> Vec<u32> {
+        let mut all = vec![0u32; 4096];
+        let mut needed = 0;
+        let size = std::mem::size_of_val(&all[..]) as u32;
+        if folder.as_os_str().is_empty() || unsafe { K32EnumProcesses(all.as_mut_ptr(), size, &mut needed) } == 0 {
+            return Vec::new();
+        }
+        all.truncate(needed as usize / 4);
+        let folder = plain(folder);
+        let own = std::process::id();
+        all.retain(|pid| {
+            *pid != 0
+                && *pid != own
+                && process(*pid).is_some_and(|(program, started)| started >= since && plain(&program).starts_with(&folder))
+        });
+        all
+    }
 }
 
 /// A Windows job counts a process and all it starts. Unlike the one emulators
@@ -295,6 +409,25 @@ mod tests {
     struct Nobody;
     impl Shown for Nobody {
         fn follow(&self, _: Option<(isize, u32)>) {}
+    }
+    #[test]
+    fn finds_the_games_programs_that_are_outside_its_job() {
+        let folder = std::env::temp_dir().join(format!("lince-game-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let program = folder.join("Game.exe");
+        let ping = std::path::PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32/ping.exe");
+        std::fs::copy(ping, &program).unwrap();
+        let since = folder::now();
+        let mut game = Command::new(&program).args(["-n", "20", "127.0.0.1"]).spawn().unwrap();
+        // The long form is how the library keeps paths.
+        let kept = std::fs::canonicalize(&folder).unwrap();
+        assert_eq!(folder::pids(&kept, since), [game.id()]);
+        // One that was already running is not this game's.
+        assert!(folder::pids(&kept, folder::now()).is_empty());
+        game.kill().unwrap();
+        game.wait().unwrap();
+        assert!(folder::pids(&kept, since).is_empty());
+        let _ = std::fs::remove_dir_all(folder);
     }
     #[test]
     fn a_launcher_that_exits_early_still_counts_the_game_it_opened() {

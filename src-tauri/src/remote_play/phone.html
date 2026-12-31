@@ -228,6 +228,7 @@
     "Quem joga no computador usa o controle ou o teclado como Jogador 1.": "Whoever plays on the computer uses the controller or keyboard as Player 1.",
     "Estamos deixando tudo pronto para você": "We're getting everything ready for you",
     "O jogo está abrindo no computador.": "The game is opening on the computer.",
+    "O Lince ainda não encontrou a janela do jogo no computador.": "Lince has not found the game's window on the computer yet.",
     "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar.": "The picture is taking a while. On the computer, keep the game in front and not minimized.",
     "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.": "Installing controller support. If Windows asks for permission, click Yes on the computer.",
     "Conectado": "Connected",
@@ -396,7 +397,8 @@
     if (!on || setup || !waitingSince) waitingSince = on ? Date.now() : 0;
     $("waiting").classList.toggle("on", on);
     $("waiting-step").textContent = tr(setup || (Date.now() - waitingSince > 15000
-      ? "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar."
+      ? (ready ? "A imagem está demorando. No computador, deixe o jogo na frente e sem minimizar."
+        : "O Lince ainda não encontrou a janela do jogo no computador.")
       : "O jogo está abrindo no computador."));
   }
 

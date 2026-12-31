@@ -346,6 +346,12 @@ fn choose(candidates: &[Candidate], current: Option<isize>) -> Option<(isize, u3
         .map(|c| (c.window, c.pid))
 }
 
+/// Whether a window stands on its own, as Alt+Tab decides: not owned by one
+/// that shows, and not a tool window. Some games own theirs with a hidden one.
+fn stands_alone(owned_by_visible: bool, style: isize) -> bool {
+    style & WS_EX_APPWINDOW != 0 || (!owned_by_visible && style & WS_EX_TOOLWINDOW == 0)
+}
+
 /// The window a PC game made of these processes is played in.
 pub fn game_window(pids: &[u32], current: Option<isize>) -> Option<(isize, u32)> {
     struct Family<'a> {
@@ -357,10 +363,11 @@ pub fn game_window(pids: &[u32], current: Option<isize>) -> Option<(isize, u32)>
         let family = &mut *(data as *mut Family);
         let (mut pid, mut rect) = (0, Rect::default());
         GetWindowThreadProcessId(window, &mut pid);
+        let owner = GetWindow(window, GW_OWNER);
+        let owned = !owner.is_null() && IsWindowVisible(owner) != 0;
         if family.pids.contains(&pid)
             && IsWindowVisible(window) != 0
-            && GetWindow(window, GW_OWNER).is_null()
-            && GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW == 0
+            && stands_alone(owned, GetWindowLongPtrW(window, GWL_EXSTYLE))
             && GetWindowRect(window, &mut rect) != 0
         {
             family.found.push(Candidate {
@@ -670,6 +677,15 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn a_game_window_with_a_hidden_owner_counts() {
+        assert!(stands_alone(false, 0));
+        assert!(!stands_alone(true, 0));
+        assert!(!stands_alone(false, WS_EX_TOOLWINDOW));
+        // One that asks for a place in the taskbar is no dialog.
+        assert!(stands_alone(true, WS_EX_APPWINDOW));
+    }
+
     #[test]
     fn a_pc_game_is_the_window_being_played_not_its_launcher() {
         let window = |window, width: i64, height: i64, front| Candidate {
