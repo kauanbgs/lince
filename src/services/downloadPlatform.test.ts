@@ -111,6 +111,34 @@ describe("download releases per console", () => {
     ).toMatchObject({ confirmed: false });
   });
 
+  it("tells apart games of the same name by the year on the release", () => {
+    const names = (title: string, year: number) =>
+      releasesFor(
+        [
+          release("DOOM (1993) + DOOM II", "magnet:?xt=urn:btih:1"),
+          release("DOOM (2016)", "magnet:?xt=urn:btih:2"),
+          release("DOOM v6.66 build 20161234", "magnet:?xt=urn:btih:3"),
+        ],
+        { title, platformId: "pc", year },
+      ).map((m) => m.title);
+    expect(names("DOOM", 2016)).toEqual([
+      "DOOM (2016)",
+      "DOOM v6.66 build 20161234",
+    ]);
+    expect(names("DOOM", 1995)).toEqual([
+      "DOOM (1993) + DOOM II",
+      "DOOM v6.66 build 20161234",
+    ]);
+    const own = release("Cyberpunk 2077", "magnet:?xt=urn:btih:4");
+    expect(
+      releasesFor([own], {
+        title: "Cyberpunk 2077",
+        platformId: "pc",
+        year: 2020,
+      }),
+    ).toHaveLength(1);
+  });
+
   it("prefers a file, then a torrent, over a file host's page", () => {
     const page = "https://gofile.io/d/abc";
     const named = "https://datanodes.to/x/Hades.rar";

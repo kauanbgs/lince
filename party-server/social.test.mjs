@@ -3832,6 +3832,65 @@ const LINCE = "00000000-0000-4000-8000-00006c696e63";
 const adminCall = (f, who) => (path, data, method) =>
   f.call(`/api/admin/${path}`, data, { token: who.token, method });
 const ADMIN = { ADMIN_EMAILS: "boss@example.test" };
+test("a notice can go to a single player", () =>
+  using(async (f) => {
+    const boss = await f.login("boss@example.test"),
+      a = await f.login("alice@example.test"),
+      b = await f.login("bob@example.test");
+    const admin = adminCall(f, boss);
+    const all = await admin("notices", { body: "Para todos" });
+    assert.equal((await all.json()).notices[0].to, null);
+    const alice = await socialSocket(f, a),
+      bob = await socialSocket(f, b);
+    try {
+      const sent = await admin("notices", {
+        body: "Só para a Alice",
+        userId: a.user.id,
+      });
+      assert.equal(sent.status, 200, await sent.clone().text());
+      const [notice] = (await sent.json()).notices;
+      assert.equal(notice.to.id, a.user.id);
+      assert.deepEqual([notice.audience, notice.readers], [1, 0]);
+      await eventually(() => alice.messages.some((m) => m.peer === LINCE));
+      assert.equal(
+        bob.messages.some((m) => m.type === "message"),
+        false,
+      );
+      let [row] = (await inbox(f, a)).conversations;
+      assert.deepEqual([row.last.body, row.unread], ["Só para a Alice", 2]);
+      [row] = (await inbox(f, b)).conversations;
+      assert.deepEqual([row.last.body, row.unread], ["Para todos", 1]);
+      const seen = await (await thread(f, b, LINCE)).json();
+      assert.deepEqual(
+        seen.messages.map((m) => m.body),
+        ["Para todos"],
+      );
+      // Reading everything they can see says nothing about Alice's notice.
+      await markRead(f, b, LINCE, Number.MAX_SAFE_INTEGER);
+      const listed = (await (await admin("notices")).json()).notices;
+      assert.deepEqual(
+        listed.map((n) => n.readers),
+        [0, 1],
+      );
+      const data = await (
+        await f.call("/api/account/export", undefined, { token: a.token })
+      ).json();
+      assert.deepEqual(
+        data.notices.map((n) => n.body),
+        ["Só para a Alice"],
+      );
+      // A wrong recipient never becomes a notice for everyone.
+      for (const userId of ["", "nobody", 7, {}])
+        assert.equal(
+          (await admin("notices", { body: "x", userId })).status,
+          404,
+        );
+      assert.equal((await inbox(f, b)).conversations[0].unread, 0);
+    } finally {
+      alice.ws.close();
+      bob.ws.close();
+    }
+  }, ADMIN));
 test("notices arrive as read-only messages from the official Lince account", () =>
   using(async (f) => {
     const boss = await f.login("boss@example.test"),

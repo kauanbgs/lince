@@ -7,12 +7,13 @@ import { t } from "../i18n";
 import { formatPlaytime } from "../utils/format";
 
 /** The game's box in the shape its system sold it in, with the title below.
- * Boxes of different shapes cover the same area and stand on one line. */
+ * Where systems mix, every box sits whole in a square frame of one size. */
 export function GameCard({
   game,
   item,
   downloadAvailable = false,
   platform = true,
+  framed = platform,
   note,
   onClick,
   onMenu,
@@ -22,13 +23,15 @@ export function GameCard({
   downloadAvailable?: boolean;
   /** Names the system; off where the page or row already says it. */
   platform?: boolean;
+  /** Same-size squares, for a list with boxes of several systems. */
+  framed?: boolean;
   /** A short line under the title, such as why the game is suggested. */
   note?: string;
   onClick: () => void;
   /** Right-click or the menu key: actions for this game at that point. */
   onMenu?: (x: number, y: number) => void;
 }) {
-  const ratio = boxRatio(game.platformId);
+  const ratio = framed ? 1 : boxRatio(game.platformId);
   const details = [
     platform && platformById(game.platformId)?.shortName,
     item
@@ -55,7 +58,7 @@ export function GameCard({
         })
       }
     >
-      <GameArtwork game={game} loading="lazy" />
+      <GameArtwork game={game} framed={framed} loading="lazy" />
       <span className="game-card-content">
         <span className="game-card-title">{game.title}</span>
         {note && <small className="game-card-note">{note}</small>}

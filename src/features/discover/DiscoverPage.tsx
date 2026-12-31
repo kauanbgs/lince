@@ -1,51 +1,35 @@
-import { useGameScope } from "../../hooks/useGameScope";
-import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useInfiniteQuery,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import {
-  ArrowUpDown,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Dices,
-  Download,
-  Gamepad2,
-  Handshake,
-  LoaderCircle,
-  PartyPopper,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  Users,
-} from "lucide-react";
+import { Dices, LoaderCircle, RefreshCw, Search, X } from "lucide-react";
 import {
   metadataProvider,
   catalogStatus,
   catalogRefresh,
   playersFilters,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
-import {
-  platformById,
-  platforms,
-  inScope,
-  spaceOf,
-  type Space,
-} from "../../db/platforms";
-import { SpaceSwitch } from "../../components/SpaceSwitch";
-import { GameArtwork } from "../../components/GameArtwork";
+import { platforms, inScope, spaceOf, type Space } from "../../db/platforms";
+import { useCatalogPagination } from "../../hooks/useCatalogPagination";
+import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
+import { useGameScope } from "../../hooks/useGameScope";
+import { useLibrary } from "../../hooks/useLibrary";
+import { GameCard } from "../../components/GameCard";
 import { PageLoading } from "../../components/PageLoading";
+import { SpaceSwitch } from "../../components/SpaceSwitch";
 import { CatalogConnection } from "./CatalogConnection";
+import { Showcase } from "./Showcase";
 import type {
   CatalogRequest,
   PlayersFilter,
 } from "../../providers/metadata/types";
 import type { GameMetadata } from "../../types";
-import { useCatalogPagination } from "../../hooks/useCatalogPagination";
+import { genreName } from "../../utils/genres";
 import { t } from "../../i18n";
+import "./DiscoverPage.css";
+
 interface Props {
   query: string;
   setQuery: (s: string) => void;
@@ -70,6 +54,10 @@ export function DiscoverPage({
     const timer = setTimeout(() => setDebounced(query), 350);
     return () => clearTimeout(timer);
   }, [query]);
+  // A choice made further down starts its list from the top.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [platform, genre, players, sort]);
   const status = useQuery({
     queryKey: ["catalog-status"],
     queryFn: catalogStatus,
@@ -136,12 +124,30 @@ export function DiscoverPage({
       inScope(scope, p.id) &&
       available.some((r) => r.localId === p.id),
   );
-  const selectedGenre = taxonomy.data?.genres.find((g) => g.id === genre)?.name;
+  const genres = (taxonomy.data?.genres ?? [])
+    .map((g) => ({ ...g, label: genreName(g.name) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  const selectedGenre = genres.find((g) => g.id === genre)?.label;
   const selectedPlayers = playersFilters.find((p) => p.id === players)?.name;
-  const activeFilters =
-    Number(platform !== whole) +
-    Number(genre !== null) +
-    Number(players !== null);
+  const filtered =
+    platform !== whole ||
+    genre !== null ||
+    players !== null ||
+    (!debounced && sort !== "popular");
+  /** The space as it opens, before the player asks for anything. */
+  const showcase = space !== "all" && !query && !debounced && !filtered;
+  const owned = new Map(
+    (useLibrary().data ?? []).map((x) => [x.game.id, x.item]),
+  );
+  /** Boxes of several systems, each in its own shape. */
+  const mixed = space !== "pc" && platform === whole;
+  function clear() {
+    setGenre(null);
+    setPlayers(null);
+    setSort("popular");
+    setQuery("");
+    setPlatform(whole);
+  }
   const availableDownloads = useDownloadAvailability(games);
   const [surprising, setSurprising] = useState(false);
   /** Opens a random game of the space the player is in. */
@@ -180,15 +186,75 @@ export function DiscoverPage({
           onRetry={() => void retry()}
         />
       ) : (
-        <div className="catalogue-layout">
-          <div className="catalogue-results">
-            <div className="catalogue-head">
-              <SpaceSwitch
-                spaces={spaces}
-                value={space}
-                searching={Boolean(query)}
-                onChange={setPlatform}
+        <>
+          <div className="catalogue-head">
+            <SpaceSwitch
+              spaces={spaces}
+              value={space}
+              searching={Boolean(query)}
+              onChange={setPlatform}
+            />
+            <div className="catalogue-filters" aria-label={t("Filtros")}>
+              {spaces.includes("consoles") && space !== "pc" && (
+                <Filter
+                  label={t("Console")}
+                  active={platform !== whole}
+                  value={platform}
+                  onChange={setPlatform}
+                  options={[
+                    [
+                      whole,
+                      whole === "consoles"
+                        ? t("Todos os consoles")
+                        : t("Todas as plataformas"),
+                    ],
+                    ...consoles.map((p): [string, string] => [p.id, p.name]),
+                  ]}
+                />
+              )}
+              <Filter
+                label={t("Gênero")}
+                active={genre !== null}
+                value={genre === null ? "" : String(genre)}
+                onChange={(id) => setGenre(id ? Number(id) : null)}
+                options={[
+                  ["", t("Todos os gêneros")],
+                  ...genres.map((g): [string, string] => [
+                    String(g.id),
+                    g.label,
+                  ]),
+                ]}
               />
+              <Filter
+                label={t("Jogadores")}
+                active={players !== null}
+                value={players ?? ""}
+                onChange={(id) => setPlayers((id || null) as typeof players)}
+                options={[
+                  ["", t("Jogadores")],
+                  ...playersFilters.map((p): [string, string] => [
+                    p.id,
+                    p.name,
+                  ]),
+                ]}
+              />
+              {/* A search is already in order of relevance. */}
+              {!debounced && (
+                <Filter
+                  label={t("Ordenar jogos")}
+                  active={sort !== "popular"}
+                  value={sort}
+                  onChange={(id) => setSort(id as typeof sort)}
+                  options={[
+                    ["popular", t("Mais populares")],
+                    ["rating", t("Melhor avaliados")],
+                    ["recent", t("Lançamentos")],
+                    ["newest", t("Mais recentes")],
+                    ["oldest", t("Mais antigos")],
+                    ["title", t("Título")],
+                  ]}
+                />
+              )}
               <button
                 className="button outline"
                 disabled={surprising}
@@ -197,41 +263,51 @@ export function DiscoverPage({
                 <Dices size={15} /> {t("Me surpreenda")}
               </button>
             </div>
-            {/* The switch already names a space shown whole. */}
-            {(debounced ||
-              genre !== null ||
-              players !== null ||
-              platform !== whole) && (
-              <div className="catalogue-summary">
-                <p>
-                  {browse.isFetching && !games.length
-                    ? t("Carregando jogos…")
-                    : debounced
-                      ? t("Resultados para “{query}”", { query: debounced })
-                      : platform === "all"
-                        ? t("Todas as plataformas")
-                        : platforms.find((p) => p.id === platform)?.name}
-                  {selectedGenre && `, ${selectedGenre}`}
-                  {selectedPlayers && `, ${selectedPlayers}`}
-                </p>
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setGenre(null);
-                    setPlayers(null);
-                    setQuery("");
-                    setPlatform(whole);
-                  }}
-                >
-                  {t("Limpar filtros")}
+          </div>
+          {taxonomy.error && (
+            <p className="error-message" role="alert">
+              {String(taxonomy.error)}
+            </p>
+          )}
+          {showcase && (
+            <Showcase
+              key={space}
+              space={space}
+              genres={taxonomy.data?.genres ?? []}
+              consoles={consoles}
+              owned={owned}
+              onSelect={onSelect}
+              onGenre={setGenre}
+              onConsole={setPlatform}
+              onSort={setSort}
+              onPlayers={setPlayers}
+            />
+          )}
+          <section className="catalogue-results">
+            <div className="section-head">
+              <h2 className="home-section-title">
+                {showcase
+                  ? space === "pc"
+                    ? t("Todos os jogos de PC")
+                    : t("Todos os jogos de console")
+                  : [
+                      debounced
+                        ? t("Resultados para “{query}”", { query: debounced })
+                        : platform !== whole
+                          ? platforms.find((p) => p.id === platform)?.name
+                          : null,
+                      selectedGenre,
+                      selectedPlayers,
+                    ]
+                      .filter(Boolean)
+                      .join(", ") || t("Todos os jogos")}
+              </h2>
+              {!showcase && (filtered || debounced) && (
+                <button className="section-link" onClick={clear}>
+                  <X size={14} /> {t("Limpar filtros")}
                 </button>
-              </div>
-            )}
-            {taxonomy.error && (
-              <p className="error-message" role="alert">
-                {String(taxonomy.error)}
-              </p>
-            )}
+              )}
+            </div>
             {browse.isPending ? (
               <PageLoading embedded label={t("Carregando jogos…")} />
             ) : browse.error && games.length === 0 ? (
@@ -245,28 +321,18 @@ export function DiscoverPage({
                 </button>
               </div>
             ) : games.length ? (
-              <ul className="catalogue-list">
+              <div className="catalogue-grid" data-mixed={mixed}>
                 {games.map((game) => (
-                  <li key={game.id}>
-                    <button onClick={() => onSelect(game)}>
-                      <GameArtwork game={game} hero loading="lazy" />
-                      <div className="catalogue-info">
-                        <strong>{game.title}</strong>
-                        <span>
-                          {platformById(game.platformId)?.name}
-                          {game.year ? `, ${game.year}` : ""}
-                        </span>
-                        <small>{game.genre}</small>
-                      </div>
-                      {availableDownloads.has(game.title) && (
-                        <em>
-                          <Download size={13} /> {t("Download disponível")}
-                        </em>
-                      )}
-                    </button>
-                  </li>
+                  <GameCard
+                    key={game.id}
+                    game={game}
+                    item={owned.get(game.id)}
+                    platform={mixed}
+                    downloadAvailable={availableDownloads.has(game.title)}
+                    onClick={() => onSelect(game)}
+                  />
                 ))}
-              </ul>
+              </div>
             ) : (
               <div className="empty-panel">
                 <Search size={28} />
@@ -293,7 +359,7 @@ export function DiscoverPage({
                     <LoaderCircle size={15} className="spin" />
                   )}{" "}
                   {browse.isFetchingNextPage
-                    ? "Carregando…"
+                    ? t("Carregando…")
                     : t("Carregar mais jogos")}
                 </button>
               </div>
@@ -309,187 +375,39 @@ export function DiscoverPage({
               </a>
               .
             </p>
-          </div>
-          <aside className="catalogue-filters" aria-label={t("Filtros")}>
-            <div className="filters-head">
-              <SlidersHorizontal size={15} />
-              <strong>{t("Filtros")}</strong>
-              {activeFilters > 0 && <em>{activeFilters}</em>}
-              {activeFilters > 0 && (
-                <button
-                  type="button"
-                  className="filter-clear"
-                  onClick={() => {
-                    setGenre(null);
-                    setPlayers(null);
-                    setPlatform(whole);
-                  }}
-                >
-                  {t("Limpar tudo")}
-                </button>
-              )}
-            </div>
-            <section>
-              <h3>{t("Ordenar por")}</h3>
-              <div className="filter-select">
-                <ArrowUpDown size={14} />
-                <select
-                  aria-label={t("Ordenar jogos")}
-                  disabled={Boolean(debounced)}
-                  value={sort}
-                  onChange={(e) =>
-                    setSort(
-                      e.target.value as NonNullable<CatalogRequest["sort"]>,
-                    )
-                  }
-                >
-                  <option value="popular">
-                    {debounced ? t("Relevância") : t("Mais avaliados")}
-                  </option>
-                  <option value="rating">{t("Melhor avaliados")}</option>
-                  <option value="title">{t("Título")}</option>
-                  <option value="newest">{t("Mais recentes")}</option>
-                  <option value="oldest">{t("Mais antigos")}</option>
-                </select>
-              </div>
-            </section>
-            {spaces.includes("consoles") && space !== "pc" && (
-              <FilterGroup
-                title={t("Consoles")}
-                name="catalogue-console"
-                options={[
-                  {
-                    id: whole === "consoles" ? "consoles" : "all",
-                    name:
-                      whole === "consoles"
-                        ? t("Todos os consoles")
-                        : t("Todas as plataformas"),
-                    icon: <Gamepad2 size={13} />,
-                  },
-                  ...consoles.map((p) => ({ ...p, badge: p.shortName })),
-                ]}
-                value={platform}
-                onChange={setPlatform}
-                limit={8}
-              />
-            )}
-            <FilterGroup
-              title={t("Jogadores")}
-              name="catalogue-players"
-              options={[
-                { id: null, name: t("Qualquer número") },
-                ...playersFilters.map((p) => ({
-                  ...p,
-                  icon: playerIcons[p.id],
-                })),
-              ]}
-              value={players}
-              onChange={setPlayers}
-              chips
-            />
-            <FilterGroup
-              title={t("Gêneros")}
-              name="catalogue-genre"
-              options={[
-                { id: null, name: t("Todos os gêneros") },
-                ...(taxonomy.data?.genres ?? []),
-              ]}
-              value={genre}
-              onChange={setGenre}
-              limit={11}
-              chips
-            />
-          </aside>
-        </div>
+          </section>
+        </>
       )}
     </div>
   );
 }
 
-const playerIcons: Record<PlayersFilter, ReactNode> = {
-  multi: <Users size={13} />,
-  coop: <Handshake size={13} />,
-  party: <PartyPopper size={13} />,
-};
-interface FilterOption<T> {
-  id: T;
-  name: string;
-  badge?: string;
-  icon?: ReactNode;
-}
-interface FilterGroupProps<T> {
-  title: string;
-  name: string;
-  /** The first option is the "any" choice the Clear button returns to. */
-  options: FilterOption<T>[];
-  value: T;
-  onChange: (value: T) => void;
-  limit?: number;
-  chips?: boolean;
-}
-function FilterGroup<T extends string | number | null>({
-  title,
-  name,
-  options,
+/** A choice in the bar; it stands out while it narrows the list. */
+function Filter({
+  label,
+  active,
   value,
+  options,
   onChange,
-  limit,
-  chips,
-}: FilterGroupProps<T>) {
-  const [expanded, setExpanded] = useState(false);
-  const all = options[0]?.id;
-  const collapsible = limit !== undefined && options.length > limit + 1;
-  let shown = options;
-  if (collapsible && !expanded) {
-    shown = options.slice(0, limit);
-    // Keep the active choice visible even when it sits past the cut.
-    const active = options.find((o) => o.id === value);
-    if (active && !shown.includes(active)) shown = [...shown, active];
-  }
+}: {
+  label: string;
+  active: boolean;
+  value: string;
+  options: [id: string, name: string][];
+  onChange: (value: string) => void;
+}) {
   return (
-    <section className="filter-group">
-      <header>
-        <h3>{title}</h3>
-        {value !== all && (
-          <button
-            type="button"
-            className="filter-clear"
-            onClick={() => onChange(all as T)}
-          >
-            {t("Limpar")}
-          </button>
-        )}
-      </header>
-      <ul className={chips ? "filter-list chips" : "filter-list"}>
-        {shown.map((o) => (
-          <li key={o.id ?? "all"}>
-            <label>
-              <input
-                type="radio"
-                name={name}
-                checked={value === o.id}
-                onChange={() => onChange(o.id)}
-              />
-              {!chips && <i className="filter-badge">{o.badge ?? o.icon}</i>}
-              {chips && o.icon}
-              <span>{o.name}</span>
-              {!chips && value === o.id && <Check size={14} />}
-            </label>
-          </li>
-        ))}
-      </ul>
-      {collapsible && (
-        <button
-          type="button"
-          className="filter-more"
-          onClick={() => setExpanded((e) => !e)}
-        >
-          {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-          {expanded
-            ? t("Mostrar menos")
-            : t("Mostrar todos ({count})", { count: options.length - 1 })}
-        </button>
-      )}
-    </section>
+    <select
+      aria-label={label}
+      data-active={active}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      {options.map(([id, name]) => (
+        <option key={id} value={id}>
+          {name}
+        </option>
+      ))}
+    </select>
   );
 }

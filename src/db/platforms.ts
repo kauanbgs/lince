@@ -168,6 +168,9 @@ const boxes: Record<string, number> = {
   dos: 0.8,
 };
 export const boxRatio = (platformId: string) => boxes[platformId] ?? 0.71;
+/** Whether a list has boxes of more than one shape. */
+export const mixesSystems = (games: { platformId: string }[]) =>
+  new Set(games.map((x) => boxRatio(x.platformId))).size > 1;
 export const platformById = (id: string) => platforms.find((p) => p.id === id);
 export const detectPlatforms = (filename: string): string[] =>
   platforms

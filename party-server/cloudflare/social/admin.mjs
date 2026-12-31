@@ -449,13 +449,17 @@ export async function adminRoute(request, env, url) {
   const path = url.pathname;
   if (path.startsWith("/api/admin/notices")) {
     const id = Number(path.slice("/api/admin/notices/".length));
+    let target = null;
     if (request.method === "DELETE") await deleteNotice(env, db, id, now);
     else if (edit) {
       const body = await readJson(request, 4096);
       if (id) await editNotice(env, db, id, body, now);
-      else await createNotice(env, db, body, now);
+      else {
+        await createNotice(env, db, body, now);
+        target = body.userId ?? null;
+      }
     } else if (path !== "/api/admin/notices") throw notFound();
-    if (edit) await recordActivity(db, "admin-notice", user.id, null, now);
+    if (edit) await recordActivity(db, "admin-notice", user.id, target, now);
     return { data: { notices: await listNotices(db, Date.now()) } };
   }
   if (edit && path.startsWith("/api/admin/users/")) {

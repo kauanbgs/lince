@@ -797,6 +797,9 @@ button.danger:hover {
   height: 18px;
   accent-color: var(--amber);
 }
+.sent {
+  margin: 0 0 14px;
+}
 .notices {
   list-style: none;
   max-width: 720px;

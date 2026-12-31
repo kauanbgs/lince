@@ -11,6 +11,8 @@ Tudo é feito em `admin.lincee.site`, com uma conta listada em `ADMIN_EMAILS`.
   uma conversa (`social/notices.mjs`). Por isso editar ou apagar vale para todos.
 - Cada pessoa vê os avisos publicados depois que criou a conta. Até onde ela leu
   fica em `users.notices_read`.
+- Para avisar uma pessoa só, abra a página dela em Usuários. O aviso fica com o
+  `notices.user_id` dela, só ela o vê, e ele sai junto se a conta for apagada.
 - Um aviso tem até 400 caracteres e 12 linhas, o limite que os apps aceitam.
 - Avisos agendados saem na hora marcada; um cron por minuto acorda os apps
   abertos.

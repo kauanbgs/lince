@@ -1093,11 +1093,15 @@ pub async fn start_source_download(
                 .filter(|s| !s.trim().is_empty())
                 .map(PathBuf::from)
         })
-        .unwrap_or(app.path().app_data_dir().map_err(error)?.join("downloads"));
+        // The player always chooses where games go.
+        .ok_or("Escolha a pasta de downloads antes de baixar.")?;
     if !root.is_absolute() {
         return Err("Choose an absolute download directory in Settings.".into());
     }
-    std::fs::create_dir_all(&root).map_err(error)?;
+    // A folder on a drive that is not connected can't be created.
+    std::fs::create_dir_all(&root).map_err(|e| {
+        format!("Não foi possível usar a pasta {}. Confira se o disco está conectado ou escolha outra. ({e})", root.display())
+    })?;
     let title = game.as_ref().map(|game| game.title.as_str()).filter(|t| !t.trim().is_empty()).unwrap_or(&selected.entry.title);
     let directory = game_folder(&root.canonicalize().map_err(error)?, title);
     std::fs::create_dir(&directory).map_err(error)?;
