@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { t } from "../i18n";
+import { useLeave } from "../utils/motion";
 const openModals: HTMLElement[] = [];
 let previousOverflow = "";
 export function Modal({
@@ -19,6 +20,8 @@ export function Modal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  useLeave(backdrop);
   const titleId = useId();
   const close = useRef(onClose);
   useEffect(() => {
@@ -85,6 +88,7 @@ export function Modal({
   }, []);
   return (
     <div
+      ref={backdrop}
       className="modal-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();

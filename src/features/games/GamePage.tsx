@@ -1,3 +1,4 @@
+import { FavoriteIcon } from "../../components/FavoriteIcon";
 import { CatalogScreenshot } from "../../components/CatalogScreenshot";
 import {
   useEffect,
@@ -11,7 +12,6 @@ import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Download,
   Play,
-  Heart,
   FolderOpen,
   ShieldCheck,
   Trash2,
@@ -435,10 +435,7 @@ export function GamePage({
                       )
                     }
                   >
-                    <Heart
-                      size={17}
-                      fill={entry.item.favorite ? "currentColor" : "none"}
-                    />
+                    <FavoriteIcon on={entry.item.favorite} size={17} />
                   </button>
                 )}
                 {game.trailers?.length ? (

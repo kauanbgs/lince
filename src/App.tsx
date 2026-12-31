@@ -23,8 +23,6 @@ import {
   Plus,
   X,
   Gamepad2,
-  CheckCircle2,
-  CircleAlert,
   Trophy,
 } from "lucide-react";
 import { PageLoading } from "./components/PageLoading";
@@ -35,6 +33,7 @@ import {
   downloadPollInterval,
 } from "./services/activity";
 import { Modal } from "./components/Modal";
+import { Toast } from "./components/Toast";
 import { BrandMark } from "./components/Brand";
 import { TitleBar } from "./components/TitleBar";
 import { PhonePlayDialog } from "./components/PhonePlayDialog";
@@ -93,7 +92,8 @@ import {
 import { AppBackdrop } from "./components/AppBackdrop";
 import { t } from "./i18n";
 import { version as appVersion } from "../package.json";
-import { failed, readNotice } from "./utils/notice";
+import { failed } from "./utils/notice";
+import { useNavSlide } from "./utils/motion";
 import { isWebPlay } from "./services/webPlay";
 const WebOnboarding = lazy(() =>
   import("./features/web-play/WebOnboarding").then((module) => ({
@@ -306,6 +306,8 @@ export function App() {
   const refresh = useRefresh();
   const libraryRef = useRef(library);
   const searchInput = useRef<HTMLInputElement>(null);
+  const sidebarNav = useRef<HTMLElement>(null);
+  useNavSlide(sidebarNav, selected ? undefined : page);
   libraryRef.current = library;
   // Leaving a web game reloads the page (EmulatorJS can't be stopped); the
   // address then names the game, so its page opens again.
@@ -322,7 +324,6 @@ export function App() {
     if (entry) setSelected(entry.game);
   }, [library]);
   const notify = useCallback((s: string) => setToast(s), []);
-  const notice = readNotice(toast);
   useEffect(() => startSocialClient(notify), [notify]);
   useEffect(() => startMessages(notify), [notify]);
   const { data: settings = defaultSettings, isSuccess: settingsLoaded } =
@@ -750,7 +751,11 @@ export function App() {
                 </span>
               </button>
             )}
-            <nav className="sidebar-nav" aria-label={t("Navegação")}>
+            <nav
+              className="sidebar-nav"
+              ref={sidebarNav}
+              aria-label={t("Navegação")}
+            >
               {navItems.map((n) => (
                 <button
                   key={n.page}
@@ -1334,26 +1339,7 @@ export function App() {
           </p>
         </Modal>
       )}
-      {toast && (
-        <div
-          className={notice.failed ? "toast failed" : "toast"}
-          role={notice.failed ? "alert" : "status"}
-        >
-          {notice.failed ? (
-            <CircleAlert size={19} />
-          ) : (
-            <CheckCircle2 size={19} />
-          )}
-          <span>{notice.text}</span>
-          <button
-            className="icon-button"
-            aria-label={t("Dismiss notification")}
-            onClick={() => setToast("")}
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      {toast && <Toast message={toast} onClose={() => setToast("")} />}
     </div>
   );
 }

@@ -5,12 +5,12 @@ import {
   Download,
   ExternalLink,
   FileUp,
-  Heart,
   Play,
   RotateCcw,
   Trash2,
   X,
 } from "lucide-react";
+import { FavoriteIcon } from "../../../components/FavoriteIcon";
 import { platformById } from "../../../db/platforms";
 import { t } from "../../../i18n";
 import type { LibraryGame } from "../../../types";
@@ -123,10 +123,7 @@ export function GameSheet({
               aria-pressed={entry.item.favorite}
               onClick={() => onFavorite(entry)}
             >
-              <Heart
-                size={20}
-                fill={entry.item.favorite ? "currentColor" : "none"}
-              />
+              <FavoriteIcon on={entry.item.favorite} size={20} />
               {entry.item.favorite ? t("Favorito") : t("Favoritar")}
             </button>
             {saved ? (

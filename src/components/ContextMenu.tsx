@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLeave } from "../utils/motion";
 
 export interface ContextMenuItem {
   label: string;
@@ -26,14 +27,16 @@ export function ContextMenu({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useLeave(ref);
   const [position, setPosition] = useState({ left: x, top: y });
   // Keep the whole menu on screen near the window's right and bottom edges.
+  // Its offset size: the rect is still scaled down by the entrance.
   useLayoutEffect(() => {
-    const menu = ref.current?.getBoundingClientRect();
+    const menu = ref.current;
     if (!menu) return;
     setPosition({
-      left: Math.max(8, Math.min(x, window.innerWidth - menu.width - 8)),
-      top: Math.max(8, Math.min(y, window.innerHeight - menu.height - 8)),
+      left: Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)),
+      top: Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)),
     });
     ref.current?.querySelector("button")?.focus();
   }, [x, y]);
@@ -56,7 +59,16 @@ export function ContextMenu({
     };
   }, [onClose]);
   return (
-    <div className="context-menu" role="menu" ref={ref} style={position}>
+    <div
+      className="context-menu"
+      role="menu"
+      ref={ref}
+      style={{
+        ...position,
+        // It opens from the pointer, wherever the edges pushed it.
+        transformOrigin: `${x - position.left}px ${y - position.top}px`,
+      }}
+    >
       {items.map((item) => (
         <button
           key={item.label}
