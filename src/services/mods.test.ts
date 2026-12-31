@@ -5,9 +5,8 @@ import {
   installTargets,
   languageLabel,
   normalizeTitle,
-  playedSha256,
 } from "./mods";
-import type { LibraryItem, ModListing } from "../types";
+import type { ModListing } from "../types";
 
 describe("mods catalog", () => {
   it("lists entries by console and title, never by title alone", () => {
@@ -50,22 +49,6 @@ describe("mods catalog", () => {
 });
 
 describe("versions", () => {
-  const item = { sha256: "a".repeat(64) } as LibraryItem;
-  it("online play uses the selected version's hash", () => {
-    expect(playedSha256(item)).toBe("a".repeat(64));
-    expect(
-      playedSha256({
-        ...item,
-        activeVariant: {
-          id: "v",
-          name: "Tradução",
-          path: "x",
-          sha256: "b".repeat(64),
-          savesShared: false,
-        },
-      }),
-    ).toBe("b".repeat(64));
-  });
   it("only offers to combine patches the catalog confirms", () => {
     const listing = {
       compatibility: { status: "incompatible", reason: "", stripHeader: false },

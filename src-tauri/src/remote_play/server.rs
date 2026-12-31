@@ -776,7 +776,6 @@ fn status(app: &tauri::AppHandle) -> Value {
                 "title": entry.game.title,
                 "platform": entry.game.platform_id,
                 "cover": entry.game.cover_url,
-                "netplay": crate::launcher::netplay::supported(&entry.game.platform_id),
             })
         })
         .collect();
@@ -1291,7 +1290,7 @@ fn handle(
         Incoming::Launch { id } => {
             let app = shared.app.clone();
             tauri::async_runtime::spawn(async move {
-                if let Err(e) = crate::launcher::launch_game(app, id, None, None, None, None).await {
+                if let Err(e) = crate::launcher::launch_game(app, id, None, None, None).await {
                     log::warn!("Phone play launch: {e}");
                 }
             });

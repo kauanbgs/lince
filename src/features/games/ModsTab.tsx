@@ -203,7 +203,7 @@ export function ModsTab({
         <section className="mods-section">
           <div className="mods-heading">
             <h2>{t("Versão para jogar")}</h2>
-            <small>{t("Jogar e Jogar online usam a versão escolhida.")}</small>
+            <small>{t("Jogar usa a versão escolhida.")}</small>
           </div>
           <div className="variant-list">
             <div

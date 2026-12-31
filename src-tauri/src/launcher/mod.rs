@@ -11,7 +11,6 @@ use std::{
 use tauri::{Emitter, Manager};
 pub mod bios;
 mod diagnosis;
-pub mod netplay;
 mod managed_process;
 mod native;
 #[cfg(any(windows, target_os = "linux"))]
@@ -199,13 +198,11 @@ pub fn is_managed_runtime(
 }
 
 /// `slot` starts from a saved state: -1 is the automatic resume state, 0-99 a manual slot.
-/// `netplay` hosts or joins an online session instead of playing locally.
 #[tauri::command]
 pub async fn launch_game(
     app: tauri::AppHandle,
     id: String,
     slot: Option<i32>,
-    netplay: Option<netplay::Netplay>,
     file: Option<String>,
     kiosk: Option<u8>,
 ) -> Result<i64> {
@@ -218,7 +215,6 @@ pub async fn launch_game(
  let native={ let conn=db.read()?; conn.query_row("SELECT platform_id='pc' FROM library_items WHERE id=?1",[&id],|r|r.get(0)).unwrap_or(false) };
  if native {
     if kiosk.is_some() { return Err("O quiosque só abre jogos que rodam no Lince Runtime.".into()); }
-    if netplay.is_some() { return Err("O jogo online só funciona no Lince Runtime.".into()); }
     if slot.is_some() { return Err("Estados salvos só podem ser abertos pelo Lince Runtime.".into()); }
     return native::play(&app,&id);
  }
@@ -268,7 +264,7 @@ pub async fn launch_game(
  // A kiosk runs the Lince Runtime in a window of its own, beside the PC's game (see crate::kiosk).
  let mut kiosk_claim=match kiosk {
     Some(_) if !managed_retroarch => return Err("O quiosque só abre jogos que rodam no Lince Runtime.".into()),
-    Some(_) if netplay.is_some() || slot.is_some() => return Err("O quiosque abre os jogos do começo.".into()),
+    Some(_) if slot.is_some() => return Err("O quiosque abre os jogos do começo.".into()),
     Some(place)=>Some(crate::kiosk::claim(&app,place,&id,&entry.game.title,&entry.item.platform_id)?),
     None=>None,
  };
@@ -319,23 +315,14 @@ pub async fn launch_game(
  } else { None };
  let bios=entry.item.bios_path.as_ref().map(|p|filesystem::canonical_file(p)).transpose()?;
  if slot.is_some() && !managed_retroarch { return Err("Estados salvos só podem ser abertos pelo Lince Runtime.".into()); }
- if let Some(netplay)=&netplay {
-    if !managed_retroarch { return Err("O jogo online só funciona no Lince Runtime.".into()); }
-    netplay.validate(&entry.item.platform_id)?;
-    netplay.check_host()?;
-    // Players who join receive the host's state, so they never load or save their own.
-    if !netplay.hosting() && slot.is_some() { return Err("Quem entra na partida joga a partir do estado de quem hospeda.".into()); }
- }
- let joining=netplay.as_ref().is_some_and(|n| !n.hosting());
  // The PS2 core renders black when a state loads during boot, and saving on
  // exit would then store that black state; its states load from the game menu.
  let boot_states=!boots_without_states(&entry.item.platform_id);
  if slot.is_some() && !boot_states { return Err("No PS2, carregue o estado pelo menu do jogo depois que ele abrir.".into()); }
- // Signed in to RetroAchievements, the runtime awards achievements. Online
- // sessions play in softcore: RetroArch pauses hardcore during netplay.
- let achievements=if managed_retroarch && kiosk.is_none() { crate::achievements::runtime_config(&app.path().app_data_dir().map_err(error)?, hardcore_wanted && netplay.is_none())? } else { None };
+ // Signed in to RetroAchievements, the runtime awards achievements.
+ let achievements=if managed_retroarch && kiosk.is_none() { crate::achievements::runtime_config(&app.path().app_data_dir().map_err(error)?, hardcore_wanted)? } else { None };
  let achievements_session=achievements.is_some();
- let hardcore=achievements_session && hardcore_wanted && netplay.is_none();
+ let hardcore=achievements_session && hardcore_wanted;
  // Hardcore never loads a state: not the automatic one, nor a chosen slot.
  if hardcore && slot.is_some() { return Err("No modo hardcore do RetroAchievements não dá para abrir estados salvos. Desligue o hardcore em Configurações para usar estados.".into()); }
  if let Some(session)=&runtime_session { session.set_hardcore(hardcore); }
@@ -353,7 +340,7 @@ pub async fn launch_game(
  let mut args:Vec<String>=if managed_retroarch {
     let data=app.path().app_data_dir().map_err(error)?;
     let variant_saves=variant.as_ref().map(|v|crate::mods::variant_saves(&data,v)).transpose()?;
-    let config=runtime_menu::prepare_game(&data, &executable, &entry.item.sha256, auto_resume && boot_states && !joining, (auto_resume || slot==Some(-1)) && boot_states && !joining && !hardcore, stretch, variant.as_ref().zip(variant_saves.as_ref()).map(|(v,s)|(v.id.as_str(),s)), &keys)?;
+    let config=runtime_menu::prepare_game(&data, &executable, &entry.item.sha256, auto_resume && boot_states, (auto_resume || slot==Some(-1)) && boot_states && !hardcore, stretch, variant.as_ref().zip(variant_saves.as_ref()).map(|(v,s)|(v.id.as_str(),s)), &keys)?;
     // RetroArch reads several appended configs separated by "|".
     let appended=match &achievements { Some(extra)=>format!("{}|{}",config.display(),extra.path().display()), None=>config.to_string_lossy().into_owned() };
     let appended=match kiosk { Some(place)=>format!("{appended}|{}",crate::kiosk::config(&app,place)?.display()), None=>appended };
@@ -380,11 +367,6 @@ pub async fn launch_game(
     // window, which Lince would take for the game window.
     args.extend([format!("--log-file={}",log.display()),"-v".into()]);
     runtime_log=Some(log);
-    if let Some(netplay)=&netplay {
-      let mut file=std::fs::OpenOptions::new().append(true).open(&config).map_err(error)?;
-      file.write_all(netplay.config().as_bytes()).map_err(error)?;
-      args.extend(netplay.args()?);
-    }
     // An entry slot makes the runtime skip its automatic state and adopt that slot.
     if let Some(slot)=slot.filter(|slot| *slot>=0) { args.extend(["--entryslot".into(),slot.to_string()]); }
     args.extend(["-L".into(),retroarch_core(&app,&executable,&entry.item.platform_id)?.to_string_lossy().into_owned(),game_path.to_string_lossy().into_owned()]);
@@ -489,7 +471,7 @@ pub async fn launch_game(
  let mut checked=Instant::now();
  // Saving every few minutes needs the runtime's commands; online play, hardcore
  // and consoles that cannot load a state at boot are left alone.
- let autosave_every=autosave_minutes.filter(|_|kiosk.is_none() && managed_retroarch && !hardcore && netplay.is_none() && boot_states).map(|m|Duration::from_secs(m*60));
+ let autosave_every=autosave_minutes.filter(|_|kiosk.is_none() && managed_retroarch && !hardcore && boot_states).map(|m|Duration::from_secs(m*60));
  let mut autosaved=Instant::now();
  // A Switch emulator draws its game under a menu bar and a status bar. They
  // stay hidden, and show while the pointer is at the top or bottom edge.

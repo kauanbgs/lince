@@ -21,7 +21,6 @@ import {
   Users,
 } from "lucide-react";
 import type { Emulator, GameMetadata, LibraryGame } from "../../types";
-import { NETPLAY_PLATFORMS } from "../../types";
 import { GameArtwork } from "../../components/GameArtwork";
 import { PlayTogether, usePlayTogether } from "../../components/PlayTogether";
 import { hasRuntimeMenu } from "../../components/InGameMenuHelp";
@@ -61,7 +60,6 @@ export function ConsoleHome({
   onTile,
   onPlay,
   onOptions,
-  onOnline,
   onFavorite,
   onLibrary,
   onExplore,
@@ -82,7 +80,6 @@ export function ConsoleHome({
   onTile: (tile: HomeTile, position: number) => void;
   onPlay: (entry: LibraryGame) => void;
   onOptions: (entry: LibraryGame) => void;
-  onOnline: (entry: LibraryGame) => void;
   onFavorite: (entry: LibraryGame) => void;
   onLibrary: () => void;
   onExplore: () => void;
@@ -405,11 +402,6 @@ export function ConsoleHome({
                 <Play size={20} fill="currentColor" />
                 {launching ? t("Iniciando…") : t("Jogar")}
               </button>
-              {NETPLAY_PLATFORMS.includes(game.game.platformId) && (
-                <button className="ps-secondary" onClick={() => onOnline(game)}>
-                  <Users size={19} /> {t("Jogar online")}
-                </button>
-              )}
               <button
                 className="ps-secondary ps-round"
                 aria-label={

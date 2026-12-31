@@ -13,10 +13,9 @@ The runtime keeps dynamic Libretro core loading, configuration files, D3D11,
 OpenGL and Vulkan hardware contexts, SDL2 and Windows controller input, WASAPI
 and XAudio, threading, ZIP/7z/CHD support, save data, save states, screenshots
 and the command channel used by Lince's in-game menu. Networking is built
-only for direct-IP netplay: Lince starts it with `--host` or `--connect`,
-turns off lobby announcements and relay servers, and lets the host open its
-port through UPnP. The remote gamepad is built so phone play can relay each
-phone's buttons; Lince's patches bind it to loopback and make it read every
+only for the remote gamepad, through which phone play and Party relay each
+player's buttons, and for the command channel; Lince never starts RetroArch's
+own netplay. Lince's patches bind the gamepad to loopback and make it read every
 queued packet. On Windows another patch publishes frames in shared memory
 named after the runtime's process, which Lince streams to phones: every
 software frame from the core, and, while Lince marks a phone as watching,
