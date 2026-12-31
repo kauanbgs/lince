@@ -20,7 +20,7 @@ export const pt: Record<string, string> = {
   "people know the project": "pessoas conhecem o projeto",
   "2,500+": "2.500+",
   downloads: "downloads",
-  "$0": "R$ 0",
+  $0: "R$ 0",
   "no ads, no subscription": "sem anúncios, sem assinatura",
   "Your first game runs in two minutes":
     "Seu primeiro jogo roda em dois minutos",
@@ -111,14 +111,13 @@ export const pt: Record<string, string> = {
   "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
     "No Linux, sim: tem um AppImage para qualquer distribuição e um .deb para Ubuntu e Debian. O Mac ainda não é compatível.",
   "Lince home": "Início do Lince",
-  "Download Lince on my PC": "Baixar o Lince no meu PC",
-  "Link copied": "Link copiado",
-  "Send to PC": "Enviar ao PC",
-  "Send the link to my PC": "Enviar o link ao meu PC",
+  "Play now": "Jogar agora",
   Download: "Baixar",
   "Download for Windows": "Baixar para Windows",
-  "Lince is a Windows app. Send yourself the link and download it on your PC.":
-    "O Lince é um aplicativo para Windows. Envie o link para você e baixe no seu PC.",
+  "Free, right here in your browser. No account and nothing to install.":
+    "Grátis, aqui mesmo no navegador. Sem conta e sem instalar nada.",
+  "Pick a game and play it on your phone in one tap. Your own console games work too: open the file and it joins your library.":
+    "Escolha um jogo e jogue no celular com um toque. Os jogos de console que você já tem também funcionam: abra o arquivo e ele entra na sua biblioteca.",
   "Lince runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
     "O Lince funciona no Windows 10 e 11 e no Linux. O Mac ainda não é compatível.",
   "Download for Linux": "Baixar para Linux",
@@ -199,8 +198,7 @@ export const pt: Record<string, string> = {
   "Open seat": "Lugar livre",
   "Everything else you'd expect": "Tudo mais que você espera",
   Questions: "Dúvidas",
-  "Your games are waiting":
-    "Seus jogos estão esperando",
+  "Your games are waiting": "Seus jogos estão esperando",
   "Free, with no ads, and ready in two minutes. Add your games and press play.":
     "Grátis, sem anúncios e pronto em dois minutos. Adicione seus jogos e aperte Jogar.",
   Footer: "Rodapé",
@@ -286,7 +284,7 @@ export const es: Record<string, string> = {
   "people know the project": "personas conocen el proyecto",
   "2,500+": "2500+",
   downloads: "descargas",
-  "$0": "0 €",
+  $0: "0 €",
   "no ads, no subscription": "sin anuncios ni suscripción",
   "Your first game runs in two minutes":
     "Tu primer juego funciona en dos minutos",
@@ -377,14 +375,13 @@ export const es: Record<string, string> = {
   "Linux, yes: there's an AppImage for any distribution and a .deb for Ubuntu and Debian. Mac isn't supported yet.":
     "En Linux, sí: hay un AppImage para cualquier distribución y un .deb para Ubuntu y Debian. Mac todavía no es compatible.",
   "Lince home": "Inicio de Lince",
-  "Download Lince on my PC": "Descargar Lince en mi PC",
-  "Link copied": "Enlace copiado",
-  "Send to PC": "Enviar al PC",
-  "Send the link to my PC": "Enviar el enlace a mi PC",
+  "Play now": "Jugar ahora",
   Download: "Descargar",
   "Download for Windows": "Descargar para Windows",
-  "Lince is a Windows app. Send yourself the link and download it on your PC.":
-    "Lince es una aplicación para Windows. Envíate el enlace y descárgala en tu PC.",
+  "Free, right here in your browser. No account and nothing to install.":
+    "Gratis, aquí mismo en el navegador. Sin cuenta y sin instalar nada.",
+  "Pick a game and play it on your phone in one tap. Your own console games work too: open the file and it joins your library.":
+    "Elige un juego y juega en el móvil con un toque. Los juegos de consola que ya tienes también funcionan: abre el archivo y se añade a tu biblioteca.",
   "Lince runs on Windows 10 and 11 and on Linux. Mac isn't supported yet.":
     "Lince funciona en Windows 10 y 11 y en Linux. Mac todavía no es compatible.",
   "Download for Linux": "Descargar para Linux",
@@ -465,8 +462,7 @@ export const es: Record<string, string> = {
   "Open seat": "Plaza libre",
   "Everything else you'd expect": "Todo lo demás que esperas",
   Questions: "Preguntas",
-  "Your games are waiting":
-    "Tus juegos te están esperando",
+  "Your games are waiting": "Tus juegos te están esperando",
   "Free, with no ads, and ready in two minutes. Add your games and press play.":
     "Gratis, sin anuncios y listo en dos minutos. Añade tus juegos y pulsa Jugar.",
   Footer: "Pie de página",

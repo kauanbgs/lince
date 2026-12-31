@@ -2,7 +2,7 @@
 // over the whole app. EmulatorJS can't be torn down cleanly, so leaving the
 // game reloads the page back on the game's page.
 import { ArrowLeft, LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { LibraryGame } from "../../types";
 import { platformById } from "../../db/platforms";
 import { t } from "../../i18n";
@@ -12,13 +12,33 @@ import {
   webSessionStarted,
 } from "./library";
 import "./WebPlay.css";
+import { PADS } from "./mobile/pads";
+import type { EmulatorHandle } from "./mobile/TouchPlayer";
 
 const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
 
+const TouchPlayer = lazy(() =>
+  import("./mobile/TouchPlayer").then((m) => ({ default: m.TouchPlayer })),
+);
+
 type EjsWindow = Window & Record<`EJS_${string}`, unknown>;
 
-export function WebPlayer({ entry }: { entry: LibraryGame }) {
+export function WebPlayer({
+  entry,
+  touch: phone = false,
+  fresh = false,
+}: {
+  entry: LibraryGame;
+  /** On a phone: Lince's own controller and menu, and the game goes back to
+   * where it stopped. */
+  touch?: boolean;
+  /** Starts the game over instead. */
+  fresh?: boolean;
+}) {
+  // Turning the phone must not rebuild the page the game is drawn in.
+  const [touch] = useState(phone);
   const [error, setError] = useState("");
+  const [emulator, setEmulator] = useState<EmulatorHandle>();
   const started = useRef(false);
   const startedAt = useRef(Date.now());
 
@@ -52,6 +72,8 @@ export function WebPlayer({ entry }: { entry: LibraryGame }) {
             .getPropertyValue("--accent")
             .trim() || "#4fe3a0";
         w.EJS_backgroundColor = "#000000";
+        w.EJS_onGameStart = () =>
+          setEmulator(w.EJS_emulator as unknown as EmulatorHandle);
         const script = document.createElement("script");
         script.src = `${DATA_PATH}loader.js`;
         script.onerror = () =>
@@ -112,10 +134,57 @@ export function WebPlayer({ entry }: { entry: LibraryGame }) {
   }, []);
 
   const leave = () => {
-    location.hash = new URLSearchParams({ game: entry.item.id }).toString();
+    // Replaced, not added: "back" must not return to a game that ended.
+    history.replaceState(
+      history.state,
+      "",
+      `#${new URLSearchParams({ game: entry.item.id })}`,
+    );
     location.reload();
   };
 
+  const stage = (
+    <div className="web-player-stage">
+      {error ? (
+        <div className="web-player-message" role="alert">
+          <p>{error}</p>
+          <button className="button primary" onClick={leave}>
+            {t("Voltar")}
+          </button>
+        </div>
+      ) : (
+        <div id="web-player-screen" tabIndex={-1}>
+          <div className="web-player-message">
+            <LoaderCircle className="spin" size={24} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+  // The stage keeps its place in the tree: EmulatorJS draws inside it.
+  if (touch)
+    return (
+      <div
+        className="web-player touch"
+        role="dialog"
+        aria-label={entry.game.title}
+        style={
+          {
+            "--touch-ratio": PADS[entry.game.platformId]?.screen ?? 4 / 3,
+          } as React.CSSProperties
+        }
+      >
+        {stage}
+        <Suspense fallback={null}>
+          <TouchPlayer
+            entry={entry}
+            emulator={emulator}
+            fresh={fresh}
+            onLeave={leave}
+          />
+        </Suspense>
+      </div>
+    );
   return (
     <div className="web-player" role="dialog" aria-label={entry.game.title}>
       <header className="web-player-bar">
@@ -144,22 +213,7 @@ export function WebPlayer({ entry }: { entry: LibraryGame }) {
           </span>
         </span>
       </header>
-      <div className="web-player-stage">
-        {error ? (
-          <div className="web-player-message" role="alert">
-            <p>{error}</p>
-            <button className="button primary" onClick={leave}>
-              {t("Voltar")}
-            </button>
-          </div>
-        ) : (
-          <div id="web-player-screen" tabIndex={-1}>
-            <div className="web-player-message">
-              <LoaderCircle className="spin" size={24} />
-            </div>
-          </div>
-        )}
-      </div>
+      {stage}
     </div>
   );
 }

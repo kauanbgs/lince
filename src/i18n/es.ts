@@ -1311,6 +1311,108 @@ export const es: Record<string, string> = {
     "Todavía no tienes un juego que el quiosco pueda abrir. Funciona con juegos de consola que se ejecutan en el propio Lince; PC, PS3 y Switch quedan fuera.",
   "Jogos de PC, PS3 e Switch não abrem no quiosque.":
     "Los juegos de PC, PS3 y Switch no se abren en el quiosco.",
+  "Baixando…": "Descargando…",
+  "Baixando, {percent}%": "Descargando, {percent}%",
+  "Cancelar download": "Cancelar descarga",
+  "Você parou {when}": "Lo dejaste {when}",
+  "Do início": "Desde el inicio",
+  "Baixar": "Descargar",
+  "Falta um passo para esse jogo": "Falta un paso para este juego",
+  "O servidor da fonte não deixa o Lince baixar sozinho. Salve o arquivo no celular e depois escolha ele aqui.":
+    "El servidor de la fuente no deja que Lince lo descargue solo. Guarda el archivo en el móvil y luego elígelo aquí.",
+  "Salvar no celular": "Guardar en el móvil",
+  "Escolher arquivo salvo": "Elegir el archivo guardado",
+  "Apagar do celular?": "¿Eliminar del móvil?",
+  "O jogo e o progresso salvo saem deste navegador.":
+    "El juego y el progreso guardado salen de este navegador.",
+  "Apagar jogo e progresso": "Eliminar juego y progreso",
+  "Liberado pelos autores com a licença {license}.":
+    "Publicado por sus autores con la licencia {license}.",
+  "{time} de jogo": "{time} de juego",
+  "Da fonte {name}": "De la fuente {name}",
+  "{title} está na sua biblioteca.": "{title} está en tu biblioteca.",
+  "{count} jogos na sua biblioteca.": "{count} juegos en tu biblioteca.",
+  "baixado": "descargado",
+  "Abrir jogo do celular": "Abrir un juego del móvil",
+  "Um arquivo que você já tem": "Un archivo que ya tienes",
+  "Jogos das suas fontes": "Juegos de tus fuentes",
+  "Baixe para a biblioteca": "Descárgalos a tu biblioteca",
+  "Baixe jogos direto para a biblioteca":
+    "Descarga juegos directo a tu biblioteca",
+  "Quebra-cabeças": "Puzles",
+  "Grátis, sem conta e sem baixar nada":
+    "Gratis, sin cuenta y sin descargar nada",
+  "Nada com esse nome": "Nada con ese nombre",
+  "Só aparecem jogos que rodam no celular. Uma fonte traz mais.":
+    "Solo aparecen juegos que funcionan en el móvil. Una fuente trae más.",
+  "Ver fontes": "Ver fuentes",
+  "Baixando {title}": "Descargando {title}",
+  "{title} não terminou de baixar": "{title} no terminó de descargarse",
+  "Abrir arquivo": "Abrir archivo",
+  "Toque no coração de um jogo para ele aparecer aqui.":
+    "Toca el corazón de un juego para que aparezca aquí.",
+  "Sua biblioteca começa aqui": "Tu biblioteca empieza aquí",
+  "Os jogos que você jogar ou baixar ficam nesta tela.":
+    "Los juegos que juegues o descargues quedan en esta pantalla.",
+  "Ver jogos": "Ver juegos",
+  "Entrar ou criar conta": "Entrar o crear una cuenta",
+  "Amigos, mensagens e perfil": "Amigos, mensajes y perfil",
+  "Para ter amigos e mensagens. Jogar não precisa de conta.":
+    "Para tener amigos y mensajes. Jugar no necesita cuenta.",
+  "{count} adicionadas": "{count} añadidas",
+  "Nenhuma ainda": "Ninguna todavía",
+  "NES, SNES, GBA, PlayStation, DS, N64 e mais":
+    "NES, SNES, GBA, PlayStation, DS, N64 y más",
+  "Idioma": "Idioma",
+  "Jogos e progresso ficam só neste navegador. Limpar os dados do site apaga tudo, e o Safari pode fazer isso se você passar uns dias sem abrir o Lince.":
+    "Los juegos y el progreso quedan solo en este navegador. Borrar los datos del sitio elimina todo, y Safari puede hacerlo si pasas unos días sin abrir Lince.",
+  "Em uso: {size}.": "En uso: {size}.",
+  "Isso não é uma fonte. Ela precisa ser um JSON com nome e downloads.":
+    "Esto no es una fuente. Tiene que ser un JSON con nombre y descargas.",
+  "Nenhum jogo dessa fonte roda no celular. Links magnet e jogos de PC funcionam só no app do computador.":
+    "Ningún juego de esta fuente funciona en el móvil. Los enlaces magnet y los juegos de PC solo funcionan en la app de escritorio.",
+  "O navegador não conseguiu ler esse endereço. Confira o link ou abra-o no navegador, salve o arquivo e use “Escolher arquivo”.":
+    "El navegador no pudo leer esta dirección. Revisa el enlace o ábrelo en el navegador, guarda el archivo y usa “Elegir archivo”.",
+  "{count} jogos de {name} rodam no celular.":
+    "{count} juegos de {name} funcionan en el móvil.",
+  "Uma fonte é uma lista de downloads. O Lince mostra dela só os jogos que rodam no celular.":
+    "Una fuente es una lista de descargas. Lince solo muestra sus juegos que funcionan en el móvil.",
+  "Endereço da fonte": "Dirección de la fuente",
+  "{count} jogos, atualizada {when}": "{count} juegos, actualizada {when}",
+  "Atualizar {name}": "Actualizar {name}",
+  "Adicione só fontes em que você confia e jogos que você tem o direito de baixar. Remover uma fonte não apaga os jogos já baixados.":
+    "Añade solo fuentes en las que confíes y juegos que tengas derecho a descargar. Quitar una fuente no elimina los juegos descargados.",
+  "Controle na tela": "Mando en pantalla",
+  "Continuando de onde você parou": "Sigues donde lo dejaste",
+  "Jogo salvo": "Partida guardada",
+  "Não deu para salvar. O celular pode estar sem espaço.":
+    "No se pudo guardar. Puede que el móvil no tenga espacio.",
+  "Jogo carregado": "Partida cargada",
+  "Pausar e abrir o menu": "Pausar y abrir el menú",
+  "Guarda este ponto": "Guarda este punto",
+  "Carregar": "Cargar",
+  "Nada salvo ainda": "Nada guardado todavía",
+  "Som": "Sonido",
+  "Acelerar": "Acelerar",
+  "Vibrar": "Vibrar",
+  "Tamanho dos botões": "Tamaño de los botones",
+  "Opacidade dos botões": "Opacidad de los botones",
+  "Esse arquivo é grande demais para um jogo de celular.":
+    "Este archivo es demasiado grande para un juego de móvil.",
+  "Não deu para abrir esse ZIP.": "No se pudo abrir este ZIP.",
+  "Não há um jogo de console que rode no celular dentro desse ZIP.":
+    "No hay un juego de consola que funcione en el móvil dentro de este ZIP.",
+  "{name} não é de um console que roda no celular.":
+    "{name} no es de una consola que funcione en el móvil.",
+  "O servidor respondeu com o erro {status}.":
+    "El servidor respondió con el error {status}.",
+  "Experimental": "Experimental",
+  "Esse console é pesado para o navegador. Num celular mais simples, o jogo pode ficar lento ou fechar.":
+    "Esta consola es pesada para el navegador. En un móvil más sencillo, el juego puede ir lento o cerrarse.",
+  "O arquivo .cue é só o índice do CD. Escolha o .bin, ou um ZIP com os dois.":
+    "El archivo .cue es solo el índice del CD. Elige el .bin, o un ZIP con los dos.",
+  "Não deu para guardar o jogo. O celular pode estar sem espaço.":
+    "No se pudo guardar el juego. Puede que el móvil no tenga espacio.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
   "O Windows está bloqueando os celulares":

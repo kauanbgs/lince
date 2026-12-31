@@ -123,6 +123,8 @@ const UNSEEN: u64 = 2000;
 struct Sight {
     /// When it last had a picture, or when it started (see `now_ms`).
     at: AtomicU64,
+    /// Whether the monitor's stand-in was logged for this window.
+    told: AtomicBool,
     /// Whether its last frame had a picture.
     lit: AtomicBool,
 }
@@ -155,6 +157,18 @@ fn in_front(runtime: Option<u32>) -> bool {
     let mut pid = 0;
     unsafe { GetWindowThreadProcessId(GetForegroundWindow(), &mut pid) };
     ours(pid, std::process::id(), runtime)
+}
+
+/// Whether the window in front is the game's. Some games play in one window
+/// and keep the keyboard in another.
+fn game_in_front(game: isize) -> bool {
+    let process = |window: *mut c_void| {
+        let mut pid = 0;
+        unsafe { GetWindowThreadProcessId(window, &mut pid) };
+        pid
+    };
+    let front = process(unsafe { GetForegroundWindow() });
+    front != 0 && front == process(game as *mut c_void)
 }
 
 /// Whether the front window's process is Lince or the game runtime.
@@ -337,11 +351,10 @@ impl GraphicsCaptureApiHandler for Handler {
         let (width, height) = (frame.width(), frame.height());
         let scene = &self.target.scene;
         let playing = scene.playing();
-        let front = |window: isize| unsafe { GetForegroundWindow() } as isize == window;
         let area = match self.target.source {
             Source::Screen { main, monitor } => {
                 let shown = match playing {
-                    Some(game) if front(game) && self.target.sight.lost() => game,
+                    Some(game) if game_in_front(game) && self.target.sight.lost() => game,
                     None if in_front(scene.runtime()) => scene.embedded().unwrap_or(main),
                     _ => return Ok(()),
                 };
@@ -361,6 +374,12 @@ impl GraphicsCaptureApiHandler for Handler {
         let Some((x0, y0, x1, y1)) = area else {
             return Ok(());
         };
+        if matches!(self.target.source, Source::Screen { .. })
+            && playing.is_some()
+            && !self.target.sight.told.swap(true, Ordering::AcqRel)
+        {
+            log::info!("The PC game's window gives no picture; the monitor shows it");
+        }
         self.sent = Some(Instant::now());
         let mut buffer = frame.buffer_crop(x0, y0, x1, y1)?;
         let (width, height, pitch) = (buffer.width(), buffer.height(), buffer.row_pitch() as usize);
@@ -376,7 +395,7 @@ impl GraphicsCaptureApiHandler for Handler {
             sight.lit.store(lit, Ordering::Release);
             if lit {
                 sight.at.store(super::frames::now_ms(), Ordering::Release);
-            } else if front(window) && sight.lost() {
+            } else if game_in_front(window) && sight.lost() {
                 // The monitor shows it instead of this black frame.
                 return Ok(());
             }
@@ -490,6 +509,7 @@ fn follow(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
         }
         game.follow(playing, |window| {
             sight.lit.store(false, Ordering::Release);
+            sight.told.store(false, Ordering::Release);
             sight.at.store(super::frames::now_ms(), Ordering::Release);
             capture(Window::from_raw_hwnd(window as *mut c_void), target(Source::Game(window)))
         });

@@ -1,7 +1,7 @@
 import { language, languageFolders, ROOT, t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
 import { useEffect, useState, type ReactNode } from "react";
-import { Download, Github, Share2, X } from "lucide-react";
+import { Download, Github, Play, X } from "lucide-react";
 import { AuroraCanvas } from "../../shared/AuroraCanvas";
 import { ArcadeSection, ARCADE_URL } from "./ArcadeSection";
 import { AsciiLynx } from "./AsciiLynx";
@@ -11,7 +11,6 @@ const REPO = "https://github.com/kauanbgs/lince";
 const DOWNLOAD_FALLBACK = `${REPO}/releases/latest/download/Lince-Setup.exe`;
 const LATEST_RELEASE_API =
   "https://api.github.com/repos/kauanbgs/lince/releases/latest";
-const SITE = "https://lincee.site";
 // The app's web build (docs/PLAY_WEB.md), published next to the site.
 const DEMO = `${ROOT}play/`;
 // Every console's page (web/src/consoles), in the page's language.
@@ -281,41 +280,18 @@ function DownloadButton({
   onDownload: () => void;
   compact?: boolean;
 }) {
-  const [copied, setCopied] = useState(false);
-  if (platform === "mobile") {
-    const share = async () => {
-      track("send_to_pc", { where });
-      try {
-        if (navigator.share)
-          await navigator.share({
-            title: "Lince",
-            text: t("Download Lince on my PC"),
-            url: SITE,
-          });
-        else {
-          await navigator.clipboard.writeText(SITE);
-          setCopied(true);
-        }
-      } catch {
-        // The share sheet was closed.
-      }
-    };
+  // Lince on a phone is the site itself: nothing to download.
+  if (platform === "mobile")
     return (
-      <button
+      <a
         className={`download ${compact ? "compact" : ""}`}
-        onClick={share}
+        href={DEMO}
+        onClick={() => track("demo_open", { where })}
       >
-        <Share2 size={compact ? 16 : 19} />
-        {t(
-          copied
-            ? "Link copied"
-            : compact
-              ? "Send to PC"
-              : "Send the link to my PC",
-        )}
-      </button>
+        <Play size={compact ? 15 : 18} fill="currentColor" />
+        {t(compact ? "Play" : "Play now")}
+      </a>
     );
-  }
   if (platform === "linux")
     return (
       <a
@@ -362,7 +338,7 @@ function DownloadNote({
     return (
       <p className="download-note">
         {t(
-          "Lince is a Windows app. Send yourself the link and download it on your PC.",
+          "Free, right here in your browser. No account and nothing to install.",
         )}
       </p>
     );
@@ -510,18 +486,22 @@ export function Website() {
             <h1>{t("All your games in one place, ready to play.")}</h1>
             <p className="lede">
               {t(
-                "Lince is a free launcher for Windows and Linux. Your PC and console games share one library: just press play, and it sets up any emulator for you. Friends can even join from their browser.",
+                platform === "mobile"
+                  ? "Pick a game and play it on your phone in one tap. Your own console games work too: open the file and it joins your library."
+                  : "Lince is a free launcher for Windows and Linux. Your PC and console games share one library: just press play, and it sets up any emulator for you. Friends can even join from their browser.",
               )}
             </p>
             <div className="hero-action">
               {button("hero")}
-              <a
-                className="demo-button"
-                href={DEMO}
-                onClick={() => track("demo_open", { where: "hero" })}
-              >
-                {t("Play in your browser, no account")}
-              </a>
+              {platform !== "mobile" && (
+                <a
+                  className="demo-button"
+                  href={DEMO}
+                  onClick={() => track("demo_open", { where: "hero" })}
+                >
+                  {t("Play in your browser, no account")}
+                </a>
+              )}
             </div>
             <DownloadNote installer={installer} platform={platform} />
           </div>
@@ -547,13 +527,15 @@ export function Website() {
 
           <Proof>
             {button("proof")}
-            <a
-              className="demo-button"
-              href={DEMO}
-              onClick={() => track("demo_open", { where: "proof" })}
-            >
-              {t("Play in your browser, no account")}
-            </a>
+            {platform !== "mobile" && (
+              <a
+                className="demo-button"
+                href={DEMO}
+                onClick={() => track("demo_open", { where: "proof" })}
+              >
+                {t("Play in your browser, no account")}
+              </a>
+            )}
           </Proof>
 
           <ArcadeSection onOpen={(where) => track("arcade_open", { where })} />
@@ -579,13 +561,15 @@ export function Website() {
                 </p>
                 <div className="final-action">
                   {button("footer")}
-                  <a
-                    className="demo-button"
-                    href={DEMO}
-                    onClick={() => track("demo_open", { where: "footer" })}
-                  >
-                    {t("Play in your browser, no account")}
-                  </a>
+                  {platform !== "mobile" && (
+                    <a
+                      className="demo-button"
+                      href={DEMO}
+                      onClick={() => track("demo_open", { where: "footer" })}
+                    >
+                      {t("Play in your browser, no account")}
+                    </a>
+                  )}
                 </div>
                 <DownloadNote installer={installer} platform={platform} />
                 <p className="final-proof">
