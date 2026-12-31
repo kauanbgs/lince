@@ -32,6 +32,22 @@ the dialog keeps Party running. Ending the room disconnects guests.
 Party also needs `PARTY_TICKET_SECRET` and the account service
 ([SOCIAL.md](SOCIAL.md)); without them no room opens.
 
+### PC games
+
+A PC game keeps its own window; Party and phones capture that window (Windows
+Graphics Capture) and the sound of its process. Guests are virtual Xbox 360
+pads (ViGEmBus), so they play in games with local multiplayer and otherwise
+share or take over the host's control. Windows only.
+
+- Lince follows the game's processes: when a launcher opens the game, the
+  stream moves to the game's window.
+- Borderless or windowed mode is the safest. Exclusive full screen may show
+  black, and anti-cheat may refuse the capture or the virtual pads.
+- A game that a store client (Steam, Epic) starts by itself is outside the
+  processes Lince started, and is not shown.
+- T and M belong to the game's keyboard: the chat is Ctrl+Alt+T, the microphone
+  Ctrl+Alt+M, and Ctrl+Alt+Q closes the game.
+
 ## One-time Cloudflare setup
 
 Node 22+ is needed; the existing Node 24 runtime is supported.

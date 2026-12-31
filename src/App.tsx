@@ -393,11 +393,19 @@ export function App() {
       );
       void refresh();
     });
+    const watching = listen("guest-pads-unavailable", () =>
+      notify(
+        t(
+          "O driver dos controles (ViGEmBus) não foi instalado: os convidados veem o jogo, mas não jogam. Para tentar de novo, reabra o jogo.",
+        ),
+      ),
+    );
     return () => {
       void started.then((unlisten) => unlisten());
       void finished.then((unlisten) => unlisten());
+      void watching.then((unlisten) => unlisten());
     };
-  }, [refresh]);
+  }, [refresh, notify]);
   useEffect(() => {
     if (!isRemote) return;
     void invoke<{ id: string } | null>("in_game_status")

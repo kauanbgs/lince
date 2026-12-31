@@ -253,9 +253,6 @@ export function GamePage({
       }
       const seconds = await bridge.launch(entry.item.id, slot, session, file);
       // On a phone the game runs on the PC; switch to its game screen.
-      // A PC game has a window of its own there, which phones do not see.
-      if (isRemote && native)
-        return notify(t("O jogo foi aberto no computador."));
       if (isRemote) return void window.location.assign("/play");
       notify(
         t("Session saved · {minutes} min played", {

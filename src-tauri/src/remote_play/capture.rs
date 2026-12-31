@@ -5,10 +5,13 @@
 //! Lince's window, which window capture leaves out, so this captures the
 //! monitor and crops the game's area (or Lince's window) on the GPU. It
 //! sends nothing while another app is in front, which the crop would show.
+//!
+//! A PC game has a window of its own, on any monitor, so that window is
+//! captured instead while there is one: whatever covers it stays private.
 use std::{
     ffi::c_void,
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Arc,
     },
     time::{Duration, Instant},
@@ -19,9 +22,11 @@ use windows_capture::{
     graphics_capture_api::InternalCaptureControl,
     monitor::Monitor,
     settings::{
+        GraphicsCaptureItemType,
         ColorFormat, CursorCaptureSettings, DirtyRegionSettings, DrawBorderSettings,
         MinimumUpdateIntervalSettings, SecondaryWindowSettings, Settings,
     },
+    window::Window,
 };
 
 /// Frames larger than this are scaled down; retro games stay sharp well below it.
@@ -64,6 +69,26 @@ extern "system" {
     fn GetWindowThreadProcessId(window: *mut c_void, pid: *mut u32) -> u32;
 }
 const MONITOR_DEFAULTTONEAREST: u32 = 2;
+#[link(name = "dwmapi")]
+extern "system" {
+    fn DwmGetWindowAttribute(window: *mut c_void, name: u32, data: *mut c_void, size: u32) -> i32;
+}
+const DWMWA_EXTENDED_FRAME_BOUNDS: u32 = 9;
+
+/// Where a window is on screen, without the invisible borders Windows adds:
+/// the area its captured frames show.
+fn window_on_screen(window: isize) -> Option<Rect> {
+    let mut rect = Rect::default();
+    let read = unsafe {
+        DwmGetWindowAttribute(
+            window as *mut c_void,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            &mut rect as *mut _ as *mut c_void,
+            std::mem::size_of::<Rect>() as u32,
+        )
+    };
+    (read == 0).then_some(rect)
+}
 
 /// Whether Lince or the game is the window in front. The monitor shows
 /// whatever covers Lince's area, so with another app in front a frame
@@ -115,13 +140,41 @@ fn crop(area: Rect, monitor: Rect, width: u32, height: u32) -> Option<(u32, u32,
     (x1 > x0 && y1 > y0).then_some((x0, y0, x1, y1))
 }
 
-pub struct Target {
-    pub app: tauri::AppHandle,
-    pub main: isize,
-    pub frames: super::video::Video,
+/// The part of a window's frame its game draws in, without the title bar. A
+/// frame can have another size than the window: one that ignores the
+/// monitor's scale is drawn small and enlarged by Windows.
+fn crop_window(client: Rect, window: Rect, width: u32, height: u32) -> Option<(u32, u32, u32, u32)> {
+    let (across, down) = (window.right - window.left, window.bottom - window.top);
+    if across <= 0 || down <= 0 {
+        return None;
+    }
+    let x = |value: i32| (i64::from(value - window.left) * i64::from(width) / i64::from(across)) as i32;
+    let y = |value: i32| (i64::from(value - window.top) * i64::from(height) / i64::from(down)) as i32;
+    let scaled = Rect {
+        left: x(client.left),
+        top: y(client.top),
+        right: x(client.right),
+        bottom: y(client.bottom),
+    };
+    crop(scaled, Rect::default(), width, height)
+}
+
+/// What a capture shows.
+#[derive(Clone, Copy)]
+enum Source {
+    /// Lince's window, or the game inside it, cut from its monitor.
+    Lince { main: isize, monitor: Rect },
+    /// A PC game's own window.
+    Game(isize),
+}
+
+#[derive(Clone)]
+struct Target {
+    app: tauri::AppHandle,
+    frames: super::video::Video,
     /// When the runtime last shared a frame itself; those take precedence.
-    pub shared: Arc<AtomicU64>,
-    monitor: Rect,
+    shared: Arc<AtomicU64>,
+    source: Source,
 }
 
 struct Handler {
@@ -199,15 +252,26 @@ impl GraphicsCaptureApiHandler for Handler {
         {
             return Ok(());
         }
-        if !in_front(crate::in_game::runtime_pid(&self.target.app)) {
-            return Ok(());
-        }
-        let shown = crate::in_game::embedded_window(&self.target.app).unwrap_or(self.target.main);
-        let Some(area) = client_on_screen(shown) else {
-            return Ok(());
+        let (width, height) = (frame.width(), frame.height());
+        let playing = crate::in_game::native_window(&self.target.app);
+        let area = match self.target.source {
+            Source::Lince { main, monitor } => {
+                if playing.is_some() || !in_front(crate::in_game::runtime_pid(&self.target.app)) {
+                    return Ok(());
+                }
+                let shown = crate::in_game::embedded_window(&self.target.app).unwrap_or(main);
+                client_on_screen(shown).and_then(|area| crop(area, monitor, width, height))
+            }
+            Source::Game(window) => {
+                if playing != Some(window) {
+                    return Ok(());
+                }
+                client_on_screen(window)
+                    .zip(window_on_screen(window))
+                    .and_then(|(client, whole)| crop_window(client, whole, width, height))
+            }
         };
-        let Some((x0, y0, x1, y1)) = crop(area, self.target.monitor, frame.width(), frame.height())
-        else {
+        let Some((x0, y0, x1, y1)) = area else {
             return Ok(());
         };
         self.sent = Some(Instant::now());
@@ -230,7 +294,65 @@ impl GraphicsCaptureApiHandler for Handler {
     }
 }
 
-pub struct VideoCapture(Option<CaptureControl<Handler, Error>>);
+type Control = CaptureControl<Handler, Error>;
+
+fn capture(
+    item: impl TryInto<GraphicsCaptureItemType> + Send + 'static,
+    target: Target,
+) -> crate::database::Result<Control> {
+    let settings = Settings::new(
+        item,
+        CursorCaptureSettings::WithoutCursor,
+        // Windows 10 cannot hide the capture border or set an update
+        // interval; the defaults work on every supported version.
+        DrawBorderSettings::Default,
+        SecondaryWindowSettings::Default,
+        MinimumUpdateIntervalSettings::Default,
+        DirtyRegionSettings::Default,
+        ColorFormat::Rgba8,
+        target,
+    );
+    Handler::start_free_threaded(settings)
+        .map_err(|e| format!("Não foi possível capturar a tela do jogo: {e}"))
+}
+
+/// Captures the running PC game's window, whichever it is by then, until told
+/// to stop.
+fn follow_game(target: Target, stop: Arc<AtomicBool>) {
+    let mut followed: Option<(isize, Option<Control>, Instant)> = None;
+    while !stop.load(Ordering::Acquire) {
+        let playing = crate::in_game::native_window(&target.app);
+        // A capture that failed or ended is tried again, without insisting.
+        let ended = followed.as_ref().is_some_and(|(_, control, since)| {
+            control.as_ref().is_none_or(|control| control.is_finished())
+                && since.elapsed() > Duration::from_secs(3)
+        });
+        if ended || followed.as_ref().map(|(window, ..)| *window) != playing {
+            if let Some((_, Some(control), _)) = followed.take() {
+                let _ = control.stop();
+            }
+            followed = playing.map(|window| {
+                let target = Target {
+                    source: Source::Game(window),
+                    ..target.clone()
+                };
+                let control = capture(Window::from_raw_hwnd(window as *mut c_void), target)
+                    .map_err(|e| log::warn!("PC game window: {e}"))
+                    .ok();
+                (window, control, Instant::now())
+            });
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    if let Some((_, Some(control), _)) = followed {
+        let _ = control.stop();
+    }
+}
+
+pub struct VideoCapture {
+    screen: Option<Control>,
+    stop: Arc<AtomicBool>,
+}
 
 impl VideoCapture {
     pub fn start(
@@ -249,33 +371,30 @@ impl VideoCapture {
         if handle.is_null() || unsafe { GetMonitorInfoW(handle, &mut info) } == 0 {
             return Err("Não foi possível encontrar a tela do Lince.".into());
         }
-        let settings = Settings::new(
-            Monitor::from_raw_hmonitor(handle),
-            CursorCaptureSettings::WithoutCursor,
-            // Windows 10 cannot hide the capture border or set an update
-            // interval; the defaults work on every supported version.
-            DrawBorderSettings::Default,
-            SecondaryWindowSettings::Default,
-            MinimumUpdateIntervalSettings::Default,
-            DirtyRegionSettings::Default,
-            ColorFormat::Rgba8,
-            Target {
-                app,
+        let target = Target {
+            app,
+            frames,
+            shared,
+            source: Source::Lince {
                 main,
-                frames,
-                shared,
                 monitor: info.monitor,
             },
-        );
-        let control = Handler::start_free_threaded(settings)
-            .map_err(|e| format!("Não foi possível capturar a tela do jogo: {e}"))?;
-        Ok(Self(Some(control)))
+        };
+        let screen = capture(Monitor::from_raw_hmonitor(handle), target.clone())?;
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopping = stop.clone();
+        std::thread::spawn(move || follow_game(target, stopping));
+        Ok(Self {
+            screen: Some(screen),
+            stop,
+        })
     }
 }
 
 impl Drop for VideoCapture {
     fn drop(&mut self) {
-        if let Some(control) = self.0.take() {
+        self.stop.store(true, Ordering::Release);
+        if let Some(control) = self.screen.take() {
             let _ = control.stop();
         }
     }
@@ -327,6 +446,31 @@ mod tests {
             bottom: 50,
         };
         assert_eq!(crop(elsewhere, monitor, 1920, 1080), None);
+    }
+
+    #[test]
+    fn a_game_window_is_sent_without_its_title_bar() {
+        let rect = |left, top, right, bottom| Rect {
+            left,
+            top,
+            right,
+            bottom,
+        };
+        let window = rect(100, 100, 902, 732);
+        let client = rect(101, 131, 901, 731);
+        assert_eq!(
+            crop_window(client, window, 802, 632),
+            Some((1, 31, 801, 631))
+        );
+        // Borderless, on a monitor to the left.
+        let full = rect(-1920, 0, 0, 1080);
+        assert_eq!(
+            crop_window(full, full, 1920, 1080),
+            Some((0, 0, 1920, 1080))
+        );
+        // Drawn at half the size Windows shows it in.
+        assert_eq!(crop_window(full, full, 960, 540), Some((0, 0, 960, 540)));
+        assert_eq!(crop_window(client, rect(0, 0, 0, 0), 802, 632), None);
     }
 
     #[test]

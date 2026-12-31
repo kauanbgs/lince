@@ -2813,8 +2813,10 @@ export const en: Record<string, string> = {
     "No PC program was found in the download. If it came compressed, extract it and use Add to library.",
   "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":
     "The download has {v1} programs. Use Add to library to choose the one that opens the game.",
-  "O jogo foi aberto no computador.":
-    "The game opened on the computer.",
+  "Em jogos de PC, use Ctrl+Alt+T para escrever e Ctrl+Alt+M para o microfone.":
+    "In PC games, use Ctrl+Alt+T to type and Ctrl+Alt+M for the microphone.",
+  "O driver dos controles (ViGEmBus) não foi instalado: os convidados veem o jogo, mas não jogam. Para tentar de novo, reabra o jogo.":
+    "The controller driver (ViGEmBus) was not installed: guests see the game but cannot play. To try again, reopen the game.",
   "Todas as plataformas":
     "All platforms",
   "Plataformas": "Platforms",

@@ -3231,8 +3231,10 @@ export const es: Record<string, string> = {
     "No se encontró ningún programa de PC en la descarga. Si vino comprimida, extráela y usa Añadir a la biblioteca.",
   "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":
     "La descarga tiene {v1} programas. Usa Añadir a la biblioteca para elegir el que abre el juego.",
-  "O jogo foi aberto no computador.":
-    "El juego se abrió en el ordenador.",
+  "Em jogos de PC, use Ctrl+Alt+T para escrever e Ctrl+Alt+M para o microfone.":
+    "En los juegos de PC, usa Ctrl+Alt+T para escribir y Ctrl+Alt+M para el micrófono.",
+  "O driver dos controles (ViGEmBus) não foi instalado: os convidados veem o jogo, mas não jogam. Para tentar de novo, reabra o jogo.":
+    "El controlador de los mandos (ViGEmBus) no se instaló: los invitados ven el juego, pero no juegan. Para volver a intentarlo, abre el juego otra vez.",
   "Todas as plataformas":
     "Todas las plataformas",
   "Plataformas": "Plataformas",

@@ -108,10 +108,11 @@ pub fn start(app: tauri::AppHandle) {
                                 s.sdl_library.clone(),
                                 s.embedded_window.is_some(),
                                 s.stdin.is_some(),
+                                s.native_window.is_some(),
                             )
                         })
                 });
-            let Some((pid, open, sdl_library, embedded, commands)) = session else {
+            let Some((pid, open, sdl_library, embedded, commands, native)) = session else {
                 sdl = None;
                 sdl_pid = 0;
                 previous = false;
@@ -130,8 +131,12 @@ pub fn start(app: tauri::AppHandle) {
                 || (embedded
                     && main_window
                         .is_some_and(|main| main == unsafe { GetForegroundWindow() } as isize));
+            // PC games are played on the keyboard, where T and M are theirs:
+            // there both need Ctrl+Alt.
+            let chord = unsafe { GetAsyncKeyState(0x11) < 0 && GetAsyncKeyState(0x12) < 0 };
+            let party_keys = game_foreground && (!native || chord);
             let chat = !open
-                && game_foreground
+                && party_keys
                 && super::party_chat::active()
                 && unsafe { GetAsyncKeyState(0x54) } < 0;
             if chat && !previous_chat {
@@ -145,7 +150,7 @@ pub fn start(app: tauri::AppHandle) {
             previous_chat = chat;
             // M mutes or unmutes the host's Party microphone, the same way.
             let mute = !open
-                && game_foreground
+                && party_keys
                 && super::party_chat::active()
                 && unsafe { GetAsyncKeyState(0x4D) } < 0;
             if mute && !previous_mute {
@@ -156,8 +161,7 @@ pub fn start(app: tauri::AppHandle) {
             // window then ends the session as if its own close button was used.
             let quit = !commands
                 && game_foreground
-                && unsafe { GetAsyncKeyState(0x11) } < 0
-                && unsafe { GetAsyncKeyState(0x12) } < 0
+                && chord
                 && unsafe { GetAsyncKeyState(0x51) } < 0;
             if quit && !previous_quit {
                 if let Err(error) = super::remote_action(&app, "quit") {

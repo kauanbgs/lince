@@ -310,6 +310,78 @@ pub fn focus(window: isize) -> bool {
     true
 }
 
+/// Gives a PC game's own window the keyboard back, as it was: a maximized one
+/// stays maximized.
+pub fn raise(window: isize) {
+    let window = window as *mut c_void;
+    unsafe {
+        if IsIconic(window) != 0 {
+            ShowWindow(window, SW_RESTORE);
+        }
+        SetForegroundWindow(window);
+    }
+}
+
+/// A window one of a PC game's processes shows.
+#[derive(Clone, Copy)]
+struct Candidate {
+    window: isize,
+    pid: u32,
+    area: i64,
+    front: bool,
+}
+
+/// Smaller windows are splash screens and notices, not a game.
+const GAME_AREA: i64 = 320 * 240;
+
+/// Which of them is the game. The one in front wins, since a launcher may
+/// stay open behind it; otherwise the one already followed is kept, even
+/// minimized, and the largest is taken when there is none.
+fn choose(candidates: &[Candidate], current: Option<isize>) -> Option<(isize, u32)> {
+    let large = || candidates.iter().filter(|c| c.area >= GAME_AREA);
+    large()
+        .find(|c| c.front)
+        .or_else(|| candidates.iter().find(|c| Some(c.window) == current))
+        .or_else(|| large().max_by_key(|c| c.area))
+        .map(|c| (c.window, c.pid))
+}
+
+/// The window a PC game made of these processes is played in.
+pub fn game_window(pids: &[u32], current: Option<isize>) -> Option<(isize, u32)> {
+    struct Family<'a> {
+        pids: &'a [u32],
+        front: *mut c_void,
+        found: Vec<Candidate>,
+    }
+    unsafe extern "system" fn collect(window: *mut c_void, data: isize) -> i32 {
+        let family = &mut *(data as *mut Family);
+        let (mut pid, mut rect) = (0, Rect::default());
+        GetWindowThreadProcessId(window, &mut pid);
+        if family.pids.contains(&pid)
+            && IsWindowVisible(window) != 0
+            && GetWindow(window, GW_OWNER).is_null()
+            && GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW == 0
+            && GetWindowRect(window, &mut rect) != 0
+        {
+            family.found.push(Candidate {
+                window: window as isize,
+                pid,
+                area: i64::from((rect.right - rect.left).max(0))
+                    * i64::from((rect.bottom - rect.top).max(0)),
+                front: window == family.front,
+            });
+        }
+        1
+    }
+    let mut family = Family {
+        pids,
+        front: unsafe { GetForegroundWindow() },
+        found: Vec::new(),
+    };
+    unsafe { EnumWindows(collect, &mut family as *mut Family as isize) };
+    choose(&family.found, current)
+}
+
 /// Asks the game window to close, as its close button would.
 pub fn close(window: isize) -> bool {
     #[link(name = "user32")]
@@ -598,6 +670,29 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn a_pc_game_is_the_window_being_played_not_its_launcher() {
+        let window = |window, width: i64, height: i64, front| Candidate {
+            window,
+            pid: window as u32 * 10,
+            area: width * height,
+            front,
+        };
+        let launcher = window(1, 1280, 720, false);
+        // A splash screen alone is not a game yet.
+        assert_eq!(choose(&[window(2, 300, 200, true)], None), None);
+        assert_eq!(choose(&[launcher], None), Some((1, 10)));
+        // The game opens in front of a larger launcher that stays open.
+        let game = window(3, 800, 600, true);
+        assert_eq!(choose(&[launcher, game], Some(1)), Some((3, 30)));
+        // Minimized or behind another app, it is still the game.
+        let behind = window(3, 160, 28, false);
+        assert_eq!(choose(&[launcher, behind], Some(3)), Some((3, 30)));
+        // Once it closes, what is left takes its place.
+        assert_eq!(choose(&[launcher], Some(3)), Some((1, 10)));
+        assert_eq!(choose(&[], Some(3)), None);
+    }
+
     #[test]
     fn embedded_style_is_child_without_top_level_chrome() {
         let style = child_style(WS_POPUP | WS_CAPTION | WS_THICKFRAME);
