@@ -590,9 +590,13 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
     let mut duplicate: Option<fallback::Duplicate> = None;
     // Desktop duplication that failed is tried again later.
     let (mut opened, mut refused) = (0, String::new());
+    // How long until then, in ms, and since when it has given nothing.
+    let (mut patience, mut silent) = (3000, None::<Instant>);
     // What is watched, and since when.
     let (mut watched, mut since) = ((None, 0), now_ms());
     let (mut way, mut trouble) = ("", String::new());
+    // Frames sent since the last count, and the ms spent taking them.
+    let mut count = (Instant::now(), 0u64, 0u64);
     while !stop.load(Ordering::Acquire) {
         let playing = scene.playing();
         let now = now_ms();
@@ -602,7 +606,7 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
             if watched.0 != playing || frames.receiver_count() == 0 {
                 way = "";
             }
-            (duplicate, opened) = (None, 0);
+            (duplicate, opened, patience, silent) = (None, 0, 3000, None);
             watched = (playing, frames.joined());
             since = now;
         }
@@ -613,7 +617,10 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
         let still = gave >= since && !(playing.is_some() && exclusive_full_screen());
         if !quiet || (still && playing.is_none()) {
             if now.saturating_sub(newest) < SILENT || still {
-                way = "";
+                if !way.is_empty() {
+                    way = "";
+                    frames.set_source(String::new());
+                }
                 duplicate = None;
                 if !trouble.is_empty() {
                     trouble.clear();
@@ -629,6 +636,7 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
             None => in_front(scene.runtime()),
         };
         let area = client_on_screen(shown).filter(|area| area.right > area.left && area.bottom > area.top);
+        let taking = Instant::now();
         let mut taken = None;
         let mut waiting = false;
         if let Some(area) = area.filter(|_| front) {
@@ -636,15 +644,18 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
             if duplicate.as_ref().is_some_and(|open| !open.shows(monitor)) {
                 duplicate = None;
             }
-            if duplicate.is_none() && now.saturating_sub(opened) > 3000 {
+            if duplicate.is_none() && now.saturating_sub(opened) > patience {
                 opened = now;
                 duplicate = fallback::Duplicate::open(monitor).map_err(|e| refused = e).ok();
+                silent = duplicate.is_some().then(Instant::now);
+                // Opening it takes long enough to be seen as a stutter.
+                patience = (patience * 2).min(60_000);
             }
             if let Some(open) = duplicate.as_mut() {
                 let crop = |width, height| {
                     monitor_on_screen(monitor).and_then(|monitor| crop(area, monitor, width, height))
                 };
-                match open.next(crop) {
+                match open.next(if open.gave { 50 } else { 5 }, crop) {
                     Ok(Some(picture)) => taken = Some(("desktop duplication", picture)),
                     Ok(None) => waiting = open.gave,
                     Err(e) => {
@@ -660,17 +671,24 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
         taken = taken.filter(|(_, picture)| lit(picture));
         if let Some(open) = duplicate.as_mut().filter(|_| taken.is_some()) {
             open.gave = true;
+        } else if duplicate.as_ref().is_some_and(|open| !open.gave)
+            && silent.is_some_and(|since| since.elapsed() > Duration::from_secs(1))
+        {
+            refused = "desktop duplication gives nothing".into();
+            duplicate = None;
         }
         if taken.is_none() && !waiting && !still {
             taken = area
                 .and_then(|area| match playing {
-                    _ if front => fallback::screen(area).map(|picture| ("screen copy", picture)),
+                    _ if front => fallback::screen(area, fit((area.right - area.left) as u32, (area.bottom - area.top) as u32, frames.encoder_active())).map(|picture| ("screen copy", picture)),
                     Some(game) => fallback::window(game, area).map(|picture| ("window copy", picture)),
                     None => None,
                 })
                 .filter(|(_, picture)| lit(picture));
         }
         if let Some((name, picture)) = taken {
+            count.1 += 1;
+            count.2 += taking.elapsed().as_millis() as u64;
             // Between looking and copying, another app may have come to the
             // front; its window must not be sent.
             let mine = name == "window copy"
@@ -688,6 +706,14 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
                     log::warn!("Phone and Party frame dropped: {e}");
                 }
             }
+        }
+        if count.0.elapsed() > Duration::from_secs(5) {
+            if count.1 > 0 {
+                let source = format!("{way} {} ms", count.2 / count.1);
+                log::info!("Phone and Party picture: {source} each, {} in 5 s", count.1);
+                frames.set_source(source);
+            }
+            count = (Instant::now(), 0, 0);
         }
         let last = signs.rescue.load(Ordering::Acquire);
         let reason = if waiting || still || now_ms().saturating_sub(last.max(since)) < 2 * SILENT {
@@ -709,8 +735,12 @@ fn rescue(scene: Arc<dyn Scene>, main: isize, frames: super::video::Video, share
             frames.set_trouble(reason, &detail);
         }
         let spent = now_ms().saturating_sub(now);
-        let gap = if way.is_empty() { 200 } else { 33 };
-        std::thread::sleep(Duration::from_millis(gap.max(spent) - spent + 1));
+        let gap = match frames.encoder_gap() {
+            _ if way.is_empty() => 200,
+            Some(gap) => gap.as_millis() as u64,
+            None => 33,
+        };
+        std::thread::sleep(Duration::from_millis(gap.saturating_sub(spent).max(1)));
     }
     frames.set_trouble("", "");
 }
@@ -827,6 +857,29 @@ mod tests {
         drop(capture);
         let _ = child.kill();
         assert!(red, "no picture of the window arrived");
+    }
+
+    /// The stand-ins for a PC whose capture gives nothing. Needs a desktop.
+    #[test]
+    fn the_screen_can_be_copied_without_the_capture() {
+        let area = Rect { left: 0, top: 0, right: 640, bottom: 480 };
+        let picture = fallback::screen(area, (320, 240)).expect("no copy of the screen");
+        assert_eq!((picture.width, picture.height), (320, 240));
+        assert_eq!(picture.rgba.len(), 320 * 240 * 4);
+        let monitor = unsafe { MonitorFromWindow(std::ptr::null_mut(), 1) } as isize;
+        // A virtual machine may have no card that can duplicate its screen.
+        let Ok(mut open) = fallback::Duplicate::open(monitor) else {
+            return;
+        };
+        let started = Instant::now();
+        while started.elapsed() < Duration::from_secs(5) {
+            if let Some(picture) = open.next(100, |_, _| Some((10, 20, 330, 260))).unwrap() {
+                assert_eq!((picture.width, picture.height), (320, 240));
+                assert_eq!(picture.rgba.len(), 320 * 240 * 4);
+                return;
+            }
+        }
+        panic!("the duplication opened and gave nothing");
     }
 
     #[test]

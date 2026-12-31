@@ -978,6 +978,7 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
             None
         }
     };
+    let mut last_source = String::new();
     let mut last_status = Value::Null;
     let mut last_pad = std::time::Instant::now();
     let mut last_locked = None::<std::time::Instant>;
@@ -1001,6 +1002,12 @@ async fn session(shared: Arc<Shared>, mut socket: WebSocket, party: bool, media:
                     if let Some(relay) = relay.as_mut() { relay.release(); }
                 }
                 let mut now = status(&shared.app);
+                // Apart from the status, which carries the whole library.
+                let source = shared.video.source();
+                if !party && source != last_source {
+                    let _ = to_phone.send(json!({ "type": "source", "source": source }).to_string());
+                    last_source = source;
+                }
                 let (reason, detail) = shared.video.trouble();
                 now["noPicture"] = json!({ "reason": reason, "detail": detail });
                 #[cfg_attr(not(any(windows, target_os = "linux")), allow(unused_mut))]

@@ -399,7 +399,7 @@
   // A game that is opening, or that the PC has no picture of yet.
   let ready = false, seen = false, setup = "", waitingSince = 0;
   // What the PC says when it has no picture to send.
-  let noPicture = {};
+  let noPicture = {}, pictureSource = "";
   const NO_PICTURE = {
     minimized: "O jogo está minimizado no computador. Abra a janela dele para a imagem aparecer.",
     behind: "Outro programa está na frente do jogo no computador. Clique na janela do jogo.",
@@ -615,6 +615,7 @@
 
   function status(message) {
     if (message.type === "error") { toast(message.message); return; }
+    if (message.type === "source") { pictureSource = message.source || ""; return; }
     if (message.type !== "status") return;
     // When the game closes, return to Lince's interface.
     if (game && !message.game) return void location.assign("/");
@@ -859,6 +860,7 @@
     } else parts.push(rtc && rtc.refused ? tr("JPEG, vídeo recusado pelo celular") : "JPEG");
     if (!frames && !webrtc && noPicture.reason)
       parts.push(tr("PC sem imagem: {reason}", { reason: [noPicture.reason, noPicture.detail].filter(Boolean).join(", ") }));
+    if (pictureSource) parts.push(pictureSource);
     pause = { pc: 0, net: 0 };
     $("stats").textContent = parts.filter(Boolean).join(" · ");
     frames = 0; bytes = 0;
