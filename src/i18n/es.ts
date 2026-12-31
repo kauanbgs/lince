@@ -366,8 +366,6 @@ export const es: Record<string, string> = {
   "Atualizando o Lince": "Actualizando Lince",
   "O app reabre sozinho em alguns segundos.":
     "La aplicación se volverá a abrir en unos segundos.",
-  "Isso só acontece no primeiro jogo de PS3.":
-    "Esto solo ocurre con el primer juego de PS3.",
   "Abrindo modo console…": "Abriendo modo consola…",
   "Trocar jogador": "Cambiar jugador",
   "Jogador 1": "Jugador 1",
@@ -1303,6 +1301,16 @@ export const es: Record<string, string> = {
   "Onde salvar os seus jogos?": "¿Dónde guardar tus juegos?",
   "Escolha a pasta de downloads no computador, em Configurações, Downloads.": "Elige la carpeta de descargas en la computadora, en Configuración, Descargas.",
   "Escolha uma pasta para começar a baixar. Ela vale para os próximos downloads, e você pode trocar quando quiser.": "Elige una carpeta para empezar a descargar. Vale también para las próximas descargas y puedes cambiarla cuando quieras.",
+  "Estamos deixando tudo pronto para você":
+    "Estamos dejando todo listo para ti",
+  "Isso só acontece na primeira vez. O jogo abre sozinho.":
+    "Esto solo ocurre la primera vez. El juego se abre solo.",
+  "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.":
+    "Instalando la compatibilidad con mandos. Si Windows pide permiso, haz clic en Sí en la computadora.",
+  "Você ainda não tem um jogo que o quiosque abra. Ele funciona com jogos de console que rodam no próprio Lince; PC, PS3 e Switch ficam de fora.":
+    "Todavía no tienes un juego que el quiosco pueda abrir. Funciona con juegos de consola que se ejecutan en el propio Lince; PC, PS3 y Switch quedan fuera.",
+  "Jogos de PC, PS3 e Switch não abrem no quiosque.":
+    "Los juegos de PC, PS3 y Switch no se abren en el quiosco.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
   "O Windows está bloqueando os celulares":
@@ -3246,8 +3254,6 @@ export const es: Record<string, string> = {
   "{minutes} minutos": "{minutes} minutos",
   "Jogo do quiosque: {title}": "Juego del quiosco: {title}",
   "Carregando a biblioteca…": "Cargando la biblioteca…",
-  "Nenhum jogo instalado na biblioteca.":
-    "No hay juegos instalados en la biblioteca.",
   "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Quem entrar joga com o controle J1 e só vê a janela do jogo, que abre sozinha quando chega a vez.":
     "Ofrece solo juegos que puedas distribuir, como homebrew con licencia libre. Quien entre juega como J1, solo ve la ventana del juego y el juego se abre solo cuando llega su turno.",
   "Dê um nome ao quiosque.": "Ponle un nombre al quiosco.",

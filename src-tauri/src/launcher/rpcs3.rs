@@ -13,7 +13,7 @@ use std::{
     process::Command,
     time::{Duration, SystemTime},
 };
-use tauri::{Emitter, Manager};
+use tauri::Manager;
 
 pub const EMULATOR_ID: &str = "openretro-rpcs3";
 /// A tested build. Moving to a newer one is a reviewed change, like the runtime.
@@ -92,7 +92,7 @@ fn firmware_installed(directory: &Path) -> bool {
 }
 
 fn report(app: &tauri::AppHandle, message: &str) {
-    let _ = app.emit("ps3-setup", message);
+    super::setup::show(app, message);
 }
 
 fn client() -> Result<reqwest::blocking::Client> {

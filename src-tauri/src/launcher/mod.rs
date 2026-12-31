@@ -19,6 +19,7 @@ pub mod rpcs3;
 #[cfg(target_os = "linux")]
 pub mod appimage;
 pub mod runtime_menu;
+pub mod setup;
 pub mod save_states;
 mod yuzu_config;
 mod ryujinx_config;
@@ -281,7 +282,7 @@ pub async fn launch_game(
        if let Err(message)=rpcs3::install_updates(&app,&game_path) { log::warn!("PS3 game update skipped: {message}"); }
     }
     // An empty message closes the setup screen, whatever happened.
-    let _=app.emit("ps3-setup","");
+    setup::show(&app,"");
     ready?;
  }
  #[cfg(not(any(windows, target_os = "linux")))]
@@ -311,7 +312,7 @@ pub async fn launch_game(
     let _=crate::remote_play::xinput::install(executable.parent().ok_or("Invalid emulator directory")?,false);
     if phones || crate::in_game::party_input(&app) {
        // Phone and Party players need the driver: install it when it is missing.
-       Some(crate::remote_play::vigem::Session::start_installing()?)
+       Some(crate::remote_play::vigem::Session::start_installing(&app)?)
     } else {
        crate::remote_play::vigem::Session::start().ok()
     }

@@ -108,7 +108,7 @@ fn pads(app: &tauri::AppHandle) -> Option<crate::remote_play::vigem::Session> {
     if !crate::remote_play::running(app) && !crate::in_game::party_input(app) {
         return Session::start().ok();
     }
-    Session::start_installing()
+    Session::start_installing(app)
         .map_err(|message| {
             log::warn!("Virtual pads unavailable: {message}");
             let _ = app.emit("guest-pads-unavailable", ());

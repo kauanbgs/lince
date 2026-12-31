@@ -116,6 +116,8 @@ pub struct Video {
     /// Its frame interval in microseconds, from the phone smoothness setting.
     rtc_interval: std::sync::Arc<std::sync::atomic::AtomicU64>,
     channels: std::sync::Arc<Vec<(View, broadcast::Sender<Bytes>)>>,
+    /// Goes up with each new subscriber (see `joined`).
+    joined: std::sync::Arc<std::sync::atomic::AtomicU64>,
 }
 
 impl Default for Video {
@@ -136,12 +138,24 @@ impl Default for Video {
                     .map(|view| (view, broadcast::channel(2).0))
                     .collect(),
             ),
+            joined: Default::default(),
         }
     }
 }
 
 impl Video {
+    /// A still screen sends no frames, so whoever starts watching one would
+    /// see nothing: the capture starts over when this number changes.
+    pub fn joined(&self) -> u64 {
+        self.joined.load(Ordering::Acquire)
+    }
+
+    fn joining(&self) {
+        self.joined.fetch_add(1, Ordering::AcqRel);
+    }
+
     pub fn subscribe_party(&self) -> broadcast::Receiver<Bytes> {
+        self.joining();
         self.party.subscribe()
     }
 
@@ -150,6 +164,7 @@ impl Video {
     }
 
     pub fn subscribe_rtc(&self) -> broadcast::Receiver<Bytes> {
+        self.joining();
         self.rtc.subscribe()
     }
 
@@ -179,6 +194,7 @@ impl Video {
     }
 
     pub fn subscribe(&self, view: View) -> broadcast::Receiver<Bytes> {
+        self.joining();
         self.channels
             .iter()
             .find(|(v, _)| *v == view)

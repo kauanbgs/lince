@@ -644,11 +644,9 @@ export function createPartySession(slot = 0) {
       refresh = setInterval(() => {
         if (!playing) waiting();
       }, WAITING_INTERVAL_MS);
-      const remote = await bridge.remotePlayStart();
+      const capture = await bridge.partyCaptureStart();
       if (run !== generation) return;
-      if (!remote.url)
-        throw new Error("Não foi possível iniciar a captura do PC.");
-      const local = new URL(remote.url);
+      const local = new URL(capture);
       local.protocol = "ws:";
       local.hostname = "127.0.0.1";
       // A kiosk shows and controls its own game, not the PC's.

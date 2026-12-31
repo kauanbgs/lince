@@ -25,7 +25,6 @@ import {
   Gamepad2,
   CheckCircle2,
   CircleAlert,
-  LoaderCircle,
   Trophy,
 } from "lucide-react";
 import { PageLoading } from "./components/PageLoading";
@@ -40,6 +39,7 @@ import { BrandMark } from "./components/Brand";
 import { TitleBar } from "./components/TitleBar";
 import { PhonePlayDialog } from "./components/PhonePlayDialog";
 import { PartyDialog } from "./features/party/PartyDialog";
+import { GameSetup, useGameSetup } from "./features/in-game/GameSetup";
 import { skipNews, WhatsNew } from "./features/whats-new/WhatsNew";
 import {
   RebrandIntro,
@@ -543,17 +543,7 @@ export function App() {
       void unlisten.then((fn) => fn());
     };
   }, [refresh]);
-  const [ps3Setup, setPs3Setup] = useState("");
-  useEffect(() => {
-    if (!isDesktop) return;
-    // The first PS3 game installs its emulator and the console's system.
-    const unlisten = listen<string>("ps3-setup", ({ payload }) =>
-      setPs3Setup(payload && t(payload)),
-    );
-    return () => {
-      void unlisten.then((fn) => fn());
-    };
-  }, []);
+  const gameSetup = useGameSetup();
   const updateOverlay =
     updates.phase === "installing" ? (
       <div className="update-overlay" role="status">
@@ -568,13 +558,7 @@ export function App() {
         <span>{t("O app reabre sozinho em alguns segundos.")}</span>
       </div>
     ) : (
-      ps3Setup && (
-        <div className="update-overlay" role="status">
-          <LoaderCircle className="spin" size={28} />
-          <strong>{ps3Setup}</strong>
-          <span>{t("Isso só acontece no primeiro jogo de PS3.")}</span>
-        </div>
-      )
+      gameSetup && <GameSetup step={gameSetup} />
     );
   // Time on a game's page feeds recommendations; playing or Big Picture pauses it.
   usePageInterest(selected, Boolean(playing) || bigPicture);

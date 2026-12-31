@@ -357,8 +357,6 @@ export const en: Record<string, string> = {
   "Atualizando o Lince": "Updating Lince",
   "O app reabre sozinho em alguns segundos.":
     "The app reopens on its own in a few seconds.",
-  "Isso só acontece no primeiro jogo de PS3.":
-    "This only happens with the first PS3 game.",
   "Abrindo modo console…": "Opening console mode…",
   "Trocar jogador": "Switch player",
   "Jogador 1": "Player 1",
@@ -1284,6 +1282,16 @@ export const en: Record<string, string> = {
   "Onde salvar os seus jogos?": "Where should your games be saved?",
   "Escolha a pasta de downloads no computador, em Configurações, Downloads.": "Choose the download folder on your computer, in Settings, Downloads.",
   "Escolha uma pasta para começar a baixar. Ela vale para os próximos downloads, e você pode trocar quando quiser.": "Choose a folder to start downloading. It is used for your next downloads too, and you can change it whenever you like.",
+  "Estamos deixando tudo pronto para você":
+    "We're getting everything ready for you",
+  "Isso só acontece na primeira vez. O jogo abre sozinho.":
+    "This only happens the first time. The game opens by itself.",
+  "Instalando o suporte a controles. Se o Windows pedir permissão, clique em Sim no computador.":
+    "Installing controller support. If Windows asks for permission, click Yes on the computer.",
+  "Você ainda não tem um jogo que o quiosque abra. Ele funciona com jogos de console que rodam no próprio Lince; PC, PS3 e Switch ficam de fora.":
+    "You don't have a game the kiosk can open yet. It works with console games that run in Lince itself; PC, PS3 and Switch are left out.",
+  "Jogos de PC, PS3 e Switch não abrem no quiosque.":
+    "PC, PS3 and Switch games don't open in the kiosk.",
   "Idioma da interface": "Interface language",
   "Atualizar automaticamente": "Update automatically",
   "O Windows está bloqueando os celulares": "Windows is blocking phones",
@@ -2830,7 +2838,6 @@ export const en: Record<string, string> = {
   "{minutes} minutos": "{minutes} minutes",
   "Jogo do quiosque: {title}": "Kiosk game: {title}",
   "Carregando a biblioteca…": "Loading the library…",
-  "Nenhum jogo instalado na biblioteca.": "No installed games in the library.",
   "Sirva só jogos que você pode distribuir, como homebrew com licença livre. Quem entrar joga com o controle J1 e só vê a janela do jogo, que abre sozinha quando chega a vez.":
     "Only serve games you may distribute, such as freely licensed homebrew. Visitors play as P1, see only the game window, and the game opens by itself when their turn starts.",
   "Dê um nome ao quiosque.": "Give the kiosk a name.",
