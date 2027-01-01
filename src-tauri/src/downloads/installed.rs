@@ -1,7 +1,7 @@
 //! What a PC game's installer leaves behind: which of its programs opens the
 //! game and, on Windows, where it went, so it joins the library by itself.
 use super::DownloadedFile;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Lowercase letters and digits only: "Stardew Valley™ v1.6" → "stardewvalleyv16".
 fn plain(text: &str) -> String {
@@ -20,17 +20,20 @@ fn initials(title: &str) -> String {
 }
 /// Small programs that ship inside a game's folder.
 fn is_tool(stem: &str) -> bool {
-    const PARTS: [&str; 10] = [
+    const PARTS: [&str; 11] = [
         "uninstall", "createdump", "quicksfv", "crash", "config", "settings", "redist", "register", "verify", "benchmark",
+        "launchhelper",
     ];
     PARTS.iter().any(|part| stem.contains(part))
 }
 /// The program that opens the game, when the names and the folders leave no
-/// doubt. `icon` is the one Windows shows for it among the installed programs.
+/// doubt. The installer's own `shortcuts` know best; `icon` is the program
+/// Windows shows for it among the installed ones.
 pub fn choose_program<'a>(
     files: &'a [DownloadedFile],
     root: &Path,
     title: &str,
+    shortcuts: &[PathBuf],
     icon: Option<&Path>,
 ) -> Option<&'a DownloadedFile> {
     let stem = |file: &DownloadedFile| plain(file.filename.rsplit_once('.').map_or(file.filename.as_str(), |(stem, _)| stem));
@@ -48,6 +51,12 @@ pub fn choose_program<'a>(
         .filter(|file| !folders(file).iter().any(|dir| crate::filesystem::is_support_folder(dir)))
         .filter(|file| !is_tool(&stem(file)))
         .collect();
+    let linked: Vec<_> = games.iter().copied().filter(|file| shortcuts.iter().any(|path| path == Path::new(&file.path))).collect();
+    if let [only] = linked.as_slice() {
+        return Some(only);
+    }
+    // Several shortcuts: the names decide, among those programs alone.
+    let games = if linked.is_empty() { games } else { linked };
     if let Some(shown) = icon.and_then(|icon| games.iter().find(|file| Path::new(&file.path) == icon)) {
         return Some(shown);
     }
@@ -94,7 +103,14 @@ mod watch {
     }
     /// What was installed since `since`: the game by its name or, among the
     /// entries that did not exist before, the only other one with a folder.
-    fn find<'a>(programs: &'a [Program], title: &str, since: i64, before: Option<&HashSet<String>>) -> Option<&'a Program> {
+    /// `others` are the games of the other downloads, which are not this one.
+    fn find<'a>(
+        programs: &'a [Program],
+        title: &str,
+        since: i64,
+        before: Option<&HashSet<String>>,
+        others: &[String],
+    ) -> Option<&'a Program> {
         let recent: Vec<_> = programs.iter().filter(|program| program.written_ms >= since).collect();
         let named = |program: &&&Program| {
             same_game(&program.name, title)
@@ -102,7 +118,10 @@ mod watch {
         };
         recent.iter().find(named).copied().or_else(|| {
             let before = before?;
-            let mut new = recent.iter().filter(|program| !before.contains(&program.key));
+            let mut new = recent
+                .iter()
+                .filter(|program| !before.contains(&program.key))
+                .filter(|program| !others.iter().any(|other| same_game(&program.name, other)));
             new.next().filter(|_| new.next().is_none()).copied()
         })
     }
@@ -141,8 +160,15 @@ mod watch {
             if job.state != "COMPLETED" {
                 continue;
             }
-            // Files may still be unpacked after the entry shows up.
-            if processes::installer_open() {
+            let others: Vec<_> = list_download_jobs(app.state::<Database>())
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|other| other.id != job.id && other.directory != job.directory)
+                .collect();
+            let folders: Vec<_> = others.iter().map(|other| other.directory.as_str()).collect();
+            // Files may still be unpacked after the entry shows up. Another
+            // game's installer, which can take an hour, is not waited for.
+            if processes::installer_open(&processes::running(), &folders) {
                 (seen, closed) = (true, None);
                 continue;
             }
@@ -152,7 +178,8 @@ mod watch {
             }
             let Some(game) = job.game.clone() else { return };
             let programs = registry::programs();
-            if let Some(program) = find(&programs, &game.title, since, before) {
+            let titles: Vec<_> = others.into_iter().filter_map(|other| Some(other.game?.title)).collect();
+            if let Some(program) = find(&programs, &game.title, since, before, &titles) {
                 let (status, message) = add(app, &job, game, program);
                 return finish(app, job, status, message);
             }
@@ -188,7 +215,8 @@ mod watch {
             return unclear();
         }
         let icon = program.icon.as_ref().and_then(|icon| icon.canonicalize().ok());
-        let Some(file) = choose_program(&files, &root, &game.title, icon.as_deref()) else {
+        let shortcuts = shortcuts::targets(app);
+        let Some(file) = choose_program(&files, &root, &game.title, &shortcuts, icon.as_deref()) else {
             return unclear();
         };
         match crate::filesystem::inspect(&file.path) {
@@ -311,30 +339,140 @@ mod watch {
 
     mod processes {
         use super::super::super::is_installer;
-        use windows_sys::Win32::{Foundation::{CloseHandle, INVALID_HANDLE_VALUE}, System::Diagnostics::ToolHelp::*};
+        use windows_sys::Win32::{
+            Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
+            System::{Diagnostics::ToolHelp::*, Threading::*},
+        };
+
+        pub struct Running {
+            pub id: u32,
+            pub parent: u32,
+            pub name: String,
+            /// Only looked up for installers.
+            pub path: Option<String>,
+        }
 
         /// `setup.exe`, or the `setup.tmp` Inno Setup really runs.
         pub(super) fn is_open_installer(name: &str) -> bool {
             let name = name.to_lowercase();
             is_installer(&name) || name.strip_suffix(".tmp").is_some_and(|stem| is_installer(&format!("{stem}.exe")))
         }
-        pub fn installer_open() -> bool {
+        fn plain_path(path: &str) -> String {
+            path.trim_start_matches(r"\\?\").trim_end_matches('\\').to_lowercase()
+        }
+        /// Whether an installer is open, leaving out those that came from the
+        /// folders of other downloads, and what they opened.
+        pub fn installer_open(running: &[Running], others: &[&str]) -> bool {
+            let others: Vec<_> = others.iter().map(|folder| plain_path(folder) + "\\").collect();
+            running.iter().filter(|process| is_open_installer(&process.name)).any(|process| {
+                let mut next = Some(process);
+                // The `.tmp` runs from elsewhere: its parent tells where from.
+                for _ in 0..8 {
+                    let Some(process) = next else { break };
+                    let path = process.path.as_deref().map(plain_path).unwrap_or_default();
+                    if others.iter().any(|folder| path.starts_with(folder)) {
+                        return false;
+                    }
+                    next = running.iter().find(|parent| parent.id == process.parent && parent.id != process.id);
+                }
+                true
+            })
+        }
+        /// The file a process runs; installers with more permissions tell too.
+        fn path_of(id: u32) -> Option<String> {
+            unsafe {
+                let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, id);
+                if process.is_null() {
+                    return None;
+                }
+                let mut path = [0u16; 2048];
+                let mut length = path.len() as u32;
+                let read = QueryFullProcessImageNameW(process, 0, path.as_mut_ptr(), &mut length);
+                CloseHandle(process);
+                (read != 0).then(|| String::from_utf16_lossy(&path[..length as usize]))
+            }
+        }
+        pub fn running() -> Vec<Running> {
+            let mut found = Vec::new();
             unsafe {
                 let list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
                 if list == INVALID_HANDLE_VALUE {
-                    return false;
+                    return found;
                 }
                 let mut entry: PROCESSENTRY32W = std::mem::zeroed();
                 entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
-                let mut open = false;
                 let mut more = Process32FirstW(list, &mut entry) != 0;
-                while more && !open {
+                while more {
                     let end = entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(entry.szExeFile.len());
-                    open = is_open_installer(&String::from_utf16_lossy(&entry.szExeFile[..end]));
+                    let name = String::from_utf16_lossy(&entry.szExeFile[..end]);
+                    let id = entry.th32ProcessID;
+                    let path = is_open_installer(&name).then(|| path_of(id)).flatten();
+                    found.push(Running { id, parent: entry.th32ParentProcessID, name, path });
                     more = Process32NextW(list, &mut entry) != 0;
                 }
                 CloseHandle(list);
-                open
+            }
+            found
+        }
+    }
+
+    /// The shortcuts installers leave on the desktop and in the Start menu.
+    mod shortcuts {
+        use super::*;
+        use windows::{
+            core::{Interface, HSTRING},
+            Win32::{
+                System::Com::*,
+                UI::Shell::{IShellLinkW, ShellLink},
+            },
+        };
+
+        /// The programs they open.
+        pub fn targets(app: &tauri::AppHandle) -> Vec<PathBuf> {
+            let variable = |name| std::env::var_os(name).map(PathBuf::from);
+            let menu = |root: PathBuf| root.join(r"Microsoft\Windows\Start Menu\Programs");
+            let places = [
+                variable("PUBLIC").map(|root| (root.join("Desktop"), 0)),
+                app.path().desktop_dir().ok().map(|desktop| (desktop, 0)),
+                variable("ProgramData").map(|root| (menu(root), 3)),
+                variable("APPDATA").map(|root| (menu(root), 3)),
+            ];
+            let mut links = Vec::new();
+            for (place, depth) in places.into_iter().flatten() {
+                collect(&place, depth, &mut links);
+            }
+            let mut found: Vec<_> = read(&links).into_iter().filter_map(|path| path.canonicalize().ok()).collect();
+            found.sort();
+            found.dedup();
+            found
+        }
+        fn collect(dir: &Path, depth: usize, links: &mut Vec<PathBuf>) {
+            for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                let path = entry.path();
+                let Ok(kind) = entry.file_type() else { continue };
+                if kind.is_dir() && depth > 0 {
+                    collect(&path, depth - 1, links);
+                } else if kind.is_file() && path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("lnk")) {
+                    links.push(path);
+                }
+            }
+        }
+        pub(super) fn read(links: &[PathBuf]) -> Vec<PathBuf> {
+            let target = |link: &PathBuf| unsafe {
+                let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()?;
+                shell.cast::<IPersistFile>().ok()?.Load(&HSTRING::from(link.as_path()), STGM_READ).ok()?;
+                let mut path = [0u16; 1024];
+                shell.GetPath(&mut path, std::ptr::null_mut(), 0).ok()?;
+                let end = path.iter().position(|c| *c == 0)?;
+                (end > 0).then(|| PathBuf::from(String::from_utf16_lossy(&path[..end])))
+            };
+            unsafe {
+                let ready = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
+                let found = links.iter().filter_map(target).collect();
+                if ready {
+                    CoUninitialize();
+                }
+                found
             }
         }
     }
@@ -354,15 +492,48 @@ mod watch {
             ];
             let before: HashSet<String> = ["old".into(), "chrome".into()].into();
             let empty = HashSet::new();
-            let found = |title, since, before| find(&list, title, since, before).map(|p| p.key.as_str());
+            let found = |title, since, before| find(&list, title, since, before, &[]).map(|p| p.key.as_str());
             assert_eq!(found("Stardew Valley", 100, None), Some("game"));
             // Under another name: the only entry that was not there before.
             assert_eq!(found("Another Name", 100, Some(&before)), Some("game"));
             assert_eq!(found("Another Name", 100, None), None);
             assert_eq!(found("Another Name", 100, Some(&empty)), None);
             assert_eq!(found("Stardew Valley", 300, Some(&before)), None);
+            // The new entry belongs to another download, installed meanwhile.
+            assert!(find(&list, "Another Name", 100, Some(&before), &["Stardew Valley".into()]).is_none());
             assert!(same_game("The Witcher 3 Wild Hunt", "The Witcher 3: Wild Hunt - Complete"));
             assert!(!same_game("Steam", "Steamworld Dig 2") && !same_game("", "Portal"));
+        }
+        #[test]
+        fn waits_only_for_its_own_installer() {
+            let process = |id, parent, name: &str, path: Option<&str>| processes::Running {
+                id,
+                parent,
+                name: name.into(),
+                path: path.map(Into::into),
+            };
+            let long = [
+                process(5, 1, "setup-multi8.exe", Some(r"D:\Games\Mortal Kombat XL\setup-multi8.exe")),
+                process(6, 5, "setup-multi8.tmp", Some(r"C:\Temp\is-1.tmp\setup-multi8.tmp")),
+            ];
+            assert!(!processes::installer_open(&long, &[r"\\?\D:\games\Mortal Kombat XL"]));
+            assert!(processes::installer_open(&long, &[r"\\?\D:\Games\Dragon Ball FighterZ"]));
+            assert!(processes::installer_open(&long, &[r"D:\Games\Mortal Kombat"]));
+            // Where it runs from can't be told: it may be this one.
+            assert!(processes::installer_open(&[process(7, 1, "setup.exe", None)], &[r"D:\Games\Mortal Kombat XL"]));
+            assert!(!processes::installer_open(&[process(8, 1, "game.exe", None)], &[]));
+            assert!(processes::running().iter().any(|process| process.id == std::process::id()));
+        }
+        /// Reads this computer's own shortcuts: cargo test -- --ignored --nocapture
+        #[test]
+        #[ignore]
+        fn shows_this_computers_games() {
+            let places = [r"C:\Users\Public\Desktop"];
+            let links: Vec<_> = places.iter().flat_map(|dir| std::fs::read_dir(dir).unwrap().flatten()).map(|e| e.path()).collect();
+            println!("{:#?}", shortcuts::read(&links));
+            for process in processes::running().iter().filter(|process| process.path.is_some()) {
+                println!("{} {} {:?}", process.id, process.name, process.path);
+            }
         }
         #[test]
         fn reads_what_windows_records() {
@@ -386,6 +557,10 @@ mod watch {
 mod tests {
     use super::*;
     fn pick(paths: &[&str], title: &str, icon: Option<&str>) -> Option<String> {
+        pick_linked(paths, title, &[], icon)
+    }
+    fn pick_linked(paths: &[&str], title: &str, shortcuts: &[&str], icon: Option<&str>) -> Option<String> {
+        let shortcuts: Vec<_> = shortcuts.iter().map(|path| PathBuf::from(format!("/game/{path}"))).collect();
         let files: Vec<_> = paths
             .iter()
             .map(|path| DownloadedFile {
@@ -395,7 +570,7 @@ mod tests {
             })
             .collect();
         let icon = icon.map(|icon| format!("/game/{icon}"));
-        choose_program(&files, Path::new("/game"), title, icon.as_deref().map(Path::new))
+        choose_program(&files, Path::new("/game"), title, &shortcuts, icon.as_deref().map(Path::new))
             .map(|file| file.path["/game/".len()..].to_string())
     }
     #[test]
@@ -409,6 +584,12 @@ mod tests {
         assert_eq!(pick(&two, "Title", None), None);
         assert_eq!(pick(&two, "Title", Some("bin/b.exe")).as_deref(), Some("bin/b.exe"));
         assert_eq!(pick(&["GTAV.exe", "PlayGTAV.exe"], "Grand Theft Auto V", None).as_deref(), Some("GTAV.exe"));
+        // The shortcut knows better than the names.
+        let fighter = ["DBFighterZ.exe", "gamelaunchhelper.exe", "RED/Win64/DRAGON_BALL_FighterZ.exe", "Uninstall/uninstall.exe"];
+        let linked = |shortcuts: &[&str]| pick_linked(&fighter, "Dragon Ball FighterZ", shortcuts, None);
+        assert_eq!(linked(&["DBFighterZ.exe", "Uninstall/uninstall.exe"]).as_deref(), Some("DBFighterZ.exe"));
+        assert_eq!(linked(&["../other/game.exe"]).as_deref(), Some("RED/Win64/DRAGON_BALL_FighterZ.exe"));
+        assert_eq!(pick_linked(&two, "Title", &["bin/a.exe", "bin/b.exe"], None), None);
         assert_eq!(pick(&["_Redist/tool.exe"], "Title", None), None);
     }
 }

@@ -970,7 +970,7 @@ fn add_to_library(
     };
     // Among a PC game's programs, the one that opens it is often plain to see.
     let program = (game.platform_id == "pc" && chosen.is_none())
-        .then(|| installed::choose_program(&matches, &root, &game.title, None))
+        .then(|| installed::choose_program(&matches, &root, &game.title, &[], None))
         .flatten();
     let file = match matches.as_slice() {
         _ if program.is_some() => program?,
