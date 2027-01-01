@@ -36,6 +36,8 @@ export class Lynx {
   private act?: Act;
   private lastAct?: Act;
   private actUntil = 0;
+  /** This time out fishing already gave its star. */
+  private caught = false;
   /** Pastimes come when they please, whatever the player is doing. */
   private nextAct = performance.now() + between(9000, 14_000);
   private nextGlance = performance.now() + between(4000, 7000);
@@ -118,6 +120,7 @@ export class Lynx {
     this.wake();
     this.feel("calm");
     this.act = act;
+    this.caught = false;
     this.actUntil = performance.now() + ms;
     this.body.dataset.act = act;
     this.face(...EYES[act]);
@@ -174,7 +177,8 @@ export class Lynx {
 
   /** A win, a fish: some things end with a smile. */
   private finish() {
-    if (this.act === "fishing" && this.mood !== "happy") {
+    if (this.act === "fishing" && !this.caught) {
+      this.caught = true;
       this.feel("happy", 2100);
       this.actUntil = performance.now() + 2000;
       this.onCatch?.();

@@ -3,7 +3,7 @@ use serde::Serialize;
 use std::{io::Write, process::ChildStdin, sync::Mutex};
 use tauri::{Emitter, Manager};
 #[cfg(target_os = "windows")]
-mod controller;
+pub(crate) mod controller;
 #[cfg(target_os = "linux")]
 #[path = "controller_linux.rs"]
 mod controller;

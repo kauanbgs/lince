@@ -8,6 +8,9 @@
   bottom: 76px;
   /* Always as far from the window's edge, whatever its size. */
   right: calc(10px - var(--room, 60px));
+  /* A short one would end before the lynx: it moves over, so the tail never
+     hangs from the round corner. */
+  translate: min(0px, 100% - var(--room, 60px) - 34px);
   display: flex;
   gap: 14px;
   width: max-content;
@@ -21,7 +24,7 @@
   font-size: 15px;
   line-height: 1.4;
   text-wrap: pretty;
-  transform-origin: calc(100% - var(--room, 60px) + 10px) calc(100% + 16px);
+  transform-origin: max(100% - var(--room, 60px) + 10px, 44px) calc(100% + 16px);
   animation: words-pop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .companion-words.with-cover {
@@ -80,7 +83,7 @@
 .companion-tail {
   position: absolute;
   top: calc(100% - 1px);
-  right: calc(var(--room, 60px) - 15px);
+  right: min(var(--room, 60px) - 15px, 100% - 49px);
   width: 26px;
   height: 18px;
   fill: var(--paper);
