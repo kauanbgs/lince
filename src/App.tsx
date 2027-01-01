@@ -1213,6 +1213,11 @@ export function App() {
                   onSelect={setSelected}
                   onImport={() => openImport()}
                   onDiscover={() => navigate("Discover")}
+                  playing={Boolean(playing)}
+                  onPlay={(game) => {
+                    setPlayNow(game.id);
+                    setSelected(game);
+                  }}
                 />
               ) : page === "Achievements" ? (
                 <AchievementsPage
@@ -1230,6 +1235,7 @@ export function App() {
                 <DownloadsPage
                   jobs={jobs}
                   onImport={() => openImport()}
+                  onSelect={setSelected}
                   notify={notify}
                   onDownloaded={(candidate, game) => {
                     setImportCandidate(candidate);

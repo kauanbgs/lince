@@ -213,50 +213,6 @@ html[data-theme="light"] .ra-bar span {
   background: #b8860b;
 }
 
-/* The Achievements page: every game's progress in one list. */
-.ra-page {
-  display: grid;
-  gap: 16px;
-}
-.ra-summary .ra-account-info {
-  flex: 0 1 auto;
-}
-.ra-stats {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-  margin: 0;
-}
-.ra-stats div {
-  display: grid;
-  gap: 2px;
-}
-.ra-stats dt {
-  color: var(--quiet);
-  font-size: 11px;
-  font-weight: 600;
-}
-.ra-stats dd {
-  margin: 0;
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.ra-stats dd small {
-  color: var(--quiet);
-  font-size: 12px;
-  font-weight: 600;
-}
-.ra-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
 .ra-sort {
   padding: 5px 10px;
   border: 1px solid var(--border);
@@ -265,53 +221,6 @@ html[data-theme="light"] .ra-bar span {
   color: var(--text);
   font-size: 12px;
 }
-.ra-games li + li {
-  border-top: 1px solid var(--border);
-}
-.ra-game-row {
-  width: 100%;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.ra-game-row:hover,
-.ra-game-row:focus-visible {
-  background: #ffffff0a;
-}
-.ra-game-row .ra-item-text {
-  gap: 6px;
-}
-.ra-game-row:not(.unlocked) .ra-item-text strong {
-  color: var(--text);
-}
-.ra-game-row:not(.unlocked) img {
-  opacity: 1;
-}
-.ra-icon-placeholder {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: calc(6px * var(--rs));
-  background: var(--panel2);
-  color: var(--quiet);
-}
-.ra-page-note {
-  text-align: center;
-}
-.ra-unchecked {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-}
-html[data-theme="light"] .ra-game-row:hover,
-html[data-theme="light"] .ra-game-row:focus-visible {
-  background: #0000000a;
-}
-
 /* The game page overview: progress and a shelf of badges. */
 .ra-summary-card {
   display: grid;

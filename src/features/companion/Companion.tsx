@@ -28,7 +28,14 @@ import { t } from "../../i18n";
 import { Lynx } from "./lynx";
 import { LynxArt, type Act, type Coat, type Outfit } from "./LynxArt";
 import { askTime, confided, followUps, questions, suggest } from "./chat";
-import { nameOf, readDiary, stale, writeDiary, type Diary } from "./diary";
+import {
+  choose,
+  nameOf,
+  readDiary,
+  stale,
+  writeDiary,
+  type Diary,
+} from "./diary";
 import {
   aboutGame,
   afterGame,
@@ -107,6 +114,46 @@ function thoughts(memory: Memory, jobs: DownloadJob[], diary: Diary): Line[] {
     ...asked,
   );
   return lines;
+}
+
+/** What cannot wait its turn: it is only true now, or was promised. */
+const PRESSING = new Set([
+  "party",
+  "friend",
+  "wait",
+  "anniversary",
+  "promise",
+  "rested",
+]);
+/** What it says to whoever asks: no fixed order, and any game may come up. */
+function chat(memory: Memory, jobs: DownloadJob[], diary: Diary): Line {
+  const all = thoughts(memory, jobs, diary);
+  const pressing = all.find((x) => PRESSING.has(x.key) && !stale(diary, x));
+  if (pressing) return pressing;
+  const games = memory.library
+    .filter(
+      (x) =>
+        !["dropped", "finished"].includes(
+          diary.answers[`fate:${x.item.id}`]?.answer ?? "",
+        ),
+    )
+    .map((x) => aboutGame(x, memory)[0]);
+  const pool = [
+    // The game waiting the longest is already among the games. A question
+    // is not asked again so soon.
+    ...all.filter(
+      (x) => x.key !== "waiting" && !(x.replies && stale(diary, x)),
+    ),
+    ...games,
+    ...(memory.library.length > 2 ? [undecided()] : []),
+  ];
+  if (!pool.length)
+    return {
+      key: "blank",
+      text: t("Jogue alguma coisa. Eu vou guardando."),
+    };
+  const next = choose([...pool, { key: "small", text: "" }], diary)!;
+  return next.key === "small" ? smallTalk() : next;
 }
 
 export function Companion({
@@ -462,14 +509,14 @@ export function Companion({
         return say(undecided());
       }
       if (now - lastSaid.current < PAUSE) return;
-      say(fresh() ?? smallTalk());
+      say(fresh() ?? chat(latest.current, downloads.current, diary.current!));
     }, 1000);
     return () => clearInterval(beat);
   }, [away, say, fresh, keep]);
 
   // --- touching it -----------------------------------------------------------
   const stroke = useRef({ x: 0, way: 0, turns: 0, at: 0 });
-  const told = useRef({ about: "", next: 0 });
+  const told = useRef({ about: "", said: new Set<string>() });
   const heardAct = useRef(false);
   const loved = useRef(0);
   const clicks = useRef<number[]>([]);
@@ -504,32 +551,29 @@ export function Companion({
     }
     const entry = viewing && library.find((x) => x.game.id === viewing);
     const about = viewing ?? "";
-    if (told.current.about !== about) told.current = { about, next: 0 };
-    const turn = told.current.next++;
+    if (told.current.about !== about) told.current = { about, said: new Set() };
+    const { said } = told.current;
     if (entry) {
-      const lines = [
-        ...aboutGame(entry, memory),
-        ...confided(entry, diary.current!),
-      ];
-      return say(lines[turn % lines.length]);
-    }
-    if (viewing && turn === 0)
+      // All it knows of this game, each once; then it changes the subject.
+      const next = choose(
+        [
+          ...aboutGame(entry, memory),
+          ...confided(entry, diary.current!),
+        ].filter((x) => !said.has(x.key)),
+        diary.current!,
+      );
+      if (next) {
+        said.add(next.key);
+        return say(next);
+      }
+    } else if (viewing && !said.size) {
+      said.add("stranger");
       return say({
         key: "stranger",
         text: t("Esse ainda não é nosso. Não sei nada dele."),
       });
-    // First what is new to the player, then a hand, then all of it in turns.
-    if (turn === 1 && library.length > 2) return say(undecided());
-    const all = thoughts(memory, jobs, diary.current!);
-    const next =
-      all.find((x) => !stale(diary.current!, x)) ??
-      (turn % 3 === 2 ? smallTalk() : all[turn % Math.max(1, all.length)]);
-    say(
-      next ?? {
-        key: "blank",
-        text: t("Jogue alguma coisa. Eu vou guardando."),
-      },
-    );
+    }
+    say(chat(memory, jobs, diary.current!));
   };
   /** A button in its words was pressed. */
   const answer = (deed: Deed) => {

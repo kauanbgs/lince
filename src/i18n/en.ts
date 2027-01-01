@@ -683,6 +683,21 @@ export const en: Record<string, string> = {
     "Confirm the details to add the game.",
   "Verificando o arquivo…": "Checking the file…",
   "Adicionar à biblioteca": "Add to library",
+  "Pausado em {percent}": "Paused at {percent}",
+  "Mais opções de {name}": "More options for {name}",
+  "Baixado. Falta colocar na sua biblioteca.":
+    "Downloaded. It still has to go to your library.",
+  "{file}, de {source}": "{file}, from {source}",
+  "Também em andamento": "Also in progress",
+  "{speed}/s no total": "{speed}/s in total",
+  "Esperando você": "Waiting for you",
+  Parados: "Stopped",
+  "Já na biblioteca": "Already in your library",
+  "Nada baixando agora": "Nothing downloading now",
+  "Abra um jogo no catálogo e escolha Baixar. Ele aparece aqui e depois vai para a sua biblioteca.":
+    "Open a game in the catalog and choose Download. It shows up here, then goes to your library.",
+  "Copiar o endereço da pasta": "Copy the folder path",
+  "Endereço da pasta copiado.": "Folder path copied.",
   "Remover da lista de downloads": "Remove from downloads",
   "Nenhum download nesta categoria.": "No downloads in this category.",
   "Nenhum download ainda. Escolha um jogo no catálogo para começar.":
@@ -694,6 +709,23 @@ export const en: Record<string, string> = {
   "Nenhuma fonte adicionada. Importe um JSON ou uma URL para encontrar jogos.":
     "No sources added. Import a JSON file or a URL to find games.",
   "Atualizar fonte": "Update source",
+  "{name} sincronizada.": "{name} synced.",
+  "Nenhuma fonte ligada": "No sources turned on",
+  "{count} downloads em 1 fonte": "{count} downloads in 1 source",
+  "{count} downloads em {sources} fontes":
+    "{count} downloads in {sources} sources",
+  "Quando você escolhe Baixar em um jogo, o Lince procura em todas as fontes ligadas.":
+    "When you choose Download on a game, Lince searches every source that is turned on.",
+  "Sincronizar todas": "Sync all",
+  "Nenhuma fonte ainda": "No sources yet",
+  "Uma fonte é uma lista de links de download. Adicione o endereço de uma para o Lince encontrar os jogos nela.":
+    "A source is a list of download links. Add the address of one so Lince can find games in it.",
+  "Arquivo importado neste computador": "File imported on this computer",
+  "Atualizada {when}": "Updated {when}",
+  "Desligada: o Lince não procura nela": "Off: Lince doesn't search it",
+  "Baixados daqui: {games}": "Downloaded from here: {games}",
+  "Onde os jogos ficam e o que fazer quando terminam.":
+    "Where games go and what to do when they finish.",
   "Adicionar fonte": "Add source",
   "Arquivo ou texto JSON": "JSON file or text",
   "URL da fonte": "Source URL",
@@ -1670,8 +1702,14 @@ export const en: Record<string, string> = {
   "a atualização {version} do jogo": "game update {version}",
   "O emulador de PS3 baixado veio corrompido. Tente de novo.":
     "The downloaded PS3 emulator was corrupted. Try again.",
-  "Instalador aberto. Quando terminar, volte e escolha Adicionar à biblioteca.":
-    "Installer opened. When it finishes, come back and choose Add to library.",
+  "Instalador aberto. Quando a instalação terminar, o jogo entra na biblioteca sozinho.":
+    "Installer opened. When it finishes, the game joins your library by itself.",
+  "Esperando a instalação terminar. O jogo entra na biblioteca sozinho.":
+    "Waiting for the installation to finish. The game joins your library by itself.",
+  "O instalador fechou e não encontrei o jogo instalado. Se ele foi instalado, use Adicionar à biblioteca para apontar o programa.":
+    "The installer closed and the installed game was not found. If it was installed, use Add to library to point to its program.",
+  "O jogo foi instalado, mas não deu para saber qual programa o abre. Use Adicionar à biblioteca para escolher.":
+    "The game was installed, but it is not clear which program opens it. Use Add to library to choose.",
   "Espere o download terminar para instalar.":
     "Wait for the download to finish before installing.",
   "Não encontrei o instalador nessa pasta.":
@@ -2722,13 +2760,22 @@ export const en: Record<string, string> = {
     "You don't need an account to play. If you want one, it's the same as the app's and has no password: you get a code by email. With it you see what your friends are playing and chat with them.",
   "Passo {step} de {total}": "Step {step} of {total}",
   Pular: "Skip",
-  "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.":
-    "Arrows: D-pad. Z: A button. X: B button. Enter: Start. V: Select. Q and E: L and R.",
+  "W A S D: mover. L: botão A. K: botão B. Enter: Start. Backspace: Select. Q e E: L e R.":
+    "W A S D: move. L: A button. K: B button. Enter: Start. Backspace: Select. Q and E: L and R.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional.":
+    "On consoles without a stick, like SNES, GBA and PS1, W A S D is the D-pad.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional. Se você trocar uma tecla de movimento, vale exatamente o que estiver aqui.":
+    "On consoles without a stick, like SNES, GBA and PS1, W A S D is the D-pad. If you change a movement key, exactly what you see here applies.",
   "Bora jogar uma partida?": "Up for a round?",
   "Esse jogo não está mais disponível.": "This game is no longer available.",
   "Não foi possível carregar o emulador. Confira sua conexão.":
     "Couldn't load the emulator. Check your connection.",
   "Sair do jogo": "Exit game",
+  "Jogados por último": "Played last",
+  "Continuar {title}": "Continue {title}",
+  "Filtrar por plataforma": "Filter by platform",
+  "Filtrar jogos": "Filter games",
+  Mover: "Move",
   mover: "move",
   vitrine: "showcase",
   "Jogos em destaque": "Featured games",
@@ -2818,6 +2865,18 @@ export const en: Record<string, string> = {
   "Procurar conquistas": "Look for achievements",
   Progresso: "Progress",
   "Progresso indisponível": "Progress unavailable",
+  "{unlocked} de {total} conquistas em {games} jogos":
+    "{unlocked} of {total} achievements in {games} games",
+  "{score} pontos hardcore e {softcore} softcore":
+    "{score} hardcore and {softcore} softcore points",
+  "Nenhuma conquista por aqui ainda": "No achievements here yet",
+  "{unlocked} de {total} conquistas em 1 jogo":
+    "{unlocked} of {total} achievements in 1 game",
+  "Para começar": "To get started",
+  "Sem progresso conhecido": "Progress unknown",
+  "{count} conquistas": "{count} achievements",
+  "Ver conquistas": "View achievements",
+  "A mais fácil que falta": "The easiest one left",
   "Suas conquistas em um só lugar": "All your achievements in one place",
   "{count} jogos da biblioteca ainda não foram verificados. O Lince confere os arquivos para encontrar as conquistas deles.":
     "{count} library games have not been checked yet. Lince reads their files to find their achievements.",
@@ -2922,8 +2981,8 @@ export const en: Record<string, string> = {
     "Install Wine to open PC games on Linux.",
   "Não foi possível abrir o jogo: {message}":
     "Couldn't open the game: {message}",
-  "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.":
-    "This game comes with an installer. Choose Install and, when it finishes, use Add to library to point to the installed game.",
+  "Este jogo vem com instalador. Escolha Instalar: quando terminar, ele entra na biblioteca sozinho.":
+    "This game comes with an installer. Choose Install: when it finishes, the game joins your library by itself.",
   "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.":
     "No PC program was found in the download. If it came compressed, extract it and use Add to library.",
   "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DownloadJob, LibraryGame, PlaySession } from "../../types";
 import { confided, followUps, questions, suggest } from "./chat";
-import { emptyDiary, stale, type Diary } from "./diary";
+import { choose, emptyDiary, nameOf, stale, type Diary } from "./diary";
 import { afterGame, openings, rivals, streak, type Memory } from "./memory";
 import { arrived, whileWaiting } from "./voice";
 
@@ -162,6 +162,33 @@ describe("what the lynx counts", () => {
 
   it("only says how many wait when they are many", () => {
     expect(arrived(fresh, memory([])).text).not.toMatch(/\d/);
+  });
+
+  it("has no fixed order, and leaves what it said last alone", () => {
+    const lines = [
+      { key: "week" },
+      { key: "small" },
+      { key: "undecided" },
+      ...[hades, celeste, fresh].map((entry) => ({ key: "last", entry })),
+    ];
+    const talk = () => {
+      const diary = { ...none, heard: {} as Diary["heard"] };
+      return Array.from({ length: 60 }, (_, index) => {
+        const next = choose(lines, diary)!;
+        diary.heard[nameOf(next)] = now.getTime() + index;
+        return next;
+      });
+    };
+    const said = talk();
+    for (let i = 2; i < said.length; i++) {
+      expect(said[i].key).not.toBe(said[i - 1].key);
+      expect(said[i].key).not.toBe(said[i - 2].key);
+    }
+    expect(new Set(said.map(nameOf)).size).toBe(lines.length);
+    expect(talk().map(nameOf)).not.toEqual(said.map(nameOf));
+    expect(choose([], none)).toBeUndefined();
+    const only = { ...none, heard: { "week:": 5 } };
+    expect(choose([{ key: "week" }], only)?.key).toBe("week");
   });
 
   it("does not repeat itself too soon", () => {

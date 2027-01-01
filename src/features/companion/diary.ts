@@ -65,6 +65,36 @@ export const nameOf = (line: {
   entry?: { item: { id: string } };
 }) => `${line.key}:${line.entry?.item.id ?? ""}`;
 
+/** One of them at random, never of the kinds or the games it spoke of last:
+ * the half heard most recently sits out. */
+export function choose<
+  T extends { key: string; entry?: { item: { id: string } } },
+>(lines: T[], diary: Diary, random = Math.random): T | undefined {
+  const rested = <K>(options: K[], heard: (option: K) => number) => {
+    const last = options.map(heard).sort((a, b) => b - a);
+    const out = Math.floor(options.length / 2);
+    const from = options.filter(
+      (option) => !heard(option) || heard(option) < (last[out - 1] ?? Infinity),
+    );
+    return (from.length ? from : options)[
+      Math.floor(random() * (from.length || options.length))
+    ];
+  };
+  const kinds = new Map<string, number>();
+  for (const [name, at] of Object.entries(diary.heard)) {
+    const kind = name.slice(0, name.indexOf(":"));
+    kinds.set(kind, Math.max(at, kinds.get(kind) ?? 0));
+  }
+  const kind = rested(
+    [...new Set(lines.map((line) => line.key))],
+    (key) => kinds.get(key) ?? 0,
+  );
+  return rested(
+    lines.filter((line) => line.key === kind),
+    (line) => diary.heard[nameOf(line)] ?? 0,
+  );
+}
+
 /** Said recently enough to be tiresome. */
 export function stale(
   diary: Diary,

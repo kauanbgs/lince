@@ -753,11 +753,16 @@ export function BigPictureCatalog({
                             <span>
                               <strong>{match.title}</strong>
                               <small>
-                                {match.confirmed
-                                  ? platformById(game.platformId)?.shortName
-                                  : t("Console não informado")}{" "}
-                                · {match.sourceName} ·{" "}
-                                {match.fileSize || t("Tamanho não informado")}
+                                {[
+                                  match.confirmed
+                                    ? platformById(game.platformId)?.shortName
+                                    : !isNative(game.platformId) &&
+                                      t("Console não informado"),
+                                  match.sourceName,
+                                  match.fileSize || t("Tamanho não informado"),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
                               </small>
                             </span>
                             <Download size={18} />

@@ -1,0 +1,153 @@
+/* Downloads: the game arriving now, large; what needs the player and what
+   stopped, in unframed rows; and the rest on a shelf, as on Home. */
+.downloads-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.downloads-page > .notice,
+.downloads-page > .error-message {
+  margin: 0;
+}
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.downloads-page progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: var(--panel2);
+  appearance: none;
+}
+.downloads-page progress::-webkit-progress-bar {
+  background: var(--panel2);
+}
+.downloads-page progress::-webkit-progress-value {
+  background: var(--accent);
+  transition: inline-size 2s linear;
+}
+
+/* The one arriving. Its art is grey and takes its colours from left to right
+   as the download advances, level with the bar below. */
+.download-lead .artwork:first-child {
+  filter: grayscale(1) brightness(0.6);
+}
+.download-lead .artwork:nth-child(2) {
+  clip-path: inset(0 calc(100% - var(--done)) 0 0);
+  transition: clip-path 2s linear;
+}
+/* All of it is here; only the unpacking is left. */
+.download-lead[data-state="INSTALLING"] .artwork:nth-child(2) {
+  clip-path: none;
+}
+.download-lead .banner-aside strong {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.download-lead > progress {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 0;
+}
+.banner-art ~ progress,
+.banner-art ~ progress::-webkit-progress-bar {
+  background: #ffffff2e;
+}
+
+/* Rows */
+.download-speed {
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.game-row-text .download-error {
+  color: var(--danger);
+}
+.game-row-text progress {
+  max-width: 560px;
+  margin: 3px 0;
+}
+.game-row:not([aria-busy="true"]) progress::-webkit-progress-value {
+  background: var(--quiet);
+}
+.game-row .download-actions {
+  justify-content: flex-end;
+}
+
+/* The shelf */
+.download-shelved {
+  position: relative;
+  flex-shrink: 0;
+}
+.download-shelved > .icon-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #0b0d0fcc;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.download-shelved > .icon-button:hover {
+  background: #0b0d0f;
+  color: #fff;
+}
+.download-shelved:hover > .icon-button,
+.download-shelved:focus-within > .icon-button {
+  opacity: 1;
+}
+.download-empty {
+  padding: 40px 36px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.download-empty h2 {
+  color: var(--text);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.download-empty p {
+  max-width: 56ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .game-row {
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: start;
+  }
+  .game-row .download-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    margin-top: -8px;
+  }
+}
+@media (max-width: 640px) {
+  .download-lead .banner-aside {
+    order: -1;
+    justify-items: start;
+  }
+}
+@media (hover: none) {
+  .download-shelved > .icon-button {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .download-lead .artwork,
+  .downloads-page progress::-webkit-progress-value {
+    transition: none;
+  }
+}

@@ -94,6 +94,7 @@
 }
 .appearance-slider {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
 }
@@ -110,6 +111,7 @@
 }
 .appearance-toggle {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
   color: var(--muted);

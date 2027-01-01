@@ -3,18 +3,27 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CirclePlus,
   Copy,
+  Ellipsis,
   FileJson,
-  Globe,
   Link,
   RefreshCw,
   Trash2,
   Upload,
 } from "lucide-react";
+import { ContextMenu } from "../../components/ContextMenu";
+import { CoverThumb } from "../../components/CoverThumb";
 import { Modal } from "../../components/Modal";
 import { bridge, isDesktop } from "../../services/bridge";
 import { parseDownloadSource } from "../../services/downloadSources";
-import type { DownloadSource } from "../../types";
+import type { DownloadSource, GameMetadata } from "../../types";
+import { formatRelative } from "../../utils/format";
 import { locale, t } from "../../i18n";
+import "../../components/GameRows.css";
+import "./SourceManager.css";
+
+const number = (n: number) => n.toLocaleString(locale());
+/** How many covers a source shows of what came from it. */
+const COVERS = 5;
 
 export function SourceManager() {
   const client = useQueryClient();
@@ -22,7 +31,28 @@ export function SourceManager() {
     queryKey: ["download-sources"],
     queryFn: bridge.downloadSources,
   });
+  const jobs = useQuery({
+    queryKey: ["download-jobs"],
+    queryFn: bridge.downloadJobs,
+  });
   const list = sources.data ?? [];
+  /** The games that came from a source, newest first, each once. */
+  const broughtBy = (source: DownloadSource) => {
+    const games = new Map<string, GameMetadata>();
+    for (const job of jobs.data ?? [])
+      if (
+        job.game &&
+        job.state === "COMPLETED" &&
+        job.sourceName === source.name
+      )
+        games.set(job.game.id, job.game);
+    return [...games.values()];
+  };
+  const [menu, setMenu] = useState<{
+    x: number;
+    y: number;
+    source: DownloadSource;
+  }>();
   const remote = list.filter((s) => s.url);
   const [editing, setEditing] = useState<DownloadSource | null | undefined>();
   const [removingAll, setRemovingAll] = useState(false);
@@ -30,7 +60,8 @@ export function SourceManager() {
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
-  const [syncing, setSyncing] = useState(false);
+  /** The source being read again. */
+  const [syncing, setSyncing] = useState<string>();
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const file = useRef<HTMLInputElement>(null);
@@ -62,14 +93,20 @@ export function SourceManager() {
     setMode(source && !source.url ? "json" : "url");
     setError("");
   }
-  async function syncAll() {
-    setSyncing(true);
+  async function sync(which: DownloadSource[]) {
     const done = await run(async () => {
-      for (const source of remote)
+      for (const source of which) {
+        setSyncing(source.id);
         await bridge.saveDownloadSource(null, source.url, source.id);
+      }
     });
-    setSyncing(false);
-    if (done) setStatus(t("Fontes sincronizadas."));
+    setSyncing(undefined);
+    if (done)
+      setStatus(
+        which.length === 1
+          ? t("{name} sincronizada.", { name: which[0].name })
+          : t("Fontes sincronizadas."),
+      );
   }
   const active = list.filter((s) => s.enabled);
   const total = active.reduce((sum, s) => sum + s.gameCount, 0);
@@ -88,40 +125,44 @@ export function SourceManager() {
   }
   return (
     <section className="source-manager">
-      <header className="source-head">
-        {list.length > 0 && (
-          <dl className="source-stats">
-            <div>
-              <dt>{t("Fontes ativas")}</dt>
-              <dd>
-                {active.length}
-                <small>/{list.length}</small>
-              </dd>
-            </div>
-            <div>
-              <dt>{t("Downloads disponíveis")}</dt>
-              <dd>{total.toLocaleString(locale())}</dd>
-            </div>
-          </dl>
-        )}
-        <div className="source-head-actions">
-          <button
-            className="button outline"
-            disabled={busy || !remote.length}
-            onClick={() => void syncAll()}
-          >
-            <RefreshCw size={16} className={syncing ? "spin" : undefined} />{" "}
-            {syncing ? t("Sincronizando…") : t("Sincronizar")}
-          </button>
-          <button
-            className="button primary"
-            disabled={busy}
-            onClick={() => edit(null)}
-          >
-            <CirclePlus size={16} /> {t("Adicionar fonte")}
-          </button>
-        </div>
-      </header>
+      {list.length > 0 && (
+        <header className="source-head">
+          <div>
+            <h2>
+              {active.length === 0
+                ? t("Nenhuma fonte ligada")
+                : active.length === 1
+                  ? t("{count} downloads em 1 fonte", { count: number(total) })
+                  : t("{count} downloads em {sources} fontes", {
+                      count: number(total),
+                      sources: active.length,
+                    })}
+            </h2>
+            <p>
+              {t(
+                "Quando você escolhe Baixar em um jogo, o Lince procura em todas as fontes ligadas.",
+              )}
+            </p>
+          </div>
+          <div className="source-head-actions">
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={() => edit(null)}
+            >
+              <CirclePlus size={16} /> {t("Adicionar fonte")}
+            </button>
+            <button
+              className="button outline"
+              disabled={busy || !remote.length}
+              onClick={() => void sync(remote)}
+            >
+              <RefreshCw size={16} className={syncing ? "spin" : undefined} />{" "}
+              {syncing ? t("Sincronizando…") : t("Sincronizar todas")}
+            </button>
+          </div>
+        </header>
+      )}
       {sources.error && (
         <p className="error-message" role="alert">
           {String(sources.error)}
@@ -139,10 +180,10 @@ export function SourceManager() {
       )}
       {!sources.isPending && !list.length && (
         <div className="source-empty">
-          <FileJson size={28} />
+          <h2>{t("Nenhuma fonte ainda")}</h2>
           <p>
             {t(
-              "Nenhuma fonte adicionada. Adicione a URL de uma fonte para encontrar downloads dos jogos.",
+              "Uma fonte é uma lista de links de download. Adicione o endereço de uma para o Lince encontrar os jogos nela.",
             )}
           </p>
           <button className="button primary" onClick={() => edit(null)}>
@@ -151,106 +192,133 @@ export function SourceManager() {
         </div>
       )}
       {list.length > 0 && (
-        <ul className="source-list">
-          {list.map((s) => (
-            <li className={`source-row ${s.enabled ? "" : "off"}`} key={s.id}>
-              <span className="source-mark" aria-hidden>
-                {s.url ? <Globe size={18} /> : <FileJson size={18} />}
-              </span>
-              <div className="source-info">
-                <div className="source-title">
-                  <h3 title={s.name}>{s.name}</h3>
-                  <span className="source-state">
-                    {!s.enabled
-                      ? t("Desativada")
-                      : s.url
-                        ? t("Sincronizada")
-                        : t("Importada")}
-                  </span>
+        <ul className="game-rows">
+          {list.map((s) => {
+            const brought = broughtBy(s);
+            return (
+              <li
+                className={`game-row source-row ${s.enabled ? "" : "off"}`}
+                key={s.id}
+              >
+                <div className="game-row-text">
+                  <h3>{s.name}</h3>
+                  <p className="facts">
+                    <span>
+                      <strong>{number(s.gameCount)}</strong> {t("downloads")}
+                    </span>
+                    <span>
+                      {s.url
+                        ? host(s.url)
+                        : t("Arquivo importado neste computador")}
+                    </span>
+                  </p>
+                  <small role={syncing === s.id ? "status" : undefined}>
+                    {syncing === s.id
+                      ? t("Sincronizando…")
+                      : s.enabled
+                        ? t("Atualizada {when}", {
+                            when: formatRelative(new Date(s.updatedAt)),
+                          })
+                        : t("Desligada: o Lince não procura nela")}
+                  </small>
                 </div>
-                <p className="source-meta">
-                  <span title={s.url || undefined}>
-                    {s.url
-                      ? host(s.url)
-                      : t("Arquivo JSON importado neste computador")}
-                  </span>
-                  <span>
-                    {t("Atualizada em {date}", {
-                      date: new Date(s.updatedAt).toLocaleDateString(locale()),
+                {brought.length > 0 && (
+                  <div
+                    className="source-covers"
+                    role="img"
+                    aria-label={t("Baixados daqui: {games}", {
+                      games: brought.map((game) => game.title).join(", "),
                     })}
-                  </span>
-                </p>
-              </div>
-              <div className="source-total">
-                <strong>{s.gameCount.toLocaleString(locale())}</strong>
-                <span>{t("downloads")}</span>
-              </div>
-              <div className="source-row-actions">
-                {s.url ? (
-                  <button
-                    className="icon-button"
-                    title={t("Copiar URL")}
-                    aria-label={t("Copiar URL")}
-                    onClick={() => copy(s.url!)}
+                    title={t("Baixados daqui: {games}", {
+                      games: brought.map((game) => game.title).join(", "),
+                    })}
                   >
-                    <Copy size={16} />
-                  </button>
-                ) : (
-                  <button
-                    className="icon-button"
-                    title={t("Substituir JSON")}
-                    aria-label={t("Substituir JSON")}
-                    disabled={busy}
-                    onClick={() => edit(s)}
-                  >
-                    <Upload size={16} />
-                  </button>
+                    {brought.slice(0, COVERS).map((game) => (
+                      <CoverThumb key={game.id} game={game} />
+                    ))}
+                    {brought.length > COVERS && (
+                      <span>+{brought.length - COVERS}</span>
+                    )}
+                  </div>
                 )}
-                <button
-                  className="icon-button source-remove"
-                  title={t("Remover")}
-                  aria-label={t("Remove {name}", { name: s.name })}
-                  disabled={busy}
-                  onClick={() =>
-                    void run(() => bridge.removeDownloadSource(s.id))
-                  }
-                >
-                  <Trash2 size={16} />
-                </button>
-                <button
-                  className={`switch ${s.enabled ? "on" : ""}`}
-                  role="switch"
-                  aria-label={t("Enable {name}", { name: s.name })}
-                  aria-checked={s.enabled}
-                  title={s.enabled ? t("Desativar fonte") : t("Ativar fonte")}
-                  disabled={busy}
-                  onClick={() =>
-                    void run(() => bridge.setDownloadSource(s.id, !s.enabled))
-                  }
-                >
-                  <span />
-                </button>
-              </div>
-            </li>
-          ))}
+                <div className="source-row-actions">
+                  <button
+                    className={`switch ${s.enabled ? "on" : ""}`}
+                    role="switch"
+                    aria-label={t("Enable {name}", { name: s.name })}
+                    aria-checked={s.enabled}
+                    title={s.enabled ? t("Desativar fonte") : t("Ativar fonte")}
+                    disabled={busy}
+                    onClick={() =>
+                      void run(() => bridge.setDownloadSource(s.id, !s.enabled))
+                    }
+                  >
+                    <span />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label={t("Mais opções de {name}", { name: s.name })}
+                    title={t("Mais opções")}
+                    aria-haspopup="menu"
+                    disabled={busy}
+                    onClick={(event) => {
+                      const box = event.currentTarget.getBoundingClientRect();
+                      setMenu({ x: box.left, y: box.bottom + 4, source: s });
+                    }}
+                  >
+                    <Ellipsis size={18} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
-      <footer className="source-foot">
-        <p>
-          {t(
-            "O Lince procura links de download em todas as fontes ativas. A URL da fonte deve ser um link direto para um arquivo .json com uma lista de links.",
-          )}
-        </p>
-        {list.length > 0 && (
-          <button
-            className="text-button source-remove-all"
-            disabled={busy}
-            onClick={() => setRemovingAll(true)}
-          >
-            {t("Remover todas")}
-          </button>
-        )}
-      </footer>
+      {list.length > 1 && (
+        <button
+          className="text-button source-remove-all"
+          disabled={busy}
+          onClick={() => setRemovingAll(true)}
+        >
+          {t("Remover todas")}
+        </button>
+      )}
+      {menu && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(undefined)}
+          items={[
+            ...(menu.source.url
+              ? [
+                  {
+                    label: t("Sincronizar"),
+                    icon: <RefreshCw size={15} />,
+                    onSelect: () => void sync([menu.source]),
+                  },
+                  {
+                    label: t("Copiar URL"),
+                    icon: <Copy size={15} />,
+                    onSelect: () => copy(menu.source.url!),
+                  },
+                ]
+              : [
+                  {
+                    label: t("Substituir JSON"),
+                    icon: <Upload size={15} />,
+                    onSelect: () => edit(menu.source),
+                  },
+                ]),
+            {
+              label: t("Remover"),
+              icon: <Trash2 size={15} />,
+              danger: true,
+              onSelect: () =>
+                void run(() => bridge.removeDownloadSource(menu.source.id)),
+            },
+          ]}
+        />
+      )}
       {removingAll && (
         <Modal
           title={t("Remover todas as fontes?")}

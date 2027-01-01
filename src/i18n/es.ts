@@ -696,6 +696,21 @@ export const es: Record<string, string> = {
     "Confirma los datos para añadir el juego.",
   "Verificando o arquivo…": "Comprobando el archivo…",
   "Adicionar à biblioteca": "Añadir a la biblioteca",
+  "Pausado em {percent}": "Pausado en el {percent}",
+  "Mais opções de {name}": "Más opciones de {name}",
+  "Baixado. Falta colocar na sua biblioteca.":
+    "Descargado. Falta ponerlo en tu biblioteca.",
+  "{file}, de {source}": "{file}, de {source}",
+  "Também em andamento": "También en curso",
+  "{speed}/s no total": "{speed}/s en total",
+  "Esperando você": "Esperándote",
+  Parados: "Detenidos",
+  "Já na biblioteca": "Ya en la biblioteca",
+  "Nada baixando agora": "Nada descargándose ahora",
+  "Abra um jogo no catálogo e escolha Baixar. Ele aparece aqui e depois vai para a sua biblioteca.":
+    "Abre un juego en el catálogo y elige Descargar. Aparece aquí y luego va a tu biblioteca.",
+  "Copiar o endereço da pasta": "Copiar la ruta de la carpeta",
+  "Endereço da pasta copiado.": "Ruta de la carpeta copiada.",
   "Remover da lista de downloads": "Quitar de las descargas",
   "Nenhum download nesta categoria.": "No hay descargas en esta categoría.",
   "Nenhum download ainda. Escolha um jogo no catálogo para começar.":
@@ -707,6 +722,23 @@ export const es: Record<string, string> = {
   "Nenhuma fonte adicionada. Importe um JSON ou uma URL para encontrar jogos.":
     "No hay fuentes añadidas. Importa un archivo JSON o una URL para encontrar juegos.",
   "Atualizar fonte": "Actualizar fuente",
+  "{name} sincronizada.": "{name} sincronizada.",
+  "Nenhuma fonte ligada": "Ninguna fuente activada",
+  "{count} downloads em 1 fonte": "{count} descargas en 1 fuente",
+  "{count} downloads em {sources} fontes":
+    "{count} descargas en {sources} fuentes",
+  "Quando você escolhe Baixar em um jogo, o Lince procura em todas as fontes ligadas.":
+    "Cuando eliges Descargar en un juego, Lince busca en todas las fuentes activadas.",
+  "Sincronizar todas": "Sincronizar todas",
+  "Nenhuma fonte ainda": "Aún no hay fuentes",
+  "Uma fonte é uma lista de links de download. Adicione o endereço de uma para o Lince encontrar os jogos nela.":
+    "Una fuente es una lista de enlaces de descarga. Añade la dirección de una para que Lince encuentre los juegos en ella.",
+  "Arquivo importado neste computador": "Archivo importado en este equipo",
+  "Atualizada {when}": "Actualizada {when}",
+  "Desligada: o Lince não procura nela": "Desactivada: Lince no busca en ella",
+  "Baixados daqui: {games}": "Descargados de aquí: {games}",
+  "Onde os jogos ficam e o que fazer quando terminam.":
+    "Dónde se guardan los juegos y qué hacer cuando terminan.",
   "Adicionar fonte": "Añadir fuente",
   "Arquivo ou texto JSON": "Archivo o texto JSON",
   "URL da fonte": "URL de la fuente",
@@ -1696,8 +1728,14 @@ export const es: Record<string, string> = {
   "a atualização {version} do jogo": "la actualización del juego {version}",
   "O emulador de PS3 baixado veio corrompido. Tente de novo.":
     "El emulador de PS3 descargado estaba dañado. Vuelve a intentarlo.",
-  "Instalador aberto. Quando terminar, volte e escolha Adicionar à biblioteca.":
-    "Instalador abierto. Cuando termine, vuelve y elige Añadir a la biblioteca.",
+  "Instalador aberto. Quando a instalação terminar, o jogo entra na biblioteca sozinho.":
+    "Instalador abierto. Cuando termine, el juego entra solo en la biblioteca.",
+  "Esperando a instalação terminar. O jogo entra na biblioteca sozinho.":
+    "Esperando a que termine la instalación. El juego entra solo en la biblioteca.",
+  "O instalador fechou e não encontrei o jogo instalado. Se ele foi instalado, use Adicionar à biblioteca para apontar o programa.":
+    "El instalador se cerró y no encontré el juego instalado. Si se instaló, usa Añadir a la biblioteca para señalar el programa.",
+  "O jogo foi instalado, mas não deu para saber qual programa o abre. Use Adicionar à biblioteca para escolher.":
+    "El juego se instaló, pero no está claro qué programa lo abre. Usa Añadir a la biblioteca para elegirlo.",
   "Espere o download terminar para instalar.":
     "Espera a que termine la descarga antes de instalar.",
   "Não encontrei o instalador nessa pasta.":
@@ -3136,13 +3174,22 @@ export const es: Record<string, string> = {
     "Para jugar no necesitas cuenta. Si quieres, crea una, la misma de la aplicación y sin contraseña: recibes un código por correo. Con ella ves a qué juegan tus amigos y chateas con ellos.",
   "Passo {step} de {total}": "Paso {step} de {total}",
   Pular: "Saltar",
-  "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.":
-    "Flechas: cruceta. Z: botón A. X: botón B. Enter: Start. V: Select. Q y E: L y R.",
+  "W A S D: mover. L: botão A. K: botão B. Enter: Start. Backspace: Select. Q e E: L e R.":
+    "W A S D: mover. L: botón A. K: botón B. Enter: Start. Backspace: Select. Q y E: L y R.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional.":
+    "En consolas sin stick, como SNES, GBA y PS1, W A S D es la cruceta.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional. Se você trocar uma tecla de movimento, vale exatamente o que estiver aqui.":
+    "En consolas sin stick, como SNES, GBA y PS1, W A S D es la cruceta. Si cambias una tecla de movimiento, vale exactamente lo que aparece aquí.",
   "Bora jogar uma partida?": "¿Echamos una partida?",
   "Esse jogo não está mais disponível.": "Este juego ya no está disponible.",
   "Não foi possível carregar o emulador. Confira sua conexão.":
     "No se pudo cargar el emulador. Revisa tu conexión.",
   "Sair do jogo": "Salir del juego",
+  "Jogados por último": "Jugados por último",
+  "Continuar {title}": "Continuar {title}",
+  "Filtrar por plataforma": "Filtrar por plataforma",
+  "Filtrar jogos": "Filtrar juegos",
+  Mover: "Mover",
   mover: "mover",
   vitrine: "escaparate",
   "Jogos em destaque": "Juegos destacados",
@@ -3233,6 +3280,18 @@ export const es: Record<string, string> = {
   "Procurar conquistas": "Buscar logros",
   Progresso: "Progreso",
   "Progresso indisponível": "Progreso no disponible",
+  "{unlocked} de {total} conquistas em {games} jogos":
+    "{unlocked} de {total} logros en {games} juegos",
+  "{score} pontos hardcore e {softcore} softcore":
+    "{score} puntos hardcore y {softcore} softcore",
+  "Nenhuma conquista por aqui ainda": "Aún no hay logros por aquí",
+  "{unlocked} de {total} conquistas em 1 jogo":
+    "{unlocked} de {total} logros en 1 juego",
+  "Para começar": "Para empezar",
+  "Sem progresso conhecido": "Sin progreso conocido",
+  "{count} conquistas": "{count} logros",
+  "Ver conquistas": "Ver logros",
+  "A mais fácil que falta": "El más fácil que falta",
   "Suas conquistas em um só lugar": "Todos tus logros en un solo lugar",
   "{count} jogos da biblioteca ainda não foram verificados. O Lince confere os arquivos para encontrar as conquistas deles.":
     "{count} juegos de la biblioteca aún no se han comprobado. Lince lee sus archivos para encontrar sus logros.",
@@ -3337,8 +3396,8 @@ export const es: Record<string, string> = {
     "Instala Wine para abrir juegos de PC en Linux.",
   "Não foi possível abrir o jogo: {message}":
     "No se pudo abrir el juego: {message}",
-  "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.":
-    "Este juego viene con instalador. Elige Instalar y, cuando termine, usa Añadir a la biblioteca para señalar el juego instalado.",
+  "Este jogo vem com instalador. Escolha Instalar: quando terminar, ele entra na biblioteca sozinho.":
+    "Este juego viene con instalador. Elige Instalar: cuando termine, el juego entra solo en la biblioteca.",
   "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.":
     "No se encontró ningún programa de PC en la descarga. Si vino comprimida, extráela y usa Añadir a la biblioteca.",
   "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":

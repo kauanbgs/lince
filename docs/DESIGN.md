@@ -37,7 +37,7 @@ navigation | search                              Add game
            | recently added / selected games in unframed rows
 ```
 
-Discovery uses compact console tabs and two real filter controls above the cover grid, not a second grid of generic icons. Game detail uses a cover inset against a wide artwork, with title and actions aligned to the cover. All main content is left aligned. Supporting settings and emulator pages share the same page-header and form rhythm.
+Discovery uses compact console tabs and two real filter controls above the cover grid, not a second grid of generic icons. Downloads follow Home: the game arriving is large, its grey artwork taking its colours as far as the progress bar below it; what waits for the player and what stopped are unframed rows; what is already in the library sits on a shelf. No counters or filters. Achievements are built the same way: the game being played is large, with its real badges and the easiest one left; the others in progress are rows; complete and untouched games sit on shelves. The library does not repeat Home's large game: it opens with the three games played last, side by side in wide artwork, then every box in its real shape on its console's shelf; consoles are a line of tabs, filters are plain words and the two selects have no frame. Sources open with what they add up to in a sentence, then unframed rows with the covers of what came from each. Settings have no frame and no second sidebar: sections in a line of tabs, the open one named large, each group's name on the left of its choices, and a choice about looks shows its result in a small picture. Game detail uses a cover inset against a wide artwork, with title and actions aligned to the cover. All main content is left aligned. Supporting settings and emulator pages share the same page-header and form rhythm.
 
 ## Review against the brief
 
@@ -53,6 +53,7 @@ One element is allowed to move on its own: the lynx that lives in the desktop ap
 
 - It lives in its bed, in the bottom bar, and never leaves it: nothing of the page is ever covered or chased. It is away while a game runs or Big Picture is open.
 - It greets once per visit, comments on what happens (a game closing, arriving, becoming a favorite) and brings up a subject at most every 12 minutes, only while someone is using the app and no window is open. "Keep quiet" in its menu leaves only the clicks. On a click it talks about the game on screen when there is one.
+- Its clicks follow no fixed order: what is only true now comes first, and the rest is drawn from everything it knows, leaving out the kinds and the games it spoke of last (`choose` in `diary.ts`).
 - It asks, with answers to press (`chat.ts`), and keeps them in the diary (`diary.ts`, in this computer). An answer is the only opinion it repeats, and changes what it does: a game that was finished, dropped or disliked is not suggested again.
 - Its words are short and dry, and end in something to do when there is something to do (`voice.ts`). It never begs, scolds or counts absences as a fault.
 - Its balloon (`Words.tsx`) is its own, not the app's: paper, ink and one strong colour taken from its fur, the same on both themes. The words arrive one by one as it nods, the game's name stands out and its cover leans on the balloon.
