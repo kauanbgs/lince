@@ -57,6 +57,7 @@ import { startPartyChatRelay } from "./features/party/partyChatRelay";
 import { partyOwnsInput } from "./features/party/partyInput";
 import type { Friend } from "./services/social";
 import type { Section as SettingsSection } from "./features/settings/SettingsPage";
+import { Companion, CompanionBed } from "./features/companion/Companion";
 import { AccountAvatar } from "./features/social/accountAvatars";
 import { socialStore, startSocialClient } from "./services/social";
 import { startMessages } from "./services/messages";
@@ -647,6 +648,9 @@ export function App() {
         </Suspense>
       </>
     );
+  /** The lynx lives in the desktop app only. */
+  const companion =
+    isTauri && !isRemote ? (settings.companion ?? "free") : "off";
   const askScope =
     isDesktop &&
     !isRemote &&
@@ -1273,6 +1277,7 @@ export function App() {
                       })
                     : t("Nenhum download em andamento")}
               </button>
+              {companion !== "off" && <CompanionBed />}
               <button
                 onClick={() => setChangelog(true)}
                 title={t("Ver as novidades desta versão")}
@@ -1283,6 +1288,24 @@ export function App() {
             </footer>
           )}
         </>
+      )}
+      {companion !== "off" && settingsLoaded && !intro && !askScope && (
+        <Companion
+          library={library}
+          playing={playing}
+          level={companion}
+          onLevel={async (level) => {
+            const next = { ...settings, companion: level };
+            await bridge.saveSettings(next);
+            queryClient.setQueryData(["settings"], next);
+            if (level === "off")
+              notify(t("Para trazer o lince de volta, abra Configurações."));
+          }}
+          onOpen={(game) => {
+            setProfileId(undefined);
+            setSelected(game);
+          }}
+        />
       )}
       {intro && <RebrandIntro onDone={() => setIntro(false)} />}
       {/* Only on a new install: who has games already sees everything. */}

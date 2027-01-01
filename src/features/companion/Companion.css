@@ -1,0 +1,212 @@
+/* The lynx that lives in the app. Above the page and its bars, below every
+   window, menu and notice. */
+.companion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 46;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.companion-lynx {
+  position: absolute;
+  bottom: 0;
+  left: -21px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.companion-lynx:active {
+  cursor: grabbing;
+}
+.companion-lynx:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.companion-shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.companion-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+/* A ring of the page's own colour keeps it whole in front of bright art. */
+.companion-head {
+  fill: var(--brand-logo, #f2efe9);
+  stroke: var(--bg);
+  stroke-width: 44;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.companion-gaze {
+  transform: translate(
+    calc(var(--look-x, 0) * 36px),
+    calc(var(--look-y, 0) * 30px)
+  );
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.companion-eye {
+  fill: var(--bg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.companion-lid {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 34;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.blink .companion-eye {
+  animation: companion-blink 0.2s ease-in-out;
+}
+@keyframes companion-blink {
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+.companion[data-mood="surprised"] .companion-eye {
+  transform: scale(1.18);
+}
+.companion:is([data-mood="happy"], [data-mood="asleep"]) .companion-eye {
+  transform: scaleY(0);
+}
+.companion[data-mood="happy"] .companion-lid.smile,
+.companion[data-mood="asleep"] .companion-lid.shut {
+  opacity: 1;
+}
+.companion[data-mood="asleep"] .companion-gaze {
+  transform: none;
+}
+/* Asleep it breathes, in steps few enough to cost next to nothing. */
+.companion[data-mood="asleep"] .companion-shape svg {
+  animation: companion-breathe 4s steps(14) infinite alternate;
+}
+@keyframes companion-breathe {
+  from {
+    transform: scale(1.03, 0.9);
+  }
+  to {
+    transform: scale(1, 0.96);
+  }
+}
+.companion-heart {
+  position: absolute;
+  bottom: 38px;
+  left: var(--x);
+  width: 11px;
+  color: #ef5b6c;
+  pointer-events: none;
+  animation: companion-heart 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes companion-heart {
+  from {
+    transform: translate(-50%, 8px) scale(0.3);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.9);
+  }
+}
+
+/* What it says */
+.companion-words {
+  position: absolute;
+  bottom: 54px;
+  left: var(--shift, 0);
+  width: max-content;
+  max-width: 272px;
+  padding: 10px 14px 11px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  translate: -50% 0;
+  animation: companion-words 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.companion-words::after {
+  position: absolute;
+  bottom: -5px;
+  left: clamp(18px, calc(50% - var(--shift, 0px)), calc(100% - 18px));
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  content: "";
+  translate: -50% 0;
+  rotate: 45deg;
+}
+.companion.low .companion-words {
+  top: 12px;
+  bottom: auto;
+}
+.companion.low .companion-words::after {
+  top: -5px;
+  bottom: auto;
+}
+.companion-words p {
+  margin: 0;
+}
+.companion-words button {
+  margin-top: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@keyframes companion-words {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* Its bed, in the bar at the bottom */
+.app .bottom-panel .companion-bed {
+  position: relative;
+  width: 62px;
+  height: 100%;
+  margin-right: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.companion-bed::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9px;
+  border-radius: 9px 9px 0 0;
+  background: color-mix(in srgb, var(--accent) 45%, var(--sidebar));
+  content: "";
+}
+.companion-bed:hover::before {
+  background: color-mix(in srgb, var(--accent) 65%, var(--sidebar));
+}

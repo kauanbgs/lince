@@ -46,3 +46,13 @@ The previous acid-green indicator, slogan labels, tiny typography, fictitious av
 ## Interaction
 
 Hover changes contrast or shows a relevant action; cards do not float or jump. Use a short opacity transition only where state changes. Pages, covers, windows, menus and notices enter with a fade of at most 250ms and an offset of a few pixels, and windows, menus and notices also fade out; the sidebar highlight slides to the new page. These live in `src/motion.css` and `src/utils/motion.ts`, stop with the animations setting, and never leave an element hidden while a game runs. Keep keyboard focus visible and respect reduced motion. Labels and copy describe the operation, including empty and unavailable states. Density, theme and animation preferences continue to work.
+
+## The lynx
+
+One element is allowed to move on its own: the lynx that lives in the desktop app (`src/features/companion`). It is the logo's head, with the eyes drawn apart so they can look, blink, smile and sleep, and it follows the character rules in the video direction: no mouth or legs, weight in every jump, never mirrored.
+
+- It stands on what is already there: covers, panels, the bar of a download, the header and the bottom bar. `perches.ts` only accepts a place where it covers nothing to press or read.
+- It moves in the pauses, never while the player types or scrolls, and leaves while a game runs or Big Picture is open.
+- It speaks once per visit without being asked, and when a game closes. Otherwise it waits for a click.
+- It only states what was recorded (`memory.ts`, from `play_sessions`). It never guesses, and nothing leaves the computer.
+- Settings keep it roaming, in its bed or hidden. With animations off it stays in its bed and still answers.

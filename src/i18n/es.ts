@@ -3449,4 +3449,55 @@ export const es: Record<string, string> = {
     "Lince no trae descargas. Puedes añadir una fuente o usar un archivo que ya tengas.",
   "A descrição está na página do jogo no LaunchBox Games Database.":
     "La descripción está en la página del juego en LaunchBox Games Database.",
+  "Você já passou {time} em {title}.": "Ya llevas {time} en {title}.",
+  "{title} chegou {when}. Ainda não abrimos.":
+    "{title} llegó {when}. Aún no lo abrimos.",
+  "Última vez em {title}: {when}, por {time}.":
+    "Última vez en {title}: {when}, durante {time}.",
+  "Você pegou todas as {total} conquistas. Eu vi.":
+    "Conseguiste los {total} logros. Lo vi.",
+  "São {unlocked} de {total} conquistas.": "Van {unlocked} de {total} logros.",
+  "Aqui você costuma ficar {time} por vez.":
+    "Aquí sueles quedarte {time} cada vez.",
+  "Seu recorde é {time} sem parar, {when}.":
+    "Tu récord es {time} sin parar, {when}.",
+  "Começamos {when}. Já são {count} partidas.":
+    "Empezamos {when}. Ya van {count} partidas.",
+  "Hoje faz 1 ano que você começou {title}.":
+    "Hoy hace 1 año que empezaste {title}.",
+  "Hoje faz {years} anos que você começou {title}.":
+    "Hoy hace {years} años que empezaste {title}.",
+  "{name} está em {title} agora.": "{name} está en {title} ahora.",
+  "Falta 1 conquista em {title}. Uma.": "Falta 1 logro en {title}. Uno.",
+  "Faltam só {count} conquistas em {title}.":
+    "Solo faltan {count} logros en {title}.",
+  "Ontem foram {time} de {title}. Hoje tem mais?":
+    "Ayer fueron {time} de {title}. ¿Hoy hay más?",
+  "A última vez que abrimos {title} foi {when}.":
+    "La última vez que abrimos {title} fue {when}.",
+  "1 conquista nova. Eu vi daqui.": "1 logro nuevo. Lo vi desde aquí.",
+  "{count} conquistas novas. Eu vi daqui.":
+    "{count} logros nuevos. Los vi desde aquí.",
+  "Primeira vez em {title}: {time}.": "Primera vez en {title}: {time}.",
+  "{time} sem parar. Seu recorde em {title}.":
+    "{time} sin parar. Tu récord en {title}.",
+  "{days} dias depois, você voltou para {title}.":
+    "{days} días después, volviste a {title}.",
+  "Foram {time} de {title}.": "Fueron {time} de {title}.",
+  "Esse ainda não é nosso. Não sei nada dele.":
+    "Este aún no es nuestro. No sé nada de él.",
+  "Jogue alguma coisa. Eu vou guardando.": "Juega algo. Yo lo voy guardando.",
+  "Lince: ouvir o que ele lembra": "Lince: escuchar lo que recuerda",
+  "Ficar na caminha": "Quedarse en la camita",
+  "Deixar solto": "Dejarlo suelto",
+  "Esconder o lince": "Ocultar el lince",
+  "Chamar o lince para a caminha": "Llamar al lince a su camita",
+  "Para trazer o lince de volta, abra Configurações.":
+    "Para traer de vuelta al lince, abre Configuración.",
+  "O lince": "El lince",
+  "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.":
+    "Camina por la app y recuerda lo que jugaste. Todo se queda en este equipo.",
+  "Solto pelo app": "Suelto por la app",
+  "Na caminha": "En su camita",
+  Escondido: "Oculto",
 };

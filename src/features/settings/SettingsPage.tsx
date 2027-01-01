@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { bridge, isDesktop, isRemote } from "../../services/bridge";
+import { isTauri } from "../../services/transport";
 import { defaultSettings, type AppSettings, type GameScope } from "../../types";
 import { forgetCatalog } from "../../hooks/useGameScope";
 import { version as appVersion } from "../../../package.json";
@@ -756,6 +757,31 @@ export function SettingsPage({
                 </div>
               </Group>
               <Group title={t("Movimento e som")}>
+                {isTauri && (
+                  <div className="setting-row">
+                    <div>
+                      <strong>{t("O lince")}</strong>
+                      <p>
+                        {t(
+                          "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.",
+                        )}
+                      </p>
+                    </div>
+                    <select
+                      aria-label={t("O lince")}
+                      value={settings.companion ?? "free"}
+                      onChange={(e) =>
+                        void save({
+                          companion: e.target.value as AppSettings["companion"],
+                        })
+                      }
+                    >
+                      <option value="free">{t("Solto pelo app")}</option>
+                      <option value="bed">{t("Na caminha")}</option>
+                      <option value="off">{t("Escondido")}</option>
+                    </select>
+                  </div>
+                )}
                 <div className="setting-row">
                   <div>
                     <strong>{t("Animações da interface")}</strong>

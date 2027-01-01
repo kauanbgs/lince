@@ -3032,4 +3032,56 @@ export const en: Record<string, string> = {
     "Lince comes with no downloads. You can add a source or use a file you already have.",
   "A descrição está na página do jogo no LaunchBox Games Database.":
     "The description is on the game's page in the LaunchBox Games Database.",
+  "Você já passou {time} em {title}.": "You've spent {time} in {title}.",
+  "{title} chegou {when}. Ainda não abrimos.":
+    "{title} arrived {when}. We haven't opened it yet.",
+  "Última vez em {title}: {when}, por {time}.":
+    "Last time in {title}: {when}, for {time}.",
+  "Você pegou todas as {total} conquistas. Eu vi.":
+    "You got all {total} achievements. I saw it.",
+  "São {unlocked} de {total} conquistas.":
+    "{unlocked} of {total} achievements so far.",
+  "Aqui você costuma ficar {time} por vez.":
+    "You usually stay here for {time} at a time.",
+  "Seu recorde é {time} sem parar, {when}.":
+    "Your record is {time} nonstop, {when}.",
+  "Começamos {when}. Já são {count} partidas.":
+    "We started {when}. {count} sessions so far.",
+  "Hoje faz 1 ano que você começou {title}.":
+    "You started {title} a year ago today.",
+  "Hoje faz {years} anos que você começou {title}.":
+    "You started {title} {years} years ago today.",
+  "{name} está em {title} agora.": "{name} is in {title} right now.",
+  "Falta 1 conquista em {title}. Uma.": "1 achievement left in {title}. One.",
+  "Faltam só {count} conquistas em {title}.":
+    "Only {count} achievements left in {title}.",
+  "Ontem foram {time} de {title}. Hoje tem mais?":
+    "Yesterday it was {time} of {title}. More today?",
+  "A última vez que abrimos {title} foi {when}.":
+    "We last opened {title} {when}.",
+  "1 conquista nova. Eu vi daqui.": "1 new achievement. I saw it from here.",
+  "{count} conquistas novas. Eu vi daqui.":
+    "{count} new achievements. I saw them from here.",
+  "Primeira vez em {title}: {time}.": "First time in {title}: {time}.",
+  "{time} sem parar. Seu recorde em {title}.":
+    "{time} nonstop. Your record in {title}.",
+  "{days} dias depois, você voltou para {title}.":
+    "{days} days later, you came back to {title}.",
+  "Foram {time} de {title}.": "That was {time} of {title}.",
+  "Esse ainda não é nosso. Não sei nada dele.":
+    "This one isn't ours yet. I know nothing about it.",
+  "Jogue alguma coisa. Eu vou guardando.": "Play something. I'll keep track.",
+  "Lince: ouvir o que ele lembra": "Lynx: hear what it remembers",
+  "Ficar na caminha": "Stay in bed",
+  "Deixar solto": "Let it roam",
+  "Esconder o lince": "Hide the lynx",
+  "Chamar o lince para a caminha": "Call the lynx to its bed",
+  "Para trazer o lince de volta, abra Configurações.":
+    "To bring the lynx back, open Settings.",
+  "O lince": "The lynx",
+  "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.":
+    "It walks around the app and remembers what you played. Everything stays on this computer.",
+  "Solto pelo app": "Roaming the app",
+  "Na caminha": "In its bed",
+  Escondido: "Hidden",
 };
