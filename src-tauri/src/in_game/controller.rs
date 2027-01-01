@@ -43,6 +43,11 @@ extern "system" {
 extern "system" {
     fn XInputGetState(index: u32, state: *mut XState) -> u32;
 }
+/// The buttons held on an Xbox controller, or nothing when that place is empty.
+pub fn xbox_buttons(index: u32) -> Option<u16> {
+    let mut state = XState::default();
+    (unsafe { XInputGetState(index, &mut state) } == 0).then_some(state.gamepad.buttons)
+}
 #[link(name = "user32")]
 extern "system" {
     fn GetAsyncKeyState(key: i32) -> i16;
