@@ -56,3 +56,5 @@ One element is allowed to move on its own: the lynx that lives in the desktop ap
 - It speaks once per visit without being asked, and when a game closes. Otherwise it waits for a click.
 - It only states what was recorded (`memory.ts`, from `play_sessions`). It never guesses, and nothing leaves the computer.
 - Settings keep it roaming, in its bed or hidden. With animations off it stays in its bed and still answers.
+- Its fur and its clothes (`LynxArt.tsx`) combine freely and are saved with the settings. New ones are flat shapes in the logo's own coordinates, leave the eyes free to act, and hide hats while it sleeps or wears headphones.
+- On its own, and whatever the player is doing, it takes up a pastime that suits the place and the hour: it fishes only from an edge, has coffee in the morning and leaves the drum alone at night. It has no arms, so the things play around it. There is no sound.

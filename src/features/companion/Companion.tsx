@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -8,8 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, House, Moon, EyeOff } from "lucide-react";
-import { LYNX } from "../../components/Brand";
+import { Heart, House, Moon, EyeOff, Shirt } from "lucide-react";
 import { ContextMenu } from "../../components/ContextMenu";
 import { bridge } from "../../services/bridge";
 import { socialStore } from "../../services/social";
@@ -18,6 +19,7 @@ import type { AppSettings, GameMetadata, LibraryGame } from "../../types";
 import { motionEnabled } from "../../utils/motion";
 import { t } from "../../i18n";
 import { Lynx } from "./lynx";
+import { LynxArt, type Act, type Coat, type Outfit } from "./LynxArt";
 import {
   aboutGame,
   afterGame,
@@ -26,46 +28,34 @@ import {
   type Memory,
 } from "./memory";
 import "./Companion.css";
+import "./LynxArt.css";
 
-const HEAD = LYNX.split(/(?<=Z) /)[0];
+const Wardrobe = lazy(() => import("./Wardrobe"));
 /** The opening it used last, so the next visit starts with another. */
 const SAID = "lince-companion-said";
 const OPENING_AFTER = 3500;
-
-const Shape = () => (
-  // The logo's own frame, moved up until the chin rests on the ground.
-  <svg viewBox="-10.5 -108 880 880" aria-hidden="true">
-    <path className="companion-head" d={HEAD} />
-    <g className="companion-gaze">
-      {(
-        [
-          [307.5, 460],
-          [628.5, 423],
-        ] as const
-      ).map(([x, y]) => (
-        <g key={x} transform={`translate(${x} ${y}) rotate(-6.6)`}>
-          <circle className="companion-eye" r="80" />
-          <path className="companion-lid smile" d="M-64 26Q0-62 64 26" />
-          <path className="companion-lid shut" d="M-64-4Q0 46 64-4" />
-        </g>
-      ))}
-    </g>
-  </svg>
-);
 
 export function Companion({
   library,
   playing,
   level,
+  coat = "classic",
+  outfit = "none",
   onLevel,
+  onWear,
   onOpen,
 }: {
   library: LibraryGame[];
   playing?: LibraryGame;
   level: "free" | "bed";
   onLevel: (level: NonNullable<AppSettings["companion"]>) => void;
+  coat?: Coat;
+  outfit?: Outfit;
+  onWear: (coat: Coat, outfit: Outfit) => void;
   onOpen: (game: GameMetadata) => void;
 }) {
+  const [act, setAct] = useState<Act>();
+  const [wardrobe, setWardrobe] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const shape = useRef<HTMLSpanElement>(null);
   const lynx = useRef<Lynx>(undefined);
@@ -126,9 +116,11 @@ export function Companion({
     if (away || !body.current || !shape.current) return;
     const creature = new Lynx(body.current, shape.current);
     lynx.current = creature;
+    creature.onAct = setAct;
     if (level === "bed") creature.sleep(true);
     return () => {
       creature.destroy();
+      setAct(undefined);
       lynx.current = undefined;
     };
     // The level is followed below; only coming and going starts it again.
@@ -307,14 +299,19 @@ export function Companion({
       say();
       lynx.current?.sleep();
     };
+    const dress = () => setWardrobe(true);
     addEventListener("lince-companion-bed", call);
-    return () => removeEventListener("lince-companion-bed", call);
+    addEventListener("lince-companion-wardrobe", dress);
+    return () => {
+      removeEventListener("lince-companion-bed", call);
+      removeEventListener("lince-companion-wardrobe", dress);
+    };
   }, [say]);
 
   if (away) return null;
   return (
     <>
-      <div className="companion" ref={body} data-mood="calm">
+      <div className="companion lynx-live" ref={body} data-mood="calm">
         {line && (
           <div className="companion-words" role="status">
             {/* "2h 57min" stays on one line. */}
@@ -361,15 +358,35 @@ export function Companion({
           }}
         >
           <span className="companion-shape" ref={shape}>
-            <Shape />
+            <LynxArt coat={coat} outfit={outfit} act={act} />
           </span>
         </button>
       </div>
+      {wardrobe && (
+        <Suspense fallback={null}>
+          <Wardrobe
+            coat={coat}
+            outfit={outfit}
+            onWear={onWear}
+            onClose={(next) => {
+              setWardrobe(false);
+              say();
+              if (next === "sleep") lynx.current?.sleep(level === "bed");
+              else if (next) lynx.current?.ask(next);
+            }}
+          />
+        </Suspense>
+      )}
       {menu && (
         <ContextMenu
           {...menu}
           onClose={() => setMenu(undefined)}
           items={[
+            {
+              label: t("Camarim"),
+              icon: <Shirt size={15} />,
+              onSelect: () => setWardrobe(true),
+            },
             level === "free"
               ? {
                   label: t("Ficar na caminha"),

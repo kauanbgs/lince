@@ -767,6 +767,16 @@ export function SettingsPage({
                         )}
                       </p>
                     </div>
+                    {settings.companion !== "off" && (
+                      <button
+                        className="button outline"
+                        onClick={() =>
+                          dispatchEvent(new Event("lince-companion-wardrobe"))
+                        }
+                      >
+                        {t("Camarim")}
+                      </button>
+                    )}
                     <select
                       aria-label={t("O lince")}
                       value={settings.companion ?? "free"}

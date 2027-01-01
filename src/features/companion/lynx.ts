@@ -13,6 +13,8 @@ import {
   type Spot,
 } from "./perches";
 
+import { ACTS, type Act } from "./LynxArt";
+
 export type Mood = "calm" | "happy" | "surprised" | "asleep";
 type Move =
   | {
@@ -69,6 +71,12 @@ export class Lynx {
   /** Saying something: it waits for the words to be read. */
   talking = false;
   onRest?: () => void;
+  /** What it is busy with changed, or ended. */
+  onAct?: (act?: Act) => void;
+  private act?: Act;
+  private actUntil = 0;
+  /** Pastimes come when they please, whatever the player is doing. */
+  private nextAct = performance.now() + between(9000, 14_000);
 
   constructor(
     private body: HTMLElement,
@@ -81,8 +89,7 @@ export class Lynx {
     };
     const look = (event: PointerEvent) => {
       this.pointer = { x: event.clientX, y: event.clientY };
-      if (this.mood === "asleep" && !this.settled && !this.sleepAfterLanding)
-        this.wake();
+      if (this.mood === "asleep" && !this.sleepAfterLanding) this.wake();
       this.lastMoved = performance.now();
       this.request();
     };
@@ -133,6 +140,7 @@ export class Lynx {
   /** To its bed, to sleep there. `stay` keeps it until told otherwise. */
   sleep(stay = false) {
     this.settled = stay;
+    this.quit();
     this.sleepAfterLanding = true;
     const bed = bedSpot();
     if (!bed || this.inBed()) return this.feel("asleep");
@@ -144,8 +152,49 @@ export class Lynx {
     this.wake();
   }
 
+  /** Takes up something to do, where it stands, until told or tired. */
+  perform(act: Act, ms = between(8000, 13000)) {
+    if (!this.spot || this.move) return;
+    if (this.mood !== "calm") this.feel("calm");
+    this.act = act;
+    this.actUntil = performance.now() + ms;
+    this.body.dataset.act = act;
+    const eyes = {
+      game: [0, 0.9],
+      guitar: [0, 0],
+      drum: [0, 0.3],
+      headphones: [0, 0],
+      fishing: [1, 0.7],
+      coffee: [0.5, 0.8],
+    }[act];
+    this.face(eyes[0], eyes[1]);
+    this.onAct?.(act);
+  }
+  quit() {
+    if (!this.act) return;
+    this.act = undefined;
+    delete this.body.dataset.act;
+    this.onAct?.();
+    this.nextIdea = performance.now() + between(1500, 4000);
+    this.nextAct = performance.now() + between(7000, 17_000);
+  }
+  /** Asked for from the wardrobe: once it is on its feet. */
+  ask(act: Act) {
+    this.wake();
+    this.quit();
+    if (this.move) {
+      this.onRest = () => {
+        this.onRest = undefined;
+        this.perform(act, 14_000);
+      };
+      return;
+    }
+    this.perform(act, 14_000);
+  }
+
   /** A hop on the spot, for good news. */
   celebrate() {
+    this.quit();
     this.feel("happy", 2200);
     if (this.spot && !this.move && motionEnabled())
       this.goTo({ ...this.spot }, false, 46);
@@ -162,6 +211,7 @@ export class Lynx {
 
   // --- held by the pointer -------------------------------------------------
   grab(x: number, y: number) {
+    this.quit();
     this.move = undefined;
     this.spot = undefined;
     this.sleepAfterLanding = false;
@@ -208,17 +258,22 @@ export class Lynx {
       this.shape.classList.add("blink");
     }
     if (this.move) return;
+    if (this.act && now > this.actUntil) this.finish();
     if (!this.spot || !holds(this.spot)) return this.lose();
     this.place();
-    if (this.settled || this.talking || this.mood === "asleep") return;
+    if (this.act || this.talking || this.mood === "asleep") return;
     if (now - Math.max(this.lastMoved, this.lastInput) > DROWSY)
-      return this.sleep();
+      return this.sleep(this.settled);
+    const calm = !document.querySelector("[aria-modal='true'],.modal-backdrop");
+    if (motionEnabled() && calm && now > this.nextAct && !this.spot.pull)
+      return this.pastime();
+    if (this.settled) return;
     if (!motionEnabled()) {
       if (!this.inBed()) this.goTo(bedSpot());
       return;
     }
     if (now < this.nextIdea || now - this.lastInput < QUIET) return;
-    if (this.pointer && this.near(this.pointer, 46)) return;
+    if (this.pointer && this.near(this.pointer, 56)) return;
     if (document.querySelector("[aria-modal='true'],.modal-backdrop")) return;
     this.nextIdea = now + between(2600, 6200);
     this.idea();
@@ -232,10 +287,37 @@ export class Lynx {
       const bar = pullSpot();
       if (bar) return this.goTo(bar);
     }
-    if (roll < 0.2 && !this.inBed()) return this.glance();
-    if (roll < 0.5 && !this.inBed() && this.step()) return;
+    if (roll < 0.14 && !this.inBed()) return this.glance();
+    if (roll < 0.4 && !this.inBed() && this.step()) return;
     this.explore();
   }
+
+  /** A win, a fish: some things end with a smile. */
+  private finish() {
+    if (this.act === "fishing" && this.mood !== "happy") {
+      this.feel("happy", 2100);
+      this.actUntil = performance.now() + 2000;
+      return;
+    }
+    const won = this.act === "game";
+    this.quit();
+    if (won) this.celebrate();
+  }
+
+  /** Something that suits the place and the hour. */
+  private pastime() {
+    const hour = new Date().getHours();
+    const choices = ACTS.filter((act) => {
+      if (act === this.lastAct) return false;
+      if (act === "fishing") return this.spot && !this.spot.perch.inside;
+      if (act === "coffee") return hour >= 5 && hour < 11;
+      if (act === "drum") return hour >= 8 && hour < 23;
+      return true;
+    });
+    this.lastAct = choices[Math.floor(Math.random() * choices.length)];
+    this.perform(this.lastAct);
+  }
+  private lastAct?: Act;
 
   /** A few short hops along the same edge. */
   private step() {
@@ -318,6 +400,7 @@ export class Lynx {
   /** What it stood on left: it drops to whatever is below. */
   private lose() {
     this.spot = undefined;
+    this.quit();
     if (!motionEnabled()) {
       this.goTo(bedSpot(), true);
       return;
@@ -348,6 +431,7 @@ export class Lynx {
   // --- moving --------------------------------------------------------------
   private goTo(to?: Spot, now = false, up?: number) {
     if (!to) return;
+    this.quit();
     if (now || !motionEnabled()) {
       this.move = undefined;
       this.spot = to;
@@ -457,7 +541,13 @@ export class Lynx {
         this.request();
       } else this.landed = 0;
     }
-    if (!this.move && !this.held && this.pointer && this.mood !== "asleep") {
+    if (
+      !this.move &&
+      !this.held &&
+      this.pointer &&
+      !this.act &&
+      this.mood !== "asleep"
+    ) {
       const dx = this.pointer.x - this.at.x;
       const dy = this.pointer.y - (this.at.y - SIZE / 2);
       const far = Math.hypot(dx, dy) || 1;

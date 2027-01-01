@@ -1,5 +1,5 @@
 /** The lynx's size on screen, feet at the bottom centre. */
-export const SIZE = 42;
+export const SIZE = 56;
 const HALF = SIZE / 2;
 
 /** A place to stand: the top edge of something, or the floor inside a bar. */
@@ -37,18 +37,18 @@ export function groundOf({ el, inside }: Perch) {
 /** Out of the page, or hidden while the next one loads: it has no place. */
 export const gone = ({ el }: Perch) => !el.isConnected || !el.offsetWidth;
 
+/** Windows pass over the page: what he stands on is still there below. */
+const OVERLAYS =
+  ".companion,.modal-backdrop,.context-menu,.social-layer,.social-panel,.toast";
+
 function topmost(x: number, y: number) {
-  return document
-    .elementsFromPoint(x, y)
-    .find((el) => !el.closest(".companion"));
+  return document.elementsFromPoint(x, y).find((el) => !el.closest(OVERLAYS));
 }
 
 /** Whether the lynx there would cover something to press or to read. */
 function covers(x: number, y: number, perch: Perch) {
   const el = topmost(x, y);
   if (!el) return true;
-  if (el.closest("[aria-modal='true'],.modal-backdrop,.context-menu"))
-    return true;
   const control = el.closest(CONTROLS);
   if (control && !control.contains(perch.el)) return true;
   // The letters themselves: a line of text is often wider than its words.
@@ -72,8 +72,9 @@ export function fits(perch: Perch, x: number) {
     return false;
   const ground = topmost(x, perch.inside ? y - 3 : y + 2);
   if (!ground || !perch.el.contains(ground)) return false;
+  // The tips of the ears may pass in front of something; they let clicks by.
   // The bar is lower than the lynx: only what is in the bar counts.
-  const heights = perch.el.matches(".bottom-panel") ? [8] : [6, 20, SIZE - 4];
+  const heights = perch.el.matches(".bottom-panel") ? [8] : [6, 22, SIZE - 17];
   return heights.every((up) =>
     [-HALF + 3, 0, HALF - 3].every((side) => !covers(x + side, y - up, perch)),
   );

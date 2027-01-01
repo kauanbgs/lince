@@ -12,9 +12,9 @@
 .companion-lynx {
   position: absolute;
   bottom: 0;
-  left: -21px;
-  width: 42px;
-  height: 42px;
+  left: -28px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 0;
   background: none;
@@ -29,6 +29,13 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 12px;
+}
+/* Only the head itself takes the pointer, not the square around it. */
+.companion-lynx {
+  pointer-events: none;
+}
+.companion-lynx .companion-head {
+  pointer-events: fill;
 }
 .companion-shape {
   display: block;
@@ -45,7 +52,7 @@
 }
 /* A ring of the page's own colour keeps it whole in front of bright art. */
 .companion-head {
-  fill: var(--brand-logo, #f2efe9);
+  fill: var(--coat);
   stroke: var(--bg);
   stroke-width: 44;
   stroke-linejoin: round;
@@ -59,14 +66,14 @@
   transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .companion-eye {
-  fill: var(--bg);
+  fill: var(--eye);
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .companion-lid {
   fill: none;
-  stroke: var(--bg);
+  stroke: var(--eye);
   stroke-width: 34;
   stroke-linecap: round;
   opacity: 0;
@@ -79,21 +86,21 @@
     transform: scaleY(0.08);
   }
 }
-.companion[data-mood="surprised"] .companion-eye {
+.lynx-live[data-mood="surprised"] .companion-eye {
   transform: scale(1.18);
 }
-.companion:is([data-mood="happy"], [data-mood="asleep"]) .companion-eye {
+.lynx-live:is([data-mood="happy"], [data-mood="asleep"]) .companion-eye {
   transform: scaleY(0);
 }
-.companion[data-mood="happy"] .companion-lid.smile,
-.companion[data-mood="asleep"] .companion-lid.shut {
+.lynx-live[data-mood="happy"] .companion-lid.smile,
+.lynx-live[data-mood="asleep"] .companion-lid.shut {
   opacity: 1;
 }
-.companion[data-mood="asleep"] .companion-gaze {
+.lynx-live[data-mood="asleep"] .companion-gaze {
   transform: none;
 }
 /* Asleep it breathes, in steps few enough to cost next to nothing. */
-.companion[data-mood="asleep"] .companion-shape svg {
+.lynx-live[data-mood="asleep"] .companion-shape svg {
   animation: companion-breathe 4s steps(14) infinite alternate;
 }
 @keyframes companion-breathe {
@@ -106,7 +113,7 @@
 }
 .companion-heart {
   position: absolute;
-  bottom: 38px;
+  bottom: 50px;
   left: var(--x);
   width: 11px;
   color: #ef5b6c;
@@ -130,7 +137,7 @@
 /* What it says */
 .companion-words {
   position: absolute;
-  bottom: 54px;
+  bottom: 70px;
   left: var(--shift, 0);
   width: max-content;
   max-width: 272px;
@@ -188,7 +195,7 @@
 /* Its bed, in the bar at the bottom */
 .app .bottom-panel .companion-bed {
   position: relative;
-  width: 62px;
+  width: 82px;
   height: 100%;
   margin-right: 22px;
   margin-left: auto;
@@ -202,8 +209,8 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 9px;
-  border-radius: 9px 9px 0 0;
+  height: 11px;
+  border-radius: 11px 11px 0 0;
   background: color-mix(in srgb, var(--accent) 45%, var(--sidebar));
   content: "";
 }

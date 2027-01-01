@@ -1294,6 +1294,13 @@ export function App() {
           library={library}
           playing={playing}
           level={companion}
+          coat={settings.companionCoat}
+          outfit={settings.companionOutfit}
+          onWear={async (companionCoat, companionOutfit) => {
+            const next = { ...settings, companionCoat, companionOutfit };
+            queryClient.setQueryData(["settings"], next);
+            await bridge.saveSettings(next);
+          }}
           onLevel={async (level) => {
             const next = { ...settings, companion: level };
             await bridge.saveSettings(next);

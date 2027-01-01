@@ -1223,6 +1223,8 @@ html.custom-titlebar {
 /* Games: the box in its real shape, the title under it. */
 .cards-grid,
 .app .games-grid {
+  /* Room above the first row for the lynx to stand. */
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;

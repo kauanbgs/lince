@@ -1,3 +1,4 @@
+import type { Coat, Outfit } from "../features/companion/LynxArt";
 export interface Platform {
   id: string;
   name: string;
@@ -190,6 +191,9 @@ export interface AppSettings {
   /** The lynx that lives in the app: free to roam (unset), kept in its bed,
    * or off. */
   companion?: "free" | "bed" | "off";
+  /** What the lynx wears: its fur and its clothes. */
+  companionCoat?: Coat;
+  companionOutfit?: Outfit;
   language: string;
   /** The interface language; system or unset follows the user's language. */
   interfaceLanguage?: "system" | "pt-BR" | "en" | "es";
