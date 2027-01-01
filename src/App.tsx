@@ -1294,6 +1294,10 @@ export function App() {
           library={library}
           playing={playing}
           viewing={selected?.id}
+          browsing={
+            !selected && !profileId && ["Home", "Library"].includes(page)
+          }
+          jobs={jobs}
           coat={settings.companionCoat}
           outfit={settings.companionOutfit}
           onWear={async (companionCoat, companionOutfit) => {
@@ -1311,6 +1315,14 @@ export function App() {
             setProfileId(undefined);
             setSelected(game);
           }}
+          onPlay={(game) => {
+            setProfileId(undefined);
+            setPlayNow(game.id);
+            setSelected(game);
+          }}
+          onDownloads={() => navigate("Downloads")}
+          onParty={() => setPartyOpen(true)}
+          onJoin={setGuestFriend}
         />
       )}
       {intro && <RebrandIntro onDone={() => setIntro(false)} />}

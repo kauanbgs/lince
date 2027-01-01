@@ -188,8 +188,7 @@ export interface AppSettings {
   theme: "dark" | "light";
   density: "comfortable" | "compact";
   animations: boolean;
-  /** The lynx that lives in the app: free to roam (unset), kept in its bed,
-   * or off. */
+  /** The lynx that lives in the app, in its bed: shown unless off. */
   companion?: "bed" | "off";
   /** What the lynx wears: its fur and its clothes. */
   companionCoat?: Coat;

@@ -18,6 +18,7 @@
   background: none;
   cursor: pointer;
   user-select: none;
+  transform-origin: 50% 100%;
 }
 .companion-lynx:focus-visible {
   outline: 2px solid var(--accent);
@@ -122,56 +123,6 @@
   to {
     opacity: 0;
     transform: translate(-50%, -24px) scale(0.9);
-  }
-}
-
-/* What it says */
-.companion-words {
-  position: absolute;
-  bottom: 70px;
-  left: var(--shift, 0);
-  width: max-content;
-  max-width: 272px;
-  padding: 10px 14px 11px;
-  border-radius: 12px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 14px;
-  line-height: 1.4;
-  text-wrap: pretty;
-  translate: -50% 0;
-  animation: companion-words 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.companion-words::after {
-  position: absolute;
-  bottom: -5px;
-  left: clamp(18px, calc(50% - var(--shift, 0px)), calc(100% - 18px));
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
-  background: inherit;
-  content: "";
-  translate: -50% 0;
-  rotate: 45deg;
-}
-.companion-words p {
-  margin: 0;
-}
-.companion-words button {
-  margin-top: 4px;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-@keyframes companion-words {
-  from {
-    opacity: 0;
-    scale: 0.94;
   }
 }
 

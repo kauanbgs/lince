@@ -3536,4 +3536,168 @@ export const es: Record<string, string> = {
   "Ele fica na caminha, na barra de baixo, e lembra do que você jogou. Tudo fica neste computador.":
     "Está en su camita, en la barra de abajo, y recuerda lo que jugaste. Todo queda en este ordenador.",
   "Pôr o lince para dormir ou acordar": "Dormir o despertar al lince",
+  "{title} chegou. Com esse, são {count} que você nunca abriu.":
+    "Llegó {title}. Con ese, son {count} que nunca abriste.",
+  "{title} chegou. Vamos ver?": "Llegó {title}. ¿Lo vemos?",
+  "O download de {title} parou em {percent}%.":
+    "La descarga de {title} se detuvo en {percent}%.",
+  "Ver downloads": "Ver descargas",
+  "Depois de {time}, eu já desconfiava.":
+    "Después de {time}, ya lo sospechaba.",
+  "Favorito. Anotado.": "Favorito. Anotado.",
+  "Esse entrou para a lista.": "Ese entró en la lista.",
+  "Lá se vai {title}. Foram {time}.": "Ahí se va {title}. Fueron {time}.",
+  "Lá se vai {title}. Mal nos conhecemos.":
+    "Ahí se va {title}. Apenas nos conocimos.",
+  "Está difícil escolher? Eu ajudo.": "¿Cuesta elegir? Yo ayudo.",
+  "Escolhe aí": "Elige tú",
+  "Só olhando": "Solo miro",
+  "Fique à vontade.": "Tómate tu tiempo.",
+  "Faltam {left} para {title} chegar. Dá tempo de {other}: costuma levar {time}.":
+    "Faltan {left} para que llegue {title}. Da tiempo a {other}: suele llevar {time}.",
+  "Eu não estava dormindo.": "No estaba durmiendo.",
+  "Só descansei os olhos.": "Solo descansaba los ojos.",
+  "Hã? Oi.": "¿Eh? Hola.",
+  "Tá, tá. Chega.": "Ya, ya. Basta.",
+  "Mais um pouco.": "Un poco más.",
+  "Você não ia jogar?": "¿No ibas a jugar?",
+  "Eu ouvi da primeira vez. Tenho orelhas enormes.":
+    "Te oí a la primera. Tengo orejas enormes.",
+  "Calma. Um assunto por vez.": "Calma. Un tema a la vez.",
+  "Uma estrela. Essa eu guardo.": "Una estrella. Esta me la guardo.",
+  "Mais uma. Já são {count} estrelas.": "Otra más. Ya son {count} estrellas.",
+  "Peraí, estou no chefe.": "Espera, estoy en el jefe.",
+  "Não dá para pausar.": "Esto no se puede pausar.",
+  "Essa é a única que eu sei.": "Esta es la única que sé.",
+  "Aceito pedidos. Não garanto.": "Acepto peticiones. No garantizo nada.",
+  "Uso a cabeça. Literalmente.": "Uso la cabeza. Literalmente.",
+  "Os vizinhos adoram.": "A los vecinos les encanta.",
+  "Oi? Estou de fone.": "¿Qué? Llevo auriculares.",
+  "Essa parte é boa.": "Esta parte es buena.",
+  "Shhh.": "Shhh.",
+  "Quase peguei uma.": "Casi pesco una.",
+  "Primeiro o café.": "Primero el café.",
+  "Cuidado, está quente.": "Cuidado, está caliente.",
+  "Ao natural. Confortável.": "Al natural. Cómodo.",
+  "Não sei nenhuma magia. Mas o chapéu ajuda.":
+    "No sé ninguna magia. Pero el sombrero ayuda.",
+  "Pirata, mas de respeito.": "Pirata, pero con respeto.",
+  "Você não me viu.": "No me has visto.",
+  "Aqui dentro faz eco.": "Aquí dentro hay eco.",
+  "Pode me chamar de majestade.": "Puedes llamarme majestad.",
+  "Esta barra é pequena demais para nós dois.":
+    "Esta barra es demasiado pequeña para los dos.",
+  "Cangaceiro. Agora sim.": "Cangaceiro. Ahora sí.",
+  "Os chifres são de mentira. A coragem também.":
+    "Los cuernos son de mentira. El valor también.",
+  "Não enxergo nada aqui dentro.": "No veo nada aquí dentro.",
+  "Hoje tem peixe.": "Hoy hay pescado.",
+  "Elementar: você vai jogar alguma coisa.": "Elemental: vas a jugar a algo.",
+  "Aba para o lado. É o estilo.": "Visera de lado. Es el estilo.",
+  "Ficou claro aqui, não?": "Hay mucha luz aquí, ¿no?",
+  "Água, só se for a da pesca.": "Agua, solo la de pescar.",
+  "Croac. Quer dizer, miau.": "Croac. Digo, miau.",
+  "Primavera o ano todo.": "Primavera todo el año.",
+  "Só mais uma partida. Vai.": "Solo una partida más. Venga.",
+  "Caramelo. Patrimônio nacional.": "Caramelo. Patrimonio nacional.",
+  "Duas olheiras. Foi jogando até tarde.": "Ojeras. Fue por jugar hasta tarde.",
+  "Bip. Brincadeira.": "Bip. Es broma.",
+  "Cuidado para não se perder em mim.": "Cuidado con perderte en mí.",
+  "Raposa. Não conte aos outros linces.":
+    "Zorro. No se lo digas a los otros linces.",
+  "Agora sumo no papel de parede branco.":
+    "Ahora desaparezco en una pared blanca.",
+  "Esta caminha é melhor do que parece.":
+    "Esta camita es mejor de lo que parece.",
+  "Estou aqui. Só para constar.": "Estoy aquí. Que conste.",
+  "Hoje pensei em pular. Desisti.": "Hoy pensé en saltar. Desistí.",
+  "Se eu cochilar, me chame.": "Si me duermo, llámame.",
+  "Gosto quando as capas passam devagar.":
+    "Me gusta cuando las portadas pasan despacio.",
+  "Nos últimos 7 dias foram {time} em {count} jogos.":
+    "En los últimos 7 días fueron {time} en {count} juegos.",
+  "Mais que na semana anterior.": "Más que la semana anterior.",
+  "Menos que na semana anterior.": "Menos que la semana anterior.",
+  "{name} está online e também joga {title}.":
+    "{name} está en línea y también juega a {title}.",
+  "Abrir party": "Abrir party",
+  "{name} ficou {time} em {title} da última vez. Seu recorde é {best}.":
+    "{name} estuvo {time} en {title} la última vez. Tu récord es {best}.",
+  "{name} abriu uma party. Vamos?": "{name} abrió una party. ¿Vamos?",
+  "{count} dias seguidos de {title}.": "{count} días seguidos de {title}.",
+  "{day} costuma ser dia de {title}.": "{day} suele ser día de {title}.",
+  "Você disse que voltava para {title}. Voltou.":
+    "Dijiste que volverías a {title}. Volviste.",
+  "{count} horas de {title}. Eu contei.":
+    "{count} horas de {title}. Las conté.",
+  "Primeira vez em {title}: {time}. Gostou?":
+    "Primera vez en {title}: {time}. ¿Te gustó?",
+  Gostei: "Sí",
+  "Anotado. Eu lembro disso.": "Anotado. Me acordaré.",
+  "Não muito": "No mucho",
+  "Tudo bem. Não vou ficar sugerindo.": "Está bien. No lo voy a sugerir.",
+  "Foram {time} de {title}. Cansou?": "Fueron {time} de {title}. ¿Te cansaste?",
+  "Um pouco": "Un poco",
+  "Descansa. Ele não foge.": "Descansa. No se escapa.",
+  "Imaginei.": "Me lo imaginaba.",
+  "A última vez em {title} foi {when}. O que houve?":
+    "La última vez en {title} fue {when}. ¿Qué pasó?",
+  "Vou voltar": "Voy a volver",
+  "Certo. Eu cobro na semana que vem.":
+    "Bien. Te lo recuerdo la semana que viene.",
+  Terminei: "Lo terminé",
+  "Então está feito. Eu guardo essa.": "Entonces está hecho. Me lo guardo.",
+  Larguei: "Lo dejé",
+  "Acontece. Não falo mais nele.": "Pasa. No hablo más de él.",
+  "Como foi o dia?": "¿Qué tal el día?",
+  Bom: "Bien",
+  "Que bom. Então:": "Qué bien. Entonces:",
+  Cansativo: "Cansado",
+  "Então algo curto:": "Algo corto, entonces:",
+  "Você disse que ia voltar para {title}. Hoje?":
+    "Dijiste que volverías a {title}. ¿Hoy?",
+  "Hoje não": "Hoy no",
+  "Eu espero. Ele também.": "Yo espero. Él también.",
+  "Da última vez você cansou de {title}. Passou?":
+    "La última vez te cansaste de {title}. ¿Ya pasó?",
+  "Ainda não": "Todavía no",
+  "Sem pressa.": "Sin prisa.",
+  "Você disse que nunca cansa de {title}. Mais um pouco?":
+    "Dijiste que nunca te cansas de {title}. ¿Un poco más?",
+  "Você gostou de {title}. Voltamos?": "Te gustó {title}. ¿Volvemos?",
+  "Você me contou que terminou esse, {when}.":
+    "Me contaste que terminaste este, {when}.",
+  "Esse você largou. Eu não disse nada.": "Este lo dejaste. Yo no dije nada.",
+  "Você me disse que gostou desse.": "Me dijiste que este te gustó.",
+  "Você não gostou muito desse. Mudou de ideia?":
+    "Este no te gustó mucho. ¿Cambiaste de idea?",
+  Mudei: "Sí, cambié",
+  "Continuo igual": "Sigo igual",
+  "Eu sabia que vocês iam se entender.": "Sabía que se iban a entender.",
+  "Firme. Respeito.": "Firme. Lo respeto.",
+  "Quanto tempo você tem?": "¿Cuánto tiempo tienes?",
+  "30min": "30min",
+  "1 hora": "1 hora",
+  "A noite toda": "Toda la noche",
+  "Acabaram as minhas ideias. Agora é com você.":
+    "Se me acabaron las ideas. Ahora te toca a ti.",
+  "Ainda não tenho o que sugerir. Coloque um jogo aqui.":
+    "Todavía no tengo qué sugerir. Añade un juego aquí.",
+  "Você costuma ficar {time} por vez.": "Sueles quedarte {time} cada vez.",
+  "Você me disse que gostou.": "Me dijiste que te gustó.",
+  "Esse você nunca abriu.": "Este nunca lo abriste.",
+  "É um dos seus favoritos.": "Es uno de tus favoritos.",
+  "A última vez foi {when}.": "La última vez fue {when}.",
+  "Você já passou {time} nele.": "Ya pasaste {time} en él.",
+  Outro: "Otro",
+  "{count} dias. Guardei seu lugar.": "{count} días. Te guardé el lugar.",
+  "Faz {count} dias que a gente se conheceu.":
+    "Hace {count} días que nos conocimos.",
+  "São {hour}h. Eu não conto para ninguém.":
+    "Son las {hour}. No se lo cuento a nadie.",
+  "O que eu jogo?": "¿A qué juego?",
+  "Pode falar": "Puede hablar",
+  "Ficar quieto": "Quedarse callado",
+  "Tá bom. Me chama.": "Vale. Llámame.",
+  "Eu tinha tanta coisa.": "Tenía tanto que decir.",
 };

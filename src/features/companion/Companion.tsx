@@ -9,31 +9,105 @@ import {
   useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Heart, EyeOff, Shirt } from "lucide-react";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import {
+  Dices,
+  EyeOff,
+  Heart,
+  MessageCircle,
+  MessageCircleOff,
+  Shirt,
+} from "lucide-react";
 import { ContextMenu } from "../../components/ContextMenu";
 import { bridge } from "../../services/bridge";
-import { socialStore } from "../../services/social";
+import { publicProfile, socialStore, type Friend } from "../../services/social";
 import { listen } from "../../services/transport";
-import type { GameMetadata, LibraryGame } from "../../types";
+import type { DownloadJob, GameMetadata, LibraryGame } from "../../types";
 import { motionEnabled } from "../../utils/motion";
 import { t } from "../../i18n";
 import { Lynx } from "./lynx";
 import { LynxArt, type Act, type Coat, type Outfit } from "./LynxArt";
+import { askTime, confided, followUps, questions, suggest } from "./chat";
+import { nameOf, readDiary, stale, writeDiary, type Diary } from "./diary";
 import {
   aboutGame,
   afterGame,
+  daysBetween,
   openings,
+  type Deed,
   type Line,
   type Memory,
 } from "./memory";
+import {
+  arrived,
+  busy,
+  dressed,
+  failed,
+  favorited,
+  pestered,
+  petted,
+  removed,
+  smallTalk,
+  starred,
+  undecided,
+  whileWaiting,
+  woken,
+} from "./voice";
+import { Words } from "./Words";
 import "./Companion.css";
 import "./LynxArt.css";
 
 const Wardrobe = lazy(() => import("./Wardrobe"));
-/** The opening it used last, so the next visit starts with another. */
-const SAID = "lince-companion-said";
 const OPENING_AFTER = 3500;
+/** Between one thing it says by itself and the next. */
+const PAUSE = 12 * 60_000;
+/** Looking without choosing: pages opened, or minutes around the covers. */
+const LOOKED = 6;
+const BROWSED = 3 * 60_000;
+const NO_JOBS: DownloadJob[] = [];
+
+/** What it may bring up by itself, the most particular first. */
+function thoughts(memory: Memory, jobs: DownloadJob[], diary: Diary): Line[] {
+  const now = new Date();
+  const lines: Line[] = [];
+  const add = (key: string, text: string) => lines.push({ key, text });
+  const gone = daysBetween(new Date(diary.seen), now);
+  const since = daysBetween(new Date(diary.met), now);
+  if (gone >= 7)
+    add("absence", t("{count} dias. Guardei seu lugar.", { count: gone }));
+  if ([30, 100, 365, 1000].includes(since))
+    add(
+      "met",
+      t("Faz {count} dias que a gente se conheceu.", { count: since }),
+    );
+  if (now.getHours() >= 1 && now.getHours() < 5)
+    add(
+      "night",
+      t("São {hour}h. Eu não conto para ninguém.", { hour: now.getHours() }),
+    );
+  const wait = whileWaiting(jobs, memory);
+  if (wait) lines.push(wait);
+  lines.push(...followUps(memory, diary, now));
+  // Dropped is never brought up again; finished is not called waiting.
+  const done = (line: Line) => {
+    const fate = diary.answers[`fate:${line.entry?.item.id}`]?.answer;
+    return (
+      fate === "dropped" ||
+      (fate === "finished" && ["left", "waiting"].includes(line.key))
+    );
+  };
+  const asked = questions(memory, diary, now);
+  lines.push(
+    ...openings(memory, now).filter(
+      (line) =>
+        !done(line) &&
+        // The question says the same, and waits for an answer.
+        !(line.key === "left" && asked.some((x) => x.entry === line.entry)),
+    ),
+    ...asked,
+  );
+  return lines;
+}
 
 export function Companion({
   library,
@@ -41,19 +115,32 @@ export function Companion({
   coat = "classic",
   outfit = "none",
   viewing,
+  browsing,
+  jobs = NO_JOBS,
   onHide,
   onWear,
   onOpen,
+  onPlay,
+  onDownloads,
+  onParty,
+  onJoin,
 }: {
   library: LibraryGame[];
   playing?: LibraryGame;
   /** The game on screen, by catalog id. */
   viewing?: string;
+  /** Among covers, with none chosen. */
+  browsing: boolean;
+  jobs?: DownloadJob[];
   onHide: () => void;
   coat?: Coat;
   outfit?: Outfit;
   onWear: (coat: Coat, outfit: Outfit) => void;
   onOpen: (game: GameMetadata) => void;
+  onPlay: (game: GameMetadata) => void;
+  onDownloads: () => void;
+  onParty: () => void;
+  onJoin: (friend: Friend) => void;
 }) {
   const [act, setAct] = useState<Act>();
   const [wardrobe, setWardrobe] = useState(false);
@@ -75,6 +162,16 @@ export function Companion({
     socialStore.subscribe,
     socialStore.snapshot,
   ).friends;
+  // The public page of each friend, as their profile shows it.
+  const profiles = useQueries({
+    queries: friendRows.slice(0, 5).map((friend) => ({
+      queryKey: ["companion-friend", friend.id],
+      queryFn: () => publicProfile(friend.id),
+      staleTime: 6 * 3_600_000,
+      retry: false,
+    })),
+    combine: (results) => results.map((x) => x.data),
+  });
   const memory = useMemo<Memory>(
     () => ({
       library,
@@ -89,41 +186,119 @@ export function Companion({
               ),
             )
           : undefined,
-      friends: friendRows.flatMap((friend) =>
-        friend.displayName &&
-        friend.presence?.status !== "offline" &&
-        friend.presence?.playing
-          ? [{ name: friend.displayName, title: friend.presence.playing.title }]
-          : [],
-      ),
+      friends: friendRows.flatMap((friend) => {
+        if (!friend.displayName) return [];
+        const online =
+          friend.presence !== undefined && friend.presence.status !== "offline";
+        const profile = profiles.find((x) => x?.id === friend.id);
+        return [
+          {
+            id: friend.id,
+            name: friend.displayName,
+            online,
+            title: online ? friend.presence?.playing?.title : undefined,
+            party: online && Boolean(friend.presence?.party?.joinable),
+            played: profile?.historyVisible
+              ? profile.recentGames.map((game) => ({
+                  title: game.title,
+                  seconds: game.playSeconds,
+                }))
+              : undefined,
+          },
+        ];
+      }),
     }),
-    [library, sessions, overview, friendRows],
+    [library, sessions, overview, friendRows, profiles],
   );
   const latest = useRef(memory);
   latest.current = memory;
 
-  const say = useCallback((next?: Line) => {
-    if (lynx.current) lynx.current.talking = Boolean(next);
-    setLine(next);
+  const diary = useRef<Diary>(undefined);
+  diary.current ??= readDiary();
+  const [quiet, setQuiet] = useState(Boolean(diary.current.quiet));
+  const keep = useCallback((change: (diary: Diary) => void) => {
+    change(diary.current!);
+    writeDiary(diary.current!);
   }, []);
+  const lastSaid = useRef(performance.now());
+  const speaking = useRef(line);
+  speaking.current = line;
+  const say = useCallback(
+    (next?: Line) => {
+      if (lynx.current) lynx.current.talking = Boolean(next);
+      setLine(next);
+      lastSaid.current = performance.now();
+      if (next) keep((x) => (x.heard[nameOf(next)] = Date.now()));
+    },
+    [keep],
+  );
+  /** The pointer is on the words: they stay. */
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!line) return;
-    const hide = setTimeout(() => say(), 4500 + line.text.length * 55);
+    if (!line || held) return;
+    const time = (line.replies ? 11_000 : 4500) + line.text.length * 55;
+    const hide = setTimeout(() => say(), time);
     return () => clearTimeout(hide);
-  }, [line, say]);
+  }, [line, held, say]);
+  useEffect(() => {
+    if (!line) setHeld(false);
+  }, [line]);
+
+  // It nods along with its words.
+  const voice = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!line || !motionEnabled()) return;
+    const beats = Math.min(14, line.text.split(" ").length);
+    const nod = voice.current?.animate(
+      [
+        { transform: "none" },
+        { transform: "scale(1.035, 0.94)" },
+        { transform: "none" },
+      ],
+      { duration: 150, iterations: beats, easing: "ease-in-out" },
+    );
+    return () => nod?.cancel();
+  }, [line]);
+
+  // News waits for a free moment, and for someone to hear it.
+  const news = useRef<Line[]>([]);
+  const tellNews = useCallback((next?: Line) => {
+    if (next && !diary.current!.quiet)
+      news.current = [...news.current.slice(-1), next];
+  }, []);
 
   const away = Boolean(playing);
   useEffect(() => {
     if (away || !body.current || !shape.current) return;
     const creature = new Lynx(body.current, shape.current);
     lynx.current = creature;
-    creature.onAct = setAct;
+    creature.onAct = (next) => {
+      setAct(next);
+      heardAct.current = false;
+    };
+    creature.onCatch = () => {
+      keep((x) => x.stars++);
+      // Every star is counted; only some are worth a word.
+      const { stars } = diary.current!;
+      if (stars === 1 || stars % 5 === 0) tellNews(starred(stars));
+    };
     return () => {
       creature.destroy();
       setAct(undefined);
       lynx.current = undefined;
     };
-  }, [away]);
+  }, [away, keep, tellNews]);
+  const downloads = useRef(jobs);
+  downloads.current = jobs;
+  /** Something it hasn't said lately. */
+  const fresh = useCallback(
+    () =>
+      thoughts(latest.current, downloads.current, diary.current!).find(
+        (x) => !stale(diary.current!, x),
+      ),
+    [],
+  );
+
   // One opening per visit, once there is something to remember.
   const opened = useRef(false);
   const ready = library.length > 0 && sessions !== undefined;
@@ -140,17 +315,13 @@ export function Companion({
         return;
       }
       opened.current = true;
-      const options = openings(latest.current);
-      const before = localStorage.getItem(SAID);
-      const key = (x: Line) => `${x.key}:${x.entry?.item.id ?? ""}`;
-      const next = options.find((x) => key(x) !== before) ?? options[0];
-      if (!next) return;
-      localStorage.setItem(SAID, key(next));
-      say(next);
+      const next = fresh();
+      keep((x) => (x.seen = Date.now()));
+      if (next && !diary.current!.quiet) say(next);
     };
     open = window.setTimeout(attempt, OPENING_AFTER);
     return () => clearTimeout(open);
-  }, [ready, away, say]);
+  }, [ready, away, say, fresh, keep]);
 
   // A game closed: it comes back with what it saw.
   const unlocked = useRef(0);
@@ -185,8 +356,9 @@ export function Companion({
         entry,
         { ...latest.current, sessions: data },
         unlocked.current,
+        diary.current,
       );
-      if (!next) return;
+      if (!next || diary.current!.quiet) return;
       lynx.current?.celebrate();
       say(next);
     }, 1200);
@@ -196,12 +368,116 @@ export function Companion({
     };
   }, [playing, refetch, say]);
 
+  // --- what happens around it --------------------------------------------------
+  useEffect(() => {
+    const unlisten = listen<{ gameId: string }>(
+      "download-imported",
+      ({ payload }) => pendingArrivals.current.push(payload.gameId),
+    );
+    return () => void unlisten.then((stop) => stop());
+  }, []);
+  const pendingArrivals = useRef<string[]>([]);
+  const shelf = useRef<LibraryGame[]>(undefined);
+  useEffect(() => {
+    const was = shelf.current;
+    shelf.current = library;
+    if (!was?.length || was === library) return;
+    for (const id of pendingArrivals.current) {
+      const entry = library.find((x) => x.game.id === id);
+      if (!entry) continue;
+      pendingArrivals.current = pendingArrivals.current.filter((x) => x !== id);
+      lynx.current?.celebrate();
+      return tellNews(arrived(entry, latest.current));
+    }
+    const now = new Map(library.map((x) => [x.item.id, x]));
+    const gone = was.filter((x) => !now.has(x.item.id));
+    if (gone.length === 1 && library.length < was.length)
+      return tellNews(removed(gone[0]));
+    const liked = was.filter(
+      (x) => !x.item.favorite && now.get(x.item.id)?.item.favorite,
+    );
+    if (liked.length === 1) tellNews(favorited(now.get(liked[0].item.id)!));
+  }, [library, tellNews]);
+  const states = useRef<Map<string, string>>(undefined);
+  useEffect(() => {
+    const was = states.current;
+    states.current = new Map(jobs.map((job) => [job.id, job.state]));
+    const broken = jobs.find(
+      (job) =>
+        job.state === "FAILED" &&
+        was?.has(job.id) &&
+        was.get(job.id) !== "FAILED",
+    );
+    if (broken) tellNews(failed(broken));
+  }, [jobs, tellNews]);
+
+  // Many pages opened and nothing played: it offers a hand, once a visit.
+  const looked = useRef(new Set<string>());
+  const browsed = useRef(0);
+  const offered = useRef(false);
+  useEffect(() => {
+    if (viewing) looked.current.add(viewing);
+  }, [viewing]);
+  useEffect(() => {
+    if (!playing) return;
+    looked.current.clear();
+    browsed.current = 0;
+  }, [playing]);
+
+  const among = useRef(browsing);
+  among.current = browsing;
+  useEffect(() => {
+    if (away) return;
+    const beat = setInterval(() => {
+      const creature = lynx.current;
+      if (!creature || document.hidden || !opened.current) return;
+      const now = performance.now();
+      if (among.current && creature.company) browsed.current += 1000;
+      if (creature.company && Date.now() - diary.current!.seen > 600_000)
+        keep((x) => (x.seen = Date.now()));
+      if (
+        creature.resting ||
+        !creature.company ||
+        document.querySelector("[aria-modal='true'],.modal-backdrop")
+      )
+        return;
+      // Away from the computer, the news is still news on the way back.
+      if (creature.asleep) return;
+      // News may cut small talk short, not a question.
+      const said = speaking.current;
+      if (said && (said.replies || now - lastSaid.current < 3000)) return;
+      const next = news.current.shift();
+      if (next) {
+        say(next);
+        return;
+      }
+      if (said || diary.current!.quiet) return;
+      if (
+        !offered.current &&
+        latest.current.library.length > 2 &&
+        (looked.current.size >= LOOKED || browsed.current >= BROWSED) &&
+        now - lastSaid.current > 60_000
+      ) {
+        offered.current = true;
+        return say(undecided());
+      }
+      if (now - lastSaid.current < PAUSE) return;
+      say(fresh() ?? smallTalk());
+    }, 1000);
+    return () => clearInterval(beat);
+  }, [away, say, fresh, keep]);
+
   // --- touching it -----------------------------------------------------------
   const stroke = useRef({ x: 0, way: 0, turns: 0, at: 0 });
   const told = useRef({ about: "", next: 0 });
+  const heardAct = useRef(false);
+  const loved = useRef(0);
+  const clicks = useRef<number[]>([]);
 
   const love = () => {
     lynx.current?.feel("happy", 1600);
+    const words = petted(++loved.current);
+    if (words) say(words);
     if (!motionEnabled()) return;
     const id = performance.now();
     setHearts((now) => [
@@ -209,30 +485,83 @@ export function Companion({
       { id, x: Math.round(Math.random() * 26 - 13) },
     ]);
   };
-  /** The next thing it remembers: of the game on screen, or in general. */
+  /** The next thing it has to say: of the game on screen, or in general. */
   const tell = () => {
-    lynx.current?.wake();
+    const creature = lynx.current;
+    if (!creature) return;
+    const slept = creature.asleep;
+    creature.wake();
+    if (slept) return say(woken());
+    const now = performance.now();
+    clicks.current = [...clicks.current.filter((at) => now - at < 5000), now];
+    if (clicks.current.length >= 6) {
+      clicks.current = [];
+      return say(pestered());
+    }
+    if (act && !heardAct.current) {
+      heardAct.current = true;
+      return say(busy(act));
+    }
     const entry = viewing && library.find((x) => x.game.id === viewing);
-    const lines: Line[] = entry
-      ? aboutGame(entry, memory)
-      : viewing
-        ? [
-            {
-              key: "stranger",
-              text: t("Esse ainda não é nosso. Não sei nada dele."),
-            },
-          ]
-        : openings(memory);
     const about = viewing ?? "";
     if (told.current.about !== about) told.current = { about, next: 0 };
-    const next = lines[told.current.next % Math.max(1, lines.length)];
-    told.current.next++;
+    const turn = told.current.next++;
+    if (entry) {
+      const lines = [
+        ...aboutGame(entry, memory),
+        ...confided(entry, diary.current!),
+      ];
+      return say(lines[turn % lines.length]);
+    }
+    if (viewing && turn === 0)
+      return say({
+        key: "stranger",
+        text: t("Esse ainda não é nosso. Não sei nada dele."),
+      });
+    // First what is new to the player, then a hand, then all of it in turns.
+    if (turn === 1 && library.length > 2) return say(undecided());
+    const all = thoughts(memory, jobs, diary.current!);
+    const next =
+      all.find((x) => !stale(diary.current!, x)) ??
+      (turn % 3 === 2 ? smallTalk() : all[turn % Math.max(1, all.length)]);
     say(
       next ?? {
         key: "blank",
         text: t("Jogue alguma coisa. Eu vou guardando."),
       },
     );
+  };
+  /** A button in its words was pressed. */
+  const answer = (deed: Deed) => {
+    switch (deed.do) {
+      case "say":
+        return say({ key: "reply", text: deed.text });
+      case "answer":
+        keep(
+          (x) =>
+            (x.answers[deed.about] = { answer: deed.answer, at: Date.now() }),
+        );
+        lynx.current?.feel("happy", 1800);
+        return say({ key: "reply", text: deed.then });
+      case "ask-time":
+        return say(askTime());
+      case "pick":
+        return say(suggest(latest.current, diary.current!, deed));
+      case "play":
+        say();
+        return onPlay(deed.entry.game);
+      case "downloads":
+        say();
+        return onDownloads();
+      case "party":
+        say();
+        return onParty();
+      case "join": {
+        say();
+        const friend = friendRows.find((x) => x.id === deed.friend);
+        if (friend) onJoin(friend);
+      }
+    }
   };
 
   // Rubbed back and forth, it likes that.
@@ -248,6 +577,13 @@ export function Companion({
     stroke.current = { ...s, x, at: performance.now() };
   };
 
+  const worn = useRef({ coat, outfit });
+  const wearing = useRef({ coat, outfit });
+  wearing.current = { coat, outfit };
+  const open = useCallback(() => {
+    worn.current = wearing.current;
+    setWardrobe(true);
+  }, []);
   // Its bed is a button in the bottom bar: a click sends it to sleep, or wakes it.
   useEffect(() => {
     const call = () => {
@@ -255,35 +591,31 @@ export function Companion({
       if (lynx.current?.asleep) lynx.current.wake();
       else lynx.current?.sleep();
     };
-    const dress = () => setWardrobe(true);
+    const dress = () => open();
     addEventListener("lince-companion-bed", call);
     addEventListener("lince-companion-wardrobe", dress);
     return () => {
       removeEventListener("lince-companion-bed", call);
       removeEventListener("lince-companion-wardrobe", dress);
     };
-  }, [say]);
+  }, [say, open]);
 
   if (away) return null;
   return (
     <>
       <div className="companion lynx-live" ref={body} data-mood="calm">
         {line && (
-          <div className="companion-words" role="status">
-            {/* "2h 57min" stays on one line. */}
-            <p>{line.text.replace(/(\dh) (\d)/g, "$1\u00a0$2")}</p>
-            {line.entry && line.entry.game.id !== viewing && (
-              <button
-                onClick={() => {
-                  const { game } = line.entry!;
-                  say();
-                  onOpen(game);
-                }}
-              >
-                {t("Ver jogo")}
-              </button>
-            )}
-          </div>
+          <Words
+            line={line}
+            coat={coat}
+            viewing={viewing}
+            onHold={setHeld}
+            onAnswer={answer}
+            onOpen={(game) => {
+              say();
+              onOpen(game);
+            }}
+          />
         )}
         {hearts.map(({ id, x }) => (
           <span
@@ -298,6 +630,7 @@ export function Companion({
           </span>
         ))}
         <button
+          ref={voice}
           className="companion-lynx"
           aria-label={t("Lince: ouvir o que ele lembra")}
           onPointerMove={rub}
@@ -320,7 +653,9 @@ export function Companion({
             onWear={onWear}
             onClose={(next) => {
               setWardrobe(false);
-              say();
+              const words = dressed(worn.current, { coat, outfit });
+              if (next === "sleep") say();
+              else say(words);
               if (next === "sleep") lynx.current?.sleep();
               else if (next) lynx.current?.perform(next, 14_000);
             }}
@@ -335,7 +670,30 @@ export function Companion({
             {
               label: t("Camarim"),
               icon: <Shirt size={15} />,
-              onSelect: () => setWardrobe(true),
+              onSelect: open,
+            },
+            {
+              label: t("O que eu jogo?"),
+              icon: <Dices size={15} />,
+              onSelect: () => {
+                lynx.current?.wake();
+                say(askTime());
+              },
+            },
+            {
+              label: quiet ? t("Pode falar") : t("Ficar quieto"),
+              icon: quiet ? (
+                <MessageCircle size={15} />
+              ) : (
+                <MessageCircleOff size={15} />
+              ),
+              onSelect: () => {
+                keep((x) => (x.quiet = !quiet));
+                setQuiet(!quiet);
+                news.current = [];
+                if (!quiet) say({ key: "reply", text: t("Tá bom. Me chama.") });
+                else say({ key: "reply", text: t("Eu tinha tanta coisa.") });
+              },
             },
             {
               label: t("Esconder o lince"),

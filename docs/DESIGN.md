@@ -52,7 +52,10 @@ Hover changes contrast or shows a relevant action; cards do not float or jump. U
 One element is allowed to move on its own: the lynx that lives in the desktop app (`src/features/companion`). It is the logo's head, with the eyes drawn apart so they can look, blink, smile and sleep, and it follows the character rules in the video direction: no mouth or legs, weight in every jump, never mirrored.
 
 - It lives in its bed, in the bottom bar, and never leaves it: nothing of the page is ever covered or chased. It is away while a game runs or Big Picture is open.
-- It speaks once per visit without being asked, and when a game closes. Otherwise it waits for a click, and talks about the game on screen when there is one.
+- It greets once per visit, comments on what happens (a game closing, arriving, becoming a favorite) and brings up a subject at most every 12 minutes, only while someone is using the app and no window is open. "Keep quiet" in its menu leaves only the clicks. On a click it talks about the game on screen when there is one.
+- It asks, with answers to press (`chat.ts`), and keeps them in the diary (`diary.ts`, in this computer). An answer is the only opinion it repeats, and changes what it does: a game that was finished, dropped or disliked is not suggested again.
+- Its words are short and dry, and end in something to do when there is something to do (`voice.ts`). It never begs, scolds or counts absences as a fault.
+- Its balloon (`Words.tsx`) is its own, not the app's: paper, ink and one strong colour taken from its fur, the same on both themes. The words arrive one by one as it nods, the game's name stands out and its cover leans on the balloon.
 - It only states what was recorded (`memory.ts`, from `play_sessions`). It never guesses, and nothing leaves the computer.
 - Settings show or hide it. With animations off it starts nothing by itself and still answers.
 - Its fur and its clothes (`LynxArt.tsx`) combine freely and are saved with the settings. New ones are flat shapes in the logo's own coordinates, leave the eyes free to act, and hide hats while it sleeps or wears headphones.

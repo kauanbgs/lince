@@ -44,6 +44,8 @@ export class Lynx {
   talking = false;
   /** What it is busy with changed, or ended. */
   onAct?: (act?: Act) => void;
+  /** Something bit. */
+  onCatch?: () => void;
 
   constructor(
     private body: HTMLElement,
@@ -85,6 +87,14 @@ export class Lynx {
     this.body.dataset.mood = mood;
   }
 
+  /** Someone used the app in the last minute. */
+  get company() {
+    return performance.now() - this.lastSeen < 60_000;
+  }
+  /** Sent to sleep by the player. */
+  get resting() {
+    return this.deep;
+  }
   get asleep() {
     return this.mood === "asleep";
   }
@@ -167,6 +177,7 @@ export class Lynx {
     if (this.act === "fishing" && this.mood !== "happy") {
       this.feel("happy", 2100);
       this.actUntil = performance.now() + 2000;
+      this.onCatch?.();
       return;
     }
     const won = this.act === "game";
@@ -228,9 +239,6 @@ export class Lynx {
     this.x = x;
     this.body.style.left = `${x}px`;
     // The words keep inside the window.
-    this.body.style.setProperty(
-      "--shift",
-      `${Math.max(146 - x, Math.min(innerWidth - 146 - x, 0))}px`,
-    );
+    this.body.style.setProperty("--room", `${innerWidth - x}px`);
   }
 }

@@ -63,7 +63,8 @@ describe("the lynx's memory", () => {
   it("knows a first time, a record and a return", () => {
     const after = (sessions: PlaySession[]) =>
       afterGame(hades, { library: [hades], sessions })?.key;
-    expect(after([session("h", 0, 30)])).toBe("first");
+    expect(after([session("h", 0, 5)])).toBe("first");
+    expect(after([session("h", 0, 30)])).toBe("feel");
     expect(
       after([session("h", 3, 30), session("h", 2, 40), session("h", 0, 90)]),
     ).toBe("record");
