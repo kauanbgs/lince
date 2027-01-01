@@ -57,7 +57,8 @@ The face is tilted: rotate eye shapes by about -6.6° so they follow the line be
 - Keep the lynx one colour. Colour belongs to accents, objects and the crowd, and arrives as a payoff rather than from the first frame.
 - One translucent material per video at most, such as a bubble or a glass screen.
 - The aurora is the brand's signature. Keep it for the opening or the closing logo.
-- Titles use Bricolage Grotesque at weight 600, as in the intro. Other text uses Nunito Sans.
+- All text uses Inter Tight, at weight 600 for titles and the name and 500 for the rest. Bricolage Grotesque and Nunito Sans read as childish in videos.
+- Name consoles the way people say them, such as "from Nintendo to PC", not by abbreviations such as NES.
 
 ## Timing
 
