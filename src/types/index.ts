@@ -190,7 +190,7 @@ export interface AppSettings {
   animations: boolean;
   /** The lynx that lives in the app: free to roam (unset), kept in its bed,
    * or off. */
-  companion?: "free" | "bed" | "off";
+  companion?: "bed" | "off";
   /** What the lynx wears: its fur and its clothes. */
   companionCoat?: Coat;
   companionOutfit?: Outfit;

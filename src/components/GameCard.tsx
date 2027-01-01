@@ -43,7 +43,6 @@ export function GameCard({
   return (
     <button
       className="game-card"
-      data-game={game.id}
       style={
         {
           "--box-w": Math.sqrt(ratio).toFixed(3),

@@ -18,7 +18,6 @@ export function Capsule({
   return (
     <button
       className={`capsule ${cover ? "capsule-cover" : ""}`}
-      data-game={game.id}
       onClick={onClick}
     >
       <GameArtwork game={game} hero={!cover} loading="lazy" />

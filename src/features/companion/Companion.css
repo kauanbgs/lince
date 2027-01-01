@@ -2,12 +2,10 @@
    window, menu and notice. */
 .companion {
   position: fixed;
-  top: 0;
-  left: 0;
+  bottom: 9px;
   z-index: 46;
   width: 0;
   height: 0;
-  will-change: transform;
 }
 .companion-lynx {
   position: absolute;
@@ -18,12 +16,8 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: grab;
-  touch-action: none;
+  cursor: pointer;
   user-select: none;
-}
-.companion-lynx:active {
-  cursor: grabbing;
 }
 .companion-lynx:focus-visible {
   outline: 2px solid var(--accent);
@@ -85,9 +79,6 @@
   50% {
     transform: scaleY(0.08);
   }
-}
-.lynx-live[data-mood="surprised"] .companion-eye {
-  transform: scale(1.18);
 }
 .lynx-live:is([data-mood="happy"], [data-mood="asleep"]) .companion-eye {
   transform: scaleY(0);
@@ -163,14 +154,6 @@
   translate: -50% 0;
   rotate: 45deg;
 }
-.companion.low .companion-words {
-  top: 12px;
-  bottom: auto;
-}
-.companion.low .companion-words::after {
-  top: -5px;
-  bottom: auto;
-}
 .companion-words p {
   margin: 0;
 }
@@ -195,25 +178,31 @@
 /* Its bed, in the bar at the bottom */
 .app .bottom-panel .companion-bed {
   position: relative;
-  width: 82px;
+  width: 96px;
   height: 100%;
-  margin-right: 22px;
-  margin-left: auto;
+  order: 1;
+  margin-left: 18px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
-.companion-bed::before {
+.companion-bed svg {
   position: absolute;
-  right: 0;
   bottom: 0;
   left: 0;
-  height: 11px;
-  border-radius: 11px 11px 0 0;
-  background: color-mix(in srgb, var(--accent) 45%, var(--sidebar));
-  content: "";
+  width: 96px;
+  height: 22px;
 }
-.companion-bed:hover::before {
-  background: color-mix(in srgb, var(--accent) 65%, var(--sidebar));
+.companion-bed path {
+  fill: color-mix(in srgb, var(--accent) 18%, var(--sidebar));
+}
+.companion-bed path:last-child {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--sidebar));
+}
+.companion-bed:hover path {
+  fill: color-mix(in srgb, var(--accent) 28%, var(--sidebar));
+}
+.companion-bed:hover path:last-child {
+  fill: color-mix(in srgb, var(--accent) 48%, var(--sidebar));
 }

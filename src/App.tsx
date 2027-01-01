@@ -649,8 +649,7 @@ export function App() {
       </>
     );
   /** The lynx lives in the desktop app only. */
-  const companion =
-    isTauri && !isRemote ? (settings.companion ?? "free") : "off";
+  const companion = isTauri && !isRemote && settings.companion !== "off";
   const askScope =
     isDesktop &&
     !isRemote &&
@@ -1277,9 +1276,10 @@ export function App() {
                       })
                     : t("Nenhum download em andamento")}
               </button>
-              {companion !== "off" && <CompanionBed />}
+              {companion && <CompanionBed />}
               <button
                 onClick={() => setChangelog(true)}
+                className="app-version"
                 title={t("Ver as novidades desta versão")}
               >
                 Lince v{appVersion}
@@ -1289,11 +1289,11 @@ export function App() {
           )}
         </>
       )}
-      {companion !== "off" && settingsLoaded && !intro && !askScope && (
+      {companion && settingsLoaded && !intro && !askScope && (
         <Companion
           library={library}
           playing={playing}
-          level={companion}
+          viewing={selected?.id}
           coat={settings.companionCoat}
           outfit={settings.companionOutfit}
           onWear={async (companionCoat, companionOutfit) => {
@@ -1301,12 +1301,11 @@ export function App() {
             queryClient.setQueryData(["settings"], next);
             await bridge.saveSettings(next);
           }}
-          onLevel={async (level) => {
-            const next = { ...settings, companion: level };
+          onHide={async () => {
+            const next = { ...settings, companion: "off" as const };
             await bridge.saveSettings(next);
             queryClient.setQueryData(["settings"], next);
-            if (level === "off")
-              notify(t("Para trazer o lince de volta, abra Configurações."));
+            notify(t("Para trazer o lince de volta, abra Configurações."));
           }}
           onOpen={(game) => {
             setProfileId(undefined);

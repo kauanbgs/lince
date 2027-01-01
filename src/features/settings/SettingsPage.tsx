@@ -763,7 +763,7 @@ export function SettingsPage({
                       <strong>{t("O lince")}</strong>
                       <p>
                         {t(
-                          "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.",
+                          "Ele fica na caminha, na barra de baixo, e lembra do que você jogou. Tudo fica neste computador.",
                         )}
                       </p>
                     </div>
@@ -777,19 +777,16 @@ export function SettingsPage({
                         {t("Camarim")}
                       </button>
                     )}
-                    <select
-                      aria-label={t("O lince")}
-                      value={settings.companion ?? "free"}
-                      onChange={(e) =>
+                    <Switch
+                      label={t("O lince")}
+                      on={settings.companion !== "off"}
+                      onToggle={() =>
                         void save({
-                          companion: e.target.value as AppSettings["companion"],
+                          companion:
+                            settings.companion === "off" ? "bed" : "off",
                         })
                       }
-                    >
-                      <option value="free">{t("Solto pelo app")}</option>
-                      <option value="bed">{t("Na caminha")}</option>
-                      <option value="off">{t("Escondido")}</option>
-                    </select>
+                    />
                   </div>
                 )}
                 <div className="setting-row">

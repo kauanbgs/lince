@@ -758,12 +758,12 @@ const Props: Record<Act, { back?: ReactNode; front?: ReactNode }> = {
         />
         <circle cx="735" cy="700" r="38" fill="#e6edf5" />
         <g className="lynx-line">
-          <path d="M1150 395V1130" stroke="#e6edf5" strokeWidth="12" />
-          <circle cx="1150" cy="1130" r="42" fill="#f4f1eb" />
-          <path d="M1108 1130a42 42 0 0 1 84 0Z" fill="#ef5b6c" />
+          <path d="M1150 395V700" stroke="#e6edf5" strokeWidth="12" />
+          <circle cx="1150" cy="700" r="42" fill="#f4f1eb" />
+          <path d="M1108 700a42 42 0 0 1 84 0Z" fill="#ef5b6c" />
           <path
             className="lynx-catch"
-            d="m1150 1120 34 70 77 10-56 54 14 77-69-37-69 37 14-77-56-54 77-10Z"
+            d="m1150 690 34 70 77 10-56 54 14 77-69-37-69 37 14-77-56-54 77-10Z"
             fill="#ffe08a"
           />
         </g>

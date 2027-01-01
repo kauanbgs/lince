@@ -6,13 +6,13 @@ A collection of game sleeves, organized like a personal shelf. Borrow the calm s
 
 ## Tokens
 
-| Role | Value |
-| --- | --- |
-| Canvas / ink | `#111521` |
-| Raised surface | `#1B2131` |
-| Structural rule | `#31384B` |
-| Primary text | `#F4F1EB` |
-| Secondary text | `#A2ABC0` |
+| Role                   | Value     |
+| ---------------------- | --------- |
+| Canvas / ink           | `#111521` |
+| Raised surface         | `#1B2131` |
+| Structural rule        | `#31384B` |
+| Primary text           | `#F4F1EB` |
+| Secondary text         | `#A2ABC0` |
 | Control accent / amber | `#E9B27A` |
 
 Nunito Sans carries headings, controls, descriptions and metadata, with lighter 500–600 weights for navigation and card titles. One variable Latin font is bundled locally. Type starts at 12px for secondary metadata, 14px for controls, 16px for body text; headings range from 24px to 56px. Avoid tracked uppercase labels and decorative monospace.
@@ -51,10 +51,9 @@ Hover changes contrast or shows a relevant action; cards do not float or jump. U
 
 One element is allowed to move on its own: the lynx that lives in the desktop app (`src/features/companion`). It is the logo's head, with the eyes drawn apart so they can look, blink, smile and sleep, and it follows the character rules in the video direction: no mouth or legs, weight in every jump, never mirrored.
 
-- It stands on what is already there: covers, panels, the bar of a download, the header and the bottom bar. `perches.ts` only accepts a place where it covers nothing to press or read.
-- It moves in the pauses, never while the player types or scrolls, and leaves while a game runs or Big Picture is open.
-- It speaks once per visit without being asked, and when a game closes. Otherwise it waits for a click.
+- It lives in its bed, in the bottom bar, and never leaves it: nothing of the page is ever covered or chased. It is away while a game runs or Big Picture is open.
+- It speaks once per visit without being asked, and when a game closes. Otherwise it waits for a click, and talks about the game on screen when there is one.
 - It only states what was recorded (`memory.ts`, from `play_sessions`). It never guesses, and nothing leaves the computer.
-- Settings keep it roaming, in its bed or hidden. With animations off it stays in its bed and still answers.
+- Settings show or hide it. With animations off it starts nothing by itself and still answers.
 - Its fur and its clothes (`LynxArt.tsx`) combine freely and are saved with the settings. New ones are flat shapes in the logo's own coordinates, leave the eyes free to act, and hide hats while it sleeps or wears headphones.
-- On its own, and whatever the player is doing, it takes up a pastime that suits the place and the hour: it fishes only from an edge, has coffee in the morning and leaves the drum alone at night. It has no arms, so the things play around it. There is no sound.
+- On its own, and whatever the player is doing, it takes up a pastime that suits the hour: it has coffee in the morning and leaves the drum alone at night. It has no arms, so the things play around it. There is no sound.

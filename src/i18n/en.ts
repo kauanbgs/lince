@@ -3072,18 +3072,10 @@ export const en: Record<string, string> = {
     "This one isn't ours yet. I know nothing about it.",
   "Jogue alguma coisa. Eu vou guardando.": "Play something. I'll keep track.",
   "Lince: ouvir o que ele lembra": "Lynx: hear what it remembers",
-  "Ficar na caminha": "Stay in bed",
-  "Deixar solto": "Let it roam",
   "Esconder o lince": "Hide the lynx",
-  "Chamar o lince para a caminha": "Call the lynx to its bed",
   "Para trazer o lince de volta, abra Configurações.":
     "To bring the lynx back, open Settings.",
   "O lince": "The lynx",
-  "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.":
-    "It walks around the app and remembers what you played. Everything stays on this computer.",
-  "Solto pelo app": "Roaming the app",
-  "Na caminha": "In its bed",
-  Escondido: "Hidden",
   Clássico: "Classic",
   Selvagem: "Wild",
   Malhado: "Calico",
@@ -3125,4 +3117,7 @@ export const en: Record<string, string> = {
   Roupas: "Outfits",
   Pelos: "Furs",
   Surpresa: "Surprise",
+  "Ele fica na caminha, na barra de baixo, e lembra do que você jogou. Tudo fica neste computador.":
+    "It stays in its bed, in the bottom bar, and remembers what you played. Everything stays on this computer.",
+  "Pôr o lince para dormir ou acordar": "Put the lynx to sleep or wake it",
 };

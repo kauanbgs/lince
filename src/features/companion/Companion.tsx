@@ -10,12 +10,12 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, House, Moon, EyeOff, Shirt } from "lucide-react";
+import { Heart, EyeOff, Shirt } from "lucide-react";
 import { ContextMenu } from "../../components/ContextMenu";
 import { bridge } from "../../services/bridge";
 import { socialStore } from "../../services/social";
 import { listen } from "../../services/transport";
-import type { AppSettings, GameMetadata, LibraryGame } from "../../types";
+import type { GameMetadata, LibraryGame } from "../../types";
 import { motionEnabled } from "../../utils/motion";
 import { t } from "../../i18n";
 import { Lynx } from "./lynx";
@@ -38,17 +38,18 @@ const OPENING_AFTER = 3500;
 export function Companion({
   library,
   playing,
-  level,
   coat = "classic",
   outfit = "none",
-  onLevel,
+  viewing,
+  onHide,
   onWear,
   onOpen,
 }: {
   library: LibraryGame[];
   playing?: LibraryGame;
-  level: "free" | "bed";
-  onLevel: (level: NonNullable<AppSettings["companion"]>) => void;
+  /** The game on screen, by catalog id. */
+  viewing?: string;
+  onHide: () => void;
   coat?: Coat;
   outfit?: Outfit;
   onWear: (coat: Coat, outfit: Outfit) => void;
@@ -117,32 +118,22 @@ export function Companion({
     const creature = new Lynx(body.current, shape.current);
     lynx.current = creature;
     creature.onAct = setAct;
-    if (level === "bed") creature.sleep(true);
     return () => {
       creature.destroy();
       setAct(undefined);
       lynx.current = undefined;
     };
-    // The level is followed below; only coming and going starts it again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [away]);
-  const started = useRef(false);
-  useEffect(() => {
-    if (!started.current) started.current = true;
-    else if (level === "bed") lynx.current?.sleep(true);
-    else lynx.current?.roam();
-  }, [level]);
-
   // One opening per visit, once there is something to remember.
   const opened = useRef(false);
   const ready = library.length > 0 && sessions !== undefined;
   useEffect(() => {
-    if (!ready || opened.current || away || level !== "free") return;
+    if (!ready || opened.current || away) return;
     let open = 0;
     const attempt = () => {
-      // In someone's hand or behind a window: it waits for a better time.
+      // Already talking or behind a window: it waits for a better time.
       if (
-        lynx.current?.busy ||
+        lynx.current?.talking ||
         document.querySelector("[aria-modal='true'],.modal-backdrop")
       ) {
         open = window.setTimeout(attempt, OPENING_AFTER);
@@ -159,7 +150,7 @@ export function Companion({
     };
     open = window.setTimeout(attempt, OPENING_AFTER);
     return () => clearTimeout(open);
-  }, [ready, away, level, say]);
+  }, [ready, away, say]);
 
   // A game closed: it comes back with what it saw.
   const unlocked = useRef(0);
@@ -195,7 +186,7 @@ export function Companion({
         { ...latest.current, sessions: data },
         unlocked.current,
       );
-      if (!next || level !== "free") return;
+      if (!next) return;
       lynx.current?.celebrate();
       say(next);
     }, 1200);
@@ -203,10 +194,9 @@ export function Companion({
       gone = true;
       clearTimeout(wait);
     };
-  }, [playing, refetch, say, level]);
+  }, [playing, refetch, say]);
 
   // --- touching it -----------------------------------------------------------
-  const press = useRef<{ x: number; y: number; dragging: boolean }>(undefined);
   const stroke = useRef({ x: 0, way: 0, turns: 0, at: 0 });
   const told = useRef({ about: "", next: 0 });
 
@@ -219,16 +209,13 @@ export function Companion({
       { id, x: Math.round(Math.random() * 26 - 13) },
     ]);
   };
-  /** The next thing it remembers: of the game it stands on, or in general. */
+  /** The next thing it remembers: of the game on screen, or in general. */
   const tell = () => {
-    const creature = lynx.current;
-    if (!creature) return;
-    creature.wake();
-    const id = creature.game;
-    const entry = id && library.find((x) => x.game.id === id);
+    lynx.current?.wake();
+    const entry = viewing && library.find((x) => x.game.id === viewing);
     const lines: Line[] = entry
       ? aboutGame(entry, memory)
-      : id
+      : viewing
         ? [
             {
               key: "stranger",
@@ -236,7 +223,7 @@ export function Companion({
             },
           ]
         : openings(memory);
-    const about = id ?? "";
+    const about = viewing ?? "";
     if (told.current.about !== about) told.current = { about, next: 0 };
     const next = lines[told.current.next % Math.max(1, lines.length)];
     told.current.next++;
@@ -248,24 +235,8 @@ export function Companion({
     );
   };
 
-  const down = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    press.current = { x: event.clientX, y: event.clientY, dragging: false };
-  };
-  const moved = (event: ReactPointerEvent) => {
-    const { clientX: x, clientY: y } = event;
-    const held = press.current;
-    if (held) {
-      if (!held.dragging && Math.hypot(x - held.x, y - held.y) > 6) {
-        held.dragging = true;
-        say();
-        lynx.current?.grab(x, y);
-      }
-      if (held.dragging) lynx.current?.drag(x, y);
-      return;
-    }
-    // Rubbed back and forth, it likes that.
+  // Rubbed back and forth, it likes that.
+  const rub = ({ clientX: x }: ReactPointerEvent) => {
     const s = stroke.current;
     if (performance.now() - s.at > 600) s.turns = 0;
     const way = Math.sign(x - s.x);
@@ -276,28 +247,13 @@ export function Companion({
     if (way) s.way = way;
     stroke.current = { ...s, x, at: performance.now() };
   };
-  const up = () => {
-    const held = press.current;
-    press.current = undefined;
-    if (!held?.dragging) return;
-    justDragged.current = true;
-    const creature = lynx.current;
-    if (!creature) return;
-    creature.dropped = true;
-    // Set down on a game, it says what it knows of it.
-    creature.onRest = () => {
-      creature.onRest = undefined;
-      if (creature.game) tell();
-    };
-    creature.drop();
-  };
-  const justDragged = useRef(false);
 
-  // Its bed is a button in the bottom bar: a click sends it to sleep there.
+  // Its bed is a button in the bottom bar: a click sends it to sleep, or wakes it.
   useEffect(() => {
     const call = () => {
       say();
-      lynx.current?.sleep();
+      if (lynx.current?.asleep) lynx.current.wake();
+      else lynx.current?.sleep();
     };
     const dress = () => setWardrobe(true);
     addEventListener("lince-companion-bed", call);
@@ -316,7 +272,7 @@ export function Companion({
           <div className="companion-words" role="status">
             {/* "2h 57min" stays on one line. */}
             <p>{line.text.replace(/(\dh) (\d)/g, "$1\u00a0$2")}</p>
-            {line.entry && (
+            {line.entry && line.entry.game.id !== viewing && (
               <button
                 onClick={() => {
                   const { game } = line.entry!;
@@ -344,14 +300,8 @@ export function Companion({
         <button
           className="companion-lynx"
           aria-label={t("Lince: ouvir o que ele lembra")}
-          onPointerDown={down}
-          onPointerMove={moved}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onClick={() => {
-            if (justDragged.current) justDragged.current = false;
-            else tell();
-          }}
+          onPointerMove={rub}
+          onClick={tell}
           onContextMenu={(event) => {
             event.preventDefault();
             setMenu({ x: event.clientX, y: event.clientY });
@@ -371,8 +321,8 @@ export function Companion({
             onClose={(next) => {
               setWardrobe(false);
               say();
-              if (next === "sleep") lynx.current?.sleep(level === "bed");
-              else if (next) lynx.current?.ask(next);
+              if (next === "sleep") lynx.current?.sleep();
+              else if (next) lynx.current?.perform(next, 14_000);
             }}
           />
         </Suspense>
@@ -387,21 +337,10 @@ export function Companion({
               icon: <Shirt size={15} />,
               onSelect: () => setWardrobe(true),
             },
-            level === "free"
-              ? {
-                  label: t("Ficar na caminha"),
-                  icon: <Moon size={15} />,
-                  onSelect: () => onLevel("bed"),
-                }
-              : {
-                  label: t("Deixar solto"),
-                  icon: <House size={15} />,
-                  onSelect: () => onLevel("free"),
-                },
             {
               label: t("Esconder o lince"),
               icon: <EyeOff size={15} />,
-              onSelect: () => onLevel("off"),
+              onSelect: onHide,
             },
           ]}
         />
@@ -410,14 +349,19 @@ export function Companion({
   );
 }
 
-/** Where it sleeps, for the bottom bar. */
+/** Its cushion, in the bottom bar. */
 export function CompanionBed() {
   return (
     <button
       className="companion-bed"
-      aria-label={t("Chamar o lince para a caminha")}
-      title={t("Chamar o lince para a caminha")}
+      aria-label={t("Pôr o lince para dormir ou acordar")}
+      title={t("Pôr o lince para dormir ou acordar")}
       onClick={() => dispatchEvent(new Event("lince-companion-bed"))}
-    />
+    >
+      <svg viewBox="0 0 96 22" aria-hidden="true">
+        <path d="M0 22V9a9 9 0 0 1 18 0v3h60V9a9 9 0 0 1 18 0v13Z" />
+        <path d="M10 22v-3a6 6 0 0 1 6-6h64a6 6 0 0 1 6 6v3Z" />
+      </svg>
+    </button>
   );
 }

@@ -438,6 +438,14 @@ html.custom-titlebar {
   margin-left: var(--sidebar-width);
   padding-bottom: var(--bottom-height);
 }
+/* The end of a page scrolls clear of the lynx, whose ears pass the bar. */
+.app:has(.companion-bed) main {
+  padding-bottom: calc(var(--bottom-height) + 32px);
+}
+.app:has(.companion-bed) .app-version {
+  margin-left: auto;
+}
+
 .header {
   position: sticky;
   top: var(--titlebar-height);
@@ -1223,8 +1231,6 @@ html.custom-titlebar {
 /* Games: the box in its real shape, the title under it. */
 .cards-grid,
 .app .games-grid {
-  /* Room above the first row for the lynx to stand. */
-  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -1662,6 +1668,10 @@ html.custom-titlebar {
   background: var(--panel);
   color: var(--muted);
   box-shadow: 0 8px 24px #0008;
+}
+/* Above the lynx in its corner, not over its face. */
+.app:has(.companion-bed) .toast {
+  bottom: calc(var(--bottom-height) + 52px);
 }
 .toast > svg {
   flex: none;

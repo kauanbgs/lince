@@ -307,7 +307,7 @@
   }
 }
 
-/* Fishing, from the edge of a cover */
+/* Fishing in the bar, beside the bed */
 .lynx-rod {
   animation: lynx-pop 0.24s ease-out;
 }
@@ -334,7 +334,7 @@
 }
 @keyframes lynx-reel {
   to {
-    transform: translateY(330px) scaleY(0.12);
+    transform: translateY(-90px);
   }
 }
 

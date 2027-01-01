@@ -3488,18 +3488,10 @@ export const es: Record<string, string> = {
     "Este aún no es nuestro. No sé nada de él.",
   "Jogue alguma coisa. Eu vou guardando.": "Juega algo. Yo lo voy guardando.",
   "Lince: ouvir o que ele lembra": "Lince: escuchar lo que recuerda",
-  "Ficar na caminha": "Quedarse en la camita",
-  "Deixar solto": "Dejarlo suelto",
   "Esconder o lince": "Ocultar el lince",
-  "Chamar o lince para a caminha": "Llamar al lince a su camita",
   "Para trazer o lince de volta, abra Configurações.":
     "Para traer de vuelta al lince, abre Configuración.",
   "O lince": "El lince",
-  "Ele anda pelo app e lembra do que você jogou. Tudo fica neste computador.":
-    "Camina por la app y recuerda lo que jugaste. Todo se queda en este equipo.",
-  "Solto pelo app": "Suelto por la app",
-  "Na caminha": "En su camita",
-  Escondido: "Oculto",
   Clássico: "Clásico",
   Selvagem: "Salvaje",
   Malhado: "Manchado",
@@ -3541,4 +3533,7 @@ export const es: Record<string, string> = {
   Roupas: "Ropa",
   Pelos: "Pelajes",
   Surpresa: "Sorpresa",
+  "Ele fica na caminha, na barra de baixo, e lembra do que você jogou. Tudo fica neste computador.":
+    "Está en su camita, en la barra de abajo, y recuerda lo que jugaste. Todo queda en este ordenador.",
+  "Pôr o lince para dormir ou acordar": "Dormir o despertar al lince",
 };
