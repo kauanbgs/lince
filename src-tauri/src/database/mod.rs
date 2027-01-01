@@ -106,6 +106,22 @@ pub fn initialize(path: &Path) -> Result<Database> {
         .map_err(error)?;
     Ok(Database(Mutex::new(db), Mutex::new(reader)))
 }
+/// Every finished session, newest first.
+pub fn play_history(db: &Connection) -> Result<Vec<serde_json::Value>> {
+    let mut stmt = db
+        .prepare("SELECT library_item_id,started_at,duration FROM play_sessions WHERE finished_at IS NOT NULL ORDER BY started_at DESC")
+        .map_err(error)?;
+    let rows = stmt
+        .query_map([], |r| {
+            Ok(serde_json::json!({
+                "libraryItemId": r.get::<_, String>(0)?,
+                "startedAt": r.get::<_, String>(1)?,
+                "duration": r.get::<_, i64>(2)?,
+            }))
+        })
+        .map_err(error)?;
+    rows.collect::<std::result::Result<_, _>>().map_err(error)
+}
 pub fn library(db: &Connection) -> Result<Vec<LibraryGame>> {
     let mut stmt = db.prepare("SELECT g.metadata,l.id,l.game_id,l.platform_id,l.source_provider,l.source_path,l.emulator_id,l.installed,l.favorite,l.added_at,l.last_played_at,l.playtime,l.sha256,l.bios_path,l.runtime_args,v.id,v.path,v.sha256,v.data,(SELECT COUNT(*) FROM game_variants c WHERE c.library_item_id=l.id) FROM library_items l JOIN games g ON l.game_id=g.id LEFT JOIN game_variant_selection s ON s.library_item_id=l.id LEFT JOIN game_variants v ON v.id=s.variant_id ORDER BY l.added_at DESC").map_err(error)?;
     let rows = stmt
@@ -163,6 +179,24 @@ pub fn emulators(db: &Connection) -> Result<Vec<Emulator>> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn play_history_lists_finished_sessions_newest_first() {
+        let path = std::env::temp_dir().join(format!("lince-db-{}.sqlite", uuid::Uuid::new_v4()));
+        let db = super::initialize(&path).unwrap();
+        let writer = db.0.lock().unwrap();
+        writer
+            .execute_batch(
+                "PRAGMA foreign_keys=OFF;
+                 INSERT INTO play_sessions VALUES('a','g','2026-01-01T10:00:00Z','2026-01-01T11:00:00Z',3600,0);
+                 INSERT INTO play_sessions VALUES('b','g','2026-02-01T10:00:00Z','2026-02-01T10:30:00Z',1800,0);
+                 INSERT INTO play_sessions VALUES('c','g','2026-03-01T10:00:00Z',NULL,0,NULL);",
+            )
+            .unwrap();
+        let history = super::play_history(&writer).unwrap();
+        assert_eq!(history.len(), 2);
+        assert_eq!(history[0]["startedAt"], "2026-02-01T10:00:00Z");
+        assert_eq!(history[1]["duration"], 3600);
+    }
     #[test]
     fn migrations_can_run_again_on_an_existing_database() {
         let path = std::env::temp_dir().join(format!("lince-db-{}.sqlite", uuid::Uuid::new_v4()));

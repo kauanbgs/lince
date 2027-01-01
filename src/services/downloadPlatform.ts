@@ -37,6 +37,10 @@ const consoles: [string, RegExp][] = [
   ["dos", /\bms-?dos\b/],
 ];
 
+/** Who releases only PC games, and so never says "PC" on any of them. */
+const pcOnly =
+  /\b(fit ?girl|dodi|steam ?rip|gog|elamigos|online-? ?fix|kaos ?krew|xatab|tiny ?repacks?|empress|steam)\b/;
+
 /**
  * Marks of a console dump: "(USA)", "(Disc 1)" and console file formats.
  * PC releases are not named this way.
@@ -102,7 +106,12 @@ export function releasesFor(
   const bySource = new Map<string, string[]>();
   const sourceConsoles = (name: string) => {
     if (!bySource.has(name))
-      bySource.set(name, namedConsoles({ title: name, uris: [] }));
+      bySource.set(
+        name,
+        pcOnly.test(name.toLowerCase())
+          ? ["pc"]
+          : namedConsoles({ title: name, uris: [] }),
+      );
     return bySource.get(name)!;
   };
   const ranked = matches.flatMap((match) => {

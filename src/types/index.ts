@@ -1,3 +1,4 @@
+import type { Coat, Outfit } from "../features/companion/LynxArt";
 export interface Platform {
   id: string;
   name: string;
@@ -108,6 +109,13 @@ export interface LibraryItem {
   activeVariant?: ActiveVariant;
   variantCount?: number;
 }
+/** One time a game was open, from start to finish. */
+export interface PlaySession {
+  libraryItemId: string;
+  startedAt: string;
+  /** Seconds. */
+  duration: number;
+}
 export interface ActiveVariant {
   id: string;
   name: string;
@@ -180,6 +188,11 @@ export interface AppSettings {
   theme: "dark" | "light";
   density: "comfortable" | "compact";
   animations: boolean;
+  /** The lynx that lives in the app, in its bed: shown unless off. */
+  companion?: "bed" | "off";
+  /** What the lynx wears: its fur and its clothes. */
+  companionCoat?: Coat;
+  companionOutfit?: Outfit;
   language: string;
   /** The interface language; system or unset follows the user's language. */
   interfaceLanguage?: "system" | "pt-BR" | "en" | "es";
@@ -337,6 +350,8 @@ export interface DownloadJob {
   /** A PC game that still has to be extracted. */
   packed?: boolean;
   hasInstaller?: boolean;
+  /** Its installer was opened, and Lince waits for the game to be installed. */
+  installerOpenedAt?: number | null;
 }
 export interface DownloadImported {
   gameId: string;

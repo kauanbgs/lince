@@ -1,0 +1,365 @@
+/* Library: what was played last in wide artwork, then every box in the shape
+   its console sold it in. Filters are plain words; nothing is framed. */
+.library {
+  --box: 204px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.library .page-heading {
+  margin-bottom: 0;
+}
+.library .space-switch {
+  gap: 28px;
+}
+.library .space-switch button {
+  font-size: clamp(28px, 2.6vw, 38px);
+  letter-spacing: -0.02em;
+}
+.library-bar {
+  display: grid;
+  gap: 18px;
+}
+.library-consoles {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.library-consoles button {
+  flex-shrink: 0;
+  padding: 0 0 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+}
+.library-consoles button:hover {
+  color: var(--text);
+}
+.library-consoles button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.library-consoles button:focus-visible {
+  outline-offset: -2px;
+}
+.library-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+.library-filters,
+.library-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.library-filters button {
+  min-height: 32px;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+}
+.library-filters button:hover {
+  color: var(--text);
+}
+.library-filters button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 700;
+}
+/* The select is as wide as its choice, so no label is ever cut. */
+.library .library-view select {
+  width: auto;
+  height: 32px;
+  min-height: 0;
+  padding: 0 4px;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  field-sizing: content;
+}
+.library .library-view select:hover {
+  color: var(--text);
+}
+.library .library-view option {
+  background: var(--panel);
+  color: var(--text);
+}
+.library-layout {
+  display: flex;
+  gap: 2px;
+}
+.library-layout button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-small);
+  color: var(--quiet);
+}
+.library-layout button:is(:hover, [aria-pressed="true"]) {
+  color: var(--text);
+}
+
+/* Played last: the latest takes twice the width of the others. */
+.library-recent {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 14px;
+}
+.library-recent:not(:has(> :nth-child(3))) {
+  grid-template-columns: 2fr 1fr;
+}
+.library-recent:not(:has(> :nth-child(2))) {
+  grid-template-columns: minmax(0, 760px);
+}
+.library-recent article {
+  position: relative;
+  min-width: 0;
+  height: clamp(190px, 17vw, 260px);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.library-recent .artwork {
+  position: absolute;
+  inset: 0;
+}
+.library-recent img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+/* Opens the game from anywhere on the artwork. */
+.library-recent-open {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  padding: 20px 76px 18px 20px;
+  border-radius: inherit;
+  background: linear-gradient(0deg, #0b0d0feb, #0b0d0f8c 38%, transparent 75%);
+  color: #fff;
+  text-align: left;
+}
+.library-recent-open:hover {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.library-recent-open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.library-recent strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-recent article:first-child strong {
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -0.015em;
+}
+.library-recent small {
+  overflow: hidden;
+  color: #d5d9dd;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-recent-play {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accentText);
+}
+/* Only the latest game gets the accent. */
+.library-recent article:not(:first-child) .library-recent-play {
+  background: #ffffff29;
+  color: #fff;
+}
+.library-recent article .library-recent-play:hover:not(:disabled) {
+  background: #fff;
+  color: #0b0d0f;
+}
+.library-recent-play:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.library-recent-play:disabled {
+  opacity: 0.5;
+}
+
+/* Small collections share a line: names on top, boxes standing on one base. */
+.library-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 56px;
+}
+.library-shelves.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.library-shelf {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+.library-shelf > h2 {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.library-shelf > h2 button {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.library-shelf > h2 button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.library-shelf > h2 small {
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+}
+.library-card {
+  display: contents;
+}
+.library-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 150px 110px 130px 16px;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.library-row:hover {
+  background: var(--hover-soft);
+}
+.library-row:focus-visible {
+  outline-offset: -2px;
+}
+.library-row .artwork {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: none;
+}
+.library-row .artwork img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  border-radius: var(--radius-small);
+}
+.library-row .missing-artwork :is(span, small) {
+  display: none;
+}
+.library-row strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-empty {
+  padding: 40px 36px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.library-empty h2 {
+  max-width: 24ch;
+  color: var(--text);
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.library-empty p {
+  max-width: 56ch;
+  margin: 12px 0 22px;
+  color: var(--muted);
+}
+
+.density-compact .library {
+  --box: 160px;
+}
+@media (max-width: 1100px) {
+  .library {
+    --box: 176px;
+  }
+  .library-row {
+    grid-template-columns: 56px minmax(0, 1fr) 110px 130px 16px;
+  }
+  .library-row > .library-row-console {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  .library-recent,
+  .library-recent:not(:has(> :nth-child(3))) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .library-recent article:first-child {
+    grid-column: 1 / -1;
+  }
+  .library-row {
+    grid-template-columns: 56px minmax(0, 1fr) 90px;
+    gap: 14px;
+  }
+  .library-row > :is(.library-row-when, .library-row-heart) {
+    display: none;
+  }
+}
+
+/* Phone: one line of filters to swipe, three boxes across. */
+html.remote .library {
+  --box: calc((100vw - 2 * var(--page-gutter) - 30px) / 3);
+  gap: 18px;
+}
+html.remote .library-filters {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.remote .library-filters button {
+  flex-shrink: 0;
+  min-height: 40px;
+}
+html.remote .library-controls > * {
+  min-width: 0;
+  max-width: 100%;
+}
+html.remote .library-view select {
+  max-width: 100%;
+}
+html.remote .library-layout {
+  display: none;
+}

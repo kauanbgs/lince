@@ -96,7 +96,9 @@ async fn restore(part: &Path, state_path: &Path, expected: Resume) -> Result<Res
             }
         }
     }
-    let output = File::create(part).await.map_err(error)?;
+    let output = File::create(part).await.map_err(error)?.into_std().await;
+    super::mark_sparse(&output);
+    let output = File::from_std(output);
     output.set_len(expected.total).await.map_err(error)?;
     drop(output);
     // Overwrite any stale map before new data can be treated as resumable.

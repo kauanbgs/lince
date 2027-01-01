@@ -269,7 +269,8 @@ fn controller_bindings() -> &'static str {
 }
 
 /// Player 1's default keyboard: every SNES and PlayStation button plus both
-/// analog sticks. The player can change any of them in Configurações ›
+/// analog sticks. WASD moves, the right hand rests on I J K L, and T and M
+/// stay free for the Party. The player can change any of them in Configurações ›
 /// Teclado (src/features/settings/keyboardBindings.ts mirrors this table);
 /// the page and in-game menu show the keys in use.
 const KEYBOARD_BINDINGS: &[(&str, &str)] = &[
@@ -277,26 +278,26 @@ const KEYBOARD_BINDINGS: &[(&str, &str)] = &[
     ("input_player1_down", "down"),
     ("input_player1_left", "left"),
     ("input_player1_right", "right"),
-    ("input_player1_b", "z"),
-    ("input_player1_a", "x"),
-    ("input_player1_y", "a"),
-    ("input_player1_x", "s"),
+    ("input_player1_b", "k"),
+    ("input_player1_a", "l"),
+    ("input_player1_y", "j"),
+    ("input_player1_x", "i"),
     ("input_player1_l", "q"),
-    ("input_player1_r", "w"),
-    ("input_player1_l2", "e"),
-    ("input_player1_r2", "r"),
-    ("input_player1_l3", "c"),
-    ("input_player1_r3", "v"),
+    ("input_player1_r", "e"),
+    ("input_player1_l2", "u"),
+    ("input_player1_r2", "o"),
+    ("input_player1_l3", "f"),
+    ("input_player1_r3", "h"),
     ("input_player1_start", "enter"),
-    ("input_player1_select", "rshift"),
-    ("input_player1_l_y_minus", "i"),
-    ("input_player1_l_y_plus", "k"),
-    ("input_player1_l_x_minus", "j"),
-    ("input_player1_l_x_plus", "l"),
-    ("input_player1_r_y_minus", "t"),
-    ("input_player1_r_y_plus", "g"),
-    ("input_player1_r_x_minus", "f"),
-    ("input_player1_r_x_plus", "h"),
+    ("input_player1_select", "backspace"),
+    ("input_player1_l_y_minus", "w"),
+    ("input_player1_l_y_plus", "s"),
+    ("input_player1_l_x_minus", "a"),
+    ("input_player1_l_x_plus", "d"),
+    ("input_player1_r_y_minus", "g"),
+    ("input_player1_r_y_plus", "b"),
+    ("input_player1_r_x_minus", "v"),
+    ("input_player1_r_x_plus", "n"),
 ];
 
 /// RetroArch hotkeys that share a key with the bindings above, or quit,
@@ -359,9 +360,11 @@ fn choosable(key: &str) -> bool {
 
 impl KeyLayout {
     /// The defaults with the keys chosen in Configurações › Teclado, read
-    /// from the saved settings' `keyboardBindings` (option suffix → key). An
-    /// unknown or reserved key, or a key bound twice, keeps the defaults: a
-    /// broken layout must never leave the player without a way to play.
+    /// from the saved settings' `keyboardBindings` (option suffix → key). A
+    /// button left alone whose default key went to another button takes that
+    /// button's default, so layouts saved under older defaults keep working.
+    /// An unknown or reserved key, or a key chosen twice, keeps the defaults:
+    /// a broken layout must never leave the player without a way to play.
     pub fn from_settings(settings: Option<&serde_json::Value>) -> Self {
         let mut layout = Self::default();
         let Some(chosen) = settings
@@ -370,25 +373,66 @@ impl KeyLayout {
         else {
             return layout;
         };
-        for (option, key) in layout.0.iter_mut() {
+        // Who took each chosen key, by its place in KEYBOARD_BINDINGS.
+        let mut holders = std::collections::HashMap::new();
+        for (index, (option, key)) in layout.0.iter_mut().enumerate() {
             let suffix = option.trim_start_matches("input_player1_");
             let Some(value) = chosen.get(suffix) else {
                 continue;
             };
             match value.as_str() {
-                Some(choice) if choosable(choice) => *key = choice.to_string(),
+                Some(choice)
+                    if choosable(choice)
+                        && holders.insert(choice.to_string(), index).is_none() =>
+                {
+                    *key = choice.to_string();
+                }
                 _ => {
-                    log::warn!("Ignoring the saved keyboard layout: {suffix} has an invalid key");
+                    log::warn!(
+                        "Ignoring the saved keyboard layout: {suffix} has an invalid or repeated key"
+                    );
                     return Self::default();
                 }
             }
         }
-        let unique: std::collections::HashSet<_> = layout.0.iter().map(|(_, key)| key).collect();
-        if unique.len() != layout.0.len() {
-            log::warn!("Ignoring the saved keyboard layout: a key is bound twice");
-            return Self::default();
+        for (index, (_, key)) in layout.0.iter_mut().enumerate() {
+            if holders.get(key.as_str()) == Some(&index) {
+                continue;
+            }
+            while let Some(&holder) = holders.get(key.as_str()) {
+                *key = KEYBOARD_BINDINGS[holder].1.to_string();
+            }
         }
         layout
+    }
+
+    /// WASD moves in every game: on consoles without a stick it is the D-pad,
+    /// and the arrows take the unused stick. A player who changed any of
+    /// these keys gets exactly what the settings show.
+    pub fn for_platform(mut self, platform: &str) -> Self {
+        const PAIRS: [(&str, &str); 4] = [
+            ("input_player1_up", "input_player1_l_y_minus"),
+            ("input_player1_down", "input_player1_l_y_plus"),
+            ("input_player1_left", "input_player1_l_x_minus"),
+            ("input_player1_right", "input_player1_l_x_plus"),
+        ];
+        let defaults = Self::default();
+        let place = |option: &str| defaults.0.iter().position(|(name, _)| *name == option);
+        let pairs = PAIRS.map(|(dpad, stick)| (place(dpad), place(stick)));
+        let changed = pairs.iter().any(|pair| match pair {
+            (Some(a), Some(b)) => self.0[*a] != defaults.0[*a] || self.0[*b] != defaults.0[*b],
+            _ => true,
+        });
+        if changed || crate::remote_play::input::moves_with_stick(platform) {
+            return self;
+        }
+        for pair in pairs {
+            if let (Some(a), Some(b)) = pair {
+                self.0[a].1 = defaults.0[b].1.clone();
+                self.0[b].1 = defaults.0[a].1.clone();
+            }
+        }
+        self
     }
 }
 
@@ -691,8 +735,8 @@ mod tests {
         assert!(text.contains("menu_pause_libretro = \"true\""));
         // Lince confirms quit and reset itself; one command must be enough.
         assert!(text.contains("quit_press_twice = \"false\""));
-        assert!(text.contains("input_player1_l2 = \"e\""));
-        assert!(text.contains("input_player1_l_x_plus = \"l\""));
+        assert!(text.contains("input_player1_l2 = \"u\""));
+        assert!(text.contains("input_player1_l_x_plus = \"d\""));
         assert!(text.contains("input_exit_emulator = \"nul\""));
         assert!(text.contains("input_quit_gamepad_combo = \"0\""));
         if cfg!(target_os = "linux") {
@@ -740,9 +784,23 @@ mod tests {
         assert!(text.contains("input_player1_up = \"num8\"\n"));
         assert!(text.contains("input_player1_start = \"space\"\n"));
         // Untouched buttons keep their defaults, and hotkeys stay disabled.
-        assert!(text.contains("input_player1_b = \"z\"\n"));
+        assert!(text.contains("input_player1_b = \"k\"\n"));
         assert!(text.contains("input_toggle_fast_forward = \"nul\"\n"));
         assert_eq!(text.matches("input_player1_a =").count(), 1);
+    }
+
+    #[test]
+    fn wasd_moves_with_and_without_a_stick() {
+        let text = |platform| keyboard_bindings(&KeyLayout::default().for_platform(platform));
+        for platform in ["ps2", "n64", "psp"] {
+            assert!(text(platform).contains("input_player1_l_y_minus = \"w\"\n"));
+            assert!(text(platform).contains("input_player1_up = \"up\"\n"));
+        }
+        for platform in ["snes", "gba", "psx", "arcade"] {
+            assert!(text(platform).contains("input_player1_up = \"w\"\n"));
+            assert!(text(platform).contains("input_player1_right = \"d\"\n"));
+            assert!(text(platform).contains("input_player1_l_y_minus = \"up\"\n"));
+        }
     }
 
     #[test]
@@ -762,12 +820,24 @@ mod tests {
             serde_json::json!({ "a": "nul" }),
             serde_json::json!({ "a": "x\"\ninput_exit_emulator = \"q" }),
             serde_json::json!({ "a": 7 }),
-            // B already has Z by default.
-            serde_json::json!({ "a": "z" }),
+            serde_json::json!({ "a": "z", "b": "z" }),
         ] {
             let settings = serde_json::json!({ "keyboardBindings": broken });
             assert_eq!(KeyLayout::from_settings(Some(&settings)), defaults, "{broken}");
         }
+        // WASD put on the D-pad by hand under the older defaults still counts,
+        // and every button keeps a key of its own.
+        let old = serde_json::json!({ "keyboardBindings": {
+            "up": "w", "r": "up", "left": "a", "y": "left", "down": "s"
+        } });
+        let keys = KeyLayout::from_settings(Some(&old));
+        let text = keyboard_bindings(&keys);
+        assert!(text.contains("input_player1_up = \"w\"\n"));
+        assert!(text.contains("input_player1_r = \"up\"\n"));
+        let unique: std::collections::HashSet<_> = keys.0.iter().map(|(_, key)| key).collect();
+        assert_eq!(unique.len(), keys.0.len());
+        // Movement the player chose is never swapped.
+        assert_eq!(keys.clone().for_platform("snes"), keys);
         // Swapping two keys is a valid layout.
         let swapped = serde_json::json!({ "keyboardBindings": { "a": "z", "b": "x" } });
         assert_ne!(KeyLayout::from_settings(Some(&swapped)), defaults);

@@ -5,26 +5,85 @@
 use super::REMOTE_PAD_BASE_PORT;
 use std::{
     net::UdpSocket,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::{AtomicU8, Ordering},
     time::{Duration, Instant},
 };
 
 const DEVICE_JOYPAD: i32 = 1;
 const DEVICE_ANALOG: i32 = 5;
 
-/// N64 games steer with the analog stick and mostly ignore the D-pad, which
-/// is all a keyboard or a touch pad has. While one runs, remote D-pads move
-/// the left stick instead.
-static DPAD_AS_STICK: AtomicBool = AtomicBool::new(false);
+/// What moves the player in a console's games.
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+#[repr(u8)]
+pub enum Movement {
+    #[default]
+    Dpad,
+    /// The left stick, with a D-pad that does something else.
+    Stick,
+    /// N64 games steer with the stick and mostly ignore the D-pad, which is
+    /// all a touch pad has: remote D-pads move the stick instead.
+    StickOnly,
+}
 
-pub fn dpad_as_stick(platform: &str) {
-    DPAD_AS_STICK.store(platform == "n64", Ordering::Relaxed);
+impl Movement {
+    pub fn of(platform: &str) -> Self {
+        match platform {
+            "n64" => Self::StickOnly,
+            "ps2" | "ps3" | "psp" | "switch" | "pc" => Self::Stick,
+            _ => Self::Dpad,
+        }
+    }
+}
+
+/// Whether the console's games move with the left stick.
+pub fn moves_with_stick(platform: &str) -> bool {
+    Movement::of(platform) != Movement::Dpad
+}
+
+/// The `Movement` of the game running on the PC.
+static MOVEMENT: AtomicU8 = AtomicU8::new(Movement::Dpad as u8);
+
+pub fn set_platform(platform: &str) {
+    MOVEMENT.store(Movement::of(platform) as u8, Ordering::Relaxed);
+}
+
+fn current_movement() -> Movement {
+    match MOVEMENT.load(Ordering::Relaxed) {
+        1 => Movement::Stick,
+        2 => Movement::StickOnly,
+        _ => Movement::Dpad,
+    }
 }
 
 const UP: u16 = 1 << 4;
 const DOWN: u16 = 1 << 5;
 const LEFT: u16 = 1 << 6;
 const RIGHT: u16 = 1 << 7;
+
+/// A Party guest's WASD pushes the left stick all the way and the same D-pad
+/// directions, as the guest doesn't know the console. Where the stick moves,
+/// those directions go, or walking would also press the D-pad.
+fn for_game(mut state: PadState, movement: Movement) -> PadState {
+    if movement == Movement::Dpad {
+        return state;
+    }
+    let [x, y, ..] = state.axes;
+    for (bit, pushed) in [
+        (LEFT, x == -32767),
+        (RIGHT, x == 32767),
+        (UP, y == -32767),
+        (DOWN, y == 32767),
+    ] {
+        if pushed {
+            state.buttons &= !bit;
+        }
+    }
+    if movement == Movement::StickOnly {
+        stick_from_dpad(state)
+    } else {
+        state
+    }
+}
 
 /// A pad that already moves its stick keeps its D-pad as it is.
 fn stick_from_dpad(state: PadState) -> PadState {
@@ -94,8 +153,8 @@ pub struct Relay {
     base_port: u16,
     /// A real pad message arrived for this player: a PS3 game sees its pad.
     plugged: bool,
-    /// A kiosk's own choice of D-pad as stick; others follow the PC's game.
-    dpad_as_stick: Option<bool>,
+    /// How a kiosk's own game moves; others follow the PC's game.
+    movement: Option<Movement>,
 }
 
 impl Relay {
@@ -107,7 +166,7 @@ impl Relay {
             synced: Instant::now() - Duration::from_secs(1),
             base_port: REMOTE_PAD_BASE_PORT,
             plugged: false,
-            dpad_as_stick: None,
+            movement: None,
         })
     }
 
@@ -115,13 +174,13 @@ impl Relay {
     pub fn kiosk(base_port: u16) -> std::io::Result<Self> {
         let mut relay = Self::new()?;
         relay.base_port = base_port;
-        relay.dpad_as_stick = Some(false);
+        relay.movement = Some(Movement::Dpad);
         Ok(relay)
     }
 
-    pub fn set_dpad_as_stick(&mut self, on: bool) {
-        if self.dpad_as_stick.is_some() {
-            self.dpad_as_stick = Some(on);
+    pub fn set_movement(&mut self, movement: Movement) {
+        if self.movement.is_some() {
+            self.movement = Some(movement);
         }
     }
 
@@ -135,14 +194,7 @@ impl Relay {
 
     /// A pad's state, as the phone reported it.
     pub fn update(&mut self, state: PadState) {
-        let stick = self
-            .dpad_as_stick
-            .unwrap_or_else(|| DPAD_AS_STICK.load(Ordering::Relaxed));
-        let state = if stick {
-            stick_from_dpad(state)
-        } else {
-            state
-        };
+        let state = for_game(state, self.movement.unwrap_or_else(current_movement));
         self.apply(state);
         #[cfg(any(windows, target_os = "linux"))]
         if self.has_pads() {
@@ -237,6 +289,26 @@ mod tests {
         assert_eq!(&packet[12..16], &8i32.to_le_bytes());
         assert_eq!(&packet[16..18], &1u16.to_le_bytes());
         assert_eq!(packet.len(), 20);
+    }
+
+    #[test]
+    fn a_guests_wasd_moves_once_in_every_console() {
+        let walking = PadState {
+            buttons: UP | RIGHT | 1,
+            axes: [32767, -32767, 0, 0],
+        };
+        assert_eq!(for_game(walking, Movement::of("snes")), walking);
+        for platform in ["ps2", "n64", "ps3"] {
+            let state = for_game(walking, Movement::of(platform));
+            assert_eq!((state.buttons, state.axes), (1, walking.axes), "{platform}");
+        }
+        // The arrows stay the D-pad, except on the N64.
+        let arrow = PadState {
+            buttons: UP,
+            axes: [0; 4],
+        };
+        assert_eq!(for_game(arrow, Movement::of("ps2")), arrow);
+        assert_eq!(for_game(arrow, Movement::of("n64")).axes, [0, -32767, 0, 0]);
     }
 
     #[test]

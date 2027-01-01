@@ -193,6 +193,7 @@ pub fn run() {
             commands::list_launch_files,
             commands::add_launch_file,
             commands::remove_launch_file,
+            commands::play_history,
             commands::get_settings,
             commands::save_settings,
             commands::app_paths,

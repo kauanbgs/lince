@@ -1,4 +1,5 @@
 pub(crate) mod direct;
+mod installed;
 mod matching;
 pub mod region;
 pub mod sources;
@@ -66,6 +67,10 @@ pub struct DownloadJob {
     /// A repack's installer sits in the folder; worked out when the jobs are listed.
     #[serde(default, skip_deserializing)]
     pub has_installer: bool,
+    /// When the player opened that installer, in milliseconds, while Lince waits
+    /// for the game it installs.
+    #[serde(default)]
+    pub installer_opened_at: Option<i64>,
 }
 struct ActiveTask {
     cancel: CancellationToken,
@@ -133,7 +138,7 @@ async fn session(app: &tauri::AppHandle) -> Result<Arc<Session>> {
 }
 async fn transfer(app: &tauri::AppHandle, job: &mut DownloadJob) -> Result<()> {
     let session = session(app).await?;
-    let handle = checked_add(&session, &job.magnet, &job.directory, None).await?;
+    let handle = checked_add(&session, &job.magnet, &job.directory, None, &PUBLIC_TRACKERS).await?;
     loop {
         let stats = handle.stats();
         job.total_bytes = stats.total_bytes;
@@ -203,17 +208,85 @@ fn validate_component(part: &str) -> Result<()> {
     }
     Ok(())
 }
+/// Where torrents also look for peers. Many links bring no tracker at all, or
+/// only ones that closed years ago.
+const PUBLIC_TRACKERS: [&str; 6] = [
+    "udp://tracker.opentrackr.org:1337/announce",
+    "udp://open.demonii.com:1337/announce",
+    "udp://tracker.torrent.eu.org:451/announce",
+    "udp://exodus.desync.com:6969/announce",
+    "udp://explodie.org:6969/announce",
+    "udp://open.stealth.si:80/announce",
+];
+fn magnet_trackers(magnet: &str) -> Result<Vec<String>> {
+    Ok(reqwest::Url::parse(magnet)
+        .map_err(error)?
+        .query_pairs()
+        .filter(|(k, _)| k == "tr")
+        .map(|(_, v)| v.into_owned())
+        .collect())
+}
+/// A link without trackers gets the public ones, to find its first peers.
+fn findable(magnet: &str, public_trackers: &[&str]) -> Result<String> {
+    let mut link = reqwest::Url::parse(magnet).map_err(error)?;
+    if !public_trackers.is_empty() && magnet_trackers(magnet)?.is_empty() {
+        link.query_pairs_mut().extend_pairs(public_trackers.iter().map(|tracker| ("tr", tracker)));
+    }
+    Ok(link.into())
+}
+/// Files smaller than this are not worth marking as sparse.
+const SPARSE_FROM: u64 = 256 * 1024;
+/// Lets a file be written out of order. Pieces arrive from all over it, and
+/// Windows would first fill everything before each one with zeros: gigabytes
+/// of them, during which the download stands still on a hard disk.
+#[cfg(windows)]
+fn mark_sparse(file: &std::fs::File) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::{Ioctl::FSCTL_SET_SPARSE, IO::DeviceIoControl};
+    let mut returned = 0;
+    // Disks without sparse files (exFAT) refuse, and only stay as slow as before.
+    unsafe {
+        DeviceIoControl(
+            file.as_raw_handle(),
+            FSCTL_SET_SPARSE,
+            std::ptr::null(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            &mut returned,
+            std::ptr::null_mut(),
+        );
+    }
+}
+/// The other systems' files are sparse already.
+#[cfg(not(windows))]
+fn mark_sparse(_file: &std::fs::File) {}
+/// Creates a torrent's large files, or opens the ones a paused download left,
+/// before the engine gives them their full size.
+fn prepare_files(paths: &[PathBuf]) -> std::io::Result<()> {
+    for path in paths {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        mark_sparse(&std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(path)?);
+    }
+    Ok(())
+}
+/// `public_trackers` join the link's own, except in private torrents.
 async fn checked_add(
     session: &Arc<Session>,
     magnet: &str,
     directory: &str,
     initial_peers: Option<Vec<std::net::SocketAddr>>,
+    public_trackers: &[&str],
 ) -> Result<Arc<librqbit::ManagedTorrent>> {
+    let mut trackers = magnet_trackers(magnet)?;
+    let link = findable(magnet, public_trackers)?;
     // Resolve metadata without writing payload files, then validate paths on every platform.
     let response = tokio::time::timeout(
         METADATA_WAIT_TIMEOUT,
         session.add_torrent(
-            AddTorrent::from_url(magnet),
+            AddTorrent::from_url(link),
             Some(AddTorrentOptions {
                 output_folder: Some(directory.into()),
                 list_only: true,
@@ -238,6 +311,7 @@ async fn checked_add(
         validate_component(std::str::from_utf8(name.as_ref()).map_err(error)?)?;
     }
     let mut count = 0;
+    let mut large = Vec::new();
     for file in metadata.info.iter_file_details().map_err(error)? {
         count += 1;
         if count > 100_000 || file.symlink_path.is_some() {
@@ -251,13 +325,21 @@ async fn checked_add(
         if depth > 32 {
             return Err("Torrent paths are nested too deeply.".into());
         }
+        if file.len >= SPARSE_FROM && !file.attrs().padding {
+            large.push(Path::new(directory).join(file.filename.to_pathbuf().map_err(error)?));
+        }
     }
-    let trackers = reqwest::Url::parse(magnet)
-        .map_err(error)?
-        .query_pairs()
-        .filter(|(k, _)| k == "tr")
-        .map(|(_, v)| v.into_owned())
-        .collect();
+    // The engine reports a folder it can't write to; this is only for speed.
+    if let Err(message) = tokio::task::spawn_blocking(move || prepare_files(&large)).await.map_err(error)? {
+        log::warn!("Could not prepare a torrent's files: {message}");
+    }
+    if !metadata.info.private {
+        for tracker in public_trackers {
+            if !trackers.iter().any(|known| known == tracker) {
+                trackers.push((*tracker).into());
+            }
+        }
+    }
     session
         .add_torrent(
             AddTorrent::from_bytes(metadata.torrent_bytes),
@@ -638,6 +720,10 @@ pub fn finish_interrupted(app: &tauri::AppHandle) {
     let Ok(jobs) = list_download_jobs(app.state::<Database>()) else {
         return;
     };
+    #[cfg(windows)]
+    for job in jobs.iter().filter(|job| job.state == "COMPLETED") {
+        installed::resume(app, job);
+    }
     for mut job in jobs.into_iter().filter(|job| job.state == "INSTALLING") {
         let app = app.clone();
         std::thread::spawn(move || {
@@ -853,7 +939,7 @@ fn add_to_library(
         Err(error) => return manual(error.to_string()),
     };
     let with_installer = || {
-        manual("Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.".into())
+        manual("Este jogo vem com instalador. Escolha Instalar: quando terminar, ele entra na biblioteca sozinho.".into())
     };
     // The installer comes first: the small tools beside it are not the game.
     if game.platform_id == "pc"
@@ -882,7 +968,12 @@ fn add_to_library(
     } else {
         (matches, Vec::new())
     };
+    // Among a PC game's programs, the one that opens it is often plain to see.
+    let program = (game.platform_id == "pc" && chosen.is_none())
+        .then(|| installed::choose_program(&matches, &root, &game.title, None))
+        .flatten();
     let file = match matches.as_slice() {
+        _ if program.is_some() => program?,
         [file] => file,
         [] if game.platform_id == "pc" => {
             return if find_installer(&root).is_some() {
@@ -932,23 +1023,34 @@ fn add_to_library(
     };
     reporter.begin(job, "Adicionando à biblioteca");
     let sha256 = candidate.sha256.clone();
-    match crate::commands::insert_library_game(app, game.clone(), candidate) {
+    let outcome = import_game(app, &job.id, game, candidate);
+    if outcome.0 == "added" && !extras.is_empty() {
+        if let Err(message) = crate::commands::add_launch_files(app, &sha256, &extras) {
+            log::warn!("Switch update and DLC files were not added: {message}");
+        }
+    }
+    Some(outcome)
+}
+/// Puts a download's game in the library and tells the page it arrived.
+fn import_game(
+    app: &tauri::AppHandle,
+    job_id: &str,
+    game: GameMetadata,
+    candidate: crate::models::ImportCandidate,
+) -> (&'static str, Option<String>) {
+    let game_id = game.id.clone();
+    match crate::commands::insert_library_game(app, game, candidate) {
         Ok(()) => {
-            if !extras.is_empty() {
-                if let Err(message) = crate::commands::add_launch_files(app, &sha256, &extras) {
-                    log::warn!("Switch update and DLC files were not added: {message}");
-                }
-            }
             let _ = app.emit(
                 "download-imported",
-                serde_json::json!({"gameId": game.id, "downloadId": job.id}),
+                serde_json::json!({"gameId": game_id, "downloadId": job_id}),
             );
-            Some(("added", None))
+            ("added", None)
         }
         Err(message) if message.contains("already in your library") => {
-            Some(("added", Some("Este jogo já estava na sua biblioteca.".into())))
+            ("added", Some("Este jogo já estava na sua biblioteca.".into()))
         }
-        Err(message) => manual(message),
+        Err(message) => ("manual", Some(message)),
     }
 }
 /// Adds a finished download to the library in the background. Progress shows
@@ -1129,6 +1231,7 @@ pub async fn start_source_download(
         extract_failed: false,
         packed: false,
         has_installer: false,
+        installer_opened_at: None,
     };
     if is_magnet {
         spawn_transfer(&app, job)?;
@@ -1204,7 +1307,8 @@ fn find_installer(root: &Path) -> Option<PathBuf> {
     disc
 }
 /// Opens the installer a finished download brought, which asks Windows for
-/// the permissions it needs. The player starts it by choosing Instalar.
+/// the permissions it needs, and adds the game once it is installed. The
+/// player starts it by choosing Instalar.
 #[tauri::command]
 pub async fn run_download_installer(app: tauri::AppHandle, id: String) -> Result<()> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -1219,11 +1323,13 @@ pub async fn run_download_installer(app: tauri::AppHandle, id: String) -> Result
             // Explorer opens it the way a double click does, so Windows shows
             // its own permission prompt when the installer asks for one, and
             // a disc image opens as a drive. It does not take `\\?\` paths.
-            std::process::Command::new("explorer.exe")
-                .arg(installer.to_string_lossy().trim_start_matches(r"\\?\"))
-                .spawn()
-                .map_err(error)?;
-            Ok(())
+            installed::start(&app, job, || {
+                std::process::Command::new("explorer.exe")
+                    .arg(installer.to_string_lossy().trim_start_matches(r"\\?\"))
+                    .spawn()
+                    .map_err(error)?;
+                Ok(())
+            })
         }
         #[cfg(not(target_os = "windows"))]
         {
@@ -1594,6 +1700,15 @@ mod tests {
         assert_eq!(left, vec![std::ffi::OsString::from("game.zip")]);
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[test]
+    fn a_link_without_trackers_gets_the_public_ones() {
+        let bare = "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&dn=A+Game";
+        let link = findable(bare, &PUBLIC_TRACKERS).unwrap();
+        assert_eq!(sources::magnet_hash(&link).unwrap(), sources::magnet_hash(bare).unwrap());
+        assert_eq!(magnet_trackers(&link).unwrap(), PUBLIC_TRACKERS);
+        let own = format!("{bare}&tr=udp%3A%2F%2Ftracker.example%3A1");
+        assert_eq!(findable(&own, &PUBLIC_TRACKERS).unwrap(), own);
+    }
     #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
     async fn downloads_magnet_from_local_seed_and_verifies_contents() {
         use librqbit::{create_torrent, CreateTorrentOptions};
@@ -1650,6 +1765,7 @@ mod tests {
                 &magnet,
                 output.to_str().unwrap(),
                 Some(vec![peer]),
+                &[],
             ),
         )
         .await
@@ -1661,6 +1777,14 @@ mod tests {
             .unwrap();
         assert_eq!(std::fs::read(output.join("fixture.gb")).unwrap(), payload);
         assert!(downloaded.stats().finished);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            const SPARSE: u32 = 0x200;
+            let attributes = std::fs::metadata(output.join("fixture.gb")).unwrap().file_attributes();
+            assert_ne!(attributes & SPARSE, 0, "Windows would fill the file with zeros");
+        }
+        assert_eq!(std::fs::read_dir(&output).unwrap().count(), 1);
         downloader.pause(&downloaded).await.unwrap();
         downloader.unpause(&downloaded).await.unwrap();
         downloader
@@ -1675,6 +1799,7 @@ mod tests {
             &magnet,
             output.to_str().unwrap(),
             Some(vec![peer]),
+            &[],
         )
         .await
         .unwrap();

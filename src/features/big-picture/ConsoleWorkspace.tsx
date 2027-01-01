@@ -543,6 +543,7 @@ export function ConsoleWorkspace({
             <DownloadsPage
               jobs={jobs}
               onImport={() => setImporting({})}
+              onSelect={(game) => navigate({ page: "game", game })}
               onDownloaded={(candidate, game) =>
                 setImporting({ candidate, game })
               }

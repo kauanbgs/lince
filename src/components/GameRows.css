@@ -1,0 +1,183 @@
+/* What Downloads and Achievements are made of: one game shown large over its
+   artwork, as on Home, and games in unframed rows. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-variant-numeric: tabular-nums;
+}
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: clamp(240px, 24vw, 340px);
+  overflow: hidden;
+  padding: 32px 36px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.banner:not(:has(.banner-art)) {
+  min-height: 0;
+}
+.banner-art,
+.banner-art .artwork {
+  position: absolute;
+  inset: 0;
+}
+.banner-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+/* Artwork is dark under the text whatever the theme. */
+.banner-art::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #0b0d0fe6, #0b0d0f66 45%, transparent 85%),
+    linear-gradient(75deg, #0b0d0fd9 5%, #0b0d0f59 40%, transparent 65%);
+  content: "";
+}
+.banner-text {
+  position: relative;
+  min-width: 0;
+}
+.banner h2 {
+  max-width: 20ch;
+  color: var(--text);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.banner .facts {
+  margin: 12px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.banner .button {
+  height: 40px;
+  padding: 0 18px;
+}
+.banner .icon-button {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.banner-aside {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  justify-items: end;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.banner-aside strong {
+  color: var(--text);
+}
+.banner-art ~ * :is(h2, strong) {
+  color: #fff;
+}
+.banner-art ~ .banner-aside,
+.banner-art ~ .banner-text .facts {
+  color: #d5d9dd;
+}
+.banner-art ~ .banner-text :is(.button.secondary, .icon-button) {
+  border-color: #ffffff4d;
+  color: #fff;
+}
+.banner-art ~ .banner-text .icon-button:hover {
+  background: #ffffff1f;
+}
+
+.game-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+}
+.game-row + .game-row {
+  border-top: 1px solid var(--border);
+}
+.game-row-cover {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 80px;
+  color: var(--quiet);
+}
+.game-row-cover img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-small);
+}
+.game-row-cover > svg {
+  box-sizing: content-box;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.game-row-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.game-row-text h3 {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.game-row-text p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.game-row-text p[role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.game-row-text p .spin {
+  flex-shrink: 0;
+}
+.game-row-text .facts strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.game-row-text small {
+  overflow: hidden;
+  color: var(--body);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .banner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 24px 20px;
+  }
+  .game-row {
+    gap: 14px;
+  }
+}

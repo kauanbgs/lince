@@ -1,0 +1,101 @@
+/* Sources: what they add up to, in a sentence, and each one in an unframed row
+   with the covers of what came from it. */
+.source-manager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.source-manager :is(.source-head, .source-empty) h2 {
+  max-width: 24ch;
+  color: var(--text);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.source-manager :is(.source-head, .source-empty) p {
+  max-width: 56ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+.source-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.source-status {
+  margin: 0;
+  color: var(--success);
+  font-size: 13px;
+}
+.source-empty {
+  padding: 40px 36px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.source-empty .button {
+  margin-top: 22px;
+}
+.source-manager .source-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 28px;
+  min-height: 72px;
+  padding: 18px 0;
+}
+.source-row h3 {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.source-covers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.source-covers img {
+  max-width: 84px;
+  max-height: 64px;
+  border-radius: var(--radius-small);
+}
+.source-covers span {
+  padding-left: 4px;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+}
+.source-row-actions {
+  display: flex;
+  grid-column: -2;
+  align-items: center;
+  gap: 12px;
+}
+.source-row.off :is(.game-row-text, .source-covers) {
+  opacity: 0.5;
+}
+.source-row.off .source-covers {
+  filter: grayscale(1);
+}
+.source-remove-all {
+  justify-self: start;
+  color: var(--danger);
+  font-size: 13px;
+}
+.source-remove-all:hover:not(:disabled) {
+  color: var(--danger);
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
+  .source-manager .source-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .source-covers {
+    grid-row: 2;
+  }
+}

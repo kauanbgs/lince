@@ -52,6 +52,9 @@
 .tv-workspace h1 {
   font-size: clamp(28px, 2.2vw, 40px);
 }
+.tv-workspace :is(h1, h2, h3) {
+  font-family: inherit;
+}
 .tv-workspace h2 {
   font-size: 22px;
   margin-bottom: 14px;
@@ -153,16 +156,9 @@
 .tv-workspace .setting-row {
   border-color: #2a2a2a;
 }
-.tv-workspace :is(.settings-panel, .emulator-card, .about-box, .notice) {
+.tv-workspace :is(.emulator-card, .about-box, .notice) {
   background-color: #111;
   border-color: #303030;
-}
-.tv-workspace .settings-layout {
-  gap: 0;
-}
-.tv-workspace .settings-nav {
-  min-width: 180px;
-  top: 20px;
 }
 .tv-workspace :is(.emulator-path, .path-text) {
   word-break: break-word;
@@ -251,13 +247,6 @@
     padding: 14px 20px;
   }
   .tv-workspace-header > div {
-    flex-wrap: wrap;
-  }
-  .tv-workspace .settings-layout {
-    grid-template-columns: 1fr;
-  }
-  .tv-workspace .settings-nav {
-    display: flex;
     flex-wrap: wrap;
   }
 }

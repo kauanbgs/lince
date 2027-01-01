@@ -260,9 +260,19 @@ describe("Party input ownership and transmission", () => {
     expect(gesture.sample(true, 4200)).toBe(true);
   });
   it("matches the web guest keyboard and standard controller mapping", () => {
-    expect(readPartyPad([partyKeys.KeyZ, partyKeys.Enter]).buttons).toBe(
+    expect(readPartyPad([partyKeys.KeyK, partyKeys.Enter]).buttons).toBe(
       (1 << 0) | (1 << 3),
     );
+    // WASD moves whether the game reads the D-pad or the stick.
+    expect(readPartyPad([partyKeys.KeyW, partyKeys.KeyD])).toEqual({
+      buttons: (1 << 4) | (1 << 7),
+      axes: [32767, -32767, 0, 0],
+    });
+    expect(readPartyPad([partyKeys.KeyV])).toEqual({
+      buttons: 0,
+      axes: [0, 0, -32767, 0],
+    });
+    expect(readPartyPad([partyKeys.KeyA, partyKeys.KeyD]).axes[0]).toBe(0);
     const mapping = [0, 8, 1, 9, 10, 11, 12, 13, 2, 3, 14, 15, 4, 5, 6, 7];
     mapping.forEach((bit, i) => {
       expect(

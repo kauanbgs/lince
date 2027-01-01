@@ -11,6 +11,7 @@ import {
   webSessionPlayed,
   webSessionStarted,
 } from "./library";
+import { webControls } from "./webControls";
 import "./WebPlay.css";
 import { PADS } from "./mobile/pads";
 import type { EmulatorHandle } from "./mobile/TouchPlayer";
@@ -67,6 +68,7 @@ export function WebPlayer({
         w.EJS_gameName = entry.game.title;
         w.EJS_pathtodata = DATA_PATH;
         w.EJS_startOnLoaded = true;
+        w.EJS_defaultControls = webControls(entry.game.platformId);
         w.EJS_color =
           getComputedStyle(document.documentElement)
             .getPropertyValue("--accent")
@@ -192,21 +194,21 @@ export function WebPlayer({
           <ArrowLeft size={16} /> {t("Sair do jogo")}
         </button>
         <strong>{entry.game.title}</strong>
-        {/* EmulatorJS's default keys, so nobody has to look them up. */}
+        {/* The default keys (webControls.ts), so nobody has to look them up. */}
         <span
           className="web-player-keys"
           aria-label={t(
-            "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.",
+            "W A S D: mover. L: botão A. K: botão B. Enter: Start. Backspace: Select. Q e E: L e R.",
           )}
         >
           <span aria-hidden="true">
-            <kbd>←↑→↓</kbd> {t("mover")}
+            <kbd>W A S D</kbd> {t("mover")}
           </span>
           <span aria-hidden="true">
-            <kbd>Z</kbd> A
+            <kbd>L</kbd> A
           </span>
           <span aria-hidden="true">
-            <kbd>X</kbd> B
+            <kbd>K</kbd> B
           </span>
           <span aria-hidden="true">
             <kbd>Enter</kbd> Start

@@ -76,6 +76,11 @@ pub fn list_library(app: tauri::AppHandle, db: State<Database>) -> Result<Vec<Li
     crate::metadata::add_steam_covers(&app, &mut library);
     Ok(library)
 }
+/// Every finished session, newest first, for the lynx's memory.
+#[tauri::command(async)]
+pub fn play_history(db: State<Database>) -> Result<Vec<serde_json::Value>> {
+    database::play_history(&*db.read()?)
+}
 #[tauri::command(async)]
 pub fn list_emulators(db: State<Database>) -> Result<Vec<Emulator>> {
     let conn = db.read()?;

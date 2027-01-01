@@ -13,7 +13,9 @@ export function downloadPollInterval(
 ): 2000 | false {
   return desktop &&
     !playing &&
-    jobs?.some((job) => activeTransferStates.has(job.state))
+    jobs?.some(
+      (job) => activeTransferStates.has(job.state) || job.installerOpenedAt,
+    )
     ? 2000
     : false;
 }

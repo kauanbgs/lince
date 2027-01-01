@@ -13,6 +13,7 @@ import type {
   LibraryGame,
   RemotePlayStatus,
   LibraryServerStatus,
+  PlaySession,
   SaveState,
   TailscaleStatus,
 } from "../types";
@@ -271,6 +272,8 @@ export const bridge = {
       throw new Error(t("Install emulators in the Lince desktop app."));
     return invoke("install_emulator", { id });
   },
+  playHistory: (): Promise<PlaySession[]> =>
+    isDesktop ? invoke("play_history") : Promise.resolve([]),
   settings: (): Promise<AppSettings> =>
     isDesktop ? invoke("get_settings") : Promise.resolve(read().settings),
   async pickGame(): Promise<ImportCandidate | null> {
@@ -467,11 +470,7 @@ export const bridge = {
     throw new Error(t("Testing executables requires the desktop app."));
   },
   /** `slot` starts from a saved state: -1 is the automatic resume state. */
-  async launch(
-    id: string,
-    slot?: number,
-    file?: string,
-  ): Promise<number> {
+  async launch(id: string, slot?: number, file?: string): Promise<number> {
     if (isDesktop) {
       const start = () =>
         invoke<number>("launch_game", {

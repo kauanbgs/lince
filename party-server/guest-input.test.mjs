@@ -246,6 +246,59 @@ test("guest sends a controller change on the next frame and stays quiet otherwis
   assert.equal(packets.length, 2);
 });
 
+test("WASD moves the stick and the D-pad, and the letters match the app's guest", () => {
+  const packets = [];
+  const element = {
+    value: "",
+    addEventListener() {},
+    focus() {},
+    classList: { remove() {} },
+  };
+  const context = vm.createContext({
+    document: {
+      hidden: false,
+      hasFocus: () => true,
+      getElementById: () => element,
+      querySelectorAll: () => [],
+      addEventListener() {},
+    },
+    location: { pathname: "/party" },
+    window: { addEventListener() {} },
+    navigator: { getGamepads: () => [] },
+    setInterval() {},
+    clearInterval() {},
+  });
+  vm.runInContext(
+    readFileSync(new URL("public/guest.js", import.meta.url), "utf8"),
+    context,
+  );
+  context.record = (value) => packets.push(JSON.parse(value));
+  const hold = (...codes) => {
+    vm.runInContext(
+      `held.clear(); for (const code of ${JSON.stringify(codes)}) held.set(code, keys[code]);
+      channel = { readyState: "open", bufferedAmount: 0, send: record }; input();`,
+      context,
+    );
+    const { buttons, axes } = packets.at(-1);
+    return { buttons, axes };
+  };
+  assert.deepEqual(hold("KeyW", "KeyD", "KeyK"), {
+    buttons: (1 << 4) | (1 << 7) | (1 << 0),
+    axes: [32767, -32767, 0, 0],
+  });
+  assert.deepEqual(hold("KeyB"), { buttons: 0, axes: [0, 0, 0, 32767] });
+  assert.deepEqual(hold("ArrowUp"), { buttons: 1 << 4, axes: [0, 0, 0, 0] });
+  const app = readFileSync(
+    new URL("../src/features/party/partyInput.ts", import.meta.url),
+    "utf8",
+  );
+  const table = /partyKeys: Record<string, number> = (\{[^}]*\})/.exec(app)[1];
+  assert.deepEqual(
+    { ...vm.runInContext("keys", context) },
+    { ...vm.runInNewContext(`(${table})`) },
+  );
+});
+
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 function guestPage({ token = "", storage = new Map() } = {}) {
   const lookups = [];

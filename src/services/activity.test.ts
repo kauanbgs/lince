@@ -13,6 +13,14 @@ it("polls ongoing preparation and transfers, and stops when idle, previewing or 
     expect(downloadPollInterval(jobs(state), true, false)).toBe(2000);
   for (const state of ["PAUSED", "FAILED", "CANCELLED", "COMPLETED"] as const)
     expect(downloadPollInterval(jobs(state), true, false)).toBe(false);
+  const [installing] = jobs("COMPLETED");
+  expect(
+    downloadPollInterval(
+      [{ ...installing, installerOpenedAt: 1 }],
+      true,
+      false,
+    ),
+  ).toBe(2000);
   expect(downloadPollInterval([], true, false)).toBe(false);
   expect(downloadPollInterval(undefined, true, false)).toBe(false);
   expect(downloadPollInterval(jobs("DOWNLOADING"), false, false)).toBe(false);

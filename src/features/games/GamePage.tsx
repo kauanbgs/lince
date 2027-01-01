@@ -1010,11 +1010,17 @@ export function GamePage({
                       <span>
                         <strong>{match.title}</strong>
                         <small>
-                          {match.confirmed
-                            ? platform?.shortName
-                            : t("Plataforma não informada")}{" "}
-                          · {match.fileSize || t("Tamanho não informado")} ·{" "}
-                          {match.sourceName}
+                          {[
+                            // A release of a PC game rarely says so, and the
+                            // ones that say another platform are left out.
+                            match.confirmed
+                              ? platform?.shortName
+                              : !native && t("Plataforma não informada"),
+                            match.fileSize || t("Tamanho não informado"),
+                            match.sourceName,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </small>
                       </span>
                       <Download size={18} />

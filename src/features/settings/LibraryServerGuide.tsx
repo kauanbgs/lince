@@ -17,7 +17,7 @@ export function LibraryServerGuide() {
   return (
     <details
       key={running ? "on" : "off"}
-      className="library-guide"
+      className="library-guide settings-aside"
       open={!running}
     >
       <summary>
@@ -40,9 +40,7 @@ export function LibraryServerGuide() {
             "Copie o link de pareamento. Ele funciona como uma senha: não o poste em lugares públicos.",
           )}
         </li>
-        <li>
-          {t("Deixe o Lince aberto neste PC enquanto o outro baixa.")}
-        </li>
+        <li>{t("Deixe o Lince aberto neste PC enquanto o outro baixa.")}</li>
       </ol>
       <h4>{t("No PC onde você quer jogar")}</h4>
       <ol>

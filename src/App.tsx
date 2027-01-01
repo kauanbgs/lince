@@ -57,6 +57,7 @@ import { startPartyChatRelay } from "./features/party/partyChatRelay";
 import { partyOwnsInput } from "./features/party/partyInput";
 import type { Friend } from "./services/social";
 import type { Section as SettingsSection } from "./features/settings/SettingsPage";
+import { Companion, CompanionBed } from "./features/companion/Companion";
 import { AccountAvatar } from "./features/social/accountAvatars";
 import { socialStore, startSocialClient } from "./services/social";
 import { startMessages } from "./services/messages";
@@ -647,6 +648,8 @@ export function App() {
         </Suspense>
       </>
     );
+  /** The lynx lives in the desktop app only. */
+  const companion = isTauri && !isRemote && settings.companion !== "off";
   const askScope =
     isDesktop &&
     !isRemote &&
@@ -1210,6 +1213,11 @@ export function App() {
                   onSelect={setSelected}
                   onImport={() => openImport()}
                   onDiscover={() => navigate("Discover")}
+                  playing={Boolean(playing)}
+                  onPlay={(game) => {
+                    setPlayNow(game.id);
+                    setSelected(game);
+                  }}
                 />
               ) : page === "Achievements" ? (
                 <AchievementsPage
@@ -1227,6 +1235,7 @@ export function App() {
                 <DownloadsPage
                   jobs={jobs}
                   onImport={() => openImport()}
+                  onSelect={setSelected}
                   notify={notify}
                   onDownloaded={(candidate, game) => {
                     setImportCandidate(candidate);
@@ -1273,8 +1282,10 @@ export function App() {
                       })
                     : t("Nenhum download em andamento")}
               </button>
+              {companion && <CompanionBed />}
               <button
                 onClick={() => setChangelog(true)}
+                className="app-version"
                 title={t("Ver as novidades desta versão")}
               >
                 Lince v{appVersion}
@@ -1283,6 +1294,42 @@ export function App() {
             </footer>
           )}
         </>
+      )}
+      {companion && settingsLoaded && !intro && !askScope && (
+        <Companion
+          library={library}
+          playing={playing}
+          viewing={selected?.id}
+          browsing={
+            !selected && !profileId && ["Home", "Library"].includes(page)
+          }
+          jobs={jobs}
+          coat={settings.companionCoat}
+          outfit={settings.companionOutfit}
+          onWear={async (companionCoat, companionOutfit) => {
+            const next = { ...settings, companionCoat, companionOutfit };
+            queryClient.setQueryData(["settings"], next);
+            await bridge.saveSettings(next);
+          }}
+          onHide={async () => {
+            const next = { ...settings, companion: "off" as const };
+            await bridge.saveSettings(next);
+            queryClient.setQueryData(["settings"], next);
+            notify(t("Para trazer o lince de volta, abra Configurações."));
+          }}
+          onOpen={(game) => {
+            setProfileId(undefined);
+            setSelected(game);
+          }}
+          onPlay={(game) => {
+            setProfileId(undefined);
+            setPlayNow(game.id);
+            setSelected(game);
+          }}
+          onDownloads={() => navigate("Downloads")}
+          onParty={() => setPartyOpen(true)}
+          onJoin={setGuestFriend}
+        />
       )}
       {intro && <RebrandIntro onDone={() => setIntro(false)} />}
       {/* Only on a new install: who has games already sees everything. */}

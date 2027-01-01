@@ -66,6 +66,17 @@ describe("download releases per console", () => {
     expect(pick([dump, pc, fromSwitch], "gamecube")).toEqual([dump.id, "pc"]);
     expect(pick([fromSwitch], "switch")).toEqual(["nsw"]);
   });
+  it("knows who releases only PC games", () => {
+    const repack = {
+      ...release("Stardew Valley – v1.6.0", "magnet:?xt=urn:btih:1"),
+      sourceName: "FitGirl",
+    };
+    const shown = (platformId: string) =>
+      releasesFor([repack], { title: "Stardew Valley", platformId });
+    expect(shown("pc")).toMatchObject([{ confirmed: true }]);
+    expect(shown("dos")).toMatchObject([{ confirmed: false }]);
+    expect(shown("ps2")).toEqual([]);
+  });
   it("reads the console from links and titles", () => {
     expect(namedConsoles(ps2)).toEqual(["ps2"]);
     expect(namedConsoles(ps3)).toEqual(["ps3"]);

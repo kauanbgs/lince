@@ -1,0 +1,171 @@
+/* The lynx's balloon. Paper, ink and one strong colour, taken from its fur:
+   the same on both themes, since the balloon is its own and not the app's. */
+.companion-words {
+  --paper: #effaf3;
+  --ink: #12291f;
+  --pop: #0f7a53;
+  position: absolute;
+  bottom: 76px;
+  /* Always as far from the window's edge, whatever its size. */
+  right: calc(10px - var(--room, 60px));
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  min-width: 120px;
+  max-width: min(292px, 100vw - 20px);
+  padding: 13px 18px 15px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  filter: drop-shadow(0 6px 16px #0006);
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  transform-origin: calc(100% - var(--room, 60px) + 10px) calc(100% + 16px);
+  animation: words-pop 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.companion-words.with-cover {
+  max-width: min(376px, 100vw - 20px);
+  padding-left: 14px;
+}
+.words-wild,
+.words-caramel {
+  --paper: #fff3e0;
+  --ink: #3b2314;
+  --pop: #a5521d;
+}
+.words-calico,
+.words-fox {
+  --paper: #fff1e8;
+  --ink: #3a1d12;
+  --pop: #c04a14;
+}
+.words-siamese {
+  --paper: #f8f0e4;
+  --ink: #33241f;
+  --pop: #2467a8;
+}
+.words-snow,
+.words-robot {
+  --paper: #edf6fb;
+  --ink: #14293a;
+  --pop: #1d6b93;
+}
+.words-panda {
+  --paper: #f6f8f0;
+  --ink: #1d2118;
+  --pop: #4b7a1d;
+}
+.words-night {
+  --paper: #ffefc4;
+  --ink: #262a4a;
+  --pop: #3d4690;
+}
+.words-aurora {
+  --paper: #e2faf1;
+  --ink: #12303d;
+  --pop: #2c62bd;
+}
+.words-galaxy {
+  --paper: #f6eaff;
+  --ink: #2e1a54;
+  --pop: #7c35b4;
+}
+@keyframes words-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.companion-tail {
+  position: absolute;
+  top: calc(100% - 1px);
+  right: calc(var(--room, 60px) - 15px);
+  width: 26px;
+  height: 18px;
+  fill: var(--paper);
+}
+.companion-words p {
+  margin: 0;
+}
+.companion-words strong {
+  color: var(--pop);
+  font-weight: 700;
+}
+/* The words arrive as it says them. */
+.companion-words p span {
+  animation: words-say 0.16s ease-out backwards;
+  animation-delay: calc(0.1s + var(--i) * 0.05s);
+}
+@keyframes words-say {
+  from {
+    opacity: 0;
+  }
+}
+/* The cover leans on the balloon, a little out of it. */
+.companion-cover {
+  flex: none;
+  align-self: start;
+  width: 58px;
+  height: 78px;
+  margin-top: -28px;
+  overflow: hidden;
+  border: 3px solid var(--paper);
+  border-radius: 8px;
+  background: var(--ink);
+  rotate: -5deg;
+  animation: words-cover 0.42s 0.08s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.companion-cover > * {
+  width: 100%;
+  height: 100%;
+}
+.companion-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@keyframes words-cover {
+  from {
+    opacity: 0;
+    rotate: 10deg;
+    translate: 0 22px;
+  }
+}
+.companion-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.companion-replies button {
+  padding: 7px 12px 8px;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--pop) 14%, var(--paper));
+  color: var(--pop);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    scale 0.16s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* An offer stands out; the answers to a question weigh the same. */
+.companion-replies:not(.choice) button:first-child,
+.companion-replies button:hover {
+  background: var(--pop);
+  color: var(--paper);
+}
+.companion-replies:not(.choice) button:first-child:hover {
+  background: color-mix(in srgb, var(--pop) 82%, var(--ink));
+}
+.companion-replies button:active {
+  scale: 0.94;
+}
+.companion-replies button:focus-visible {
+  outline: 2px solid var(--pop);
+  outline-offset: 2px;
+}

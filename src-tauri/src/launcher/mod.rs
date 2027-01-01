@@ -230,7 +230,7 @@ pub async fn launch_game(
   // Stretched by default; only an explicit "original" keeps the console's shape.
   let stretch=settings.as_ref().map_or(true,|v|v["gameScreenMode"]!="original");
   // Player 1's keys, with the ones changed in Configurações › Teclado.
-  let keys=runtime_menu::KeyLayout::from_settings(settings.as_ref());
+  let keys=runtime_menu::KeyLayout::from_settings(settings.as_ref()).for_platform(&entry.item.platform_id);
   // The runtime's SDL2 tells which controllers are connected.
   let sdl_library=database::emulators(&conn)?.into_iter().find(|e|e.id=="openretro-retroarch").and_then(|e|std::path::Path::new(&e.executable_path).parent().map(|dir|dir.join(crate::in_game::sdl::RUNTIME_LIBRARY)));
   let hardcore_wanted=crate::achievements::hardcore_enabled(&conn);
@@ -268,7 +268,7 @@ pub async fn launch_game(
     Some(place)=>Some(crate::kiosk::claim(&app,place,&id,&entry.game.title,&entry.item.platform_id)?),
     None=>None,
  };
- if kiosk.is_none() { crate::remote_play::input::dpad_as_stick(&entry.game.platform_id); }
+ if kiosk.is_none() { crate::remote_play::input::set_platform(&entry.game.platform_id); }
  #[cfg(any(windows, target_os = "linux"))]
  if ps3 {
     let ready=rpcs3::prepare(&app).and_then(|_|rpcs3::ensure_disc_key(&app,&game_path));

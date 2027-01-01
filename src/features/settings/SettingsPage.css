@@ -1,0 +1,266 @@
+/* Settings: the sections in a line, the one open named large, and each group
+   with its name on the left and its choices on the right. Nothing is framed. */
+.settings-page {
+  --settings-label: 220px;
+}
+.settings-nav {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.settings-nav button {
+  flex-shrink: 0;
+  padding: 0 0 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+.settings-nav button:hover {
+  color: var(--text);
+}
+.settings-nav button.selected {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+.settings-nav button:focus-visible {
+  outline-offset: -2px;
+}
+.settings-panel {
+  min-width: 0;
+  max-width: 1180px;
+  padding: 36px 0 24px;
+  animation: settings-in 0.2s ease-out;
+}
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 20px;
+}
+.settings-page .settings-head h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.settings-head p {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+/* A group */
+.settings-panel .settings-group {
+  display: grid;
+  grid-template-columns: var(--settings-label) minmax(0, 1fr);
+  align-content: start;
+  max-width: none;
+  margin: 0;
+  padding: 14px 0;
+}
+.settings-panel .settings-group + .settings-group {
+  border-top: 1px solid var(--border);
+}
+.settings-panel .settings-group > * {
+  grid-column: 2;
+}
+.settings-panel .settings-group > h3 {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  margin: 0;
+  padding: 16px 24px 0 0;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+/* What a section says before its groups, in line with their choices. */
+.settings-aside {
+  margin: 0 0 20px var(--settings-label);
+}
+.settings-panel .settings-group-note {
+  max-width: 72ch;
+  padding-top: 18px;
+}
+.settings-panel .settings-group-body > :is(.ra-account, .ra-sign-in) {
+  padding: 18px 0;
+}
+.settings-panel > .settings-group-note {
+  padding-top: 0;
+}
+.settings-panel .setting-row {
+  gap: 32px;
+  padding: 18px 0;
+}
+.settings-panel .setting-row strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-panel .setting-row p {
+  max-width: 62ch;
+  margin-top: 4px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.settings-panel .setting-row select {
+  flex-shrink: 0;
+  min-width: 210px;
+  height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.settings-panel .setting-row .button {
+  flex-shrink: 0;
+}
+.settings-panel .path-text {
+  display: block;
+  margin-top: 6px;
+  color: var(--quiet);
+  font-size: 12px;
+  word-break: break-all;
+}
+.settings-path-field {
+  display: flex;
+  gap: 8px;
+}
+.settings-path-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* Choices shown in pictures */
+.setting-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.setting-pictures button {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.setting-pictures button > span {
+  width: 192px;
+  height: 108px;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  overflow: hidden;
+}
+.setting-pictures button:hover,
+.setting-pictures button[aria-pressed="true"] {
+  color: var(--text);
+}
+.setting-pictures button[aria-pressed="true"] > span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* A 4:3 game on a wide screen: as it is, then pulled to the edges. */
+.picture-screen {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.picture-screen > span {
+  display: grid;
+  place-items: center;
+  width: 144px;
+  height: 108px;
+  background: #1f4d3a;
+}
+.picture-screen.stretched > span {
+  transform: scaleX(1.3334);
+}
+.picture-screen .brand-mark {
+  width: 64px;
+  height: 64px;
+}
+.picture-screen .brand-mark path {
+  fill: #fff !important;
+}
+.picture-app {
+  display: grid;
+  grid-template-columns: 40px repeat(3, 1fr);
+  align-items: end;
+  gap: 8px;
+  padding-right: 10px;
+  background: #111;
+}
+.picture-app i {
+  height: 108px;
+  background: #1d1d1d;
+}
+.picture-app b {
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  background: #333;
+}
+.picture-app.light {
+  background: #f1f1f1;
+}
+.picture-app.light i {
+  background: #e2e2e4;
+}
+.picture-app.light b {
+  background: #c9c9cc;
+}
+
+@media (max-width: 1100px) {
+  .settings-panel .settings-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 8px;
+  }
+  .settings-panel .settings-group > :is(*, h3) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .settings-panel .settings-group > h3 {
+    padding: 0;
+  }
+  .settings-aside {
+    margin-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .settings-panel .setting-row {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .settings-panel .setting-row select {
+    min-width: 0;
+  }
+}
+@media (max-width: 560px) {
+  .settings-path-field {
+    flex-direction: column;
+  }
+  .setting-pictures button > span {
+    zoom: 0.68;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel {
+    animation: none;
+  }
+}

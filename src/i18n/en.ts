@@ -683,6 +683,21 @@ export const en: Record<string, string> = {
     "Confirm the details to add the game.",
   "Verificando o arquivo…": "Checking the file…",
   "Adicionar à biblioteca": "Add to library",
+  "Pausado em {percent}": "Paused at {percent}",
+  "Mais opções de {name}": "More options for {name}",
+  "Baixado. Falta colocar na sua biblioteca.":
+    "Downloaded. It still has to go to your library.",
+  "{file}, de {source}": "{file}, from {source}",
+  "Também em andamento": "Also in progress",
+  "{speed}/s no total": "{speed}/s in total",
+  "Esperando você": "Waiting for you",
+  Parados: "Stopped",
+  "Já na biblioteca": "Already in your library",
+  "Nada baixando agora": "Nothing downloading now",
+  "Abra um jogo no catálogo e escolha Baixar. Ele aparece aqui e depois vai para a sua biblioteca.":
+    "Open a game in the catalog and choose Download. It shows up here, then goes to your library.",
+  "Copiar o endereço da pasta": "Copy the folder path",
+  "Endereço da pasta copiado.": "Folder path copied.",
   "Remover da lista de downloads": "Remove from downloads",
   "Nenhum download nesta categoria.": "No downloads in this category.",
   "Nenhum download ainda. Escolha um jogo no catálogo para começar.":
@@ -694,6 +709,23 @@ export const en: Record<string, string> = {
   "Nenhuma fonte adicionada. Importe um JSON ou uma URL para encontrar jogos.":
     "No sources added. Import a JSON file or a URL to find games.",
   "Atualizar fonte": "Update source",
+  "{name} sincronizada.": "{name} synced.",
+  "Nenhuma fonte ligada": "No sources turned on",
+  "{count} downloads em 1 fonte": "{count} downloads in 1 source",
+  "{count} downloads em {sources} fontes":
+    "{count} downloads in {sources} sources",
+  "Quando você escolhe Baixar em um jogo, o Lince procura em todas as fontes ligadas.":
+    "When you choose Download on a game, Lince searches every source that is turned on.",
+  "Sincronizar todas": "Sync all",
+  "Nenhuma fonte ainda": "No sources yet",
+  "Uma fonte é uma lista de links de download. Adicione o endereço de uma para o Lince encontrar os jogos nela.":
+    "A source is a list of download links. Add the address of one so Lince can find games in it.",
+  "Arquivo importado neste computador": "File imported on this computer",
+  "Atualizada {when}": "Updated {when}",
+  "Desligada: o Lince não procura nela": "Off: Lince doesn't search it",
+  "Baixados daqui: {games}": "Downloaded from here: {games}",
+  "Onde os jogos ficam e o que fazer quando terminam.":
+    "Where games go and what to do when they finish.",
   "Adicionar fonte": "Add source",
   "Arquivo ou texto JSON": "JSON file or text",
   "URL da fonte": "Source URL",
@@ -1670,8 +1702,14 @@ export const en: Record<string, string> = {
   "a atualização {version} do jogo": "game update {version}",
   "O emulador de PS3 baixado veio corrompido. Tente de novo.":
     "The downloaded PS3 emulator was corrupted. Try again.",
-  "Instalador aberto. Quando terminar, volte e escolha Adicionar à biblioteca.":
-    "Installer opened. When it finishes, come back and choose Add to library.",
+  "Instalador aberto. Quando a instalação terminar, o jogo entra na biblioteca sozinho.":
+    "Installer opened. When it finishes, the game joins your library by itself.",
+  "Esperando a instalação terminar. O jogo entra na biblioteca sozinho.":
+    "Waiting for the installation to finish. The game joins your library by itself.",
+  "O instalador fechou e não encontrei o jogo instalado. Se ele foi instalado, use Adicionar à biblioteca para apontar o programa.":
+    "The installer closed and the installed game was not found. If it was installed, use Add to library to point to its program.",
+  "O jogo foi instalado, mas não deu para saber qual programa o abre. Use Adicionar à biblioteca para escolher.":
+    "The game was installed, but it is not clear which program opens it. Use Add to library to choose.",
   "Espere o download terminar para instalar.":
     "Wait for the download to finish before installing.",
   "Não encontrei o instalador nessa pasta.":
@@ -2722,13 +2760,22 @@ export const en: Record<string, string> = {
     "You don't need an account to play. If you want one, it's the same as the app's and has no password: you get a code by email. With it you see what your friends are playing and chat with them.",
   "Passo {step} de {total}": "Step {step} of {total}",
   Pular: "Skip",
-  "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.":
-    "Arrows: D-pad. Z: A button. X: B button. Enter: Start. V: Select. Q and E: L and R.",
+  "W A S D: mover. L: botão A. K: botão B. Enter: Start. Backspace: Select. Q e E: L e R.":
+    "W A S D: move. L: A button. K: B button. Enter: Start. Backspace: Select. Q and E: L and R.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional.":
+    "On consoles without a stick, like SNES, GBA and PS1, W A S D is the D-pad.",
+  "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional. Se você trocar uma tecla de movimento, vale exatamente o que estiver aqui.":
+    "On consoles without a stick, like SNES, GBA and PS1, W A S D is the D-pad. If you change a movement key, exactly what you see here applies.",
   "Bora jogar uma partida?": "Up for a round?",
   "Esse jogo não está mais disponível.": "This game is no longer available.",
   "Não foi possível carregar o emulador. Confira sua conexão.":
     "Couldn't load the emulator. Check your connection.",
   "Sair do jogo": "Exit game",
+  "Jogados por último": "Played last",
+  "Continuar {title}": "Continue {title}",
+  "Filtrar por plataforma": "Filter by platform",
+  "Filtrar jogos": "Filter games",
+  Mover: "Move",
   mover: "move",
   vitrine: "showcase",
   "Jogos em destaque": "Featured games",
@@ -2818,6 +2865,18 @@ export const en: Record<string, string> = {
   "Procurar conquistas": "Look for achievements",
   Progresso: "Progress",
   "Progresso indisponível": "Progress unavailable",
+  "{unlocked} de {total} conquistas em {games} jogos":
+    "{unlocked} of {total} achievements in {games} games",
+  "{score} pontos hardcore e {softcore} softcore":
+    "{score} hardcore and {softcore} softcore points",
+  "Nenhuma conquista por aqui ainda": "No achievements here yet",
+  "{unlocked} de {total} conquistas em 1 jogo":
+    "{unlocked} of {total} achievements in 1 game",
+  "Para começar": "To get started",
+  "Sem progresso conhecido": "Progress unknown",
+  "{count} conquistas": "{count} achievements",
+  "Ver conquistas": "View achievements",
+  "A mais fácil que falta": "The easiest one left",
   "Suas conquistas em um só lugar": "All your achievements in one place",
   "{count} jogos da biblioteca ainda não foram verificados. O Lince confere os arquivos para encontrar as conquistas deles.":
     "{count} library games have not been checked yet. Lince reads their files to find their achievements.",
@@ -2922,8 +2981,8 @@ export const en: Record<string, string> = {
     "Install Wine to open PC games on Linux.",
   "Não foi possível abrir o jogo: {message}":
     "Couldn't open the game: {message}",
-  "Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.":
-    "This game comes with an installer. Choose Install and, when it finishes, use Add to library to point to the installed game.",
+  "Este jogo vem com instalador. Escolha Instalar: quando terminar, ele entra na biblioteca sozinho.":
+    "This game comes with an installer. Choose Install: when it finishes, the game joins your library by itself.",
   "Nenhum programa de PC foi encontrado no download. Se ele veio compactado, extraia-o e use Adicionar à biblioteca.":
     "No PC program was found in the download. If it came compressed, extract it and use Add to library.",
   "O download tem {v1} programas. Use Adicionar à biblioteca para escolher o que abre o jogo.":
@@ -3032,4 +3091,255 @@ export const en: Record<string, string> = {
     "Lince comes with no downloads. You can add a source or use a file you already have.",
   "A descrição está na página do jogo no LaunchBox Games Database.":
     "The description is on the game's page in the LaunchBox Games Database.",
+  "Você já passou {time} em {title}.": "You've spent {time} in {title}.",
+  "{title} chegou {when}. Ainda não abrimos.":
+    "{title} arrived {when}. We haven't opened it yet.",
+  "Última vez em {title}: {when}, por {time}.":
+    "Last time in {title}: {when}, for {time}.",
+  "Você pegou todas as {total} conquistas. Eu vi.":
+    "You got all {total} achievements. I saw it.",
+  "São {unlocked} de {total} conquistas.":
+    "{unlocked} of {total} achievements so far.",
+  "Aqui você costuma ficar {time} por vez.":
+    "You usually stay here for {time} at a time.",
+  "Seu recorde é {time} sem parar, {when}.":
+    "Your record is {time} nonstop, {when}.",
+  "Começamos {when}. Já são {count} partidas.":
+    "We started {when}. {count} sessions so far.",
+  "Hoje faz 1 ano que você começou {title}.":
+    "You started {title} a year ago today.",
+  "Hoje faz {years} anos que você começou {title}.":
+    "You started {title} {years} years ago today.",
+  "{name} está em {title} agora.": "{name} is in {title} right now.",
+  "Falta 1 conquista em {title}. Uma.": "1 achievement left in {title}. One.",
+  "Faltam só {count} conquistas em {title}.":
+    "Only {count} achievements left in {title}.",
+  "Ontem foram {time} de {title}. Hoje tem mais?":
+    "Yesterday it was {time} of {title}. More today?",
+  "A última vez que abrimos {title} foi {when}.":
+    "We last opened {title} {when}.",
+  "1 conquista nova. Eu vi daqui.": "1 new achievement. I saw it from here.",
+  "{count} conquistas novas. Eu vi daqui.":
+    "{count} new achievements. I saw them from here.",
+  "Primeira vez em {title}: {time}.": "First time in {title}: {time}.",
+  "{time} sem parar. Seu recorde em {title}.":
+    "{time} nonstop. Your record in {title}.",
+  "{days} dias depois, você voltou para {title}.":
+    "{days} days later, you came back to {title}.",
+  "Foram {time} de {title}.": "That was {time} of {title}.",
+  "Esse ainda não é nosso. Não sei nada dele.":
+    "This one isn't ours yet. I know nothing about it.",
+  "Jogue alguma coisa. Eu vou guardando.": "Play something. I'll keep track.",
+  "Lince: ouvir o que ele lembra": "Lynx: hear what it remembers",
+  "Esconder o lince": "Hide the lynx",
+  "Para trazer o lince de volta, abra Configurações.":
+    "To bring the lynx back, open Settings.",
+  "O lince": "The lynx",
+  Clássico: "Classic",
+  Selvagem: "Wild",
+  Malhado: "Calico",
+  Noturno: "Night",
+  Aurora: "Aurora",
+  "Sem roupa": "No outfit",
+  Mago: "Wizard",
+  Pirata: "Pirate",
+  Ninja: "Ninja",
+  Astronauta: "Astronaut",
+  "Tocar violão": "Play guitar",
+  "Tocar tambor": "Play the drum",
+  "Ouvir música": "Listen to music",
+  Pescar: "Fish",
+  "Tomar café": "Have coffee",
+  "Pedir para ele": "Ask it to",
+  Dormir: "Sleep",
+  Siamês: "Siamese",
+  Caramelo: "Caramel",
+  Raposa: "Fox",
+  Neve: "Snow",
+  Panda: "Panda",
+  Galáxia: "Galaxy",
+  Rei: "King",
+  Vaqueiro: "Cowboy",
+  Cangaceiro: "Cangaceiro",
+  Viking: "Viking",
+  Cavaleiro: "Knight",
+  Chef: "Chef",
+  Detetive: "Detective",
+  Boné: "Cap",
+  "Óculos escuros": "Sunglasses",
+  Mergulhador: "Diver",
+  Sapo: "Frog",
+  Flores: "Flowers",
+  Diabinho: "Little devil",
+  Camarim: "Dressing room",
+  "Ao natural": "As it is",
+  Roupas: "Outfits",
+  Pelos: "Furs",
+  Surpresa: "Surprise",
+  "Ele fica na caminha, na barra de baixo, e lembra do que você jogou. Tudo fica neste computador.":
+    "It stays in its bed, in the bottom bar, and remembers what you played. Everything stays on this computer.",
+  "Pôr o lince para dormir ou acordar": "Put the lynx to sleep or wake it",
+  "{title} chegou. Com esse, são {count} que você nunca abriu.":
+    "{title} is here. That makes {count} you never opened.",
+  "{title} chegou. Vamos ver?": "{title} is here. Shall we look?",
+  "O download de {title} parou em {percent}%.":
+    "The download of {title} stopped at {percent}%.",
+  "Ver downloads": "See downloads",
+  "Depois de {time}, eu já desconfiava.": "After {time}, I had my suspicions.",
+  "Favorito. Anotado.": "Favorite. Noted.",
+  "Esse entrou para a lista.": "That one made the list.",
+  "Lá se vai {title}. Foram {time}.": "There goes {title}. It was {time}.",
+  "Lá se vai {title}. Mal nos conhecemos.":
+    "There goes {title}. We barely met.",
+  "Está difícil escolher? Eu ajudo.": "Hard to choose? I can help.",
+  "Escolhe aí": "You pick",
+  "Só olhando": "Just looking",
+  "Fique à vontade.": "Take your time.",
+  "Faltam {left} para {title} chegar. Dá tempo de {other}: costuma levar {time}.":
+    "{left} until {title} arrives. Time enough for {other}: it usually takes {time}.",
+  "Eu não estava dormindo.": "I wasn't sleeping.",
+  "Só descansei os olhos.": "Just resting my eyes.",
+  "Hã? Oi.": "Huh? Hi.",
+  "Tá, tá. Chega.": "Okay, okay. Enough.",
+  "Mais um pouco.": "A little more.",
+  "Você não ia jogar?": "Weren't you going to play?",
+  "Eu ouvi da primeira vez. Tenho orelhas enormes.":
+    "I heard you the first time. I have huge ears.",
+  "Calma. Um assunto por vez.": "Easy. One subject at a time.",
+  "Uma estrela. Essa eu guardo.": "A star. I'm keeping this one.",
+  "Mais uma. Já são {count} estrelas.":
+    "Another one. That's {count} stars now.",
+  "Peraí, estou no chefe.": "Hold on, I'm at the boss.",
+  "Não dá para pausar.": "I can't pause this.",
+  "Essa é a única que eu sei.": "This is the only one I know.",
+  "Aceito pedidos. Não garanto.": "I take requests. No promises.",
+  "Uso a cabeça. Literalmente.": "I use my head. Literally.",
+  "Os vizinhos adoram.": "The neighbors love it.",
+  "Oi? Estou de fone.": "What? I have headphones on.",
+  "Essa parte é boa.": "This part is good.",
+  "Shhh.": "Shhh.",
+  "Quase peguei uma.": "I almost had one.",
+  "Primeiro o café.": "Coffee first.",
+  "Cuidado, está quente.": "Careful, it's hot.",
+  "Ao natural. Confortável.": "As I am. Comfortable.",
+  "Não sei nenhuma magia. Mas o chapéu ajuda.":
+    "I don't know any magic. The hat helps, though.",
+  "Pirata, mas de respeito.": "A pirate, but a polite one.",
+  "Você não me viu.": "You didn't see me.",
+  "Aqui dentro faz eco.": "It echoes in here.",
+  "Pode me chamar de majestade.": "You may call me Your Majesty.",
+  "Esta barra é pequena demais para nós dois.":
+    "This bar ain't big enough for the two of us.",
+  "Cangaceiro. Agora sim.": "Cangaceiro. Now we're talking.",
+  "Os chifres são de mentira. A coragem também.":
+    "The horns are fake. So is the courage.",
+  "Não enxergo nada aqui dentro.": "I can't see a thing in here.",
+  "Hoje tem peixe.": "Today's special: fish.",
+  "Elementar: você vai jogar alguma coisa.":
+    "Elementary: you are about to play something.",
+  "Aba para o lado. É o estilo.": "Brim to the side. It's a style.",
+  "Ficou claro aqui, não?": "Bright in here, isn't it?",
+  "Água, só se for a da pesca.": "Water? Only for fishing.",
+  "Croac. Quer dizer, miau.": "Ribbit. I mean, meow.",
+  "Primavera o ano todo.": "Spring all year round.",
+  "Só mais uma partida. Vai.": "Just one more round. Go on.",
+  "Caramelo. Patrimônio nacional.": "Caramel. A national treasure.",
+  "Duas olheiras. Foi jogando até tarde.":
+    "Dark circles. I was up late playing.",
+  "Bip. Brincadeira.": "Beep. Just kidding.",
+  "Cuidado para não se perder em mim.": "Careful not to get lost in me.",
+  "Raposa. Não conte aos outros linces.": "A fox. Don't tell the other lynxes.",
+  "Agora sumo no papel de parede branco.": "Now I vanish against a white wall.",
+  "Esta caminha é melhor do que parece.": "This bed is better than it looks.",
+  "Estou aqui. Só para constar.": "I'm here. For the record.",
+  "Hoje pensei em pular. Desisti.": "I thought about jumping today. I passed.",
+  "Se eu cochilar, me chame.": "If I doze off, wake me.",
+  "Gosto quando as capas passam devagar.":
+    "I like it when the covers go by slowly.",
+  "Nos últimos 7 dias foram {time} em {count} jogos.":
+    "In the last 7 days it was {time} across {count} games.",
+  "Mais que na semana anterior.": "More than the week before.",
+  "Menos que na semana anterior.": "Less than the week before.",
+  "{name} está online e também joga {title}.":
+    "{name} is online and also plays {title}.",
+  "Abrir party": "Open party",
+  "{name} ficou {time} em {title} da última vez. Seu recorde é {best}.":
+    "{name} spent {time} in {title} last time. Your record is {best}.",
+  "{name} abriu uma party. Vamos?": "{name} opened a party. Shall we?",
+  "{count} dias seguidos de {title}.": "{count} days of {title} in a row.",
+  "{day} costuma ser dia de {title}.": "{day} tends to be a {title} day.",
+  "Você disse que voltava para {title}. Voltou.":
+    "You said you'd come back to {title}. You did.",
+  "{count} horas de {title}. Eu contei.":
+    "{count} hours of {title}. I counted.",
+  "Primeira vez em {title}: {time}. Gostou?":
+    "First time in {title}: {time}. Did you like it?",
+  Gostei: "I did",
+  "Anotado. Eu lembro disso.": "Noted. I'll remember that.",
+  "Não muito": "Not really",
+  "Tudo bem. Não vou ficar sugerindo.":
+    "That's fine. I won't keep suggesting it.",
+  "Foram {time} de {title}. Cansou?": "That was {time} of {title}. Tired?",
+  "Um pouco": "A little",
+  "Descansa. Ele não foge.": "Get some rest. It won't run away.",
+  "Imaginei.": "I figured.",
+  "A última vez em {title} foi {when}. O que houve?":
+    "Your last time in {title} was {when}. What happened?",
+  "Vou voltar": "I'll be back",
+  "Certo. Eu cobro na semana que vem.": "All right. I'll ask again next week.",
+  Terminei: "I finished it",
+  "Então está feito. Eu guardo essa.": "Then it's done. I'll keep that one.",
+  Larguei: "I dropped it",
+  "Acontece. Não falo mais nele.": "It happens. I won't bring it up again.",
+  "Como foi o dia?": "How was your day?",
+  Bom: "Good",
+  "Que bom. Então:": "Nice. Then:",
+  Cansativo: "Tiring",
+  "Então algo curto:": "Something short, then:",
+  "Você disse que ia voltar para {title}. Hoje?":
+    "You said you'd go back to {title}. Today?",
+  "Hoje não": "Not today",
+  "Eu espero. Ele também.": "I can wait. So can it.",
+  "Da última vez você cansou de {title}. Passou?":
+    "Last time {title} wore you out. Better now?",
+  "Ainda não": "Not yet",
+  "Sem pressa.": "No rush.",
+  "Você disse que nunca cansa de {title}. Mais um pouco?":
+    "You said you never tire of {title}. A bit more?",
+  "Você gostou de {title}. Voltamos?": "You liked {title}. Shall we go back?",
+  "Você me contou que terminou esse, {when}.":
+    "You told me you finished this one, {when}.",
+  "Esse você largou. Eu não disse nada.":
+    "You dropped this one. I said nothing.",
+  "Você me disse que gostou desse.": "You told me you liked this one.",
+  "Você não gostou muito desse. Mudou de ideia?":
+    "You didn't like this one much. Changed your mind?",
+  Mudei: "I did change",
+  "Continuo igual": "Still the same",
+  "Eu sabia que vocês iam se entender.": "I knew you two would get along.",
+  "Firme. Respeito.": "Firm. I respect that.",
+  "Quanto tempo você tem?": "How much time do you have?",
+  "30min": "30min",
+  "1 hora": "1 hour",
+  "A noite toda": "All night",
+  "Acabaram as minhas ideias. Agora é com você.":
+    "I'm out of ideas. It's up to you now.",
+  "Ainda não tenho o que sugerir. Coloque um jogo aqui.":
+    "I have nothing to suggest yet. Add a game here.",
+  "Você costuma ficar {time} por vez.": "You usually stay {time} at a time.",
+  "Você me disse que gostou.": "You told me you liked it.",
+  "Esse você nunca abriu.": "You never opened this one.",
+  "É um dos seus favoritos.": "It's one of your favorites.",
+  "A última vez foi {when}.": "The last time was {when}.",
+  "Você já passou {time} nele.": "You've spent {time} in it.",
+  Outro: "Another",
+  "{count} dias. Guardei seu lugar.": "{count} days. I kept your spot.",
+  "Faz {count} dias que a gente se conheceu.": "We met {count} days ago.",
+  "São {hour}h. Eu não conto para ninguém.":
+    "It's {hour} a.m. I won't tell anyone.",
+  "O que eu jogo?": "What should I play?",
+  "Pode falar": "Let it talk",
+  "Ficar quieto": "Keep quiet",
+  "Tá bom. Me chama.": "Okay. Call me.",
+  "Eu tinha tanta coisa.": "I had so much to say.",
 };
