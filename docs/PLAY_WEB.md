@@ -15,10 +15,10 @@ O build do site (`npm run build:web`) já inclui a versão web em `/play/`
 lincee.site, e o GitHub Pages servem a demo que o botão "Play in your browser, no account"
 abre.
 
-Na versão web ficam Início, Biblioteca e a conta com amigos e mensagens.
-Jogar não pede conta: a conta só acrescenta amigos, presença e mensagens.
-Downloads, fontes, Party, celular, Big Picture e configurações dependem do PC e
-ficam escondidos. O código
+Na versão web ficam Início, Biblioteca, Catálogo, Downloads, Fontes e a conta com
+amigos e mensagens. Jogar não pede conta: a conta só acrescenta amigos, presença
+e mensagens. Party, celular, Big Picture, conquistas e configurações ficam
+escondidos. O código
 está em `src/features/web-play/`, e o modo é ligado por `isWebPlay`
 (`src/services/webPlay.ts`, que vale `true` quando o build usa `--mode play`).
 
@@ -44,10 +44,10 @@ Jogos, Biblioteca e Perfil. Acima disso, nada muda.
   um ZIP com o `.cue` e os `.bin`, que vai inteiro para o EmulatorJS.
 - **DS**: o núcleo só ouve o movimento do mouse, então `mobile/stylus.ts`
   transforma o dedo na tela de baixo em movimento da caneta.
-- **Fontes** (`webSources.ts`): o mesmo JSON do app. O navegador não baixa
-  magnet, então ficam só os links HTTPS diretos de jogos desses consoles, soltos
-  ou em ZIP, com até 64 MB (800 MB no PS1 e 512 MB no DS). Um ZIP precisa dizer o console no nome, no título ou
-  na pasta. Nenhuma fonte vem incluída.
+- **Fontes** (`webSources.ts`): o mesmo JSON do app. Ficam só os jogos desses
+  consoles, por link HTTPS direto ou magnet, soltos ou em ZIP, com até 64 MB
+  (800 MB no PS1 e 512 MB no DS). Um ZIP ou um magnet precisa dizer o console no
+  nome, no título ou na pasta. Nenhuma fonte vem incluída.
 - **Download** (`mobile/files.ts`): o jogo vai para o IndexedDB e aparece na
   biblioteca. Se o servidor não permite leitura por outros sites (CORS), a página
   do jogo oferece salvar o arquivo pelo navegador e escolher ele depois.
@@ -58,6 +58,44 @@ Jogos, Biblioteca e Perfil. Acima disso, nada muda.
 - O gesto de voltar fecha o que está aberto (`mobile/back.ts`); no jogo, ele abre
   o menu de pausa.
 - O Safari pode apagar os dados de um site que passa dias sem ser aberto.
+
+## Catálogo, downloads e fontes no computador
+
+As páginas ficam em `src/features/web-play/desktop/`. O Catálogo é a mesma página
+do app (`DiscoverPage`), com os consoles que rodam no navegador e mais duas abas:
+"Suas fontes", com tudo o que as fontes trazem, e "Livres", com os jogos do site.
+
+Os dados vêm do LaunchBox Games Database, como no app. Cada publicação do site
+roda `scripts/build-web-catalog.mjs`, que baixa o banco e grava em
+`public/play/catalog/` (fora do git): uma lista por console, com título, ano,
+gêneros, notas e capa, e os detalhes (imagens, trailer, estúdio) em partes de 250
+jogos, lidas só ao abrir um jogo. As descrições ficam de fora: o LaunchBox não
+diz se os textos dele podem ser publicados em outro site. As imagens continuam nos servidores do LaunchBox. `catalogDb.ts` responde
+aos mesmos comandos do catálogo do app, e `links.ts` diz qual jogo do catálogo é
+cada jogo das fontes. Se o banco não puder ser baixado, o site sai sem essa aba.
+
+Para ver em desenvolvimento, rode `node scripts/build-web-catalog.mjs` uma vez.
+
+## Magnets
+
+Um navegador não conversa com os pares comuns de um torrent. Por isso quem baixa
+é o programa de torrent do jogador, e o Lince busca o arquivo (`magnets.ts`):
+
+1. O jogador escolhe uma vez a pasta onde o programa de torrent salva. A
+   permissão é só de leitura, e o navegador pode pedi-la de novo a cada visita.
+   O Chrome não aceita a pasta Downloads inteira, só uma pasta dentro dela.
+2. O link magnet abre no programa de torrent, e o jogo entra na lista de espera
+   (IndexedDB, então continua depois de fechar a página).
+3. Com o Lince aberto, a pasta é olhada a cada 5 segundos. O arquivo é
+   reconhecido pelo nome do torrent (`dn`) ou pelo título, e pelo console.
+4. Ele só entra quando está completo: sem a extensão de arquivo parcial, sem
+   mudar há 15 segundos e sem trechos vazios. Um arquivo solto com trechos vazios
+   espera 10 minutos sem mudar, porque alguns jogos têm esses trechos mesmo.
+
+Isso precisa da File System Access API (Chrome e Edge no computador). No Firefox,
+no Safari e no iPhone, o jogador escolhe o arquivo na página do jogo. Arquivos 7z
+e RAR vão inteiros para o EmulatorJS, que os abre. Um CD com várias faixas em
+`.bin` soltos entra só com a maior; num ZIP com o `.cue`, entra completo.
 
 ## Vitrine do Início
 

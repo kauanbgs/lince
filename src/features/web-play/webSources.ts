@@ -1,7 +1,8 @@
 // Download sources in the web build. They use the same JSON as the desktop
-// app ({ name, downloads: [{ title, uris, fileSize }] }), but a browser can't
-// open magnets, and a phone doesn't run every console. So only direct HTTPS
-// links to games of the consoles below are kept, and nothing else is shown.
+// app ({ name, downloads: [{ title, uris, fileSize }] }), but a browser doesn't
+// run every console: only games of the consoles below are kept, and nothing
+// else is shown. Lince downloads direct HTTPS links itself; a magnet goes to
+// the player's torrent app, and the file is picked up from there (magnets.ts).
 import { WEB_PLATFORMS } from "./platforms";
 
 /** Heavier consoles: a good phone runs them, a simple one may not. */
@@ -34,7 +35,10 @@ export interface SourceGame {
   /** Region, version and languages, as written in the source. */
   details: string;
   platformId: string;
+  /** Direct links. Empty when the game only comes by torrent. */
   uris: string[];
+  /** Sources stored before magnets were kept don't have it. */
+  magnets?: string[];
   fileSize: string;
   sourceName: string;
 }
@@ -45,7 +49,7 @@ export interface WebSource {
   url: string;
   updatedAt: string;
   games: SourceGame[];
-  /** Entries left out because they don't run on a phone. */
+  /** Entries left out because they don't run in a browser. */
   skipped: number;
 }
 
@@ -126,14 +130,46 @@ export function consoleOfLink(uri: string, title: string): string | undefined {
   if (inner) return inner;
   const disc = extension === "iso" || extension === "img";
   // The nearest name wins: the title, then the file, then its folders.
-  const places = [title, ...path.split("/").reverse()];
+  const named = consoleNamed([title, ...path.split("/").reverse()]);
+  // Cartridges don't come as disc images.
+  return disc && named !== "psx" ? undefined : named;
+}
+
+/** The console the first of these names mentions. */
+function consoleNamed(places: string[]): string | undefined {
   for (const place of places) {
     const text = place.toLowerCase().replace(/[_+.-]+/g, " ");
     const found = NAMES.find(([name]) => name.test(text));
-    // Cartridges don't come as disc images.
-    if (found) return disc && found[1] !== "psx" ? undefined : found[1];
+    if (found) return found[1];
   }
   return undefined;
+}
+
+/** A magnet's torrent and the name its files are saved under, or undefined
+ * when it is no magnet of a torrent. */
+export function readMagnet(
+  uri: string,
+): { torrent: string; name: string } | undefined {
+  if (!/^magnet:\?/i.test(uri)) return undefined;
+  const fields = new URLSearchParams(uri.slice(uri.indexOf("?") + 1));
+  const torrent = fields
+    .getAll("xt")
+    .map((x) => /^urn:(?:btih|btmh):([a-z0-9]{32,80})$/i.exec(x)?.[1])
+    .find(Boolean);
+  return torrent
+    ? { torrent: torrent.toLowerCase(), name: fields.get("dn")?.trim() ?? "" }
+    : undefined;
+}
+
+/** The console of a magnet, by what its name and the title say. */
+export function consoleOfMagnet(
+  uri: string,
+  title: string,
+): string | undefined {
+  const magnet = readMagnet(uri);
+  if (!magnet) return undefined;
+  const file = magnet.name.replace(/\.(zip|7z|rar)$/i, "");
+  return consoleOfFile(file) ?? consoleNamed([title, magnet.name]);
 }
 
 /** "Game (USA) [GBA]" as its name and the rest. */
@@ -208,9 +244,9 @@ export function parseSource(text: string, url = ""): WebSource {
       .filter((uri): uri is string => typeof uri === "string")
       .map((uri) => uri.trim())
       .filter((uri) => uri.length <= 16_384);
-    const platformId = links
-      .map((uri) => consoleOfLink(uri, full))
-      .find(Boolean);
+    const platformId =
+      links.map((uri) => consoleOfLink(uri, full)).find(Boolean) ??
+      links.map((uri) => consoleOfMagnet(uri, full)).find(Boolean);
     const fileSize = typeof entry?.fileSize === "string" ? entry.fileSize : "";
     if (
       !full ||
@@ -224,7 +260,14 @@ export function parseSource(text: string, url = ""): WebSource {
     const uris = links
       .filter((uri) => consoleOfLink(uri, full) === platformId)
       .sort();
-    const id = `src-${hash(`${full}\n${uris.join("\n")}`)}`;
+    const magnets = links
+      .filter((uri) => consoleOfMagnet(uri, full) === platformId)
+      .sort();
+    // A magnet's trackers change; its torrent doesn't.
+    const same = uris.length
+      ? uris
+      : magnets.map((uri) => readMagnet(uri)!.torrent);
+    const id = `src-${hash(`${full}\n${same.join("\n")}`)}`;
     const { title, details } = splitTitle(full);
     games.set(id, {
       id,
@@ -232,6 +275,7 @@ export function parseSource(text: string, url = ""): WebSource {
       details,
       platformId,
       uris,
+      magnets,
       fileSize: fileSize.slice(0, 40),
       sourceName: name,
     });

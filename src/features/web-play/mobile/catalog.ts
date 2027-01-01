@@ -18,7 +18,8 @@ export interface Tile {
   versions?: SourceGame[];
 }
 
-const plain = (text: string) =>
+/** A title without accents, case and punctuation, to compare. */
+export const plain = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -74,6 +75,13 @@ export function sourceTiles(sources: WebSource[]): Tile[] {
     })
     .sort((a, b) => a.title.localeCompare(b.title));
 }
+
+/** The library entry of a source's game, once one of its releases is here. */
+export const ownedEntry = (tile: Tile, library: LibraryGame[]) =>
+  tile.versions &&
+  library.find((x) =>
+    tile.versions!.some((version) => x.item.id === `local:${version.id}`),
+  );
 
 /** Tiles whose title holds every word typed; the closest titles first. */
 export function searchTiles(tiles: Tile[], query: string): Tile[] {

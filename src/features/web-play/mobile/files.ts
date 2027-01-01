@@ -1,8 +1,9 @@
-// Games coming into the phone's library: downloaded from a source or from the
-// list, or picked from the phone's own files.
+// Games coming into the browser's library: downloaded from a source or from the
+// list, or picked from the device's own files.
+import { findGame } from "../catalogDb";
 import { t } from "../../../i18n";
 import type { LibraryGame } from "../../../types";
-import { listRomUrl, thumbnailUrls } from "../library";
+import { firstImage, listRomUrl, thumbnailUrls } from "../library";
 import { saveRom, type StoredRom } from "../romStore";
 import { consoleOfFile, maxGameBytes, type SourceGame } from "../webSources";
 import { isZip, zipEntries } from "../zip";
@@ -33,7 +34,23 @@ export function coversFor(platformId: string, title: string, details = "") {
 const keep = () => void navigator.storage?.persist?.().catch(() => false);
 
 const tooBig = () =>
-  new Error(t("Esse arquivo é grande demais para um jogo de celular."));
+  new Error(t("Esse arquivo é grande demais para rodar no navegador."));
+
+/** Whether it is a 7z or RAR archive. */
+async function isPacked(file: Blob) {
+  const head = new Uint8Array(await file.slice(0, 6).arrayBuffer());
+  const text = String.fromCharCode(...head);
+  return text === "7z\xBC\xAF\x27\x1C" || text.startsWith("Rar!\x1A\x07");
+}
+
+/** The cover that exists goes first, where pages with one address look. */
+async function settled(urls: string[]) {
+  const found = await Promise.race([
+    firstImage(urls.slice(0, 5)),
+    new Promise<undefined>((done) => setTimeout(done, 4000)),
+  ]);
+  return found ? [found, ...urls.filter((x) => x !== found)] : urls;
+}
 
 /** The game in a file: the file itself, or the first one in a ZIP. */
 export async function romIn(
@@ -57,7 +74,7 @@ export async function romIn(
     const entry = entries.find((x) => isGame(x.name, x.size));
     if (!entry)
       throw new Error(
-        t("Não há um jogo de console que rode no celular dentro desse ZIP."),
+        t("Não há um jogo que rode no navegador dentro desse ZIP."),
       );
     const platformId = isGame(entry.name, entry.size)!;
     if (entry.size > maxGameBytes(platformId)) throw tooBig();
@@ -70,6 +87,11 @@ export async function romIn(
       platformId,
     };
   }
+  // EmulatorJS opens these itself; only the source can tell what is inside.
+  if (expected && (await isPacked(file))) {
+    if (file.size > maxGameBytes(expected)) throw tooBig();
+    return { rom: file, name, platformId: expected };
+  }
   if (/\.cue$/i.test(name))
     throw new Error(
       t(
@@ -79,7 +101,7 @@ export async function romIn(
   const platformId = isGame(name, file.size);
   if (!platformId)
     throw new Error(
-      t("{name} não é de um console que roda no celular.", { name }),
+      t("{name} não é de um console que roda no navegador.", { name }),
     );
   if (file.size > maxGameBytes(platformId)) throw tooBig();
   return { rom: file, name, platformId };
@@ -92,7 +114,7 @@ async function store(rom: StoredRom) {
     await saveRom(rom);
   } catch {
     throw new Error(
-      t("Não deu para guardar o jogo. O celular pode estar sem espaço."),
+      t("Não deu para guardar o jogo. O aparelho pode estar sem espaço."),
     );
   }
 }
@@ -146,19 +168,36 @@ const fileNameOf = (url: string) => {
   }
 };
 
+/** What the catalog knows of a game, and its covers, a working one first. */
+async function known(platformId: string, title: string, details: string) {
+  const game = await findGame(platformId, title).catch(() => undefined);
+  return {
+    /** Sources write "Legend of Zelda, The". */
+    title: game?.title ?? title,
+    catalogId: game?.externalId,
+    coverUrls: await settled([
+      ...(game?.coverUrl ? [game.coverUrl] : []),
+      ...coversFor(platformId, title, details),
+    ]),
+  };
+}
+
 /** Puts a source's game in the library from a file the player already has. */
 export async function addSourceFile(
   game: SourceGame,
   file: Blob,
   name: string,
+  /** Refuses a file of another console: it was found, not chosen. */
+  strict = false,
 ) {
   const found = await romIn(file, name, game.platformId);
+  if (strict && found.platformId !== game.platformId)
+    throw new Error(t("{name} é de outro console.", { name: found.name }));
   await store({
     id: game.id,
-    title: game.title,
     platformId: found.platformId,
     fileName: found.name,
-    coverUrls: coversFor(found.platformId, game.title, game.details),
+    ...(await known(found.platformId, game.title, game.details)),
     addedAt: new Date().toISOString(),
     rom: found.rom,
   });
@@ -244,10 +283,9 @@ export async function addOwnFiles(files: File[]): Promise<string[]> {
     const id = crypto.randomUUID();
     await store({
       id,
-      title,
       platformId: found.platformId,
       fileName: found.name,
-      coverUrls: coversFor(found.platformId, title, details),
+      ...(await known(found.platformId, title, details)),
       addedAt: new Date().toISOString(),
       rom: found.rom,
     });

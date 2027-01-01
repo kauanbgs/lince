@@ -1147,44 +1147,33 @@ export const es: Record<string, string> = {
   "Coop de sofá": "Cooperativo local",
   "O runtime integrado configura até 4 controles na ordem detectada. Conecte-os antes de jogar. A quantidade de jogadores depende do jogo; multitap não é ativado automaticamente.":
     "El runtime integrado configura hasta 4 mandos en el orden en que se detectan. Conéctalos antes de jugar. El número de jugadores depende del juego; el multitap no se activa automáticamente.",
-  "O que você quer jogar?":
-    "¿Qué quieres jugar?",
-  "Jogos no catálogo":
-    "Juegos en el catálogo",
+  "O que você quer jogar?": "¿Qué quieres jugar?",
+  "Jogos no catálogo": "Juegos en el catálogo",
   "Vale para o catálogo, a busca, as recomendações, o Big Picture e o celular. Os jogos da sua biblioteca continuam lá.":
     "Se aplica al catálogo, la búsqueda, las recomendaciones, Big Picture y el celular. Los juegos de tu biblioteca siguen ahí.",
   "Escolha a ROM de um console ou procure um jogo no catálogo.":
     "Elige la ROM de una consola o busca un juego en el catálogo.",
   "Escolha um jogo instalado neste computador ou procure um no catálogo.":
     "Elige un juego instalado en esta computadora o busca uno en el catálogo.",
-  "Normal":
-    "Normal",
-  "Retrô":
-    "Retro",
+  Normal: "Normal",
+  Retrô: "Retro",
   "Só jogos de computador, sem consoles nem emuladores.":
     "Solo juegos de computadora, sin consolas ni emuladores.",
   "PC e consoles no mesmo lugar, dos clássicos aos atuais.":
     "PC y consolas en un mismo lugar, de los clásicos a los actuales.",
   "Só os clássicos, do NES ao PlayStation 3, mais Arcade e DOS.":
     "Solo los clásicos, de la NES a la PlayStation 3, más Arcade y DOS.",
-  "Trocar entre PC, Normal e Retrô":
-    "Cambiar entre PC, Normal y Retro",
-  "Normal (PC e consoles)":
-    "Normal (PC y consolas)",
-  "Retrô (só os clássicos)":
-    "Retro (solo los clásicos)",
-  "PC (só jogos de PC)":
-    "PC (solo juegos de PC)",
+  "Trocar entre PC, Normal e Retrô": "Cambiar entre PC, Normal y Retro",
+  "Normal (PC e consoles)": "Normal (PC y consolas)",
+  "Retrô (só os clássicos)": "Retro (solo los clásicos)",
+  "PC (só jogos de PC)": "PC (solo juegos de PC)",
   "Nenhum programa de PC foi encontrado neste download. Se o jogo ainda está compactado ou precisa ser instalado, faça isso pela pasta de destino e depois escolha o programa que abre o jogo.":
     "No se encontró ningún programa de PC en esta descarga. Si el juego todavía está comprimido o hay que instalarlo, hazlo desde su carpeta y luego elige el programa que abre el juego.",
-  "Escolher o programa do jogo":
-    "Elegir el programa del juego",
+  "Escolher o programa do jogo": "Elegir el programa del juego",
   "Abre o instalador deste download. Se ele vier numa imagem de disco, abra o setup que aparecer. Instale só programas de fontes em que você confia.":
     "Abre el instalador de esta descarga. Si viene en una imagen de disco, abre el setup que aparezca. Instala solo programas de fuentes en las que confíes.",
-  "Extrair":
-    "Extraer",
-  "Extrair jogos de PC ao baixar":
-    "Extraer juegos de PC al descargar",
+  Extrair: "Extraer",
+  "Extrair jogos de PC ao baixar": "Extraer juegos de PC al descargar",
   "Quando o download termina, o jogo já fica pronto para instalar. Desligado, você escolhe Extrair em Downloads.":
     "Cuando termina la descarga, el juego queda listo para instalar. Si está desactivado, eliges Extraer en Descargas.",
   "Extrair automaticamente quando terminar":
@@ -1195,8 +1184,7 @@ export const es: Record<string, string> = {
     "Lince no encontró logros de este juego en Steam.",
   "O progresso vem dos arquivos do jogo neste computador.":
     "El progreso viene de los archivos del juego en esta computadora.",
-  "Ver na Steam":
-    "Ver en Steam",
+  "Ver na Steam": "Ver en Steam",
   "Conquista secreta: a descrição aparece ao desbloquear.":
     "Logro secreto: la descripción aparece al desbloquearlo.",
   "Você desbloqueou 1 conquista em {title}.":
@@ -1208,50 +1196,55 @@ export const es: Record<string, string> = {
   "Não foi possível buscar as conquistas na Steam. Confira sua conexão.":
     "No se pudieron obtener los logros de Steam. Revisa tu conexión.",
   "Conta verificada": "Cuenta verificada",
-  "Avisos oficiais do Lince. Esta conta não recebe respostas.": "Avisos oficiales de Lince. Esta cuenta no recibe respuestas.",
+  "Avisos oficiais do Lince. Esta conta não recebe respostas.":
+    "Avisos oficiales de Lince. Esta cuenta no recibe respuestas.",
   "Nenhum aviso no momento.": "No hay avisos por ahora.",
-  "A conta oficial do Lince só envia avisos.": "La cuenta oficial de Lince solo envía avisos.",
+  "A conta oficial do Lince só envia avisos.":
+    "La cuenta oficial de Lince solo envía avisos.",
   "Sua conta foi suspensa.": "Tu cuenta ha sido suspendida.",
-  "Sua conta foi suspensa. Motivo: {reason}": "Tu cuenta ha sido suspendida. Motivo: {reason}",
+  "Sua conta foi suspensa. Motivo: {reason}":
+    "Tu cuenta ha sido suspendida. Motivo: {reason}",
   "Esse nome é reservado.": "Ese nombre está reservado.",
-  "Aventura": "Aventura",
-  "Ação": "Acción",
+  Aventura: "Aventura",
+  Ação: "Acción",
   "Beat 'em up": "Beat 'em up",
-  "Cassino": "Casino",
-  "Coletâneas": "Recopilatorios",
+  Cassino: "Casino",
+  Coletâneas: "Recopilatorios",
   "Construção e gestão": "Construcción y gestión",
-  "Corrida": "Carreras",
-  "Educativo": "Educativo",
+  Corrida: "Carreras",
+  Educativo: "Educativo",
   "Escolha um console": "Elige una consola",
-  "Esportes": "Deportes",
-  "Estratégia": "Estrategia",
+  Esportes: "Deportes",
+  Estratégia: "Estrategia",
   "Explorar por gênero": "Explorar por género",
-  "Festa": "Fiesta",
-  "Furtividade": "Sigilo",
-  "Lançamentos": "Novedades",
-  "Luta": "Lucha",
-  "MMO": "MMO",
+  Festa: "Fiesta",
+  Furtividade: "Sigilo",
+  Lançamentos: "Novedades",
+  Luta: "Lucha",
+  MMO: "MMO",
   "Mais populares": "Más populares",
-  "Música": "Música",
+  Música: "Música",
   "Perguntas e respostas": "Preguntas y respuestas",
-  "Pinball": "Pinball",
+  Pinball: "Pinball",
   "Quebra-cabeça": "Rompecabezas",
-  "RPG": "RPG",
-  "Sandbox": "Sandbox",
+  RPG: "RPG",
+  Sandbox: "Sandbox",
   "Simulador de veículos": "Simulador de vehículos",
   "Simulador de voo": "Simulador de vuelo",
   "Simulação de vida": "Simulación de vida",
-  "Tabuleiro": "Juego de mesa",
-  "Terror": "Terror",
-  "Tiro": "Disparos",
+  Tabuleiro: "Juego de mesa",
+  Terror: "Terror",
+  Tiro: "Disparos",
   "Todos os jogos de PC": "Todos los juegos de PC",
   "Todos os jogos de console": "Todos los juegos de consola",
   "Visual novel": "Novela visual",
   "Nenhuma pasta escolhida": "Ninguna carpeta elegida",
   "Salvar em": "Guardar en",
   "Onde salvar os seus jogos?": "¿Dónde guardar tus juegos?",
-  "Escolha a pasta de downloads no computador, em Configurações, Downloads.": "Elige la carpeta de descargas en la computadora, en Configuración, Descargas.",
-  "Escolha uma pasta para começar a baixar. Ela vale para os próximos downloads, e você pode trocar quando quiser.": "Elige una carpeta para empezar a descargar. Vale también para las próximas descargas y puedes cambiarla cuando quieras.",
+  "Escolha a pasta de downloads no computador, em Configurações, Downloads.":
+    "Elige la carpeta de descargas en la computadora, en Configuración, Descargas.",
+  "Escolha uma pasta para começar a baixar. Ela vale para os próximos downloads, e você pode trocar quando quiser.":
+    "Elige una carpeta para empezar a descargar. Vale también para las próximas descargas y puedes cambiarla cuando quieras.",
   "Estamos deixando tudo pronto para você":
     "Estamos dejando todo listo para ti",
   "Isso só acontece na primeira vez. O jogo abre sozinho.":
@@ -1267,7 +1260,7 @@ export const es: Record<string, string> = {
   "Cancelar download": "Cancelar descarga",
   "Você parou {when}": "Lo dejaste {when}",
   "Do início": "Desde el inicio",
-  "Baixar": "Descargar",
+  Baixar: "Descargar",
   "Falta um passo para esse jogo": "Falta un paso para este juego",
   "O servidor da fonte não deixa o Lince baixar sozinho. Salve o arquivo no celular e depois escolha ele aqui.":
     "El servidor de la fuente no deja que Lince lo descargue solo. Guarda el archivo en el móvil y luego elígelo aquí.",
@@ -1283,7 +1276,7 @@ export const es: Record<string, string> = {
   "Da fonte {name}": "De la fuente {name}",
   "{title} está na sua biblioteca.": "{title} está en tu biblioteca.",
   "{count} jogos na sua biblioteca.": "{count} juegos en tu biblioteca.",
-  "baixado": "descargado",
+  baixado: "descargado",
   "Abrir jogo do celular": "Abrir un juego del móvil",
   "Um arquivo que você já tem": "Un archivo que ya tienes",
   "Jogos das suas fontes": "Juegos de tus fuentes",
@@ -1294,8 +1287,6 @@ export const es: Record<string, string> = {
   "Grátis, sem conta e sem baixar nada":
     "Gratis, sin cuenta y sin descargar nada",
   "Nada com esse nome": "Nada con ese nombre",
-  "Só aparecem jogos que rodam no celular. Uma fonte traz mais.":
-    "Solo aparecen juegos que funcionan en el móvil. Una fuente trae más.",
   "Ver fontes": "Ver fuentes",
   "Baixando {title}": "Descargando {title}",
   "{title} não terminou de baixar": "{title} no terminó de descargarse",
@@ -1314,20 +1305,14 @@ export const es: Record<string, string> = {
   "Nenhuma ainda": "Ninguna todavía",
   "NES, SNES, GBA, PlayStation, DS, N64 e mais":
     "NES, SNES, GBA, PlayStation, DS, N64 y más",
-  "Idioma": "Idioma",
+  Idioma: "Idioma",
   "Jogos e progresso ficam só neste navegador. Limpar os dados do site apaga tudo, e o Safari pode fazer isso se você passar uns dias sem abrir o Lince.":
     "Los juegos y el progreso quedan solo en este navegador. Borrar los datos del sitio elimina todo, y Safari puede hacerlo si pasas unos días sin abrir Lince.",
   "Em uso: {size}.": "En uso: {size}.",
   "Isso não é uma fonte. Ela precisa ser um JSON com nome e downloads.":
     "Esto no es una fuente. Tiene que ser un JSON con nombre y descargas.",
-  "Nenhum jogo dessa fonte roda no celular. Links magnet e jogos de PC funcionam só no app do computador.":
-    "Ningún juego de esta fuente funciona en el móvil. Los enlaces magnet y los juegos de PC solo funcionan en la app de escritorio.",
   "O navegador não conseguiu ler esse endereço. Confira o link ou abra-o no navegador, salve o arquivo e use “Escolher arquivo”.":
     "El navegador no pudo leer esta dirección. Revisa el enlace o ábrelo en el navegador, guarda el archivo y usa “Elegir archivo”.",
-  "{count} jogos de {name} rodam no celular.":
-    "{count} juegos de {name} funcionan en el móvil.",
-  "Uma fonte é uma lista de downloads. O Lince mostra dela só os jogos que rodam no celular.":
-    "Una fuente es una lista de descargas. Lince solo muestra sus juegos que funcionan en el móvil.",
   "Endereço da fonte": "Dirección de la fuente",
   "{count} jogos, atualizada {when}": "{count} juegos, actualizada {when}",
   "Atualizar {name}": "Actualizar {name}",
@@ -1341,29 +1326,21 @@ export const es: Record<string, string> = {
   "Jogo carregado": "Partida cargada",
   "Pausar e abrir o menu": "Pausar y abrir el menú",
   "Guarda este ponto": "Guarda este punto",
-  "Carregar": "Cargar",
+  Carregar: "Cargar",
   "Nada salvo ainda": "Nada guardado todavía",
-  "Som": "Sonido",
-  "Acelerar": "Acelerar",
-  "Vibrar": "Vibrar",
+  Som: "Sonido",
+  Acelerar: "Acelerar",
+  Vibrar: "Vibrar",
   "Tamanho dos botões": "Tamaño de los botones",
   "Opacidade dos botões": "Opacidad de los botones",
-  "Esse arquivo é grande demais para um jogo de celular.":
-    "Este archivo es demasiado grande para un juego de móvil.",
   "Não deu para abrir esse ZIP.": "No se pudo abrir este ZIP.",
-  "Não há um jogo de console que rode no celular dentro desse ZIP.":
-    "No hay un juego de consola que funcione en el móvil dentro de este ZIP.",
-  "{name} não é de um console que roda no celular.":
-    "{name} no es de una consola que funcione en el móvil.",
   "O servidor respondeu com o erro {status}.":
     "El servidor respondió con el error {status}.",
-  "Experimental": "Experimental",
+  Experimental: "Experimental",
   "Esse console é pesado para o navegador. Num celular mais simples, o jogo pode ficar lento ou fechar.":
     "Esta consola es pesada para el navegador. En un móvil más sencillo, el juego puede ir lento o cerrarse.",
   "O arquivo .cue é só o índice do CD. Escolha o .bin, ou um ZIP com os dois.":
     "El archivo .cue es solo el índice del CD. Elige el .bin, o un ZIP con los dos.",
-  "Não deu para guardar o jogo. O celular pode estar sem espaço.":
-    "No se pudo guardar el juego. Puede que el móvil no tenga espacio.",
   "Jogar usa a versão escolhida.": "Jugar usa la versión elegida.",
   "Idioma da interface": "Idioma de la interfaz",
   "Atualizar automaticamente": "Actualizar automáticamente",
@@ -3370,11 +3347,10 @@ export const es: Record<string, string> = {
     "En los juegos de PC, usa Ctrl+Alt+T para escribir y Ctrl+Alt+M para el micrófono.",
   "O driver dos controles (ViGEmBus) não foi instalado: os convidados veem o jogo, mas não jogam. Para tentar de novo, reabra o jogo.":
     "El controlador de los mandos (ViGEmBus) no se instaló: los invitados ven el juego, pero no juegan. Para volver a intentarlo, abre el juego otra vez.",
-  "Todas as plataformas":
-    "Todas las plataformas",
-  "Plataformas": "Plataformas",
+  "Todas as plataformas": "Todas las plataformas",
+  Plataformas: "Plataformas",
   "Plataforma não informada": "Plataforma no indicada",
-  "Tudo": "Todo",
+  Tudo: "Todo",
   "Tipo de jogo": "Tipo de juego",
   "Não jogado": "Sin jugar",
   "{time} no total": "{time} en total",
@@ -3396,8 +3372,81 @@ export const es: Record<string, string> = {
   "Encontre jogos de PC e de console no catálogo.":
     "Encuentra juegos de PC y de consola en el catálogo.",
   Multijogador: "Multijugador",
-  "Seus jogos começam aqui":
-    "Tus juegos empiezan aquí",
-  "Seus jogos, direto no navegador":
-    "Tus juegos, en el navegador",
+  "Seus jogos começam aqui": "Tus juegos empiezan aquí",
+  "Seus jogos, direto no navegador": "Tus juegos, en el navegador",
+  "Este navegador não deixa o Lince olhar uma pasta. Quando o torrent terminar, escolha o arquivo aqui. No Chrome e no Edge do computador, o jogo entra sozinho.":
+    "Este navegador no permite que Lince vigile una carpeta. Cuando termine el torrent, elige el archivo aquí. En Chrome y Edge en el ordenador, el juego entra solo.",
+  "Escolher a pasta dos torrents": "Elegir la carpeta de torrents",
+  "É a pasta onde seu programa de torrent salva. O navegador não aceita a pasta Downloads inteira: crie uma pasta dentro dela e use nos dois.":
+    "Es la carpeta donde guarda tu programa de torrents. El navegador no acepta la carpeta Descargas entera: crea una carpeta dentro y úsala en los dos.",
+  "Liberar a pasta {folder}": "Permitir la carpeta {folder}",
+  "O navegador pede sua permissão de novo a cada visita. Se ele oferecer, escolha permitir sempre.":
+    "El navegador vuelve a pedir tu permiso en cada visita. Si te ofrece permitir siempre, elígelo.",
+  "O Lince está olhando a pasta {folder}.":
+    "Lince está vigilando la carpeta {folder}.",
+  "Trocar pasta": "Cambiar carpeta",
+  "Esse jogo vem por torrent": "Este juego viene por torrent",
+  "Seu programa de torrent está baixando":
+    "Tu programa de torrents está descargando",
+  "Esperando o jogo chegar": "Esperando a que llegue el juego",
+  "Quando o arquivo estiver completo, o jogo entra sozinho na sua biblioteca. Deixe o Lince aberto.":
+    "Cuando el archivo esté completo, el juego entra solo en tu biblioteca. Deja Lince abierto.",
+  "Seu programa de torrent baixa o arquivo, e o Lince coloca o jogo na biblioteca.":
+    "Tu programa de torrents descarga el archivo y Lince pone el juego en la biblioteca.",
+  "Abrir de novo": "Abrir de nuevo",
+  "Baixar com o programa de torrent": "Descargar con el programa de torrents",
+  "Escolher o arquivo": "Elegir el archivo",
+  "Parar de esperar": "Dejar de esperar",
+  "Nada abriu? Você precisa de um programa de torrent, como o":
+    "¿No se abrió nada? Necesitas un programa de torrents, como",
+  "Só aparecem jogos que rodam no navegador.":
+    "Solo aparecen juegos que funcionan en el navegador.",
+  Origem: "Origen",
+  "Traga mais jogos com uma fonte": "Consigue más juegos con una fuente",
+  "Uma fonte é uma lista de downloads. Links diretos e magnets funcionam, e o jogo vai para a sua biblioteca.":
+    "Una fuente es una lista de descargas. Funcionan los enlaces directos y los magnets, y el juego va a tu biblioteca.",
+  "Nenhum jogo encontrado. Tente outro nome ou console.":
+    "No se encontraron juegos. Prueba con otro nombre o consola.",
+  Torrents: "Torrents",
+  "Seu programa de torrent baixa, e o Lince coloca o jogo na biblioteca quando o arquivo fica completo.":
+    "Tu programa de torrents descarga y Lince pone el juego en la biblioteca cuando el archivo está completo.",
+  "Esperando o arquivo": "Esperando el archivo",
+  "Baixando no programa de torrent": "Descargando en el programa de torrents",
+  "Parar de esperar {title}": "Dejar de esperar {title}",
+  "Downloads diretos": "Descargas directas",
+  "Falta salvar o arquivo": "Falta guardar el archivo",
+  "Tirar da lista": "Quitar de la lista",
+  "Voltar ao catálogo": "Volver al catálogo",
+  "Esse console é pesado para o navegador. Num computador mais simples, o jogo pode ficar lento ou fechar.":
+    "Esta consola es pesada para el navegador. En un ordenador más sencillo, el juego puede ir lento o cerrarse.",
+  torrent: "torrent",
+  "O servidor da fonte não deixa o Lince baixar sozinho. Salve o arquivo e depois escolha ele aqui.":
+    "El servidor de la fuente no deja que Lince lo descargue solo. Guarda el archivo y luego elígelo aquí.",
+  "Salvar arquivo": "Guardar archivo",
+  "Uma fonte é uma lista de downloads. O Lince mostra dela só os jogos que rodam no navegador.":
+    "Una fuente es una lista de descargas. Lince muestra solo los juegos que funcionan en el navegador.",
+  "Arquivo JSON": "Archivo JSON",
+  "Nenhum jogo dessa fonte roda no navegador. Jogos de PC e de consoles mais novos funcionam só no aplicativo.":
+    "Ningún juego de esta fuente funciona en el navegador. Los juegos de PC y de consolas más nuevas solo funcionan en la aplicación.",
+  "{count} jogos de {name} rodam no navegador.":
+    "{count} juegos de {name} funcionan en el navegador.",
+  "Só aparecem jogos que rodam no navegador. Uma fonte traz mais.":
+    "Solo aparecen juegos que funcionan en el navegador. Una fuente trae más.",
+  "Esse arquivo é grande demais para rodar no navegador.":
+    "Este archivo es demasiado grande para funcionar en el navegador.",
+  "Não há um jogo que rode no navegador dentro desse ZIP.":
+    "No hay ningún juego que funcione en el navegador dentro de este ZIP.",
+  "Não deu para guardar o jogo. O aparelho pode estar sem espaço.":
+    "No se pudo guardar el juego. Puede que el dispositivo no tenga espacio.",
+  "{name} é de outro console.": "{name} es de otra consola.",
+  "Não foi possível carregar o catálogo.": "No se pudo cargar el catálogo.",
+  "Suas fontes": "Tus fuentes",
+  Livres: "Libres",
+  "Nenhuma das suas fontes tem esse jogo":
+    "Ninguna de tus fuentes tiene este juego",
+  "Para baixar, adicione uma fonte": "Para descargar, añade una fuente",
+  "O Lince não vem com downloads. Você pode adicionar uma fonte ou usar um arquivo que já tem.":
+    "Lince no trae descargas. Puedes añadir una fuente o usar un archivo que ya tengas.",
+  "A descrição está na página do jogo no LaunchBox Games Database.":
+    "La descripción está en la página del juego en LaunchBox Games Database.",
 };
