@@ -76,8 +76,9 @@ windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com
 # The completion handler process loopback calls back is a COM object.
 windows-core = "0.62"
 # Account sessions stay in the current Windows user's credential vault. The
-# list of installed programs tells where an installer put a game.
-windows-sys = { version = "0.61", features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_Registry", "Win32_System_Diagnostics_ToolHelp"] }
+# list of installed programs tells where an installer put a game, and a file
+# control keeps Windows from filling downloads with zeros.
+windows-sys = { version = "0.61", features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_Registry", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Ioctl"] }
 
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
 # Upstream SHA-1 uses AWS-LC. Use its shipped assembly objects on Windows.

@@ -138,7 +138,7 @@ async fn session(app: &tauri::AppHandle) -> Result<Arc<Session>> {
 }
 async fn transfer(app: &tauri::AppHandle, job: &mut DownloadJob) -> Result<()> {
     let session = session(app).await?;
-    let handle = checked_add(&session, &job.magnet, &job.directory, None).await?;
+    let handle = checked_add(&session, &job.magnet, &job.directory, None, &PUBLIC_TRACKERS).await?;
     loop {
         let stats = handle.stats();
         job.total_bytes = stats.total_bytes;
@@ -208,17 +208,85 @@ fn validate_component(part: &str) -> Result<()> {
     }
     Ok(())
 }
+/// Where torrents also look for peers. Many links bring no tracker at all, or
+/// only ones that closed years ago.
+const PUBLIC_TRACKERS: [&str; 6] = [
+    "udp://tracker.opentrackr.org:1337/announce",
+    "udp://open.demonii.com:1337/announce",
+    "udp://tracker.torrent.eu.org:451/announce",
+    "udp://exodus.desync.com:6969/announce",
+    "udp://explodie.org:6969/announce",
+    "udp://open.stealth.si:80/announce",
+];
+fn magnet_trackers(magnet: &str) -> Result<Vec<String>> {
+    Ok(reqwest::Url::parse(magnet)
+        .map_err(error)?
+        .query_pairs()
+        .filter(|(k, _)| k == "tr")
+        .map(|(_, v)| v.into_owned())
+        .collect())
+}
+/// A link without trackers gets the public ones, to find its first peers.
+fn findable(magnet: &str, public_trackers: &[&str]) -> Result<String> {
+    let mut link = reqwest::Url::parse(magnet).map_err(error)?;
+    if !public_trackers.is_empty() && magnet_trackers(magnet)?.is_empty() {
+        link.query_pairs_mut().extend_pairs(public_trackers.iter().map(|tracker| ("tr", tracker)));
+    }
+    Ok(link.into())
+}
+/// Files smaller than this are not worth marking as sparse.
+const SPARSE_FROM: u64 = 256 * 1024;
+/// Lets a file be written out of order. Pieces arrive from all over it, and
+/// Windows would first fill everything before each one with zeros: gigabytes
+/// of them, during which the download stands still on a hard disk.
+#[cfg(windows)]
+fn mark_sparse(file: &std::fs::File) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::{Ioctl::FSCTL_SET_SPARSE, IO::DeviceIoControl};
+    let mut returned = 0;
+    // Disks without sparse files (exFAT) refuse, and only stay as slow as before.
+    unsafe {
+        DeviceIoControl(
+            file.as_raw_handle(),
+            FSCTL_SET_SPARSE,
+            std::ptr::null(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            &mut returned,
+            std::ptr::null_mut(),
+        );
+    }
+}
+/// The other systems' files are sparse already.
+#[cfg(not(windows))]
+fn mark_sparse(_file: &std::fs::File) {}
+/// Creates a torrent's large files, or opens the ones a paused download left,
+/// before the engine gives them their full size.
+fn prepare_files(paths: &[PathBuf]) -> std::io::Result<()> {
+    for path in paths {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        mark_sparse(&std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(path)?);
+    }
+    Ok(())
+}
+/// `public_trackers` join the link's own, except in private torrents.
 async fn checked_add(
     session: &Arc<Session>,
     magnet: &str,
     directory: &str,
     initial_peers: Option<Vec<std::net::SocketAddr>>,
+    public_trackers: &[&str],
 ) -> Result<Arc<librqbit::ManagedTorrent>> {
+    let mut trackers = magnet_trackers(magnet)?;
+    let link = findable(magnet, public_trackers)?;
     // Resolve metadata without writing payload files, then validate paths on every platform.
     let response = tokio::time::timeout(
         METADATA_WAIT_TIMEOUT,
         session.add_torrent(
-            AddTorrent::from_url(magnet),
+            AddTorrent::from_url(link),
             Some(AddTorrentOptions {
                 output_folder: Some(directory.into()),
                 list_only: true,
@@ -243,6 +311,7 @@ async fn checked_add(
         validate_component(std::str::from_utf8(name.as_ref()).map_err(error)?)?;
     }
     let mut count = 0;
+    let mut large = Vec::new();
     for file in metadata.info.iter_file_details().map_err(error)? {
         count += 1;
         if count > 100_000 || file.symlink_path.is_some() {
@@ -256,13 +325,21 @@ async fn checked_add(
         if depth > 32 {
             return Err("Torrent paths are nested too deeply.".into());
         }
+        if file.len >= SPARSE_FROM && !file.attrs().padding {
+            large.push(Path::new(directory).join(file.filename.to_pathbuf().map_err(error)?));
+        }
     }
-    let trackers = reqwest::Url::parse(magnet)
-        .map_err(error)?
-        .query_pairs()
-        .filter(|(k, _)| k == "tr")
-        .map(|(_, v)| v.into_owned())
-        .collect();
+    // The engine reports a folder it can't write to; this is only for speed.
+    if let Err(message) = tokio::task::spawn_blocking(move || prepare_files(&large)).await.map_err(error)? {
+        log::warn!("Could not prepare a torrent's files: {message}");
+    }
+    if !metadata.info.private {
+        for tracker in public_trackers {
+            if !trackers.iter().any(|known| known == tracker) {
+                trackers.push((*tracker).into());
+            }
+        }
+    }
     session
         .add_torrent(
             AddTorrent::from_bytes(metadata.torrent_bytes),
@@ -1623,6 +1700,15 @@ mod tests {
         assert_eq!(left, vec![std::ffi::OsString::from("game.zip")]);
         std::fs::remove_dir_all(root).unwrap();
     }
+    #[test]
+    fn a_link_without_trackers_gets_the_public_ones() {
+        let bare = "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&dn=A+Game";
+        let link = findable(bare, &PUBLIC_TRACKERS).unwrap();
+        assert_eq!(sources::magnet_hash(&link).unwrap(), sources::magnet_hash(bare).unwrap());
+        assert_eq!(magnet_trackers(&link).unwrap(), PUBLIC_TRACKERS);
+        let own = format!("{bare}&tr=udp%3A%2F%2Ftracker.example%3A1");
+        assert_eq!(findable(&own, &PUBLIC_TRACKERS).unwrap(), own);
+    }
     #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
     async fn downloads_magnet_from_local_seed_and_verifies_contents() {
         use librqbit::{create_torrent, CreateTorrentOptions};
@@ -1679,6 +1765,7 @@ mod tests {
                 &magnet,
                 output.to_str().unwrap(),
                 Some(vec![peer]),
+                &[],
             ),
         )
         .await
@@ -1690,6 +1777,14 @@ mod tests {
             .unwrap();
         assert_eq!(std::fs::read(output.join("fixture.gb")).unwrap(), payload);
         assert!(downloaded.stats().finished);
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            const SPARSE: u32 = 0x200;
+            let attributes = std::fs::metadata(output.join("fixture.gb")).unwrap().file_attributes();
+            assert_ne!(attributes & SPARSE, 0, "Windows would fill the file with zeros");
+        }
+        assert_eq!(std::fs::read_dir(&output).unwrap().count(), 1);
         downloader.pause(&downloaded).await.unwrap();
         downloader.unpause(&downloaded).await.unwrap();
         downloader
@@ -1704,6 +1799,7 @@ mod tests {
             &magnet,
             output.to_str().unwrap(),
             Some(vec![peer]),
+            &[],
         )
         .await
         .unwrap();
