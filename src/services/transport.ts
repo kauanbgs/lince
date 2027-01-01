@@ -25,9 +25,7 @@ export const hasBackend = isTauri || isRemote;
 export function backendAvailable() {
   if (typeof window === "undefined") return false;
   const current = window as Window;
-  return (
-    "__TAURI_INTERNALS__" in current || current.__LINCE_REMOTE__ === true
-  );
+  return "__TAURI_INTERNALS__" in current || current.__LINCE_REMOTE__ === true;
 }
 
 /** Desktop errors arrive as text; they are shown in the interface language. */
@@ -43,6 +41,10 @@ export async function invoke<T>(
   args?: Record<string, unknown>,
 ): Promise<T> {
   if (isWebPlay) {
+    if (command.startsWith("catalog_")) {
+      const catalog = await import("../features/web-play/catalogDb");
+      return (await catalog.catalogCommand(command, args)) as T;
+    }
     const web = await webSocial();
     if (web.handlesWebCommand(command)) {
       try {

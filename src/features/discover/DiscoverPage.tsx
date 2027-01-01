@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   useInfiniteQuery,
   useQuery,
@@ -26,6 +26,7 @@ import type {
   PlayersFilter,
 } from "../../providers/metadata/types";
 import type { GameMetadata } from "../../types";
+import { isWebPlay } from "../../services/webPlay";
 import { genreName } from "../../utils/genres";
 import { t } from "../../i18n";
 import "./DiscoverPage.css";
@@ -36,6 +37,10 @@ interface Props {
   platform: string;
   setPlatform: (s: string) => void;
   onSelect: (game: GameMetadata) => void;
+  /** Takes the place of the PC and consoles switch. */
+  lead?: ReactNode;
+  /** The consoles to offer; all of them when left out. */
+  only?: string[];
 }
 export function DiscoverPage({
   query,
@@ -43,6 +48,8 @@ export function DiscoverPage({
   platform,
   setPlatform,
   onSelect,
+  lead,
+  only,
 }: Props) {
   const [debounced, setDebounced] = useState(query),
     [genre, setGenre] = useState<number | null>(null),
@@ -122,6 +129,7 @@ export function DiscoverPage({
     (p) =>
       spaceOf(p.id) === "consoles" &&
       inScope(scope, p.id) &&
+      (!only || only.includes(p.id)) &&
       available.some((r) => r.localId === p.id),
   );
   const genres = (taxonomy.data?.genres ?? [])
@@ -137,7 +145,11 @@ export function DiscoverPage({
   /** The space as it opens, before the player asks for anything. */
   const showcase = space !== "all" && !query && !debounced && !filtered;
   const owned = new Map(
-    (useLibrary().data ?? []).map((x) => [x.game.id, x.item]),
+    (useLibrary().data ?? []).map((x) => [
+      // The web build's games keep their own id and point to the catalog's.
+      isWebPlay && x.game.externalId ? `lb-${x.game.externalId}` : x.game.id,
+      x.item,
+    ]),
   );
   /** Boxes of several systems, each in its own shape. */
   const mixed = space !== "pc" && platform === whole;
@@ -188,12 +200,14 @@ export function DiscoverPage({
       ) : (
         <>
           <div className="catalogue-head">
-            <SpaceSwitch
-              spaces={spaces}
-              value={space}
-              searching={Boolean(query)}
-              onChange={setPlatform}
-            />
+            {lead ?? (
+              <SpaceSwitch
+                spaces={spaces}
+                value={space}
+                searching={Boolean(query)}
+                onChange={setPlatform}
+              />
+            )}
             <div className="catalogue-filters" aria-label={t("Filtros")}>
               {spaces.includes("consoles") && space !== "pc" && (
                 <Filter

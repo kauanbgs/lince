@@ -21,6 +21,13 @@ if (missing.length) {
   console.log(`Installing the app's packages (missing: ${missing.join(", ")})`);
   run("npm ci");
 }
+// The catalog comes from LaunchBox at each build. Without it the demo still
+// has the free games and the player's sources, so a failure is only a warning.
+try {
+  run("node scripts/build-web-catalog.mjs");
+} catch (error) {
+  console.warn(`::warning::The game catalog was not built: ${error.message}`);
+}
 run("npx vite build --mode play");
 rmSync(`${site}play`, { recursive: true, force: true });
 cpSync(`${root}dist-play`, `${site}play`, { recursive: true });

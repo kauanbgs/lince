@@ -1,7 +1,7 @@
 // What the web build keeps in IndexedDB, on this device only: the ROMs the
 // player opened or downloaded, where each game stopped, and the sources added
 // on the phone. Nothing is uploaded anywhere.
-import type { WebSource } from "./webSources";
+import type { SourceGame, WebSource } from "./webSources";
 
 export type StoredRom = {
   /** A list game's copy keeps its library id ("web:..."). */
@@ -11,6 +11,8 @@ export type StoredRom = {
   fileName: string;
   coverUrls: string[];
   addedAt: string;
+  /** The same game in the catalog. */
+  catalogId?: number;
   rom: Blob;
 };
 
@@ -26,12 +28,29 @@ export type StoredState = {
 export type StateSlot = "auto" | "manual";
 
 const DB_NAME = "lince-web-play";
-const STORES = { roms: "id", states: "id", sources: "id" } as const;
+/** A game the player's torrent app is downloading. */
+export type Waiting = {
+  /** The source game's id. */
+  id: string;
+  game: SourceGame;
+  magnet: string;
+  since: string;
+};
+/** The folder the torrent app saves to, as the player picked it. */
+type StoredFolder = { id: "torrents"; handle: FileSystemDirectoryHandle };
+
+const STORES = {
+  roms: "id",
+  states: "id",
+  sources: "id",
+  waiting: "id",
+  folders: "id",
+} as const;
 type StoreName = keyof typeof STORES;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 2);
+    const request = indexedDB.open(DB_NAME, 3);
     request.onupgradeneeded = () => {
       for (const [name, keyPath] of Object.entries(STORES))
         if (!request.result.objectStoreNames.contains(name))
@@ -102,3 +121,19 @@ export const putSource = (source: WebSource) =>
   run("sources", "readwrite", (s) => s.put(source));
 export const deleteSource = (id: string) =>
   run("sources", "readwrite", (s) => s.delete(id));
+
+export const listWaiting = () =>
+  run<Waiting[]>("waiting", "readonly", (s) => s.getAll());
+export const putWaiting = (game: Waiting) =>
+  run("waiting", "readwrite", (s) => s.put(game));
+export const deleteWaiting = (id: string) =>
+  run("waiting", "readwrite", (s) => s.delete(id));
+
+export const getFolder = () =>
+  run<StoredFolder | undefined>("folders", "readonly", (s) =>
+    s.get("torrents"),
+  ).then((found) => found?.handle);
+export const putFolder = (handle: FileSystemDirectoryHandle) =>
+  run("folders", "readwrite", (s) =>
+    s.put({ id: "torrents", handle } satisfies StoredFolder),
+  );

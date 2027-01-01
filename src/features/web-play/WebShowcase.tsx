@@ -78,12 +78,12 @@ export function WebShowcase({
 
   return (
     <section
-      className="showcase"
+      className="web-showcase"
       ref={root}
       aria-roledescription={t("vitrine")}
       aria-label={t("Jogos em destaque")}
     >
-      <div className="showcase-ambient" aria-hidden="true">
+      <div className="web-showcase-ambient" aria-hidden="true">
         {entries.map((entry, i) => (
           <img
             key={entry.item.id}
@@ -94,10 +94,10 @@ export function WebShowcase({
           />
         ))}
       </div>
-      <div className="showcase-inner">
-        <div className="showcase-copy" key={current.item.id}>
-          <small className="showcase-tag">
-            <span className="showcase-live" aria-hidden="true" />
+      <div className="web-showcase-inner">
+        <div className="web-showcase-copy" key={current.item.id}>
+          <small className="web-showcase-tag">
+            <span className="web-showcase-live" aria-hidden="true" />
             {t("Em destaque")} · {platform?.shortName ?? game.platformId}
           </small>
           <h2>{game.title}</h2>
@@ -107,31 +107,31 @@ export function WebShowcase({
                 "Feito por fãs e liberado pelos autores para todo mundo jogar.",
               )}
           </p>
-          <span className="showcase-meta">
+          <span className="web-showcase-meta">
             {[game.genre, game.developer, credits?.license]
               .filter(Boolean)
               .join(" · ")}
           </span>
-          <div className="showcase-actions">
+          <div className="web-showcase-actions">
             <button
-              className="button primary showcase-play"
+              className="button primary web-showcase-play"
               onClick={() => onPlay(current)}
             >
               <Play size={18} fill="currentColor" /> {t("Jogar agora")}
             </button>
             <button
-              className="button showcase-details"
+              className="button web-showcase-details"
               onClick={() => onDetails(current)}
             >
               <Info size={16} /> {t("Detalhes")}
             </button>
           </div>
-          <p className="showcase-note">
+          <p className="web-showcase-note">
             {t("Grátis, no navegador. Sem instalar e sem criar conta.")}
           </p>
         </div>
         <button
-          className="showcase-screen"
+          className="web-showcase-screen"
           onClick={() => onPlay(current)}
           aria-label={t("Jogar {title}", { title: game.title })}
           data-tall={game.platformId === "gb" || game.platformId === "gbc"}
@@ -158,13 +158,13 @@ export function WebShowcase({
               onError={next}
             />
           )}
-          <span className="showcase-screen-hint" aria-hidden="true">
+          <span className="web-showcase-screen-hint" aria-hidden="true">
             <Play size={22} fill="currentColor" />
           </span>
         </button>
       </div>
       {entries.length > 1 && (
-        <div className="showcase-steps" role="tablist">
+        <div className="web-showcase-steps" role="tablist">
           {entries.map((entry, i) => (
             <button
               key={entry.item.id}

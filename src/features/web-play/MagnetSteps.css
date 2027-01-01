@@ -1,0 +1,57 @@
+.magnet {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  width: 100%;
+  max-width: 620px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: calc(12px * var(--rs));
+  background: var(--panel);
+  text-align: left;
+}
+.magnet h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.magnet > p:not([class]) {
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.magnet-folder {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.magnet-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.magnet-note svg {
+  display: inline;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+.magnet-note a {
+  color: var(--text);
+  text-decoration: underline;
+}
+.magnet-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+.magnet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.m-app .magnet-actions {
+  width: 100%;
+}
+.m-app .magnet .button {
+  min-height: 46px;
+  justify-content: center;
+}

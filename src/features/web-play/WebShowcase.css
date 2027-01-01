@@ -1,6 +1,6 @@
 /* The web build's showcase: real gameplay on a lit screen, over a blurred
    wash of the same game. It stays dark whatever the theme, like the banner. */
-.showcase {
+.web-showcase {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -10,12 +10,12 @@
   background: #05070c;
   color: #fff;
 }
-.showcase-ambient {
+.web-showcase-ambient {
   position: absolute;
   inset: 0;
   z-index: -1;
 }
-.showcase-ambient img {
+.web-showcase-ambient img {
   position: absolute;
   inset: -15%;
   width: 130%;
@@ -28,12 +28,12 @@
     opacity 0.9s ease,
     transform 7s linear;
 }
-.showcase-ambient img.active {
+.web-showcase-ambient img.active {
   opacity: 1;
   transform: scale(1.25);
 }
 /* Darker on the left, where the text sits. */
-.showcase-ambient::after {
+.web-showcase-ambient::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -41,7 +41,7 @@
     linear-gradient(90deg, #05070cf2 0%, #05070cb3 38%, #05070c33 70%),
     linear-gradient(0deg, #05070ccc 0%, #0000 40%);
 }
-.showcase-inner {
+.web-showcase-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -50,7 +50,7 @@
   padding: 40px 48px 56px;
 }
 
-.showcase-copy {
+.web-showcase-copy {
   display: grid;
   justify-items: start;
   gap: 12px;
@@ -63,7 +63,7 @@
     transform: translateY(10px);
   }
 }
-.showcase-tag {
+.web-showcase-tag {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -76,7 +76,7 @@
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-.showcase-live {
+.web-showcase-live {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -92,7 +92,7 @@
     box-shadow: 0 0 0 0 #ff4d5e00;
   }
 }
-.showcase-copy h2 {
+.web-showcase-copy h2 {
   font-family: var(--display);
   font-size: clamp(34px, 3.6vw, 54px);
   font-weight: 850;
@@ -100,7 +100,7 @@
   line-height: 1.02;
   text-shadow: 0 4px 30px #0009;
 }
-.showcase-copy > p {
+.web-showcase-copy > p {
   display: -webkit-box;
   overflow: hidden;
   max-width: 500px;
@@ -110,20 +110,20 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
-.showcase-meta {
+.web-showcase-meta {
   color: #9aa0ad;
   font-size: 12px;
 }
-.showcase-meta:empty {
+.web-showcase-meta:empty {
   display: none;
 }
-.showcase-actions {
+.web-showcase-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
 }
-.showcase-play.button {
+.web-showcase-play.button {
   height: 52px;
   padding: 0 28px;
   border-radius: calc(12px * var(--rs));
@@ -137,13 +137,13 @@
     box-shadow 0.15s ease,
     background 0.15s ease;
 }
-.showcase-play.button:hover:not(:disabled) {
+.web-showcase-play.button:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow:
     0 16px 40px -8px color-mix(in srgb, var(--accent) 85%, transparent),
     inset 0 1px #ffffff40;
 }
-.showcase-details.button {
+.web-showcase-details.button {
   height: 52px;
   padding: 0 20px;
   border: 1px solid #ffffff2e;
@@ -153,16 +153,16 @@
   color: #fff;
   font-size: 14px;
 }
-.showcase-details.button:hover {
+.web-showcase-details.button:hover {
   background: #ffffff26;
 }
-.showcase-note {
+.web-showcase-note {
   color: #9aa0ad;
   font-size: 12px;
 }
 
 /* The game's screen, a little turned towards the text until it's pointed at. */
-.showcase-screen {
+.web-showcase-screen {
   position: relative;
   display: block;
   height: clamp(240px, 26vw, 360px);
@@ -180,15 +180,15 @@
   transform: perspective(1400px) rotateY(-9deg) rotateX(3deg);
   transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.showcase-screen[data-tall="true"] {
+.web-showcase-screen[data-tall="true"] {
   aspect-ratio: 10 / 9;
 }
-.showcase-screen:hover,
-.showcase-screen:focus-visible {
+.web-showcase-screen:hover,
+.web-showcase-screen:focus-visible {
   transform: perspective(1400px) rotateY(0) rotateX(0) scale(1.02);
 }
-.showcase-screen > video,
-.showcase-screen > img {
+.web-showcase-screen > video,
+.web-showcase-screen > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -198,7 +198,7 @@
   image-rendering: pixelated;
 }
 /* Faint scanlines and glass glare over the picture. */
-.showcase-screen::after {
+.web-showcase-screen::after {
   content: "";
   position: absolute;
   inset: 10px;
@@ -208,7 +208,7 @@
     repeating-linear-gradient(0deg, #0000 0 2px, #00000026 2px 3px);
   pointer-events: none;
 }
-.showcase-screen-hint {
+.web-showcase-screen-hint {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -227,21 +227,21 @@
     opacity 0.2s ease,
     transform 0.2s ease;
 }
-.showcase-screen:hover .showcase-screen-hint,
-.showcase-screen:focus-visible .showcase-screen-hint {
+.web-showcase-screen:hover .web-showcase-screen-hint,
+.web-showcase-screen:focus-visible .web-showcase-screen-hint {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
 
 /* One bar per game, filling while its clip plays. */
-.showcase-steps {
+.web-showcase-steps {
   position: absolute;
   bottom: 20px;
   left: 48px;
   display: flex;
   gap: 6px;
 }
-.showcase-steps > button {
+.web-showcase-steps > button {
   display: grid;
   align-items: center;
   width: 40px;
@@ -251,32 +251,32 @@
   background: none;
   cursor: pointer;
 }
-.showcase-steps > button::before,
-.showcase-steps i {
+.web-showcase-steps > button::before,
+.web-showcase-steps i {
   content: "";
   grid-area: 1 / 1;
   height: 4px;
   border-radius: 2px;
   background: #ffffff38;
 }
-.showcase-steps i {
+.web-showcase-steps i {
   background: #fff;
   transform-origin: left;
   transition: transform 0.25s linear;
 }
-.showcase-steps > button:hover::before {
+.web-showcase-steps > button:hover::before {
   background: #ffffff66;
 }
 
 @media (max-width: 1100px) {
-  .showcase-inner {
+  .web-showcase-inner {
     gap: 28px;
     padding: 32px 32px 52px;
   }
-  .showcase-screen {
+  .web-showcase-screen {
     height: clamp(200px, 24vw, 280px);
   }
-  .showcase-steps {
+  .web-showcase-steps {
     left: 32px;
   }
 }

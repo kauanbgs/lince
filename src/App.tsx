@@ -115,6 +115,31 @@ const WebPlayer = lazy(() =>
     default: module.WebPlayer,
   })),
 );
+const WebCatalog = lazy(() =>
+  import("./features/web-play/desktop/WebCatalog").then((module) => ({
+    default: module.WebCatalog,
+  })),
+);
+const WebOffer = lazy(() =>
+  import("./features/web-play/desktop/WebOffer").then((module) => ({
+    default: module.WebOffer,
+  })),
+);
+const WebDownloads = lazy(() =>
+  import("./features/web-play/desktop/WebDownloads").then((module) => ({
+    default: module.WebDownloads,
+  })),
+);
+const WebSources = lazy(() =>
+  import("./features/web-play/desktop/WebSources").then((module) => ({
+    default: module.WebSources,
+  })),
+);
+const WatchFolder = lazy(() =>
+  import("./features/web-play/WatchFolder").then((module) => ({
+    default: module.WatchFolder,
+  })),
+);
 const MobilePlay = lazy(() =>
   import("./features/web-play/mobile/MobilePlay").then((module) => ({
     default: module.MobilePlay,
@@ -199,11 +224,14 @@ const pageLabels: Record<Page, string> = {
   Settings: t("Configurações"),
 };
 // A phone browses, downloads and plays; emulators and settings stay on the PC.
-// The web build only has what runs in a browser: its games and the library.
+// The web build leaves out what needs the PC: settings and achievements.
 const navItems = isWebPlay
   ? [
       { page: "Home" as Page, icon: Home },
       { page: "Library" as Page, icon: Library },
+      { page: "Discover" as Page, icon: Compass },
+      { page: "Downloads" as Page, icon: Download },
+      { page: "Sources" as Page, icon: Link2 },
     ]
   : isRemote
     ? [
@@ -526,8 +554,10 @@ export function App() {
   };
   const openImport = (g?: GameMetadata) => {
     if (isWebPlay) {
-      void import("./features/web-play/library")
-        .then((m) => m.pickWebRoms())
+      void import("./features/web-play/mobile/files")
+        .then(
+          async (m) => (await m.addOwnFiles(await m.pickFiles(true))).length,
+        )
         .then(async (added) => {
           if (!added) return;
           await refresh();
@@ -540,7 +570,11 @@ export function App() {
                 }),
           );
         })
-        .catch((e) => notify(failed(e)));
+        .catch((e) => {
+          // Files before the one that failed are already in.
+          void refresh();
+          notify(failed(e));
+        });
       return;
     }
     if (isRemote)
@@ -628,7 +662,14 @@ export function App() {
     queryClient.setQueryData(["settings"], next);
     forgetCatalog(queryClient);
   };
-  const activeEntry = library.find((x) => x.game.id === selected?.id);
+  const activeEntry = library.find(
+    (x) =>
+      x.game.id === selected?.id ||
+      // The web build's games keep their own id and point to the catalog's.
+      (isWebPlay &&
+        x.game.externalId !== undefined &&
+        `lb-${x.game.externalId}` === selected?.id),
+  );
   const shownLibrary = library.filter((x) =>
     x.game.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
   );
@@ -656,6 +697,11 @@ export function App() {
         }}
       />
       {updateOverlay}
+      {isWebPlay && (
+        <Suspense fallback={null}>
+          <WatchFolder refresh={refresh} notify={notify} />
+        </Suspense>
+      )}
       {mobileWeb ? (
         <Suspense fallback={<PageLoading />}>
           <MobilePlay
@@ -968,15 +1014,14 @@ export function App() {
                       autoFocus={isRemote && searchOpen}
                       aria-label={t("Buscar jogos")}
                       placeholder={
-                        page === "Library" || isWebPlay
+                        page === "Library"
                           ? t("Buscar na biblioteca")
                           : t("Buscar jogos")
                       }
                       value={query}
                       onChange={(e) => {
                         search(e.target.value);
-                        if (isWebPlay) setPage("Library");
-                        else if (page !== "Library") setPage("Discover");
+                        if (page !== "Library") setPage("Discover");
                         setSelected(undefined);
                       }}
                     />
@@ -993,7 +1038,7 @@ export function App() {
                   <SearchSuggestions
                     input={searchInput}
                     query={query}
-                    enabled={page !== "Library" && !isWebPlay}
+                    enabled={page !== "Library"}
                     onPick={(suggestion) => {
                       searchInput.current?.blur();
                       metadataProvider
@@ -1059,8 +1104,35 @@ export function App() {
                     notify={notify}
                   />
                 ) : (
-                  <PageLoading />
+                  <WebOffer
+                    key={selected.id}
+                    game={selected}
+                    library={library}
+                    onSelect={setSelected}
+                    onSources={() => navigate("Sources")}
+                    refresh={refresh}
+                    notify={notify}
+                  />
                 )
+              ) : page === "Discover" && isWebPlay ? (
+                <WebCatalog
+                  library={library}
+                  isPending={isPending}
+                  query={query}
+                  setQuery={search}
+                  platform={platform}
+                  setPlatform={setPlatform}
+                  onSelect={setSelected}
+                  onSources={() => navigate("Sources")}
+                />
+              ) : page === "Downloads" && isWebPlay ? (
+                <WebDownloads
+                  onSelect={setSelected}
+                  onCatalog={() => navigate("Discover")}
+                  notify={notify}
+                />
+              ) : page === "Sources" && isWebPlay ? (
+                <WebSources notify={notify} />
               ) : page === "Home" && isWebPlay ? (
                 <WebHome
                   library={library}

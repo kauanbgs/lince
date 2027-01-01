@@ -15,6 +15,7 @@ import { platformById } from "../../../db/platforms";
 import { t } from "../../../i18n";
 import type { LibraryGame } from "../../../types";
 import { formatPlaytime, formatRelative } from "../../../utils/format";
+import { MagnetSteps } from "../MagnetSteps";
 import { isOnDevice, webCredits } from "../library";
 import { getState } from "../romStore";
 import { EXPERIMENTAL_PLATFORMS, type SourceGame } from "../webSources";
@@ -31,6 +32,7 @@ export function GameSheet({
   onFile,
   onFavorite,
   onRemove,
+  notify,
 }: {
   tile: Tile;
   transfer?: Transfer;
@@ -41,6 +43,7 @@ export function GameSheet({
   onFile: (version: SourceGame) => void;
   onFavorite: (entry: LibraryGame) => void;
   onRemove: (entry: LibraryGame) => void;
+  notify: (message: string) => void;
 }) {
   const { entry, versions } = tile;
   const id = entry?.item.id;
@@ -177,6 +180,13 @@ export function GameSheet({
                   <FileUp size={18} /> {t("Escolher arquivo salvo")}
                 </button>
               </div>
+            ) : !version.uris.length ? (
+              <MagnetSteps
+                key={version.id}
+                game={version}
+                onFile={() => onFile(version)}
+                notify={notify}
+              />
             ) : (
               <button
                 className="m-button primary large"

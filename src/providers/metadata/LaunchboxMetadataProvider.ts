@@ -1,4 +1,5 @@
 import { backendAvailable, invoke } from "../../services/transport";
+import { isWebPlay } from "../../services/webPlay";
 import { platforms } from "../../db/platforms";
 import type { GameMetadata } from "../../types";
 import type {
@@ -18,7 +19,8 @@ export interface CatalogStatus {
   games: number;
   message?: string | null;
 }
-const desktop = backendAvailable;
+/** The web build answers from its own files (web-play/catalogDb.ts). */
+const desktop = () => backendAvailable() || isWebPlay;
 export async function catalogStatus(): Promise<CatalogStatus> {
   if (!desktop())
     return { configured: false, state: "unavailable", progress: 0, games: 0 };

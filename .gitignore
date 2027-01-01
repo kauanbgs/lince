@@ -28,3 +28,6 @@ codex-*.md
 docs/INFRA_SECURITY_2026-10-24.*
 docs/SECURITY_AUDIT_2026-10-24.md
 scripts/security-infra-check.mjs
+
+# Made by scripts/build-web-catalog.mjs when the site is built
+/public/play/catalog/

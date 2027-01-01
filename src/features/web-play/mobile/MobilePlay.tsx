@@ -31,6 +31,7 @@ import type { GameMetadata, LibraryGame } from "../../../types";
 import { formatBytes, formatRelative } from "../../../utils/format";
 import { failed } from "../../../utils/notice";
 import { isOnDevice } from "../library";
+import { forgetGame } from "../magnets";
 import { getState, listSources } from "../romStore";
 import { SHOWCASE } from "../showcaseGames";
 import { MOBILE_PLATFORMS, type SourceGame } from "../webSources";
@@ -38,6 +39,7 @@ import { useBack } from "./back";
 import {
   entryTile,
   inPhoneLibrary,
+  ownedEntry,
   phoneGames,
   searchTiles,
   sourceTiles,
@@ -129,21 +131,20 @@ export function MobilePlay({
   const offers = useMemo(() => sourceTiles(sources.data ?? []), [sources.data]);
   const all = useMemo(() => [...free, ...offers], [free, offers]);
 
-  /** The library entry of a source's game, once one of its releases is here. */
-  const owned = (tile: Tile) =>
-    tile.versions &&
-    games.find((x) =>
-      tile.versions!.some((version) => x.item.id === `local:${version.id}`),
-    );
+  const owned = (tile: Tile) => ownedEntry(tile, games);
   const open = (tile: Tile) => {
     const entry = tile.entry ?? owned(tile);
     if (entry) onSelect(entry.game);
     else setOffered(tile);
   };
   const activeEntry = selected && games.find((x) => x.game.id === selected.id);
+  // A game that came in by torrent while its page was open.
+  const came = offered && owned(offered);
   const current: Tile | undefined = activeEntry
     ? entryTile(activeEntry)
-    : offered;
+    : came
+      ? entryTile(came)
+      : offered;
   const closeGame = () => {
     onSelect(undefined);
     setOffered(undefined);
@@ -205,6 +206,7 @@ export function MobilePlay({
     try {
       await addSourceFile(version, file, file.name);
       clear(tile.key);
+      void forgetGame(version.id);
       showArrival(tile, await arrived(`local:${version.id}`, tile.title));
     } catch (e) {
       notify(failed(e));
@@ -290,6 +292,7 @@ export function MobilePlay({
                     .then(refresh)
                     .catch((e) => notify(failed(e)))
                 }
+                notify={notify}
                 onRemove={(entry) =>
                   void bridge
                     .removeGame(entry.item.id)
@@ -704,7 +707,9 @@ function GamesTab({
         <div className="m-empty">
           <h2>{t("Nada com esse nome")}</h2>
           <p>
-            {t("Só aparecem jogos que rodam no celular. Uma fonte traz mais.")}
+            {t(
+              "Só aparecem jogos que rodam no navegador. Uma fonte traz mais.",
+            )}
           </p>
           <button className="m-button" onClick={onSources}>
             {t("Ver fontes")}

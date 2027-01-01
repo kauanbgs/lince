@@ -2,11 +2,10 @@
 // (public/play/games.json, or VITE_PLAY_CATALOG_URL) plus ROMs the player
 // opened from their own computer. Favorites, last played and playtime are kept
 // in this browser.
-import { detectPlatforms } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
 import { t } from "../../i18n";
 import { WEB_PLATFORMS } from "./platforms";
-import { deleteRom, deleteState, getRom, listRoms, saveRom } from "./romStore";
+import { deleteRom, deleteState, getRom, listRoms } from "./romStore";
 
 /** Credits shown on a list game's page; their licenses ask for them. */
 export interface WebCredits {
@@ -178,6 +177,7 @@ export async function webLibrary(): Promise<LibraryGame[]> {
       artwork: "neutral",
       color: "#4fe3a0",
       coverUrl: rom.coverUrls[0],
+      externalId: rom.catalogId,
     };
     return entry(game, state[id] ?? {}, rom.addedAt, true);
   });
@@ -247,29 +247,6 @@ export async function webRemove(id: string) {
   localStorage.setItem(STATE_KEY, JSON.stringify(all));
 }
 
-/** Extensions the file picker offers: every console EmulatorJS runs here. */
-export function webAcceptedExtensions(): string[] {
-  return [
-    "nes",
-    "sfc",
-    "smc",
-    "z64",
-    "n64",
-    "v64",
-    "gb",
-    "gbc",
-    "gba",
-    "nds",
-    "sms",
-    "md",
-    "gen",
-    "gg",
-    "cue",
-    "chd",
-    "pbp",
-  ];
-}
-
 /** The first of these image URLs that loads, if any. */
 export async function firstImage(urls: string[]): Promise<string | undefined> {
   for (const url of urls) {
@@ -283,55 +260,4 @@ export async function firstImage(urls: string[]): Promise<string | undefined> {
     if (ok) return url;
   }
   return undefined;
-}
-
-/** Opens ROMs from the player's computer into the library. */
-export function pickWebRoms(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.multiple = true;
-    input.accept = webAcceptedExtensions()
-      .map((e) => `.${e}`)
-      .join(",");
-    input.oncancel = () => resolve(0);
-    input.onchange = async () => {
-      let added = 0;
-      for (const file of Array.from(input.files ?? [])) {
-        const platformId = detectPlatforms(file.name).find(
-          (p) => WEB_PLATFORMS[p],
-        );
-        if (!platformId) {
-          reject(
-            t("{name} não é de um console que roda no navegador.", {
-              name: file.name,
-            }),
-          );
-          return;
-        }
-        const base = file.name.replace(/\.[^.]+$/, "");
-        const title = base.replace(/\s*[([].*$/, "").trim() || base;
-        const regions = ["USA", "USA, Europe", "World", "Europe", "Japan"];
-        // No-Intro file names match the thumbnail names exactly.
-        const cover = await firstImage(
-          thumbnailUrls(platformId, [
-            base,
-            ...regions.map((r) => `${title} (${r})`),
-          ]),
-        );
-        await saveRom({
-          id: crypto.randomUUID(),
-          title,
-          platformId,
-          fileName: file.name,
-          coverUrls: cover ? [cover] : [],
-          addedAt: new Date().toISOString(),
-          rom: file,
-        });
-        added++;
-      }
-      resolve(added);
-    };
-    input.click();
-  });
 }
