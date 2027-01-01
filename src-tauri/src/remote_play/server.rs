@@ -1243,7 +1243,7 @@ async fn kiosk_session(shared: Arc<Shared>, mut socket: WebSocket, slot: u8, med
                     if last_pad.elapsed() > std::time::Duration::from_millis(750) {
                         relay.release();
                     }
-                    relay.set_dpad_as_stick(crate::kiosk::dpad_as_stick(&shared.app, slot));
+                    relay.set_movement(crate::kiosk::movement(&shared.app, slot));
                 }
                 let game = crate::kiosk::title(&shared.app, slot);
                 let now = json!({

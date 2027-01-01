@@ -56,9 +56,10 @@ pub fn title(app: &tauri::AppHandle, slot: u8) -> Option<String> {
     .flatten()
 }
 
-/// N64 games steer with the stick (see `input::dpad_as_stick`).
-pub fn dpad_as_stick(app: &tauri::AppHandle, slot: u8) -> bool {
-    with(app, slot, |game| game.platform == "n64").unwrap_or(false)
+/// How the kiosk's game moves (see `input::Movement`).
+pub fn movement(app: &tauri::AppHandle, slot: u8) -> crate::remote_play::input::Movement {
+    with(app, slot, |game| crate::remote_play::input::Movement::of(&game.platform))
+        .unwrap_or_default()
 }
 
 /// Holds the kiosk's place while its game opens and runs; dropping it frees it.

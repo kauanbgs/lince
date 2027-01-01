@@ -236,13 +236,13 @@ export function WebOnboarding({
   );
 }
 
-/** A handheld-style pad with EmulatorJS's default keys printed on it. */
+/** A handheld-style pad with the web player's default keys printed on it. */
 function Controller() {
   return (
     <figure
       className="ob-pad"
       aria-label={t(
-        "Setas: direcional. Z: botão A. X: botão B. Enter: Start. V: Select. Q e E: L e R.",
+        "W A S D: mover. L: botão A. K: botão B. Enter: Start. Backspace: Select. Q e E: L e R.",
       )}
     >
       <div className="ob-shoulder left">
@@ -255,25 +255,25 @@ function Controller() {
       </div>
       <div className="ob-pad-body">
         <div className="ob-dpad" aria-hidden="true">
-          <kbd className="up">↑</kbd>
-          <kbd className="left">←</kbd>
+          <kbd className="up">W</kbd>
+          <kbd className="left">A</kbd>
           <i />
-          <kbd className="right">→</kbd>
-          <kbd className="down">↓</kbd>
+          <kbd className="right">D</kbd>
+          <kbd className="down">S</kbd>
         </div>
         <div className="ob-face" aria-hidden="true">
           <div className="ob-face-button b">
-            <kbd>X</kbd>
+            <kbd>K</kbd>
             <span>B</span>
           </div>
           <div className="ob-face-button a">
-            <kbd>Z</kbd>
+            <kbd>L</kbd>
             <span>A</span>
           </div>
         </div>
         <div className="ob-menu" aria-hidden="true">
           <div>
-            <kbd>V</kbd>
+            <kbd>Backspace</kbd>
             <span>Select</span>
           </div>
           <div>

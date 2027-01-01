@@ -28,7 +28,7 @@ pub fn play(app: &tauri::AppHandle, id: &str) -> Result<i64> {
     let program = filesystem::canonical_file(&entry.item.source_path)?;
     // One game at a time: Party and phones see and control the running one.
     let shown = crate::in_game::reserve(app, id, &entry.game.title, 0)?;
-    crate::remote_play::input::dpad_as_stick(&entry.item.platform_id);
+    crate::remote_play::input::set_platform(&entry.item.platform_id);
     #[cfg(windows)]
     let _pads = pads(app);
     let session = uuid::Uuid::new_v4().to_string();

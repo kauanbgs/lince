@@ -3,32 +3,35 @@ import { t } from "../../i18n";
 /** Player 1's keys in the Lince Runtime. Ids are RetroArch's
  * input_player1_* suffixes and keys are RetroArch key names. The defaults
  * mirror KEYBOARD_BINDINGS in src-tauri/src/launcher/runtime_menu.rs, which
- * also checks every choice again before a game starts. */
+ * also checks every choice again before a game starts.
+ *
+ * WASD moves and the right hand rests on I J K L, which sit like the buttons
+ * of a controller. T and M stay free for the Party. */
 export const KEY_ACTIONS = [
   { id: "up", group: "dpad", label: t("Cima"), key: "up" },
   { id: "down", group: "dpad", label: t("Baixo"), key: "down" },
   { id: "left", group: "dpad", label: t("Esquerda"), key: "left" },
   { id: "right", group: "dpad", label: t("Direita"), key: "right" },
-  { id: "a", group: "face", label: "A", key: "x" },
-  { id: "b", group: "face", label: "B", key: "z" },
-  { id: "x", group: "face", label: "X", key: "s" },
-  { id: "y", group: "face", label: "Y", key: "a" },
+  { id: "a", group: "face", label: "A", key: "l" },
+  { id: "b", group: "face", label: "B", key: "k" },
+  { id: "x", group: "face", label: "X", key: "i" },
+  { id: "y", group: "face", label: "Y", key: "j" },
   { id: "start", group: "face", label: "Start", key: "enter" },
-  { id: "select", group: "face", label: "Select", key: "rshift" },
+  { id: "select", group: "face", label: "Select", key: "backspace" },
   { id: "l", group: "shoulder", label: "L", key: "q" },
-  { id: "r", group: "shoulder", label: "R", key: "w" },
-  { id: "l2", group: "shoulder", label: "L2", key: "e" },
-  { id: "r2", group: "shoulder", label: "R2", key: "r" },
-  { id: "l3", group: "shoulder", label: "L3", key: "c" },
-  { id: "r3", group: "shoulder", label: "R3", key: "v" },
-  { id: "l_y_minus", group: "left-stick", label: t("Cima"), key: "i" },
-  { id: "l_y_plus", group: "left-stick", label: t("Baixo"), key: "k" },
-  { id: "l_x_minus", group: "left-stick", label: t("Esquerda"), key: "j" },
-  { id: "l_x_plus", group: "left-stick", label: t("Direita"), key: "l" },
-  { id: "r_y_minus", group: "right-stick", label: t("Cima"), key: "t" },
-  { id: "r_y_plus", group: "right-stick", label: t("Baixo"), key: "g" },
-  { id: "r_x_minus", group: "right-stick", label: t("Esquerda"), key: "f" },
-  { id: "r_x_plus", group: "right-stick", label: t("Direita"), key: "h" },
+  { id: "r", group: "shoulder", label: "R", key: "e" },
+  { id: "l2", group: "shoulder", label: "L2", key: "u" },
+  { id: "r2", group: "shoulder", label: "R2", key: "o" },
+  { id: "l3", group: "shoulder", label: "L3", key: "f" },
+  { id: "r3", group: "shoulder", label: "R3", key: "h" },
+  { id: "l_y_minus", group: "left-stick", label: t("Cima"), key: "w" },
+  { id: "l_y_plus", group: "left-stick", label: t("Baixo"), key: "s" },
+  { id: "l_x_minus", group: "left-stick", label: t("Esquerda"), key: "a" },
+  { id: "l_x_plus", group: "left-stick", label: t("Direita"), key: "d" },
+  { id: "r_y_minus", group: "right-stick", label: t("Cima"), key: "g" },
+  { id: "r_y_plus", group: "right-stick", label: t("Baixo"), key: "b" },
+  { id: "r_x_minus", group: "right-stick", label: t("Esquerda"), key: "v" },
+  { id: "r_x_plus", group: "right-stick", label: t("Direita"), key: "n" },
 ] as const;
 
 export type KeyActionId = (typeof KEY_ACTIONS)[number]["id"];
@@ -130,20 +133,40 @@ const KNOWN_KEYS = new Set([
   ...Array.from({ length: 10 }, (_, i) => `keypad${i}`),
 ]);
 
-/** The keys every action ends up with. A saved layout that names unknown or
- * reserved keys, or one key twice, falls back to the defaults, as the
- * runtime does. */
+const MOVEMENT: KeyActionId[] = [
+  ...["up", "down", "left", "right"],
+  ...["l_y_minus", "l_y_plus", "l_x_minus", "l_x_plus"],
+] as KeyActionId[];
+
+/** While the D-pad and left stick keep their keys, consoles without a stick
+ * swap the two, so WASD moves in every game (`for_platform` in
+ * runtime_menu.rs). */
+export function defaultMovement(layout: KeyLayout): boolean {
+  return MOVEMENT.every((id) => layout[id] === DEFAULT_LAYOUT[id]);
+}
+
+/** The keys every action ends up with. An action the player left alone whose
+ * default key went to another action takes that action's default instead, so
+ * layouts saved under older defaults keep working. A saved layout that names
+ * unknown or reserved keys, or one key twice, falls back to the defaults, as
+ * the runtime does. */
 export function resolveLayout(saved?: KeyboardBindings | null): KeyLayout {
   const layout = { ...DEFAULT_LAYOUT };
+  const holders = new Map<string, KeyActionId>();
   for (const action of KEY_ACTIONS) {
     const key = saved?.[action.id];
     if (typeof key !== "string") continue;
-    if (!KNOWN_KEYS.has(key) || reservedReason(key))
+    if (!KNOWN_KEYS.has(key) || reservedReason(key) || holders.has(key))
       return { ...DEFAULT_LAYOUT };
+    holders.set(key, action.id);
     layout[action.id] = key;
   }
-  const keys = Object.values(layout);
-  return new Set(keys).size === keys.length ? layout : { ...DEFAULT_LAYOUT };
+  for (const { id } of KEY_ACTIONS) {
+    if (typeof saved?.[id] === "string") continue;
+    for (let holder; (holder = holders.get(layout[id]));)
+      layout[id] = DEFAULT_LAYOUT[holder];
+  }
+  return layout;
 }
 
 /** Gives `action` the key, swapping with the action that had it, and returns

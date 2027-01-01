@@ -78,7 +78,8 @@ O comando antigo `social_join` continua disponível para a reserva no navegador.
    vá a **Amigos → Entrar**. A partida deve aparecer dentro do Lince, com
    J2/J3/J4 conforme a primeira vaga disponível.
 
-6. Confira teclado: setas; Z/X/A/S; Q/W; Enter; Shift direito. Confira também
+6. Confira teclado: W A S D e setas; I/J/K/L; Q/E; U/O; Enter; Backspace. W A S D
+   deve mover tanto num jogo de SNES quanto num de PS2. Confira também
    um controle padrão. O B do jogo deve chegar à partida sem fechar a tela.
    Pressione Esc, ou segure Start + Select por um segundo: o menu deve abrir
    com **Continuar / Sair do Party**, enviando controle neutro enquanto aberto.

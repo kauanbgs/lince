@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import { bridge } from "../services/bridge";
 import {
   DEFAULT_LAYOUT,
+  defaultMovement,
   keyLabel,
   resolveLayout,
   type KeyActionId,
@@ -11,15 +12,19 @@ import {
 
 /** Player 1's keyboard in the Lince Runtime, with the keys chosen in
  * Configurações › Teclado. */
+const LEFT_STICK: KeyActionId[] = [
+  "l_y_minus",
+  "l_x_minus",
+  "l_y_plus",
+  "l_x_plus",
+];
 const ROWS: [string, KeyActionId[]][] = [
-  [t("Direcional"), ["up", "left", "down", "right"]],
   ["A · B", ["a", "b"]],
   ["X · Y", ["x", "y"]],
   ["L · R", ["l", "r"]],
   ["L2 · R2", ["l2", "r2"]],
   ["L3 · R3", ["l3", "r3"]],
   [t("Start · Select"), ["start", "select"]],
-  [t("Analógico esquerdo"), ["l_y_minus", "l_x_minus", "l_y_plus", "l_x_plus"]],
   [t("Analógico direito"), ["r_y_minus", "r_x_minus", "r_y_plus", "r_x_plus"]],
 ];
 
@@ -54,7 +59,10 @@ export function KeyboardMap() {
   const layout = resolveLayout(
     settings?.keyboardBindings as KeyboardBindings | undefined,
   );
+  const moves = defaultMovement(layout);
   const rows: [string, string[]][] = [
+    [moves ? t("Mover") : t("Analógico esquerdo"), keysOf(layout, LEFT_STICK)],
+    [t("Direcional"), keysOf(layout, ARROWS)],
     ...ROWS.map(([button, ids]): [string, string[]] => [
       button,
       keysOf(layout, ids),
@@ -79,6 +87,13 @@ export function KeyboardMap() {
           </div>
         ))}
       </dl>
+      {moves && (
+        <p>
+          {t(
+            "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional.",
+          )}
+        </p>
+      )}
       <p>
         {t(
           "No PlayStation: Círculo = {a}, Cruz = {b}, Triângulo = {x} e Quadrado = {y}.",

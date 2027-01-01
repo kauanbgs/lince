@@ -6,6 +6,7 @@ import {
   KEY_ACTIONS,
   KEY_GROUPS,
   assignKey,
+  defaultMovement,
   keyFromCode,
   keyLabel,
   partyClash,
@@ -102,7 +103,7 @@ export function KeyboardSettings({
 
   return (
     <>
-      <p className="settings-group-note key-bindings-note">
+      <p className="settings-group-note settings-aside">
         {t(
           "As teclas do jogador 1 nos jogos do runtime integrado, do NES ao PS2. Clique em um botão e aperte a tecla nova; Esc cancela. Vale a partir do próximo jogo aberto. PS3 e Switch usam os controles do próprio emulador.",
         )}
@@ -110,6 +111,13 @@ export function KeyboardSettings({
       {KEY_GROUPS.map((group) => (
         <section className="settings-group" key={group.id}>
           <h3>{group.label}</h3>
+          {group.id === "dpad" && defaultMovement(layout) && (
+            <p className="settings-group-note">
+              {t(
+                "Em consoles sem analógico, como SNES, GBA e PS1, W A S D é o direcional. Se você trocar uma tecla de movimento, vale exatamente o que estiver aqui.",
+              )}
+            </p>
+          )}
           <div className="key-bindings">
             {KEY_ACTIONS.filter((action) => action.group === group.id).map(
               (action) => {

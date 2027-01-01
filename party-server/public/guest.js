@@ -165,11 +165,22 @@ function clearInput() {
     .forEach((el) => el.classList.remove("pressed"));
   input(true);
 }
+// The guest doesn't know the console, so WASD moves the left stick and the
+// D-pad at once; the PC drops the D-pad in games that move with the stick.
+function pressKey(state, key) {
+  const push = key - 16;
+  if (push < 0) return { ...state, buttons: state.buttons | (1 << key) };
+  const axes = [...state.axes];
+  axes[push >> 1] += push & 1 ? 32767 : -32767;
+  const dpad = push < 4 ? 1 << [6, 7, 4, 5][push] : 0;
+  return { buttons: state.buttons | dpad, axes };
+}
 function reading(clear) {
   let buttons = 0,
     axes = [0, 0, 0, 0];
   if (!clear && !document.hidden && document.hasFocus()) {
-    for (const bit of held.values()) buttons |= 1 << bit;
+    for (const key of held.values())
+      ({ buttons, axes } = pressKey({ buttons, axes }, key));
     const pad = [...(navigator.getGamepads?.() || [])].find(
       (pad) => pad?.mapping === "standard",
     );
@@ -181,8 +192,10 @@ function reading(clear) {
           if (pad.buttons[index]?.pressed) buttons |= 1 << bit;
         },
       );
-      axes = axes.map((_, i) =>
-        Math.round(Math.max(-1, Math.min(1, pad.axes[i] || 0)) * 32767),
+      axes = axes.map(
+        (key, i) =>
+          key ||
+          Math.round(Math.max(-1, Math.min(1, pad.axes[i] || 0)) * 32767),
       );
     }
   }
@@ -740,19 +753,33 @@ $("fullscreen").onclick = () => {
     $("connection").textContent = "Tela cheia indisponível neste navegador";
   });
 };
+// RetroPad bits; from 16 on they push a stick (see pressKey). The app's guest
+// has the same table in src/features/party/partyInput.ts.
 const keys = {
+  KeyA: 16,
+  KeyD: 17,
+  KeyW: 18,
+  KeyS: 19,
+  KeyV: 20,
+  KeyN: 21,
+  KeyG: 22,
+  KeyB: 23,
   ArrowUp: 4,
   ArrowDown: 5,
   ArrowLeft: 6,
   ArrowRight: 7,
-  KeyZ: 0,
-  KeyX: 8,
-  KeyA: 1,
-  KeyS: 9,
+  KeyK: 0,
+  KeyL: 8,
+  KeyJ: 1,
+  KeyI: 9,
   Enter: 3,
-  ShiftRight: 2,
+  Backspace: 2,
   KeyQ: 10,
-  KeyW: 11,
+  KeyE: 11,
+  KeyU: 12,
+  KeyO: 13,
+  KeyF: 14,
+  KeyH: 15,
 };
 // A temporary chat: the room relays it to the seated players and keeps nothing.
 const chatLines = [];

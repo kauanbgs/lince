@@ -3,8 +3,10 @@ import {
   DEFAULT_LAYOUT,
   KEY_ACTIONS,
   assignKey,
+  defaultMovement,
   keyFromCode,
   keyLabel,
+  partyClash,
   reservedReason,
   resolveLayout,
 } from "./keyboardBindings";
@@ -14,7 +16,10 @@ describe("keyboard layout", () => {
     const keys = Object.values(DEFAULT_LAYOUT);
     expect(keys).toHaveLength(KEY_ACTIONS.length);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const key of keys) expect(reservedReason(key)).toBeUndefined();
+    for (const key of keys) {
+      expect(reservedReason(key)).toBeUndefined();
+      expect(partyClash(key)).toBe(false);
+    }
   });
 
   it("reads physical keys with RetroArch's names", () => {
@@ -34,20 +39,31 @@ describe("keyboard layout", () => {
   });
 
   it("stores only the changes and swaps a key another action had", () => {
-    expect(assignKey(undefined, "a", "u")).toEqual({ a: "u" });
-    // B had Z: A takes it and B gets A's old X.
-    const swapped = assignKey(undefined, "a", "z");
-    expect(swapped).toEqual({ a: "z", b: "x" });
-    expect(resolveLayout(swapped).b).toBe("x");
+    expect(assignKey(undefined, "a", "z")).toEqual({ a: "z" });
+    // B had K: A takes it and B gets A's old L.
+    const swapped = assignKey(undefined, "a", "k");
+    expect(swapped).toEqual({ a: "k", b: "l" });
+    expect(resolveLayout(swapped).b).toBe("l");
     // Putting the defaults back leaves nothing to store.
-    expect(assignKey(swapped, "a", "x")).toEqual({});
+    expect(assignKey(swapped, "a", "l")).toEqual({});
   });
 
   it("falls back to the defaults when a saved layout is broken", () => {
     expect(resolveLayout({ a: "f2" })).toEqual(DEFAULT_LAYOUT);
     expect(resolveLayout({ a: "nonsense" })).toEqual(DEFAULT_LAYOUT);
-    expect(resolveLayout({ a: "z" })).toEqual(DEFAULT_LAYOUT);
+    expect(resolveLayout({ a: "z", b: "z" })).toEqual(DEFAULT_LAYOUT);
     expect(resolveLayout(null)).toEqual(DEFAULT_LAYOUT);
+  });
+
+  it("keeps a layout saved under older defaults, one key per action", () => {
+    // WASD put on the D-pad by hand, when those keys were R, Y, X and free.
+    const saved = { up: "w", r: "up", left: "a", y: "left", down: "s" };
+    const layout = resolveLayout(saved);
+    expect(layout).toMatchObject(saved);
+    const keys = Object.values(layout);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(defaultMovement(layout)).toBe(false);
+    expect(defaultMovement(resolveLayout({ a: "z" }))).toBe(true);
   });
 
   it("prints keys the way the keyboard shows them", () => {
