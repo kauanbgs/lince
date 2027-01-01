@@ -1,4 +1,5 @@
 pub(crate) mod direct;
+mod installed;
 mod matching;
 pub mod region;
 pub mod sources;
@@ -66,6 +67,10 @@ pub struct DownloadJob {
     /// A repack's installer sits in the folder; worked out when the jobs are listed.
     #[serde(default, skip_deserializing)]
     pub has_installer: bool,
+    /// When the player opened that installer, in milliseconds, while Lince waits
+    /// for the game it installs.
+    #[serde(default)]
+    pub installer_opened_at: Option<i64>,
 }
 struct ActiveTask {
     cancel: CancellationToken,
@@ -638,6 +643,10 @@ pub fn finish_interrupted(app: &tauri::AppHandle) {
     let Ok(jobs) = list_download_jobs(app.state::<Database>()) else {
         return;
     };
+    #[cfg(windows)]
+    for job in jobs.iter().filter(|job| job.state == "COMPLETED") {
+        installed::resume(app, job);
+    }
     for mut job in jobs.into_iter().filter(|job| job.state == "INSTALLING") {
         let app = app.clone();
         std::thread::spawn(move || {
@@ -853,7 +862,7 @@ fn add_to_library(
         Err(error) => return manual(error.to_string()),
     };
     let with_installer = || {
-        manual("Este jogo vem com instalador. Escolha Instalar e, quando terminar, use Adicionar à biblioteca para apontar o jogo instalado.".into())
+        manual("Este jogo vem com instalador. Escolha Instalar: quando terminar, ele entra na biblioteca sozinho.".into())
     };
     // The installer comes first: the small tools beside it are not the game.
     if game.platform_id == "pc"
@@ -882,7 +891,12 @@ fn add_to_library(
     } else {
         (matches, Vec::new())
     };
+    // Among a PC game's programs, the one that opens it is often plain to see.
+    let program = (game.platform_id == "pc" && chosen.is_none())
+        .then(|| installed::choose_program(&matches, &root, &game.title, None))
+        .flatten();
     let file = match matches.as_slice() {
+        _ if program.is_some() => program?,
         [file] => file,
         [] if game.platform_id == "pc" => {
             return if find_installer(&root).is_some() {
@@ -932,23 +946,34 @@ fn add_to_library(
     };
     reporter.begin(job, "Adicionando à biblioteca");
     let sha256 = candidate.sha256.clone();
-    match crate::commands::insert_library_game(app, game.clone(), candidate) {
+    let outcome = import_game(app, &job.id, game, candidate);
+    if outcome.0 == "added" && !extras.is_empty() {
+        if let Err(message) = crate::commands::add_launch_files(app, &sha256, &extras) {
+            log::warn!("Switch update and DLC files were not added: {message}");
+        }
+    }
+    Some(outcome)
+}
+/// Puts a download's game in the library and tells the page it arrived.
+fn import_game(
+    app: &tauri::AppHandle,
+    job_id: &str,
+    game: GameMetadata,
+    candidate: crate::models::ImportCandidate,
+) -> (&'static str, Option<String>) {
+    let game_id = game.id.clone();
+    match crate::commands::insert_library_game(app, game, candidate) {
         Ok(()) => {
-            if !extras.is_empty() {
-                if let Err(message) = crate::commands::add_launch_files(app, &sha256, &extras) {
-                    log::warn!("Switch update and DLC files were not added: {message}");
-                }
-            }
             let _ = app.emit(
                 "download-imported",
-                serde_json::json!({"gameId": game.id, "downloadId": job.id}),
+                serde_json::json!({"gameId": game_id, "downloadId": job_id}),
             );
-            Some(("added", None))
+            ("added", None)
         }
         Err(message) if message.contains("already in your library") => {
-            Some(("added", Some("Este jogo já estava na sua biblioteca.".into())))
+            ("added", Some("Este jogo já estava na sua biblioteca.".into()))
         }
-        Err(message) => manual(message),
+        Err(message) => ("manual", Some(message)),
     }
 }
 /// Adds a finished download to the library in the background. Progress shows
@@ -1129,6 +1154,7 @@ pub async fn start_source_download(
         extract_failed: false,
         packed: false,
         has_installer: false,
+        installer_opened_at: None,
     };
     if is_magnet {
         spawn_transfer(&app, job)?;
@@ -1204,7 +1230,8 @@ fn find_installer(root: &Path) -> Option<PathBuf> {
     disc
 }
 /// Opens the installer a finished download brought, which asks Windows for
-/// the permissions it needs. The player starts it by choosing Instalar.
+/// the permissions it needs, and adds the game once it is installed. The
+/// player starts it by choosing Instalar.
 #[tauri::command]
 pub async fn run_download_installer(app: tauri::AppHandle, id: String) -> Result<()> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -1219,11 +1246,13 @@ pub async fn run_download_installer(app: tauri::AppHandle, id: String) -> Result
             // Explorer opens it the way a double click does, so Windows shows
             // its own permission prompt when the installer asks for one, and
             // a disc image opens as a drive. It does not take `\\?\` paths.
-            std::process::Command::new("explorer.exe")
-                .arg(installer.to_string_lossy().trim_start_matches(r"\\?\"))
-                .spawn()
-                .map_err(error)?;
-            Ok(())
+            installed::start(&app, job, || {
+                std::process::Command::new("explorer.exe")
+                    .arg(installer.to_string_lossy().trim_start_matches(r"\\?\"))
+                    .spawn()
+                    .map_err(error)?;
+                Ok(())
+            })
         }
         #[cfg(not(target_os = "windows"))]
         {

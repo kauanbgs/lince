@@ -350,6 +350,8 @@ export interface DownloadJob {
   /** A PC game that still has to be extracted. */
   packed?: boolean;
   hasInstaller?: boolean;
+  /** Its installer was opened, and Lince waits for the game to be installed. */
+  installerOpenedAt?: number | null;
 }
 export interface DownloadImported {
   gameId: string;

@@ -75,8 +75,9 @@ vigem-client = "0.1"
 windows = { version = "0.62", features = ["Win32_Media_Audio", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi"] }
 # The completion handler process loopback calls back is a COM object.
 windows-core = "0.62"
-# Account sessions stay in the current Windows user's credential vault.
-windows-sys = { version = "0.61", features = ["Win32_Security_Credentials", "Win32_Foundation"] }
+# Account sessions stay in the current Windows user's credential vault. The
+# list of installed programs tells where an installer put a game.
+windows-sys = { version = "0.61", features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_Registry", "Win32_System_Diagnostics_ToolHelp"] }
 
 [target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
 # Upstream SHA-1 uses AWS-LC. Use its shipped assembly objects on Windows.
