@@ -4,7 +4,11 @@
 //   reaches search engines and link previews as an empty <div id="root">:
 //   they read the text here, and the browser then draws the page as before;
 // - one page per console (dist/ps2/, dist/pt/ps2/...) and their index
-//   (dist/consoles/...), plain text pages with no script of their own.
+//   (dist/consoles/...), plain text pages with no script of their own;
+// - one page per launcher Lince is compared with (dist/launchbox-alternative/,
+//   dist/pt/alternativa-ao-launchbox/...), plain text too;
+// - the guides and free tools (dist/guides/, dist/pt/guias/ and the pages they
+//   list). Only a tool's page has a script: its own, from src/guides/tools.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
@@ -67,7 +71,7 @@ if (!template.includes('<div id="root"></div>'))
 const consoleCss = readFileSync(`${web}src/consoles/console.css`, "utf8");
 
 /** Writes one page: the template with this page's text, language and tags. */
-function writePage({ path, language, locale, title, description, body, alternates, standalone, data }) {
+function writePage({ path, language, locale, title, description, body, alternates, standalone, data, script }) {
   const url = SITE + path;
   let html = template
     .replace(/<html lang="[^"]*"/, `<html lang="${language}"`)
@@ -100,6 +104,8 @@ function writePage({ path, language, locale, title, description, body, alternate
       "</head>",
       () => `  <script type="application/ld+json">${JSON.stringify(data)}</script>\n  </head>`,
     );
+  // A tool page's own script, inline so the page needs no other file.
+  if (script) html = html.replace("</body>", () => `  <script>${script}</script>\n  </body>`);
   if (!html.includes(body)) throw new Error(`The text of /${path} was not written`);
   // A page n folders down finds the site's relative files n levels up.
   const depth = path.split("/").length - 1;
@@ -201,6 +207,98 @@ try {
     }
     written.push(alternates);
   }
+
+  const { alternativeIds, alternativePath, alternativeLabel } =
+    await vite.ssrLoadModule("/src/alternatives/links.ts");
+  const { alternatives } = await vite.ssrLoadModule("/src/alternatives/data.ts");
+  const { AlternativePage } = await vite.ssrLoadModule("/src/alternatives/AlternativePage.tsx");
+  for (const id of alternativeIds) {
+    const alternates = byLanguage((language) => alternativePath(language, id));
+    for (const page of pages) {
+      const text = alternatives[id][page.id];
+      const path = alternates[page.id];
+      writePage({
+        path,
+        language: page.id,
+        locale: page.locale,
+        title: text.title,
+        description: text.description,
+        body: renderToString(
+          createElement(AlternativePage, {
+            id,
+            language: page.id,
+            root: "../".repeat(path.split("/").length - 1),
+          }),
+        ),
+        alternates,
+        standalone: true,
+        data: breadcrumbs([["Lince", page.folder], [alternativeLabel(page.id, id), path]]),
+      });
+    }
+    written.push(alternates);
+  }
+
+  const { guides, guidePath } = await vite.ssrLoadModule("/src/guides/index.ts");
+  const { guidesPath, guidesLabel } = await vite.ssrLoadModule("/src/guides/links.ts");
+  const { GuidePage, GuidesIndex, guidesCopy } = await vite.ssrLoadModule("/src/guides/GuidePage.tsx");
+  const tool = (name) => readFileSync(`${web}src/guides/tools/${name}.js`, "utf8");
+  const scripts = {
+    cue: tool("files") + tool("cue"),
+    rom: tool("files") + tool("rom"),
+    gamepad: tool("gamepad"),
+  };
+  for (const page of pages) {
+    const path = guidesPath[page.id];
+    writePage({
+      path,
+      language: page.id,
+      locale: page.locale,
+      title: guidesCopy[page.id].title,
+      description: guidesCopy[page.id].description,
+      body: renderToString(
+        createElement(GuidesIndex, { language: page.id, root: "../".repeat(path.split("/").length - 1) }),
+      ),
+      alternates: guidesPath,
+      standalone: true,
+      data: breadcrumbs([["Lince", page.folder], [guidesLabel[page.id], path]]),
+    });
+  }
+  written.push(guidesPath);
+  for (const guide of guides) {
+    const alternates = byLanguage((language) => guidePath(language, guide));
+    for (const page of pages) {
+      const text = guide.text[page.id];
+      const path = alternates[page.id];
+      writePage({
+        path,
+        language: page.id,
+        locale: page.locale,
+        title: text.title,
+        description: text.description,
+        body: renderToString(
+          createElement(GuidePage, {
+            guide,
+            language: page.id,
+            root: "../".repeat(path.split("/").length - 1),
+          }),
+        ),
+        alternates,
+        standalone: true,
+        script: guide.tool && scripts[guide.tool],
+        data: breadcrumbs([
+          ["Lince", page.folder],
+          [guidesLabel[page.id], guidesPath[page.id]],
+          [text.h1, path],
+        ]),
+      });
+    }
+    written.push(alternates);
+  }
+
+  // Two pages at one address would silently overwrite each other.
+  const addresses = written.flatMap((alternates) => Object.values(alternates));
+  const repeated = addresses.filter((path, index) => addresses.indexOf(path) !== index);
+  if (repeated.length) throw new Error(`Repeated addresses: ${repeated.join(", ")}`);
 } finally {
   await vite.close();
 }

@@ -3,6 +3,8 @@
 // script of their own: the text is the page.
 import type { ReactNode } from "react";
 import type { Language } from "../../../shared/languages";
+import { alternativeIds, alternativeLabel, alternativePath } from "../alternatives/links";
+import { guidesLabel, guidesPath } from "../guides/links";
 import { consoles, type Console } from "./data";
 
 export const REPO = "https://github.com/kauanbgs/lince";
@@ -305,8 +307,8 @@ export const consolePath = (language: Language, slug: string) =>
   `${folders[language]}${slug}/`;
 export const indexPath = (language: Language) => `${folders[language]}consoles/`;
 
-/** The header, footer and language links every console page shares. */
-function Frame({
+/** The header, footer and language links every plain text page shares. */
+export function Frame({
   language,
   root,
   paths,
@@ -330,6 +332,7 @@ function Frame({
           </a>
           <nav aria-label={text.allConsoles}>
             <a href={root + indexPath(language)}>{text.allConsoles}</a>
+            <a href={root + guidesPath[language]}>{guidesLabel[language]}</a>
           </nav>
           <div className="header-end">
             <nav className="cp-languages" aria-label="Language">
@@ -355,6 +358,12 @@ function Frame({
         <nav aria-label="Footer">
           <a href={root + folders[language]}>{text.home}</a>
           <a href={root + indexPath(language)}>{text.allConsoles}</a>
+          <a href={root + guidesPath[language]}>{guidesLabel[language]}</a>
+          {alternativeIds.slice(0, 3).map((id) => (
+            <a key={id} href={root + alternativePath(language, id)}>
+              {alternativeLabel(language, id)}
+            </a>
+          ))}
           <a href={REPO} target="_blank" rel="noreferrer">
             {"GitHub"}
           </a>
@@ -365,7 +374,7 @@ function Frame({
   );
 }
 
-function Downloads({ language }: { language: Language }) {
+export function Downloads({ language }: { language: Language }) {
   const text = copy[language];
   return (
     <div className="cp-actions">
@@ -380,7 +389,7 @@ function Downloads({ language }: { language: Language }) {
   );
 }
 
-const pathsOf = (path: (language: Language) => string) =>
+export const pathsOf = (path: (language: Language) => string) =>
   ({ en: path("en"), "pt-BR": path("pt-BR"), es: path("es") }) as Record<Language, string>;
 
 export function ConsolePage({

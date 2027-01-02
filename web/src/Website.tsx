@@ -1,3 +1,9 @@
+import {
+  alternativeIds,
+  alternativeLabel,
+  alternativePath,
+} from "./alternatives/links";
+import { guidesLabel, guidesPath } from "./guides/links";
 import { language, languageFolders, ROOT, t } from "./i18n";
 import { LanguagePicker } from "./LanguagePicker";
 import { useEffect, useState, type ReactNode } from "react";
@@ -604,6 +610,12 @@ export function Website() {
           </a>
           <a href={ARCADE_URL}>{t("Arcade")}</a>
           <a href={CONSOLES}>{t("Consoles")}</a>
+          <a href={ROOT + guidesPath[language]}>{guidesLabel[language]}</a>
+          {alternativeIds.slice(0, 3).map((id) => (
+            <a key={id} href={ROOT + alternativePath(language, id)}>
+              {alternativeLabel(language, id)}
+            </a>
+          ))}
           <a href={`${ROOT}credits.html`}>{t("Credits and licenses")}</a>
         </nav>
         <p>
