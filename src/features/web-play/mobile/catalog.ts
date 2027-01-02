@@ -4,6 +4,7 @@ import type { LibraryGame } from "../../../types";
 import { isOnDevice, webCovers } from "../library";
 import { runsOnPhone, type SourceGame, type WebSource } from "../webSources";
 import { coversFor } from "./files";
+import { findByName } from "../../../utils/titleSearch";
 
 export interface Tile {
   key: string;
@@ -83,18 +84,10 @@ export const ownedEntry = (tile: Tile, library: LibraryGame[]) =>
     tile.versions!.some((version) => x.item.id === `local:${version.id}`),
   );
 
-/** Tiles whose title holds every word typed; the closest titles first. */
+/** Tiles whose title answers what was typed, the closest first. */
 export function searchTiles(tiles: Tile[], query: string): Tile[] {
-  const wanted = plain(query);
-  if (!wanted) return tiles;
-  const words = wanted.split(" ");
-  const rank = (title: string) =>
-    title === wanted ? 0 : title.startsWith(wanted) ? 1 : 2;
-  return tiles
-    .map((tile) => ({ tile, title: plain(tile.title) }))
-    .filter(({ title }) => words.every((word) => title.includes(word)))
-    .sort((a, b) => rank(a.title) - rank(b.title))
-    .map(({ tile }) => tile);
+  if (!plain(query)) return tiles;
+  return findByName(tiles, query, (tile) => [plain(tile.title)]);
 }
 
 /** The phone's library: games on the device, favourites and games played. */

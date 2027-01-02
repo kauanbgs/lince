@@ -5,6 +5,7 @@
 import { t } from "../../i18n";
 import type { GameMetadata } from "../../types";
 import { MOBILE_PLATFORMS } from "./webSources";
+import { findByName } from "../../utils/titleSearch";
 
 const IMAGES = "https://images.launchbox-app.com/";
 const PAGE_SIZE = 24;
@@ -265,28 +266,12 @@ export async function findGames(
   return found;
 }
 
-/** How well the names answer a search: 0 exact, 1 starts, 2 contains. */
-function rank(game: Game, query: string, wordStart = false): number {
-  let best = 3;
-  for (const name of game.names)
-    best = Math.min(
-      best,
-      name === query
-        ? 0
-        : name.startsWith(query)
-          ? 1
-          : name.includes(wordStart ? ` ${query}` : query)
-            ? 2
-            : 3,
-    );
-  return best;
-}
-const search = (games: Game[], query: string, wordStart = false) =>
-  games
-    .map((game) => ({ game, rank: rank(game, query, wordStart) }))
-    .filter((x) => x.rank < 3)
-    .sort((a, b) => a.rank - b.rank || b.game.count - a.game.count)
-    .map((x) => x.game);
+/** `inside` also takes words that only contain the search. */
+const search = (games: Game[], query: string, inside = true) =>
+  findByName(games, query, (game) => game.names, {
+    votes: (game) => game.count,
+    inside,
+  });
 
 /** Pulled towards 3.5 of 5 by 30 votes, so a handful of perfect scores
  * doesn't put an unknown game above a widely loved one. */
@@ -388,7 +373,7 @@ const commands: Record<string, (args: Args) => unknown> = {
   catalog_suggest: async ({ query }) => {
     const text = normalize(query as string);
     return text
-      ? search(await gamesIn(), text, true)
+      ? search(await gamesIn(), text, false)
           .slice(0, 8)
           .map((x) => ({
             id: `lb-${x.id}`,

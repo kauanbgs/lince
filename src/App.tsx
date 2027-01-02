@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { PageLoading } from "./components/PageLoading";
 import { SearchSuggestions } from "./components/SearchSuggestions";
+import { filterByTitle } from "./utils/titleSearch";
 import { metadataProvider } from "./providers/metadata/LaunchboxMetadataProvider";
 import {
   activeTransferStates,
@@ -673,8 +674,10 @@ export function App() {
         x.game.externalId !== undefined &&
         `lb-${x.game.externalId}` === selected?.id),
   );
-  const shownLibrary = library.filter((x) =>
-    x.game.title.toLowerCase().includes(libraryFilter.trim().toLowerCase()),
+  const shownLibrary = filterByTitle(
+    library,
+    libraryFilter,
+    (x) => x.game.title,
   );
   const sidebarGroups = [
     {

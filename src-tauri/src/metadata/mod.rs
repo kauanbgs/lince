@@ -3,6 +3,7 @@
 //! compact SQLite index holding only Lince's consoles, then deleted.
 //! Artwork stays on LaunchBox's image CDN and loads only when shown.
 mod free;
+mod search;
 
 use crate::database::{error, Result};
 use quick_xml::{events::Event, Reader};
@@ -110,6 +111,52 @@ pub struct LaunchboxCatalog {
     building: AtomicBool,
     status: Mutex<CatalogStatus>,
     conn: Mutex<Option<Connection>>,
+    /// The names of `conn`, ready to search.
+    search: Mutex<Option<Arc<search::Search>>>,
+}
+
+/// Reads the names to search, without the releases the catalog hides.
+fn load_search(conn: &Connection) -> Result<search::Search> {
+    let mut stmt = conn
+        .prepare(&format!(
+            "SELECT n.id, n.norm, g.rating_count FROM names n JOIN games g ON g.id=n.id \
+             WHERE IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES}"
+        ))
+        .map_err(error)?;
+    let rows = stmt
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .map_err(error)?
+        .collect::<std::result::Result<Vec<_>, _>>()
+        .map_err(error)?;
+    Ok(search::Search::new(rows.into_iter()))
+}
+/// Prepares the search in the background, over its own connection so that the
+/// first screens don't wait for it.
+fn warm_search(app: &tauri::AppHandle, index: PathBuf) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        match Connection::open(&index).map_err(error).and_then(|conn| load_search(&conn)) {
+            Ok(search) => {
+                if let Ok(mut slot) = app.state::<LaunchboxCatalog>().search.lock() {
+                    *slot = Some(Arc::new(search));
+                }
+            }
+            Err(message) => log::warn!("Could not prepare the search: {message}"),
+        }
+    });
+}
+fn searcher(app: &tauri::AppHandle) -> Result<Arc<search::Search>> {
+    let state = app.state::<LaunchboxCatalog>();
+    let mut slot = state.search.lock().map_err(error)?;
+    if let Some(search) = slot.as_ref() {
+        return Ok(search.clone());
+    }
+    let search = Arc::new(with_index(app, load_search)?);
+    *slot = Some(search.clone());
+    Ok(search)
+}
+fn id_list(ids: &[i64]) -> Result<String> {
+    serde_json::to_string(ids).map_err(error)
 }
 
 fn directory(app: &tauri::AppHandle) -> Result<PathBuf> {
@@ -172,6 +219,7 @@ pub fn start(app: &tauri::AppHandle) {
         if let Ok(mut slot) = app.state::<LaunchboxCatalog>().conn.lock() {
             *slot = Some(conn);
         }
+        warm_search(app, dir.join("launchbox.sqlite"));
         crate::recommendations::Snapshot::warm_up(dir.join("launchbox.sqlite"), scope(app));
         set_status(app, |s| {
             *s = CatalogStatus {
@@ -394,6 +442,7 @@ fn build(app: &tauri::AppHandle) -> Result<()> {
     }
     *slot = Some(Connection::open(&index).map_err(error)?);
     drop(slot);
+    warm_search(app, index.clone());
     crate::downloads::sources::forget_titles(app);
     crate::recommendations::Snapshot::warm_up(index, scope(app));
     set_status(app, |s| {
@@ -888,27 +937,26 @@ pub async fn catalog_genres(app: tauri::AppHandle) -> Result<Vec<Value>> {
     .map_err(error)?
 }
 
-/// Title suggestions while typing: titles that start with the text first, then
-/// titles with a word that starts with it, the most rated first.
-fn suggest(conn: &Connection, scope: &str, query: &str) -> Result<Vec<Value>> {
+/// Title suggestions while typing, the likeliest first.
+fn suggest(conn: &Connection, search: &search::Search, scope: &str, query: &str) -> Result<Vec<Value>> {
+    const MOST: usize = 8;
     let query = normalize(query);
     if query.is_empty() || query.chars().count() > 120 {
         return Ok(vec![]);
     }
     let sql = format!(
-        "SELECT g.id, g.platform, g.name, g.year, {}, {} FROM games g JOIN \
-           (SELECT id, MIN(CASE WHEN norm=?1 THEN 0 WHEN norm LIKE ?2 THEN 1 ELSE 2 END) AS rank \
-            FROM names WHERE norm LIKE ?2 OR norm LIKE ?3 GROUP BY id) n ON n.id=g.id \
-         WHERE IFNULL(g.release_type,'') NOT IN {HIDDEN_RELEASES} AND {scope} \
-         ORDER BY n.rank, g.rating_count DESC LIMIT 8",
+        "SELECT g.id, g.platform, g.name, g.year, {}, {} \
+         FROM json_each(?1) found JOIN games g ON g.id=found.value \
+         WHERE {scope} ORDER BY found.key LIMIT ?2",
         cover_sql(),
         steam_sql()
     );
     let mut stmt = conn.prepare(&sql).map_err(error)?;
-    let rows = stmt
-        .query_map(
-            params![query, format!("{query}%"), format!("% {query}%")],
-            |r| {
+    let mut games = Vec::new();
+    // A short text finds thousands; the first ones almost always are enough.
+    for ids in search.find(&query, false).chunks(200) {
+        let rows = stmt
+            .query_map(params![id_list(ids)?, (MOST - games.len()) as i64], |r| {
                 let id: i64 = r.get(0)?;
                 let cover: Option<String> = r.get(4)?;
                 let steam: Option<String> = r.get(5)?;
@@ -920,17 +968,24 @@ fn suggest(conn: &Connection, scope: &str, query: &str) -> Result<Vec<Value>> {
                     "coverUrl": cover.map(|f| format!("{IMAGE_BASE}{f}")),
                     "steamCoverUrl": steam.as_deref().map(steam_cover),
                 }))
-            },
-        )
-        .map_err(error)?;
-    rows.collect::<std::result::Result<_, _>>().map_err(error)
+            })
+            .map_err(error)?;
+        for game in rows {
+            games.push(game.map_err(error)?);
+        }
+        if games.len() >= MOST {
+            break;
+        }
+    }
+    Ok(games)
 }
 
 #[tauri::command]
 pub async fn catalog_suggest(app: tauri::AppHandle, query: String) -> Result<Vec<Value>> {
     tauri::async_runtime::spawn_blocking(move || {
         let scope = scope(&app);
-        with_index(&app, |conn| suggest(conn, scope, &query))
+        let search = searcher(&app)?;
+        with_index(&app, |conn| suggest(conn, &search, scope, &query))
     })
         .await
         .map_err(error)?
@@ -1009,18 +1064,9 @@ pub async fn catalog_browse(
             if query.chars().count() > 120 {
                 return Err("A busca deve ter no máximo 120 caracteres.".into());
             }
-            // Exact titles first, then titles starting with the search, then the rest.
-            // Ranked in one pass over names: names has no id index, so a
-            // per-game subquery rescanned the whole table for every match.
-            from.push_str(
-                " JOIN (SELECT id, MIN(CASE WHEN norm=? THEN 0 WHEN norm LIKE ? THEN 1 ELSE 2 END) AS rank \
-                 FROM names WHERE norm LIKE ? GROUP BY id) m ON m.id=g.id",
-            );
-            values.splice(
-                0..0,
-                [query.clone(), format!("{query}%"), format!("%{query}%")].map(Into::into),
-            );
-            "m.rank, g.rating_count DESC".to_string()
+            from.push_str(" JOIN json_each(?) found ON found.value=g.id");
+            values.insert(0, id_list(&searcher(&app)?.find(&query, true))?.into());
+            "found.key".to_string()
         };
         values.push((PAGE_SIZE + 1).into());
         values.push(((page - 1) * PAGE_SIZE).into());
@@ -1419,7 +1465,22 @@ mod tests {
         let free = free::mark(&conn).unwrap();
         println!("Marked {free} free games in {:?}", started.elapsed());
         assert!(free > 300);
-        assert!(suggest(&conn, "1", "Fortnite").unwrap().is_empty());
+        let started = std::time::Instant::now();
+        let search = load_search(&conn).unwrap();
+        println!("Search ready in {:?}", started.elapsed());
+        let first = |query| suggest(&conn, &search, "1", query).unwrap();
+        assert!(!first("Fortnite").iter().any(|game| game["title"] == "Fortnite"));
+        for (typed, title) in [
+            ("crash bandicot", "Crash Bandicoot"),
+            ("hollow knigt", "Hollow Knight"),
+            ("gta 5", "Grand Theft Auto V"),
+            ("re4", "Resident Evil 4"),
+            ("red dead 2", "Red Dead Redemption 2"),
+            ("zelda ocarina", "The Legend of Zelda: Ocarina of Time"),
+        ] {
+            let found = first(typed);
+            assert!(found.iter().take(3).any(|game| game["title"] == title), "{typed}: {found:?}");
+        }
         for (title, short, name) in [
             ("Cuphead: 'Don't Deal with the Devil'", None, "cuphead"),
             ("Sekiro: Shadows Die Twice", Some("Sekiro"), "sekiro"),
@@ -1473,20 +1534,21 @@ mod tests {
             )
             .unwrap();
         }
-        let titles: Vec<String> = suggest(&conn, "1", "Sonic")
+        let search = load_search(&conn).unwrap();
+        let titles: Vec<String> = suggest(&conn, &search, "1", "Sonic")
             .unwrap()
             .iter()
             .map(|g| g["title"].as_str().unwrap().to_string())
             .collect();
         assert_eq!(titles, ["Sonic the Hedgehog", "Sonic Spinball", "Super Sonic Racing"]);
-        assert!(suggest(&conn, "1", "  ").unwrap().is_empty());
-        assert!(suggest(&conn, "1", "onic").unwrap().is_empty());
+        assert!(suggest(&conn, &search, "1", "  ").unwrap().is_empty());
+        assert!(suggest(&conn, &search, "1", "onic").unwrap().is_empty());
         let pc = scope_condition(&json!({"gameScope": "pc"}));
-        assert!(suggest(&conn, pc, "Sonic").unwrap().is_empty());
+        assert!(suggest(&conn, &search, pc, "Sonic").unwrap().is_empty());
         let classics = scope_condition(&json!({"gameScope": "classics"}));
-        assert_eq!(suggest(&conn, classics, "Sonic").unwrap().len(), 3);
+        assert_eq!(suggest(&conn, &search, classics, "Sonic").unwrap().len(), 3);
         conn.execute("UPDATE games SET platform='switch' WHERE id=1", []).unwrap();
-        assert_eq!(suggest(&conn, classics, "Sonic").unwrap().len(), 2);
+        assert_eq!(suggest(&conn, &search, classics, "Sonic").unwrap().len(), 2);
         assert_eq!(scope_condition(&json!({"theme": "dark"})), "1");
     }
 

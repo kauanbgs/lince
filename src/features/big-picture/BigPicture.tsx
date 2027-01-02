@@ -76,6 +76,7 @@ import {
   OptionsMenu,
   type ConsoleAction,
 } from "./ControlCenter";
+import { filterByTitle } from "../../utils/titleSearch";
 import { t } from "../../i18n";
 import { readNotice } from "../../utils/notice";
 
@@ -290,15 +291,12 @@ export function BigPicture({
   );
   const visibleGames = useMemo(
     () =>
-      games.filter(
+      filterByTitle(games, query, (entry) => entry.game.title).filter(
         (entry) =>
           (filter === "favorites"
             ? entry.item.favorite
             : matchesPlatform(filter, entry.game.platformId)) &&
-          matchesPlatform(libraryPlatform, entry.game.platformId) &&
-          entry.game.title
-            .toLocaleLowerCase()
-            .includes(query.toLocaleLowerCase()),
+          matchesPlatform(libraryPlatform, entry.game.platformId),
       ),
     [games, filter, query, libraryPlatform],
   );

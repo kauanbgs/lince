@@ -34,6 +34,7 @@ import {
 } from "../../providers/metadata/LaunchboxMetadataProvider";
 import type { PlayersFilter } from "../../providers/metadata/types";
 import type { GameMetadata, LibraryGame } from "../../types";
+import { filterByTitle } from "../../utils/titleSearch";
 import { t } from "../../i18n";
 import { formatPlaytime, formatRelative } from "../../utils/format";
 import "./CollectionPage.css";
@@ -103,9 +104,13 @@ export function CollectionPage({
     staleTime: Infinity,
     retry: false,
   });
+  const found = useMemo(
+    () => filterByTitle(library, query, (x) => x.game.title),
+    [library, query],
+  );
   const visible = useMemo(
     () =>
-      library
+      found
         .filter(
           (x) =>
             (filter !== "favorites" || x.item.favorite) &&
@@ -113,8 +118,7 @@ export function CollectionPage({
             (filter !== "recent" || Boolean(x.item.lastPlayedAt)) &&
             matchesPlatform(platform, x.game.platformId) &&
             (players === "all" ||
-              matchesPlayers(counts.data?.[x.game.id], players)) &&
-            x.game.title.toLowerCase().includes(query.toLowerCase()),
+              matchesPlayers(counts.data?.[x.game.id], players)),
         )
         .sort((a, b) =>
           sort === "title"
@@ -125,7 +129,7 @@ export function CollectionPage({
                 ? lastPlayed(a, b)
                 : b.item.addedAt.localeCompare(a.item.addedAt),
         ),
-    [library, filter, platform, players, counts.data, query, sort],
+    [found, filter, platform, players, counts.data, sort],
   );
   const space: Space | "all" = platform === "all" ? "all" : spaceOf(platform);
   const inSpace = library.filter((x) =>
@@ -150,9 +154,6 @@ export function CollectionPage({
   };
   const named = (list: LibraryGame[], id: Space) =>
     list.filter((x) => spaceOf(x.game.platformId) === id).length;
-  const matching = library.filter((x) =>
-    x.game.title.toLowerCase().includes(query.toLowerCase()),
-  );
   const owned = platforms.filter(
     (p) =>
       spaceOf(p.id) === "consoles" &&
@@ -179,8 +180,8 @@ export function CollectionPage({
               value={space}
               spaces={librarySpaces(spaces, library)}
               counts={{
-                pc: named(matching, "pc"),
-                consoles: named(matching, "consoles"),
+                pc: named(found, "pc"),
+                consoles: named(found, "consoles"),
               }}
               searching={Boolean(query)}
               onChange={setPlatform}
