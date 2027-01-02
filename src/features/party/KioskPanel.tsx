@@ -11,6 +11,7 @@ import { useEmulators, useLibrary } from "../../hooks/useLibrary";
 import { isTauri } from "../../services/transport";
 import { GameArtwork } from "../../components/GameArtwork";
 import { hasRuntimeMenu } from "../../components/InGameMenuHelp";
+import { filterByTitle } from "../../utils/titleSearch";
 import { t } from "../../i18n";
 import type { PartySession, PartyState } from "./partySession";
 import {
@@ -69,10 +70,7 @@ export function KioskSetupForm({
         .sort((a, b) => a.title.localeCompare(b.title)),
     [library.data, emulators.data],
   );
-  const query = filter.trim().toLowerCase();
-  const shown = games.filter((game) =>
-    game.title.toLowerCase().includes(query),
-  );
+  const shown = filterByTitle(games, filter, (game) => game.title);
   const picked = games.find((game) => game.id === chosen);
   const setup: KioskSetup = {
     name,

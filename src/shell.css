@@ -866,29 +866,6 @@ html.custom-titlebar {
   background: var(--panel2);
   color: var(--text);
 }
-/* Recommendations */
-.recommendations {
-  display: grid;
-  gap: 28px;
-  min-width: 0;
-}
-.recommendation-section {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-.recommendation-section .home-section-title {
-  margin-bottom: 0;
-}
-.recommendation-section .home-section-title span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.recommendation-section .home-section-title svg {
-  flex-shrink: 0;
-  color: var(--text);
-}
 .game-card-note {
   overflow: hidden;
   color: var(--body);

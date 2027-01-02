@@ -1,5 +1,5 @@
 import { CoverThumb } from "./CoverThumb";
-import { useEffect, useState, type RefObject } from "react";
+import { Fragment, useEffect, useState, type RefObject } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import {
@@ -7,6 +7,7 @@ import {
   type CatalogSuggestion,
 } from "../providers/metadata/LaunchboxMetadataProvider";
 import { platformById } from "../db/platforms";
+import { matchedParts } from "../utils/titleSearch";
 import { t } from "../i18n";
 
 interface Props {
@@ -17,22 +18,18 @@ interface Props {
   onSeeAll: () => void;
 }
 
-/** Marks the part of the title that matches, preferring a word start. */
+/** Marks the words of the title that match. */
 function Highlight({ title, query }: { title: string; query: string }) {
-  const fold = (s: string) =>
-    s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const plain = fold(title),
-    needle = fold(query.trim());
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const word = new RegExp(`(^|[^a-z0-9])${escaped}`).exec(plain);
-  const at = word ? word.index + word[1].length : plain.indexOf(needle);
-  // Folding can change the length (ligatures); then skip the mark.
-  if (!needle || at < 0 || plain.length !== title.length) return <>{title}</>;
+  const parts = matchedParts(title, query);
   return (
     <>
-      {title.slice(0, at)}
-      <mark>{title.slice(at, at + needle.length)}</mark>
-      {title.slice(at + needle.length)}
+      {parts.map(([from, to], i) => (
+        <Fragment key={from}>
+          {title.slice(i ? parts[i - 1][1] : 0, from)}
+          <mark>{title.slice(from, to)}</mark>
+        </Fragment>
+      ))}
+      {title.slice(parts.at(-1)?.[1] ?? 0)}
     </>
   );
 }

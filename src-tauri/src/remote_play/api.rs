@@ -51,7 +51,9 @@ pub async fn invoke(app: &tauri::AppHandle, command: &str, args: Value) -> Resul
         "catalog_thumbnail" => {
             to_json(crate::metadata::catalog_thumbnail(app.clone(), take(&args, "url")?).await?)
         }
-        "recommendations" => to_json(crate::recommendations::recommendations(app.clone()).await?),
+        "recommendations" => {
+            to_json(crate::recommendations::recommendations(app.clone(), take(&args, "space")?).await?)
+        }
         "interest_view" => to_json(crate::recommendations::interest_view(
             take(&args, "game")?,
             take(&args, "seconds")?,

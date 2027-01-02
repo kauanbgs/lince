@@ -28,11 +28,6 @@ export const librarySpaces = (
 
 /** Drops what the catalog answered for the previous choice. */
 export function forgetCatalog(client: QueryClient) {
-  for (const key of [
-    "catalog",
-    "catalog-home",
-    "catalog-suggest",
-    "recommendations",
-  ])
+  for (const key of ["catalog", "catalog-home", "catalog-suggest"])
     void client.resetQueries({ queryKey: [key] });
 }

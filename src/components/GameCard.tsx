@@ -25,7 +25,7 @@ export function GameCard({
   platform?: boolean;
   /** Same-size squares, for a list with boxes of several systems. */
   framed?: boolean;
-  /** A short line under the title, such as why the game is suggested. */
+  /** A short line under the title, such as the size of a download. */
   note?: string;
   onClick: () => void;
   /** Right-click or the menu key: actions for this game at that point. */
