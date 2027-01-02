@@ -51,9 +51,7 @@ describe("interface language", () => {
       expect(i18n.locale()).toBe("es-ES");
       expect(i18n.t("Idioma da interface")).toBe("Idioma de la interfaz");
       expect(i18n.t("Choose game file")).toBe("Elegir archivo del juego");
-      expect(i18n.t("Porque você jogou {title}", { title: "Mario" })).toBe(
-        "Porque jugaste a Mario",
-      );
+      expect(i18n.t("Jogar {title}", { title: "Mario" })).toBe("Jugar a Mario");
       expect(i18n.t("Erro não traduzido")).toBe("Erro não traduzido");
     },
   );

@@ -1,26 +1,27 @@
-//! Recommendations computed on the PC from the player's own activity. The
-//! library (what was downloaded, favorited and played, and for how long),
-//! time spent on game pages and games removed become a taste profile of
-//! genres, consoles, developers and franchises. The catalog supplies the
-//! candidates, and a final pass keeps every row varied, saves room for
-//! something new and lets ignored suggestions fade. Nothing leaves the PC.
+//! Orders the home page's popular games by the player's own taste, computed on
+//! the PC. The library (what was added, favorited and played, and for how long)
+//! and the games removed become a profile of genres, consoles, developers and
+//! series. Only the best known games are candidates, so the shelf stays what
+//! its title says; the less the player has done, the closer it is to the plain
+//! popular list. Nothing leaves the PC.
 use crate::database::{error, Database, Result};
 use crate::metadata::normalize;
 use crate::models::GameMetadata;
 use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use tauri::{Manager, State};
 
 const UNKNOWN_DEVELOPER: &str = "Desenvolvedor não informado";
 const UNKNOWN_GENRE: &str = "Sem categoria";
-/// Size of the main row; every fifth place goes to a genre the player has not tried.
-const FOR_YOU: usize = 18;
+/// Games on a shelf; every fifth place goes to a genre the player has not tried.
+const SHELF: usize = 16;
 const EXPLORE_EVERY: usize = 5;
-const ROW: usize = 12;
-/// Rows on the catalog page before its plain listing begins.
-const MAX_ROWS: usize = 22;
+/// How far down the popular games the shelf may look.
+const POPULAR: usize = 200;
+/// What all the pages looked at may weigh, next to the library.
+const VIEWS_SHARE: f64 = 0.15;
 
 /// One game's pull on the profile; negative when the player turned it down.
 #[derive(Debug, Clone)]
@@ -30,12 +31,7 @@ struct Signal {
     platform: String,
     genres: Vec<String>,
     developer: Option<String>,
-    /// Release year, when known.
-    year: i32,
     weight: f64,
-    at: DateTime<Utc>,
-    /// How the player met it, for row titles: "played", "downloaded" or "viewed".
-    source: &'static str,
     owned: bool,
     removed: bool,
 }
@@ -88,17 +84,10 @@ fn library_signals(conn: &Connection, now: DateTime<Utc>) -> Result<Vec<Signal>>
             Signal {
                 genres: clean_genres(entry.game.genres.as_ref(), &entry.game.genre),
                 developer: clean_developer(&entry.game.developer),
-                year: entry.game.year,
                 id: entry.game.id,
                 title: entry.game.title,
                 platform: entry.game.platform_id,
                 weight,
-                at,
-                source: if hours >= 10.0 / 60.0 {
-                    "played"
-                } else {
-                    "downloaded"
-                },
                 owned: true,
                 removed: false,
             }
@@ -106,7 +95,8 @@ fn library_signals(conn: &Connection, now: DateTime<Utc>) -> Result<Vec<Signal>>
         .collect())
 }
 
-/// Page views and removals, the signals the library itself forgets.
+/// Removals, and pages the player came back to on another day. One visit says
+/// nothing: it is how anyone finds out what a game is.
 fn event_signals(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result<Vec<Signal>> {
     let mut stmt = conn
         .prepare(
@@ -129,18 +119,20 @@ fn event_signals(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result
         })
         .map_err(error)?;
     let mut signals = vec![];
+    let mut days: HashMap<String, HashSet<chrono::NaiveDate>> = HashMap::new();
     for row in rows {
         let (id, title, platform, genres, developer, kind, amount, at) = row.map_err(error)?;
         let Some(at) = parse_time(Some(&at)) else {
             continue;
         };
-        let (weight, source, removed) = match kind.as_str() {
-            // A minute on the page counts a bit; the fifth minute adds little.
-            "view" => (
-                (amount.min(300.0) / 60.0).sqrt() * 0.8 * decay(at, now, 21.0),
-                "viewed",
-                false,
-            ),
+        let (weight, removed) = match kind.as_str() {
+            "view" => {
+                let seen = days.entry(id.clone()).or_default();
+                if !seen.insert(at.date_naive()) || seen.len() < 2 {
+                    continue;
+                }
+                (0.5 * decay(at, now, 21.0), false)
+            }
             // Dropped within a quarter hour: not for them. Played longer: still liked.
             "removed" => {
                 let weight = if amount < 900.0 {
@@ -148,7 +140,7 @@ fn event_signals(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result
                 } else {
                     0.5 * (amount / 3600.0).sqrt().min(3.0)
                 };
-                (weight * decay(at, now, 90.0), "downloaded", true)
+                (weight * decay(at, now, 90.0), true)
             }
             _ => continue,
         };
@@ -158,10 +150,7 @@ fn event_signals(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result
             platform,
             genres: clean_genres(serde_json::from_str(&genres).ok().as_ref(), ""),
             developer,
-            year: 0,
             weight,
-            at,
-            source,
             owned: false,
             removed,
         });
@@ -169,45 +158,47 @@ fn event_signals(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result
     Ok(signals)
 }
 
-/// One signal per game: views add up to a cap, and the strongest way the
-/// player met the game names it.
+/// One signal per game. Pages of games the player has or had add nothing, as
+/// they are opened to play; the rest together stay a small part of the taste.
 fn merge(signals: Vec<Signal>) -> Vec<Signal> {
-    let rank = |source: &str| match source {
-        "played" => 2,
-        "downloaded" => 1,
-        _ => 0,
-    };
-    let mut views: HashMap<String, f64> = HashMap::new();
+    let (mut kept, views): (Vec<Signal>, Vec<Signal>) =
+        signals.into_iter().partition(|s| s.owned || s.removed);
     let mut games: HashMap<String, Signal> = HashMap::new();
-    for signal in signals {
-        let view = signal.source == "viewed" && !signal.removed;
-        let weight = if view {
-            let total = views.entry(signal.id.clone()).or_default();
-            let capped = (*total + signal.weight).min(2.5) - *total;
-            *total += capped;
-            capped
-        } else {
-            signal.weight
-        };
+    for signal in kept.drain(..) {
         match games.get_mut(&signal.id) {
             Some(game) => {
-                game.weight += weight;
+                game.weight += signal.weight;
                 game.owned |= signal.owned;
                 game.removed |= signal.removed;
-                game.at = game.at.max(signal.at);
-                if rank(signal.source) > rank(game.source) {
-                    game.source = signal.source;
-                }
                 if game.genres.is_empty() {
                     game.genres = signal.genres;
                 }
             }
             None => {
-                games.insert(signal.id.clone(), Signal { weight, ..signal });
+                games.insert(signal.id.clone(), signal);
             }
         }
     }
-    games.into_values().collect()
+    let known: f64 = games.values().map(|s| s.weight.max(0.0)).sum();
+    let mut looked: HashMap<String, Signal> = HashMap::new();
+    for view in views.into_iter().filter(|s| !games.contains_key(&s.id)) {
+        match looked.get_mut(&view.id) {
+            Some(game) => game.weight = (game.weight + view.weight).min(1.0),
+            None => {
+                looked.insert(view.id.clone(), view);
+            }
+        }
+    }
+    let total: f64 = looked.values().map(|s| s.weight).sum();
+    let most = VIEWS_SHARE * known.max(4.0);
+    let scale = if total > most { most / total } else { 1.0 };
+    games
+        .into_values()
+        .chain(looked.into_values().map(|s| Signal {
+            weight: s.weight * scale,
+            ..s
+        }))
+        .collect()
 }
 
 /// Shares of the player's taste: each genre, console and developer as a
@@ -253,17 +244,6 @@ impl Profile {
         to_shares(&mut profile.developers);
         profile
     }
-}
-
-fn top(map: &HashMap<String, f64>, count: usize) -> Vec<(String, f64)> {
-    let mut entries: Vec<_> = map
-        .iter()
-        .filter(|(_, w)| **w > 0.0)
-        .map(|(k, w)| (k.clone(), *w))
-        .collect();
-    entries.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    entries.truncate(count);
-    entries
 }
 
 const STOPWORDS: &[&str] = &[
@@ -424,8 +404,6 @@ struct Entry {
     platform: String,
     genres: Vec<String>,
     developer: Option<String>,
-    year: i32,
-    players: i32,
     /// Community rating from 0 to 100, when anyone rated it.
     rating: Option<f64>,
     count: i64,
@@ -435,15 +413,12 @@ struct Entry {
 }
 
 /// The catalog in memory, small enough to read once per catalog version so
-/// a page of rows is computed without touching the disk. Fan hacks, DLC and
+/// a shelf is computed without touching the disk. Fan hacks, DLC and
 /// homebrew are left out: they would make every famous series look generic.
 pub struct Snapshot {
     version: String,
-    /// Best known first, so every index list below is in that order too.
+    /// Best known first.
     games: Vec<Entry>,
-    by_id: HashMap<i64, u32>,
-    by_genre: HashMap<String, Vec<u32>>,
-    by_platform: HashMap<String, Vec<u32>>,
     /// Normalized titles in order, to find every title starting with a key.
     names: Vec<(String, u32)>,
 }
@@ -454,7 +429,7 @@ impl Snapshot {
     fn load(conn: &Connection, version: String, scope: &str) -> Result<Self> {
         let mut stmt = conn
             .prepare(&format!(
-                "SELECT g.id, g.name, g.platform, g.year, g.developer, g.genres, g.players, g.rating, \
+                "SELECT g.id, g.name, g.platform, g.developer, g.genres, g.rating, \
                  g.rating_count, IFNULL(g.release_type,'') NOT IN ('Unreleased','Unlicensed') \
                  AND g.id IN (SELECT id FROM images WHERE type='Box - Front') \
                  FROM games g WHERE IFNULL(g.release_type,'') NOT IN ('ROM Hack','DLC','Homebrew','Free') AND {scope} \
@@ -464,16 +439,15 @@ impl Snapshot {
         let games: Vec<Entry> = stmt
             .query_map([], |r| {
                 let title: String = r.get(1)?;
-                let genres: Option<String> = r.get(5)?;
-                let count: i64 = r.get(8)?;
+                let genres: Option<String> = r.get(4)?;
+                let count: i64 = r.get(6)?;
                 Ok(Entry {
                     id: r.get(0)?,
                     norm: normalize(&title),
                     title,
                     platform: r.get(2)?,
-                    year: r.get::<_, Option<i32>>(3)?.unwrap_or(0),
                     developer: r
-                        .get::<_, Option<String>>(4)?
+                        .get::<_, Option<String>>(3)?
                         .as_deref()
                         .and_then(clean_developer),
                     genres: genres
@@ -483,13 +457,12 @@ impl Snapshot {
                         .filter(|g| !g.is_empty())
                         .map(String::from)
                         .collect(),
-                    players: r.get::<_, Option<i32>>(6)?.unwrap_or(0),
                     rating: r
-                        .get::<_, Option<f64>>(7)?
+                        .get::<_, Option<f64>>(5)?
                         .filter(|_| count > 0)
                         .map(|r| (r * 20.0).round()),
                     count,
-                    suggestable: r.get(9)?,
+                    suggestable: r.get(7)?,
                 })
             })
             .map_err(error)?
@@ -497,31 +470,12 @@ impl Snapshot {
             .map_err(error)?;
         let mut snapshot = Snapshot {
             version,
-            by_id: HashMap::with_capacity(games.len()),
-            by_genre: HashMap::new(),
-            by_platform: HashMap::new(),
             names: Vec::with_capacity(games.len()),
             games,
         };
         for (index, game) in snapshot.games.iter().enumerate() {
             let index = index as u32;
-            snapshot.by_id.insert(game.id, index);
             snapshot.names.push((game.norm.clone(), index));
-            if !game.suggestable {
-                continue;
-            }
-            for genre in &game.genres {
-                snapshot
-                    .by_genre
-                    .entry(genre.clone())
-                    .or_default()
-                    .push(index);
-            }
-            snapshot
-                .by_platform
-                .entry(game.platform.clone())
-                .or_default()
-                .push(index);
         }
         snapshot.names.sort();
         Ok(snapshot)
@@ -548,7 +502,7 @@ impl Snapshot {
     }
 
     /// Reads the catalog at `path` into memory in the background, so the
-    /// first page with recommendations does not wait for it.
+    /// first home page does not wait for it.
     pub fn warm_up(path: std::path::PathBuf, scope: &'static str) {
         std::thread::spawn(move || {
             let loaded =
@@ -561,18 +515,6 @@ impl Snapshot {
         });
     }
 
-    fn genre(&self, genre: &str) -> &[u32] {
-        self.by_genre.get(genre).map_or(&[], Vec::as_slice)
-    }
-
-    fn platform(&self, platform: &str) -> &[u32] {
-        self.by_platform.get(platform).map_or(&[], Vec::as_slice)
-    }
-
-    fn all(&self) -> impl Iterator<Item = u32> {
-        0..self.games.len() as u32
-    }
-
     /// Titles equal to `key` or continuing it with another word. Normalized
     /// titles hold only letters, digits and spaces, and a space sorts first,
     /// so they sit together right after the key itself.
@@ -581,17 +523,6 @@ impl Snapshot {
         self.names[start..]
             .iter()
             .take_while(move |(norm, _)| starts_with_key(norm, key))
-    }
-
-    /// The franchise's games, best known first.
-    fn franchise(&self, key: &str) -> Vec<u32> {
-        let mut games: Vec<u32> = key_variants(key)
-            .iter()
-            .flat_map(|key| self.starting_with(key).map(|(_, i)| *i).collect::<Vec<_>>())
-            .collect();
-        games.sort_unstable();
-        games.dedup();
-        games
     }
 
     fn titles_with_key(&self, key: &str) -> usize {
@@ -676,8 +607,6 @@ struct Candidate {
     platform: String,
     developer: Option<String>,
     series: String,
-    /// Community rating from 0 to 1, when anyone rated it.
-    rating: Option<f64>,
     /// How well known and well rated the game is, from 0 to 1.
     quality: f64,
     /// Below 1 once a suggestion was shown again and again without being opened.
@@ -687,7 +616,6 @@ struct Candidate {
     primary: String,
     /// No pull either way from the profile: room for discovery.
     explore: bool,
-    reason: Value,
 }
 
 impl Candidate {
@@ -709,11 +637,9 @@ impl Candidate {
             genres: game.genres.clone(),
             quality: 0.6 * ((1.0 + game.count.max(0) as f64).ln() / 1001f64.ln()).min(1.0)
                 + 0.4 * rating.unwrap_or(0.5),
-            rating,
             affinity: 0.0,
             score: 0.0,
             explore: false,
-            reason: Value::Null,
         })
     }
 }
@@ -774,47 +700,6 @@ fn rerank(
     picked
 }
 
-fn jaccard(a: &[String], b: &[String]) -> f64 {
-    let a: HashSet<_> = a.iter().collect();
-    let b: HashSet<_> = b.iter().collect();
-    let union = a.union(&b).count();
-    if union == 0 {
-        0.0
-    } else {
-        a.intersection(&b).count() as f64 / union as f64
-    }
-}
-
-struct Franchise {
-    key: String,
-    name: String,
-}
-
-/// The franchise as the anchor title writes it, without a series prefix the
-/// key leaves out: "Mario" for Super Mario Kart, "The Legend of Zelda" for
-/// The Legend of Zelda: A Link to the Past.
-fn franchise_name(title: &str, key: &str) -> String {
-    let needed = key.split(' ').count();
-    let first = key.split(' ').next().unwrap_or_default();
-    let mut found = 0;
-    let mut words = vec![];
-    for token in title.split_whitespace() {
-        if found >= needed {
-            break;
-        }
-        let norm = normalize(token);
-        if found == 0 && norm != first && SERIES_PREFIXES.contains(&norm.as_str()) {
-            continue;
-        }
-        found += norm.split(' ').filter(|w| !w.is_empty()).count();
-        words.push(token);
-    }
-    words
-        .join(" ")
-        .trim_end_matches([':', ',', '-', ' '])
-        .to_string()
-}
-
 fn share(map: &HashMap<String, f64>, key: &str) -> f64 {
     map.get(key).copied().unwrap_or(0.0)
 }
@@ -831,540 +716,104 @@ fn distinct(mut games: Vec<Candidate>, profile: &Profile) -> Vec<Candidate> {
     games
 }
 
-/// The best `size` games by `rank`, leaving out genres the player turned
-/// down and spreading consoles, series and, past a third of the row, genres.
-fn pick(pool: Vec<Candidate>, size: usize, rank: impl Fn(&Candidate) -> f64) -> Vec<Candidate> {
-    let pool = pool
-        .into_iter()
-        .filter(|c| c.affinity > -0.05)
+/// How much the taste counts: nothing for a new player, and more with each
+/// game they add and play.
+fn confidence(signals: &[Signal]) -> f64 {
+    let known: f64 = signals.iter().map(|s| s.weight.max(0.0)).sum();
+    known / (known + 6.0)
+}
+
+/// The best known games of a space the player has not got, leaning to what
+/// they like.
+fn shelf(
+    catalog: &Snapshot,
+    space: impl Fn(&str) -> bool,
+    signals: &[Signal],
+    fatigue: &HashMap<String, f64>,
+) -> Vec<Candidate> {
+    let profile = Profile::from(signals);
+    let trust = confidence(signals);
+    let had: HashSet<&str> = signals
+        .iter()
+        .filter(|s| s.owned || s.removed)
+        .map(|s| s.id.as_str())
+        .collect();
+    let titles: HashSet<String> = signals
+        .iter()
+        .filter(|s| s.owned || s.removed)
+        .map(|s| normalize(&s.title))
+        .collect();
+    let mut liked: Vec<&Signal> = signals
+        .iter()
+        .filter(|s| s.owned && s.weight > 0.0)
+        .collect();
+    liked.sort_by(|a, b| b.weight.total_cmp(&a.weight).then_with(|| a.id.cmp(&b.id)));
+    let series: HashSet<String> = liked
+        .iter()
+        .take(5)
+        .filter_map(|s| franchise_key(catalog, &s.title))
+        .collect();
+    let pool: Vec<Candidate> = catalog
+        .games
+        .iter()
+        .filter(|g| g.suggestable && space(&g.platform) && !titles.contains(&g.norm))
+        .filter_map(|g| Candidate::new(g, fatigue))
+        .filter(|c| !had.contains(c.id.as_str()))
+        .take(POPULAR)
         .map(|mut c| {
-            c.score = rank(&c);
+            c.affinity = c
+                .genres
+                .iter()
+                .map(|g| share(&profile.genres, g))
+                .sum::<f64>()
+                .clamp(-1.0, 1.0);
+            let familiar = series.iter().any(|key| matches_key(&c.norm, key));
+            let taste = 0.6 * c.affinity
+                + 0.15 * share(&profile.platforms, &c.platform)
+                + 0.1
+                    * c.developer
+                        .as_deref()
+                        .map_or(0.0, |d| share(&profile.developers, d))
+                + if familiar { 0.2 } else { 0.0 };
+            c.score = c.quality + trust * taste;
+            c.explore = trust > 0.3 && c.affinity.abs() < 0.03 && !familiar;
+            if let Some(primary) = c
+                .genres
+                .iter()
+                .max_by(|a, b| share(&profile.genres, a).total_cmp(&share(&profile.genres, b)))
+            {
+                c.primary = primary.clone();
+            }
             c
         })
         .collect();
-    rerank(pool, size, None, |_| (size / 3) as f64)
-}
-
-/// Builds the page of rows. Every row draws on the same profile and leaves
-/// out what the player has and what an earlier row already showed, so no
-/// game appears twice.
-struct Rows<'a> {
-    catalog: &'a Snapshot,
-    profile: Profile,
-    fatigue: &'a HashMap<String, f64>,
-    liked: Vec<Signal>,
-    franchises: Vec<Franchise>,
-    viewed: HashSet<String>,
-    excluded_ids: HashSet<String>,
-    excluded_titles: HashSet<String>,
-    rows: Vec<(Value, Vec<Candidate>, bool)>,
-}
-
-impl Rows<'_> {
-    /// Scores a catalog game for this player and says, briefly, why.
-    fn judge(&self, c: &mut Candidate) {
-        let profile = &self.profile;
-        c.affinity = c
-            .genres
-            .iter()
-            .map(|g| share(&profile.genres, g))
-            .sum::<f64>()
-            .clamp(-1.0, 1.0);
-        let franchise = self
-            .franchises
-            .iter()
-            .find(|f| matches_key(&c.norm, &f.key));
-        let viewed = self.viewed.contains(&c.id);
-        c.score = 0.6 * c.affinity
-            + 0.15 * share(&profile.platforms, &c.platform)
-            + 0.1
-                * c.developer
-                    .as_deref()
-                    .map_or(0.0, |d| share(&profile.developers, d))
-            + 0.3 * c.quality
-            + if franchise.is_some() { 0.4 } else { 0.0 }
-            + if viewed { 0.2 } else { 0.0 };
-        c.explore = c.affinity > -0.02 && c.affinity < 0.05 && !viewed && franchise.is_none();
-        if let Some(primary) = c
-            .genres
-            .iter()
-            .max_by(|a, b| share(&profile.genres, a).total_cmp(&share(&profile.genres, b)))
-        {
-            c.primary = primary.clone();
-        }
-        c.reason = if let Some(franchise) = franchise {
-            json!({"kind": "franchise", "name": franchise.name})
-        } else if viewed {
-            json!({"kind": "viewed"})
-        } else if c.explore {
-            json!({"kind": "explore"})
-        } else if let Some(anchor) = self.liked.iter().find(|s| s.genres.contains(&c.primary)) {
-            json!({"kind": "similar", "title": anchor.title})
-        } else {
-            json!({"kind": "genre", "genre": c.primary})
-        };
-    }
-
-    /// Up to `limit` suggestable games from `source` that pass `keep`, in
-    /// the source's order, which the player has not got and no earlier row
-    /// showed, scored.
-    fn fetch(
-        &self,
-        source: impl IntoIterator<Item = u32>,
-        keep: impl Fn(&Entry) -> bool,
-        limit: usize,
-    ) -> Vec<Candidate> {
-        let mut games = vec![];
-        for index in source {
-            let game = &self.catalog.games[index as usize];
-            if !game.suggestable || self.excluded_titles.contains(&game.norm) || !keep(game) {
-                continue;
-            }
-            let Some(mut c) = Candidate::new(game, self.fatigue) else {
-                continue;
-            };
-            if self.excluded_ids.contains(&c.id) {
-                continue;
-            }
-            self.judge(&mut c);
-            games.push(c);
-            if games.len() == limit {
-                break;
-            }
-        }
-        games
-    }
-
-    fn genre(&self, genre: &str) -> impl Iterator<Item = u32> + '_ {
-        self.catalog.genre(genre).iter().copied()
-    }
-
-    /// Keeps a row of at least four games; `reasons` adds why each is there.
-    fn push(&mut self, row: Value, games: Vec<Candidate>, reasons: bool) {
-        if games.len() < 4 || self.rows.len() >= MAX_ROWS {
-            return;
-        }
-        for c in &games {
-            self.excluded_ids.insert(c.id.clone());
-            self.excluded_titles.insert(c.norm.clone());
-        }
-        self.rows.push((row, games, reasons));
-    }
-
-    /// The main row: a mix of everything the player likes, every fifth place
-    /// for something new.
-    fn for_you(&mut self) {
-        let mut pool = vec![];
-        let top_platform = top(&self.profile.platforms, 1).into_iter().next();
-        for (index, (genre, _)) in top(&self.profile.genres, 4).iter().enumerate() {
-            pool.extend(self.fetch(self.genre(genre), |_| true, 60));
-            if let (0, Some((platform, _))) = (index, &top_platform) {
-                pool.extend(self.fetch(self.genre(genre), |g| &g.platform == platform, 40));
-            }
-        }
-        if let Some((developer, share)) = top(&self.profile.developers, 1).into_iter().next() {
-            if share >= 0.15 {
-                pool.extend(self.fetch(
-                    self.catalog.all(),
-                    |g| g.developer.as_ref() == Some(&developer),
-                    20,
-                ));
-            }
-        }
-        pool.extend(self.viewed_games());
-        pool.extend(self.fetch(self.catalog.all(), |_| true, 150));
-        let games = {
-            // Places per genre follow the square root of its share, so the
-            // favourite genre leads without crowding out the player's other tastes.
-            let flattened: HashMap<&str, f64> = self
-                .profile
-                .genres
-                .iter()
-                .filter(|(_, w)| **w > 0.0)
-                .map(|(g, w)| (g.as_str(), w.sqrt()))
-                .collect();
-            let total: f64 = flattened.values().sum();
-            let places = (FOR_YOU - FOR_YOU / EXPLORE_EVERY) as f64;
-            let quota = |genre: &str| {
-                flattened
-                    .get(genre)
-                    .map_or(1.0, |w| (w / total * places).max(1.0))
-            };
-            rerank(
-                distinct(pool, &self.profile),
-                FOR_YOU,
-                Some(EXPLORE_EVERY),
-                quota,
-            )
-        };
-        self.push(json!({"kind": "forYou"}), games, true);
-    }
-
-    /// Games like one the player recently enjoyed: same genres, then the same
-    /// console and developer.
-    fn because(&mut self, anchor: &Signal) {
-        let mut pool = vec![];
-        for genre in anchor.genres.iter().take(3) {
-            pool.extend(self.fetch(self.genre(genre), |g| g.platform == anchor.platform, 30));
-            pool.extend(self.fetch(self.genre(genre), |_| true, 50));
-        }
-        let pool: Vec<Candidate> = distinct(pool, &self.profile)
-            .into_iter()
-            .filter_map(|c| {
-                let overlap = jaccard(&c.genres, &anchor.genres);
-                (overlap > 0.0 && c.affinity > -0.02).then(|| Candidate {
-                    score: 0.65 * overlap
-                        + if c.platform == anchor.platform {
-                            0.15
-                        } else {
-                            0.0
-                        }
-                        + if c.developer.is_some() && c.developer == anchor.developer {
-                            0.1
-                        } else {
-                            0.0
-                        }
-                        + 0.2 * c.quality,
-                    ..c
-                })
-            })
-            .collect();
-        let games = rerank(pool, ROW, None, |_| ROW as f64);
-        self.push(
-            json!({"kind": "because", "title": anchor.title, "source": anchor.source}),
-            games,
-            false,
-        );
-    }
-
-    fn franchise(&mut self, index: usize) {
-        let Some(franchise) = self.franchises.get(index) else {
-            return;
-        };
-        let name = franchise.name.clone();
-        let pool = self.fetch(self.catalog.franchise(&franchise.key), |_| true, 60);
-        let platforms = &self.profile.platforms;
-        let pool = distinct(pool, &self.profile)
-            .into_iter()
-            .map(|mut c| {
-                // The row is the series, so only fame, freshness and console matter.
-                c.score = c.quality + 0.2 * share(platforms, &c.platform);
-                c.series = c.norm.clone();
-                c
-            })
-            .collect();
-        let games = rerank(pool, ROW, None, |_| ROW as f64);
-        self.push(json!({"kind": "franchise", "name": name}), games, false);
-    }
-
-    fn best_of_genre(&mut self, genre: &str, platform: Option<&str>) {
-        let pool = self.fetch(
-            self.genre(genre),
-            |g| platform.is_none_or(|p| g.platform == p),
-            80,
-        );
-        let platforms = &self.profile.platforms;
-        let games = pick(distinct(pool, &self.profile), ROW, |c| {
-            0.7 * c.quality + 0.2 * share(platforms, &c.platform) + 0.1 * c.affinity
-        });
-        let row = match platform {
-            Some(platform) => {
-                json!({"kind": "genrePlatform", "genre": genre, "platform": platform})
-            }
-            None => json!({"kind": "genre", "genre": genre}),
-        };
-        self.push(row, games, false);
-    }
-
-    /// Well-rated games fewer people know, in a genre the player likes.
-    fn hidden_gems(&mut self, genre: &str) {
-        let pool = self.fetch(
-            self.genre(genre),
-            |g| (20..=120).contains(&g.count) && g.rating.is_some_and(|r| r >= 80.0),
-            400,
-        );
-        let games = pick(distinct(pool, &self.profile), ROW, |c| {
-            c.rating.unwrap_or(0.0) + 0.2 * c.affinity
-        });
-        self.push(json!({"kind": "hidden", "genre": genre}), games, false);
-    }
-
-    /// A row from any slice of the catalog, ranked by taste and fame together.
-    fn slice(&mut self, row: Value, source: Vec<u32>, keep: impl Fn(&Entry) -> bool) {
-        let pool = self.fetch(source, keep, 120);
-        let games = pick(distinct(pool, &self.profile), ROW, |c| {
-            0.5 * c.affinity.max(0.0) + 0.5 * c.quality
-        });
-        self.push(row, games, false);
-    }
-
-    /// Classics of a console the player uses, leaning to their genres.
-    fn console(&mut self, platform: &str) {
-        let source = self.catalog.platform(platform).to_vec();
-        self.slice(
-            json!({"kind": "platform", "platform": platform}),
-            source,
-            |_| true,
-        );
-    }
-
-    fn developer(&mut self, developer: &str) {
-        let pool = self.fetch(
-            self.catalog.all(),
-            |g| g.developer.as_deref() == Some(developer),
-            40,
-        );
-        let games = pick(distinct(pool, &self.profile), ROW, |c| {
-            c.quality + 0.3 * c.affinity
-        });
-        self.push(
-            json!({"kind": "developer", "developer": developer}),
-            games,
-            false,
-        );
-    }
-
-    /// Multiplayer games in the genres the player likes most.
-    fn together(&mut self) {
-        let genres: Vec<String> = top(&self.profile.genres, 3)
-            .into_iter()
-            .map(|(g, _)| g)
-            .collect();
-        if genres.is_empty() {
-            return;
-        }
-        let source = self.catalog.all().collect();
-        self.slice(json!({"kind": "together"}), source, |g| {
-            g.players > 1 && g.genres.iter().any(|genre| genres.contains(genre))
-        });
-    }
-
-    /// Games the player looked at for a while but never downloaded.
-    fn viewed_games(&self) -> Vec<Candidate> {
-        let source: Vec<u32> = self
-            .viewed
-            .iter()
-            .filter_map(|id| id.strip_prefix("lb-")?.parse::<i64>().ok())
-            .filter_map(|id| self.catalog.by_id.get(&id).copied())
-            .collect();
-        self.fetch(source, |_| true, 40)
-    }
-
-    fn viewed_row(&mut self) {
-        let pool = self.viewed_games();
-        let games = pick(distinct(pool, &self.profile), ROW, |c| c.score);
-        self.push(json!({"kind": "viewed"}), games, false);
-    }
-
-    /// Well-liked games from genres the player has not tried.
-    fn explore(&mut self) {
-        let pool: Vec<Candidate> = self
-            .fetch(self.catalog.all(), |_| true, 300)
-            .into_iter()
-            .filter(|c| c.explore)
-            .map(|mut c| {
-                c.score = c.quality;
-                c
-            })
-            .collect();
-        let games = rerank(distinct(pool, &self.profile), ROW, None, |_| 2.0);
-        self.push(json!({"kind": "explore"}), games, false);
-    }
-}
-
-/// Up to `count` recent games the player clearly engaged with, with different
-/// genres, to anchor "because you played…" rows.
-fn anchors(signals: &[Signal], count: usize) -> Vec<Signal> {
-    let mut recent: Vec<&Signal> = signals
+    // Places per genre follow the square root of its share, so the favourite
+    // one leads without crowding out the player's other tastes.
+    let flattened: HashMap<&str, f64> = profile
+        .genres
         .iter()
-        .filter(|s| s.weight >= 1.5 && !s.removed && !s.genres.is_empty())
+        .filter(|(_, w)| **w > 0.0)
+        .map(|(g, w)| (g.as_str(), w.sqrt()))
         .collect();
-    recent.sort_by(|a, b| b.at.cmp(&a.at));
-    let mut chosen: Vec<Signal> = vec![];
-    for signal in recent {
-        if chosen.len() == count {
-            break;
-        }
-        if chosen
-            .iter()
-            .all(|c| jaccard(&c.genres, &signal.genres) < 1.0)
-        {
-            chosen.push(signal.clone());
-        }
-    }
-    chosen
+    let total: f64 = flattened.values().sum();
+    let places = (SHELF - SHELF / EXPLORE_EVERY) as f64;
+    rerank(
+        distinct(pool, &profile),
+        SHELF,
+        Some(EXPLORE_EVERY),
+        |genre| {
+            let fair = SHELF as f64 / 5.0;
+            let own = flattened
+                .get(genre)
+                .map_or(1.0, |w| (w / total * places).max(1.0));
+            trust * own + (1.0 - trust) * fair
+        },
+    )
 }
 
-/// The decade of the games the player likes most, like 1990.
-fn favourite_decade(signals: &[Signal]) -> Option<i32> {
-    let mut decades: HashMap<i32, f64> = HashMap::new();
-    for signal in signals.iter().filter(|s| s.weight > 0.0 && s.year > 1970) {
-        *decades.entry(signal.year / 10 * 10).or_default() += signal.weight;
-    }
-    decades
-        .into_iter()
-        .max_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(decade, _)| decade)
-}
-
-/// All recommendation rows for the profile: the main row, then rows by
-/// recent games, franchises, genres, consoles, developers, multiplayer,
-/// hidden gems, a decade, games looked at and something new, interleaved so
-/// the page keeps changing as it scrolls. Each row's games, as `Candidate`s.
-fn plan(
-    catalog: &Snapshot,
-    signals: &[Signal],
-    fatigue: &HashMap<String, f64>,
-) -> Vec<(Value, Vec<Candidate>, bool)> {
-    let profile = Profile::from(signals);
-    let mut liked: Vec<Signal> = signals
-        .iter()
-        .filter(|s| s.weight > 0.0 && !s.removed)
-        .cloned()
-        .collect();
-    liked.sort_by(|a, b| b.weight.total_cmp(&a.weight));
-    let mut franchises: Vec<Franchise> = vec![];
-    for signal in liked.iter().take(10) {
-        if franchises.len() == 3 {
-            break;
-        }
-        if let Some(key) = franchise_key(catalog, &signal.title) {
-            if !franchises.iter().any(|f| f.key == key) {
-                franchises.push(Franchise {
-                    name: franchise_name(&signal.title, &key),
-                    key,
-                });
-            }
-        }
-    }
-    let mut rows = Rows {
-        catalog,
-        fatigue,
-        franchises,
-        viewed: signals
-            .iter()
-            .filter(|s| s.source == "viewed" && !s.owned && !s.removed && s.weight > 0.0)
-            .map(|s| s.id.clone())
-            .collect(),
-        excluded_ids: signals
-            .iter()
-            .filter(|s| s.owned || s.removed)
-            .map(|s| s.id.clone())
-            .collect(),
-        excluded_titles: signals
-            .iter()
-            .filter(|s| s.owned || s.removed)
-            .map(|s| normalize(&s.title))
-            .collect(),
-        liked,
-        rows: vec![],
-        profile,
-    };
-    let anchors = anchors(signals, 3);
-    let genres: Vec<String> = top(&rows.profile.genres, 4)
-        .into_iter()
-        .map(|(g, _)| g)
-        .collect();
-    let platforms: Vec<String> = top(&rows.profile.platforms, 2)
-        .into_iter()
-        .map(|(p, _)| p)
-        .collect();
-    let developers: Vec<String> = top(&rows.profile.developers, 2)
-        .into_iter()
-        .filter(|(_, share)| *share >= 0.1)
-        .map(|(d, _)| d)
-        .collect();
-    let genre = |i: usize| genres.get(i).map(String::as_str);
-
-    rows.for_you();
-    if let Some(anchor) = anchors.first() {
-        rows.because(anchor);
-    }
-    rows.franchise(0);
-    if let Some(genre) = genre(0) {
-        rows.best_of_genre(genre, None);
-    }
-    if let Some(anchor) = anchors.get(1) {
-        rows.because(anchor);
-    }
-    rows.franchise(1);
-    if let (Some(genre), Some(platform)) = (genre(0), platforms.first()) {
-        rows.best_of_genre(genre, Some(platform));
-    }
-    if let Some(developer) = developers.first() {
-        rows.developer(developer);
-    }
-    if let Some(genre) = genre(1) {
-        rows.best_of_genre(genre, None);
-    }
-    rows.together();
-    if let Some(genre) = genre(0) {
-        rows.hidden_gems(genre);
-    }
-    if let Some(anchor) = anchors.get(2) {
-        rows.because(anchor);
-    }
-    if let Some(platform) = platforms.first() {
-        rows.console(platform);
-    }
-    rows.franchise(2);
-    if let Some(genre) = genre(2) {
-        rows.best_of_genre(genre, None);
-    }
-    if let Some(decade) = favourite_decade(signals) {
-        let source = catalog.all().collect();
-        rows.slice(json!({"kind": "decade", "decade": decade}), source, |g| {
-            (decade..decade + 10).contains(&g.year)
-        });
-    }
-    rows.viewed_row();
-    if let Some(genre) = genre(1) {
-        rows.hidden_gems(genre);
-    }
-    if let Some(platform) = platforms.get(1) {
-        rows.console(platform);
-    }
-    if let Some(developer) = developers.get(1) {
-        rows.developer(developer);
-    }
-    if let Some(genre) = genre(3) {
-        rows.best_of_genre(genre, None);
-    }
-    rows.explore();
-    rows.rows
-}
-
-/// The rows as the page shows them, with each game's full catalog entry
-/// fetched in one query for only the games kept.
-fn build(conn: &Connection, scope: &str, signals: &[Signal], fatigue: &HashMap<String, f64>) -> Result<Value> {
-    let catalog = Snapshot::current(conn, scope)?;
-    let rows = plan(&catalog, signals, fatigue);
-    let ids: Vec<i64> = rows
-        .iter()
-        .flat_map(|(_, games, _)| games.iter().map(|c| c.external))
-        .collect();
-    let mut details = crate::metadata::games_by_ids(conn, &ids)?;
-    let rows: Vec<Value> = rows
-        .into_iter()
-        .map(|(mut row, games, reasons)| {
-            row["games"] = games
-                .into_iter()
-                .filter_map(|c| {
-                    let game = details.remove(&c.external)?;
-                    Some(match reasons {
-                        true => json!({"game": game, "reason": c.reason}),
-                        false => json!({"game": game}),
-                    })
-                })
-                .collect();
-            row
-        })
-        .collect();
-    Ok(json!({"rows": rows}))
-}
-
-/// Suggestions shown often and never opened lose up to three quarters of
-/// their weight; a month without being shown restores them.
+/// Games shown often and never opened lose up to a third of their weight, so
+/// the shelf slowly turns over without running out of what the player likes.
+/// Two weeks without being shown restores them.
 fn fatigue(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result<HashMap<String, f64>> {
     let mut stmt = conn
         .prepare("SELECT game_id,shown,opened,last_shown FROM recommendation_impressions WHERE profile_id=?1")
@@ -1382,33 +831,54 @@ fn fatigue(conn: &Connection, profile: &str, now: DateTime<Utc>) -> Result<HashM
     let mut map = HashMap::new();
     for row in rows {
         let (id, shown, opened, last) = row.map_err(error)?;
-        let stale = parse_time(Some(&last)).map_or(true, |at| (now - at).num_days() >= 30);
-        let ignored = (shown - 2 * opened).clamp(0, 9) as i32;
-        map.insert(id, if stale { 1.0 } else { 0.86f64.powi(ignored) });
+        let stale = parse_time(Some(&last)).map_or(true, |at| (now - at).num_days() >= 14);
+        let ignored = (shown - 2 * opened).clamp(0, 6) as i32;
+        map.insert(id, if stale { 1.0 } else { 0.935f64.powi(ignored) });
     }
     Ok(map)
 }
 
+/// The popular games of a space, "pc" or "consoles", for this player.
 #[tauri::command]
-pub async fn recommendations(app: tauri::AppHandle) -> Result<Value> {
+pub async fn recommendations(app: tauri::AppHandle, space: String) -> Result<Vec<Value>> {
+    let pc = match space.as_str() {
+        "pc" => true,
+        "consoles" => false,
+        _ => return Err("Espaço desconhecido.".into()),
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let now = Utc::now();
         let (signals, fatigue) = {
             let db = app.state::<Database>();
             let conn = db.read()?;
-            let profile = crate::profiles::PLAYER;
-            let mut signals = library_signals(&conn, now)?;
-            signals.extend(event_signals(&conn, &profile, now)?);
-            (merge(signals), fatigue(&conn, &profile, now)?)
+            read_taste(&conn, now)?
         };
-        if !signals.iter().any(|s| s.weight > 0.0) {
-            return Ok(json!({"rows": []}));
-        }
         let scope = crate::metadata::scope(&app);
-        crate::metadata::with_index(&app, |conn| build(conn, scope, &signals, &fatigue))
+        crate::metadata::with_index(&app, |conn| {
+            let catalog = Snapshot::current(conn, scope)?;
+            let games = shelf(
+                &catalog,
+                |platform| (platform == "pc") == pc,
+                &signals,
+                &fatigue,
+            );
+            let ids: Vec<i64> = games.iter().map(|c| c.external).collect();
+            let mut details = crate::metadata::games_by_ids(conn, &ids)?;
+            Ok(ids.iter().filter_map(|id| details.remove(id)).collect())
+        })
     })
     .await
     .map_err(error)?
+}
+
+fn read_taste(
+    conn: &Connection,
+    now: DateTime<Utc>,
+) -> Result<(Vec<Signal>, HashMap<String, f64>)> {
+    let profile = crate::profiles::PLAYER;
+    let mut signals = library_signals(conn, now)?;
+    signals.extend(event_signals(conn, &profile, now)?);
+    Ok((merge(signals), fatigue(conn, &profile, now)?))
 }
 
 fn insert_event(
@@ -1473,7 +943,7 @@ pub fn record_removal(conn: &Connection, library_item_id: &str) -> Result<()> {
     insert_event(conn, &profile, &game, "removed", playtime as f64)
 }
 
-/// Counts the suggestions on screen, at most once every six hours each, so
+/// Counts the games of a shelf on screen, at most once every six hours each, so
 /// coming back to the page often does not wear them out.
 #[tauri::command(async)]
 pub fn recommendations_seen(ids: Vec<String>, db: State<Database>) -> Result<()> {
@@ -1521,10 +991,7 @@ mod tests {
             platform: "snes".into(),
             genres: genres.iter().map(|g| g.to_string()).collect(),
             developer: None,
-            year: 0,
             weight,
-            at: Utc::now(),
-            source: "downloaded",
             owned: true,
             removed: false,
         }
@@ -1538,8 +1005,6 @@ mod tests {
             platform: platform.into(),
             genres: vec![genre.into()],
             developer: None,
-            year: 1995,
-            players: 1,
             rating: None,
             count: 100,
             suggestable: true,
@@ -1567,21 +1032,10 @@ mod tests {
             ["street", "fighter", "ii", "turbo"]
         );
         assert!(matches_key("gran turismo 4", "gran turismo"));
-        assert_eq!(
-            franchise_name("The Legend of Zelda: A Link to the Past", "legend of zelda"),
-            "The Legend of Zelda"
-        );
-        assert_eq!(franchise_name("Kirby's Adventure", "kirby s"), "Kirby's");
-        assert_eq!(franchise_name("Super Mario Kart", "mario"), "Mario");
-        assert_eq!(
-            franchise_name("Super Mario Kart", "super mario"),
-            "Super Mario"
-        );
         assert!(matches_key("super mario world", "mario"));
         assert!(matches_key("new super mario bros", "mario"));
         assert!(!matches_key("super metroid", "mario"));
         assert!(COMMON_WORDS.contains(&"street") && !COMMON_WORDS.contains(&"mario"));
-        assert_eq!(franchise_name("Pokémon Red Version", "pokemon"), "Pokémon");
         assert!(!matches_key("gran turismos", "gran turismo"));
     }
 
@@ -1599,17 +1053,126 @@ mod tests {
     }
 
     #[test]
-    fn views_add_up_to_a_cap() {
-        let mut views = vec![];
-        for _ in 0..10 {
-            let mut view = signal("lb-1", &["Racing"], 1.0);
-            view.source = "viewed";
-            view.owned = false;
-            views.push(view);
+    fn pages_looked_at_stay_a_small_part_of_the_taste() {
+        let view = |id: &str| Signal {
+            owned: false,
+            ..signal(id, &["Horror"], 0.5)
+        };
+        let mut signals = vec![signal("mine", &["Racing"], 10.0)];
+        signals.extend((0..30).map(|i| view(&format!("lb-{i}"))));
+        // Its own page is opened to play it.
+        signals.push(view("mine"));
+        let merged = merge(signals);
+        let of = |id: &str| merged.iter().find(|s| s.id == id).unwrap().weight;
+        assert!((of("mine") - 10.0).abs() < 1e-9);
+        let views: f64 = merged.iter().filter(|s| !s.owned).map(|s| s.weight).sum();
+        assert!((views - 1.5).abs() < 1e-9, "{views}");
+        assert!(Profile::from(&merged).genres["Horror"] < 0.14);
+    }
+
+    #[test]
+    fn a_page_counts_only_when_the_player_comes_back_another_day() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE interest_events(profile_id TEXT, game_id TEXT, title TEXT, platform TEXT,
+             genres TEXT, developer TEXT, kind TEXT, amount REAL, at TEXT);",
+        )
+        .unwrap();
+        let now = Utc::now();
+        let view = |id: &str, days: i64, minutes: i64| {
+            let at = now - chrono::Duration::days(days) + chrono::Duration::seconds(minutes);
+            conn.execute(
+                "INSERT INTO interest_events(profile_id,game_id,title,platform,genres,developer,kind,amount,at) \
+                 VALUES('default',?1,?1,'snes','[\"Racing\"]',NULL,'view',300,?2)",
+                params![id, at.to_rfc3339()],
+            )
+            .unwrap();
+        };
+        view("once", 3, 0);
+        view("same day", 3, 0);
+        view("same day", 3, 1);
+        view("came back", 3, 0);
+        view("came back", 1, 0);
+        let found = event_signals(&conn, "default", now).unwrap();
+        assert_eq!(
+            found.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(),
+            ["came back"]
+        );
+    }
+
+    #[test]
+    fn a_shelf_is_popular_first_and_leans_to_what_is_played() {
+        let mut games = vec![];
+        for (at, genre) in ["Sports", "Racing", "Puzzle", "Fighting"]
+            .iter()
+            .enumerate()
+        {
+            for (n, name) in ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"]
+                .iter()
+                .enumerate()
+            {
+                let mut game = entry(&format!("{name} {genre}"), genre, "snes");
+                game.id = (at * 10 + n) as i64;
+                game.count = 900 - (at * 10 + n) as i64;
+                games.push(game);
+            }
         }
-        let merged = merge(views);
-        assert_eq!(merged.len(), 1);
-        assert!((merged[0].weight - 2.5).abs() < 1e-9);
+        games.push(Entry {
+            id: 99,
+            ..entry("Other space", "Racing", "pc")
+        });
+        games.sort_by_key(|g| -g.count);
+        let catalog = Snapshot {
+            version: String::new(),
+            names: vec![],
+            games,
+        };
+        let consoles = |platform: &str| platform != "pc";
+        let none = HashMap::new();
+        let new = shelf(&catalog, consoles, &[], &none);
+        assert_eq!(new.len(), SHELF);
+        assert_eq!(new[0].norm, "alpha sports");
+        assert!(new.iter().all(|c| c.platform == "snes"));
+        let mine = [Signal {
+            id: "lb-30".into(),
+            ..signal("alpha Fighting", &["Fighting"], 12.0)
+        }];
+        let played = shelf(&catalog, consoles, &mine, &none);
+        assert!(
+            played[..3].iter().all(|c| c.primary == "Fighting"),
+            "{played:?}"
+        );
+        assert!(played.iter().all(|c| c.id != "lb-30"), "a game they have");
+        assert!(
+            played.iter().any(|c| c.primary != "Fighting"),
+            "nothing else"
+        );
+    }
+
+    /// Prints this PC's own shelves: LINCE_TEST_DATA=<app data folder>.
+    #[test]
+    #[ignore]
+    fn shows_this_computers_shelves() {
+        let data = std::path::PathBuf::from(std::env::var("LINCE_TEST_DATA").unwrap());
+        let open = |name: &str| {
+            Connection::open_with_flags(data.join(name), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .unwrap()
+        };
+        let (signals, fatigue) = read_taste(&open("lince.sqlite"), Utc::now()).unwrap();
+        let catalog = Snapshot::load(&open("launchbox/launchbox.sqlite"), "1".into(), "1").unwrap();
+        println!("trust {:.2}", confidence(&signals));
+        for pc in [true, false] {
+            let space = |platform: &str| (platform == "pc") == pc;
+            let started = std::time::Instant::now();
+            let games = shelf(&catalog, space, &signals, &fatigue);
+            println!("pc={pc} in {:?}", started.elapsed());
+            for (c, plain) in games
+                .iter()
+                .zip(shelf(&catalog, space, &[], &HashMap::new()))
+            {
+                println!("  {:36} {:12} | {}", c.norm, c.primary, plain.norm);
+            }
+        }
     }
 
     #[test]
@@ -1684,20 +1247,6 @@ mod tests {
         assert_eq!(
             franchise_key(&catalog, "Super Mario Kart").as_deref(),
             Some("mario")
-        );
-        let mario: Vec<&str> = catalog
-            .franchise("mario")
-            .iter()
-            .map(|i| catalog.games[*i as usize].title.as_str())
-            .collect();
-        assert_eq!(
-            mario,
-            [
-                "Super Mario Kart",
-                "Super Mario World",
-                "Mario Party",
-                "New Super Mario Bros."
-            ]
         );
         assert_eq!(
             franchise_key(&catalog, "Metroid Fusion").as_deref(),

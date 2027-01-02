@@ -1,16 +1,21 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FolderOpen, Play } from "lucide-react";
 import { GameArtwork } from "../../components/GameArtwork";
 import { GameCard } from "../../components/GameCard";
 import { PlayTogether } from "../../components/PlayTogether";
-import { RecommendationRows } from "../../components/RecommendationRows";
 import { Shelf } from "../../components/Shelf";
 import { useDownloadAvailability } from "../../hooks/useDownloadAvailability";
 import {
   metadataProvider,
   catalogStatus,
 } from "../../providers/metadata/LaunchboxMetadataProvider";
+import {
+  recommendationOpened,
+  recommendations,
+  recommendationsSeen,
+} from "../../services/recommendations";
+import { hasBackend } from "../../services/transport";
 import { useGameScope } from "../../hooks/useGameScope";
 import { platformById, spaceOf, type Space } from "../../db/platforms";
 import type { GameMetadata, LibraryGame } from "../../types";
@@ -146,7 +151,6 @@ export function HomePage({
         );
       })}
       <PlayTogether onPhone={onPhone} onParty={onParty} onFriends={onFriends} />
-      <RecommendationRows ready={ready} limit={3} onSelect={onSelect} />
       {ready ? (
         spaces
           .filter((space) => shown.includes(space.id))
@@ -228,6 +232,13 @@ function Continue({
   );
 }
 
+/** The plain popular list stands in where there is no taste to follow. */
+async function popularGames(space: Space) {
+  const mine = hasBackend ? await recommendations(space).catch(() => []) : [];
+  if (mine.length) return mine;
+  return (await metadataProvider.browse("", space)).games.slice(0, 16);
+}
+
 function Trending({
   space,
   title,
@@ -241,21 +252,40 @@ function Trending({
   onSelect: (game: GameMetadata) => void;
   onDiscover: (space: Space) => void;
 }) {
+  const had = library
+    .map((x) => x.game.id)
+    .sort()
+    .join(",");
   const popular = useQuery({
-    queryKey: ["catalog-home", "popular", space],
-    queryFn: () => metadataProvider.browse("", space),
+    // A new game leaves the shelf at once; otherwise it holds still for a while.
+    queryKey: ["catalog-home", "popular", space, had],
+    queryFn: () => popularGames(space),
     retry: false,
-    staleTime: 86400000,
+    staleTime: 3600000,
+    placeholderData: (previous) => previous,
   });
-  const games = useMemo(
-    () => popular.data?.games.slice(0, 16) ?? [],
-    [popular.data],
-  );
+  const games = useMemo(() => popular.data ?? [], [popular.data]);
+  const shelf = useRef<HTMLElement>(null);
+  // Games count as shown only once the shelf is actually on screen.
+  useEffect(() => {
+    const element = shelf.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        recommendationsSeen(games.map((game) => game.id));
+        observer.disconnect();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [games]);
   const downloads = useDownloadAvailability(games);
   if (!games.length) return null;
   const owned = new Map(library.map((x) => [x.game.id, x.item]));
   return (
-    <section className="home-shelf">
+    <section ref={shelf} className="home-shelf">
       <div className="section-head">
         <h2 className="home-section-title">{title}</h2>
         <button className="section-link" onClick={() => onDiscover(space)}>
@@ -270,7 +300,10 @@ function Trending({
             item={owned.get(game.id)}
             platform={space === "consoles"}
             downloadAvailable={downloads.has(game.title)}
-            onClick={() => onSelect(game)}
+            onClick={() => {
+              recommendationOpened(game.id);
+              onSelect(game);
+            }}
           />
         ))}
       </Shelf>
