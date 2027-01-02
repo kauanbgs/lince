@@ -434,11 +434,17 @@ mod tests {
     }
     #[test]
     fn a_launcher_that_exits_early_still_counts_the_game_it_opened() {
-        let cmd = std::env::var("ComSpec").unwrap();
+        // In its own folder: in Windows' own, every program opened meanwhile
+        // (by other tests too) would count as this game.
+        let folder = std::env::temp_dir().join(format!("lince-launcher-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let cmd = folder.join("Launcher.exe");
+        std::fs::copy(std::env::var("ComSpec").unwrap(), &cmd).unwrap();
         // cmd starts ping (about 2 seconds) in the background and leaves.
         let args = ["/C", "start", "/B", "ping", "-n", "3", "127.0.0.1"].map(String::from);
         let timer = Instant::now();
-        start(Path::new(&cmd), &args).unwrap().wait(&Nobody);
+        start(&cmd, &args).unwrap().wait(&Nobody);
         assert!(timer.elapsed() >= Duration::from_millis(1500));
+        let _ = std::fs::remove_dir_all(folder);
     }
 }

@@ -129,3 +129,5 @@ opt-level = 3
 # See vendor/tauri-runtime-wry/LINCE-PATCH.md.
 [patch.crates-io]
 tauri-runtime-wry = { path = "vendor/tauri-runtime-wry" }
+# 0.5.8 can crash on a RAR in parts. See vendor/unrar/LINCE-PATCH.md.
+unrar = { path = "vendor/unrar" }
