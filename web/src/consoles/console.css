@@ -44,6 +44,9 @@
 .cp-section a {
   color: var(--link);
 }
+.cp-section a.download {
+  color: var(--paper);
+}
 .cp-actions {
   display: flex;
   flex-wrap: wrap;
@@ -162,4 +165,227 @@
   .cp .header .download {
     display: none;
   }
+}
+/* Comparison pages (src/alternatives). */
+.cp-compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.cp-compare th,
+.cp-compare td {
+  padding: 14px 16px 14px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.cp-compare thead th {
+  font-size: 18px;
+  font-weight: 600;
+}
+.cp-compare thead th:first-child {
+  width: 24%;
+  color: var(--slate);
+  font-size: 14px;
+  font-weight: 400;
+  vertical-align: bottom;
+}
+.cp-compare tbody th {
+  color: var(--slate);
+  font-weight: 400;
+}
+.cp-compare td:last-child {
+  color: var(--slate);
+}
+.cp-choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 40px;
+}
+@media (max-width: 640px) {
+  /* One block per feature, each answer under its launcher's name. */
+  .cp-compare thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .cp-compare,
+  .cp-compare tbody,
+  .cp-compare tr,
+  .cp-compare tbody th,
+  .cp-compare td {
+    display: block;
+  }
+  .cp-compare tr {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-compare tbody th,
+  .cp-compare td {
+    padding: 0;
+    border: 0;
+  }
+  .cp-compare tbody th {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .cp-compare td {
+    margin-top: 6px;
+  }
+  .cp-compare td::before {
+    content: attr(data-name) ": ";
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+/* Guides and tools (src/guides). */
+.cp-article {
+  padding: 24px 0 8px;
+}
+.cp-article section {
+  max-width: 46em;
+  padding-top: 36px;
+}
+.cp-article h2 {
+  margin: 0 0 14px;
+  font-size: clamp(23px, 2.6vw, 30px);
+  font-weight: 500;
+}
+.cp-article p,
+.cp-article ul,
+.cp-article ol {
+  margin: 0 0 14px;
+}
+.cp-article ul,
+.cp-article ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+}
+.cp pre {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font: 14px/1.6 ui-monospace, Consolas, monospace;
+}
+.cp-about {
+  max-width: 46em;
+  margin: 0 0 22px;
+}
+.cp-tool {
+  width: 100%;
+  max-width: 760px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.cp [hidden] {
+  display: none !important;
+}
+.cp-tool button.download {
+  cursor: pointer;
+  font-family: inherit;
+}
+.cp-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 16px;
+  border: 1px dashed var(--slate);
+  border-radius: 10px;
+  color: var(--slate);
+  cursor: pointer;
+}
+.cp-drop.over,
+.cp-drop:focus-within {
+  border-color: var(--cyan);
+}
+.cp-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.cp-status {
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--slate);
+}
+.cp-tool pre {
+  max-height: 280px;
+  margin-top: 14px;
+  background: var(--paper);
+}
+.cp-answer {
+  margin: 6px 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+.cp-tool a:not(.download) {
+  color: var(--link);
+}
+.cp-tool select {
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.cp-sticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 20px 0;
+}
+.cp-stick {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.cp-stick-circle {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--slate);
+  border-radius: 50%;
+}
+.cp-stick i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.cp-stick b,
+.cp-button b {
+  font-variant-numeric: tabular-nums;
+}
+.cp-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.cp-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.cp-button.on {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--paper);
 }
